@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barricard survivants 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Oswald:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Mise en page : le choix du survivant par famille, la scène 3D (avec la carte du jeu en coin), puis sa fiche. */
+:root {
+  --fond: #16140f;
+  --carton: #24201a;
+  --encre: #ece3cf;
+  --pale: #a99d84;
+  --rouille: #c8562f;
+  --vert: #3a7a4a;
+  --rouge: #a8322a;
+  --trait: #3a3328;
+  --titre: 'Special Elite', 'Courier New', monospace;
+  --chiffre: 'Oswald', 'Arial Narrow', sans-serif;
+  --texte: 'Atkinson Hyperlegible', Verdana, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--fond); color: var(--encre); font-family: var(--texte);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.page { max-width: 1100px; margin: 0 auto; display: grid; gap: 10px; }
+h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; text-wrap: balance; }
+.intro { color: var(--pale); margin: 0; max-width: 64ch; line-height: 1.5; }
+.famille { display: grid; gap: 6px; }
+.famille summary { font-family: var(--chiffre); text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; color: var(--pale); cursor: pointer; padding: 4px 0; }
+.barre { display: flex; gap: 6px; flex-wrap: wrap; }
+.barre button {
+  font-family: var(--chiffre); font-size: .9rem; letter-spacing: .03em; text-transform: uppercase;
+  background: var(--carton); color: var(--encre); border: 1px solid var(--trait);
+  padding: 6px 10px; border-radius: 4px; cursor: pointer;
+}
+.barre button.groupe { border-color: var(--pale); }
+.barre button[aria-pressed="true"] { background: var(--rouille); border-color: var(--rouille); }
+.barre button:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+.legende { font-family: var(--chiffre); text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; color: var(--pale); margin: 0; }
+.cadre { position: relative; }
+#vue { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; background: #2d3324; touch-action: none; }
+@media (max-width: 760px) { #vue { aspect-ratio: 4 / 5; } h1 { font-size: 1.45rem; } }
+#carte { position: absolute; right: 8px; top: 8px; width: 22%; max-width: 150px; border: 2px solid var(--encre); border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+#fiche { background: var(--carton); border: 1px solid var(--trait); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
+#fiche h2 { font-family: var(--titre); font-weight: 400; font-size: 1.3rem; margin: 0; }
+#fiche p { margin: 0; color: var(--pale); line-height: 1.45; max-width: 70ch; }
+#ficheCat { font-family: var(--chiffre); text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
+#etat { color: var(--pale); font-family: var(--chiffre); letter-spacing: .05em; text-transform: uppercase; font-size: .8rem; margin: 0; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Les survivants de Barricard en 3D</h1>
+  <p class="intro">Les 58 survivants du jeu, habillés aux couleurs de leur carte, armés, et animés par les captures de mouvement Mixamo. Choisis-en un pour le voir de près à côté de sa carte, ou une famille entière. Glisse le doigt sur la scène pour tourner autour.</p>
+  <div id="familles"></div>
+  <p class="legende">Vue et gestes</p>
+  <div class="barre">
+    <button id="bDessus" aria-pressed="false">Vue du jeu (dessus)</button>
+    <button id="bTrois" aria-pressed="true">Vue de 3/4</button>
+    <button id="bFace" aria-pressed="false">De face</button>
+    <button id="bLent" aria-pressed="false">Ralenti</button>
+    <button id="bNuit" aria-pressed="false">Nuit</button>
+  </div>
+  <div class="barre" id="actions">
+    <button data-act="auto" aria-pressed="true">Tout enchaîner</button>
+    <button data-act="attendre" aria-pressed="false">Attendre</button>
+    <button data-act="viser" aria-pressed="false">En garde</button>
+    <button data-act="agir" aria-pressed="false">Agir</button>
+    <button data-act="toucher" aria-pressed="false">Touché</button>
+    <button data-act="mourir" aria-pressed="false">Mourir</button>
+  </div>
+  <p id="etat">Chargement…</p>
+  <div class="cadre"><canvas id="vue"></canvas><img id="carte" alt="" hidden></div>
+  <div id="fiche"><span id="ficheCat"></span><h2 id="ficheNom">…</h2><p id="ficheTexte"></p></div>
+</div>
+<script>
+// Fichiers du jeu : chemins relatifs à la racine du dépôt (la page marche depuis tools/3d/ ou publiée à plat)
+const BASE = /\/tools\/3d\//.test(location.pathname) ? '../../' : '';
+const etat = document.getElementById('etat');
+const LIBS = ['assets/lib/three.min.js', 'assets/lib/fflate.min.js', 'assets/lib/FBXLoader.js', 'assets/lib/SkeletonUtils.js', 'assets/lib/BufferGeometryUtils.js', 'src/zombies-3d.js', 'src/survivants-3d.js'];
+(function charger(k) {
+  if (k >= LIBS.length) return demarrer();
+  const s = document.createElement('script');
+  s.src = BASE + LIBS[k];
+  s.onload = () => charger(k + 1);
+  s.onerror = () => (etat.textContent = 'Fichier introuvable : ' + LIBS[k]);
+  document.head.appendChild(s);
+})(0);
+
+function demarrer() {
+  Promise.all([
+    // corps Mixamo : le fichier FBX, ou sa copie en base64 (version publiée en ligne)
+    fetch(BASE + 'assets/3d/xbot.fbx')
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .catch(() => fetch(BASE + 'assets/3d/xbot-fbx.txt').then(r => r.text()).then(t => Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0)).buffer)),
+    fetch(BASE + 'assets/3d/survivants-clips.json').then(r => r.json()),
+  ]).then(([base, json]) => scene3d(base, json)).catch(e => { etat.textContent = 'Erreur de chargement : ' + e.message; console.error(e); });
+}
+
+function scene3d(base, json) {
+  const MZ = zombiesMixamo(THREE), MS = survivantsMixamo(THREE, MZ);
+  const CLIPS = {};
+  for (const nom in json) { CLIPS[nom] = THREE.AnimationClip.parse(json[nom]); CLIPS[nom].uuid = THREE.MathUtils.generateUUID(); }
+  const corps = new THREE.FBXLoader().parse(base, '');
+
+  // ---------- Scène ----------
+  const toile = document.getElementById('vue');
+  const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true });
+  rendu.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+  rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2c3022);
+  const ciel = new THREE.HemisphereLight(0xdfe6ff, 0x4a3a28, .62); scene.add(ciel);
+  const soleil = new THREE.DirectionalLight(0xffe4b8, .85); soleil.position.set(-3, 10, 4); soleil.castShadow = true;
+  soleil.shadow.mapSize.set(1024, 1024); Object.assign(soleil.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); scene.add(soleil);
+  const contre = new THREE.DirectionalLight(0xbfd4ff, .35); contre.position.set(3, 4, -6); scene.add(contre);
+  const O = MZ.outils;
+  const solTex = O.texture((g, S) => {
+    O.fond(g, S, '#3b4630'); O.taches(g, S, 160, '#2c3524', 10, 40, .5); O.taches(g, S, 160, '#56653f', 8, 30, .35);
+  }, 512);
+  solTex.repeat.set(6, 6);
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshLambertMaterial({ map: solTex }));
+  sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+
+  // ---------- Modèles ----------
+  const MODELES = {};
+  function modele(Z, fusion) {
+    const cle = Z.id + (fusion ? 'f' : '');
+    if (MODELES[cle]) return THREE.SkeletonUtils.clone(MODELES[cle]);
+    const m = THREE.SkeletonUtils.clone(corps);
+    m.traverse(o => { if (o.isSkinnedMesh) o.geometry = o.geometry.clone(); });
+    MS.habiller(m, Z);
+    if (fusion) MS.fusionner(m);
+    m.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    MODELES[cle] = m;
+    return THREE.SkeletonUtils.clone(m);
+  }
+  let persos = [], file = [], vueGroupe = false, cadrage = 1;
+  function vider() { persos.forEach(p => scene.remove(p.obj)); persos = []; file = []; }
+  function ajouter(Z, x, z, decal) {
+    const obj = modele(Z, vueGroupe);
+    obj.scale.setScalar(.01 * (Z.taille || 1));
+    obj.position.set(x, 0, z);
+    scene.add(obj);
+    const p = { obj, Z, mixer: new THREE.AnimationMixer(obj), etape: decal % MS.PROGRAMME.length, chrono: decal * .4, action: null };
+    jouer(p, actionChoisie === 'auto' ? MS.PROGRAMME[p.etape][0] : actionChoisie);
+    persos.push(p);
+  }
+  function jouer(p, action) {
+    const [nom, vitesse] = MS.geste(p.Z, action), clip = CLIPS[nom];
+    const a = p.mixer.clipAction(clip);
+    const unique = action === 'mourir';
+    a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = unique; a.timeScale = vitesse;
+    if (p.action === a) return;
+    a.reset().play();
+    if (p.action) p.action.crossFadeTo(a, .3, false);
+    p.action = a;
+  }
+
+  // ---------- Choix ----------
+  const FAMILLES = [['Tireurs', 'Tireu'], ['Mêlée', 'Mêlée'], ['Soutien', 'Soutien']];
+  const famDe = Z => (/Tireu/.test(Z.cat) || ['chief_police', 'chief_trap', 'chief_rail'].includes(Z.id) ? 0 : Z.cat === 'Mêlée' || Z.id === 'chief_farm' ? 1 : 2);
+  const boutons = [];
+  const zone = document.getElementById('familles');
+  FAMILLES.forEach(([titre], f) => {
+    const membres = MS.ROSTER.filter(Z => famDe(Z) === f);
+    const d = document.createElement('details'); d.className = 'famille'; d.open = f === 0 || innerWidth > 760;
+    d.innerHTML = '<summary>' + titre + ' (' + membres.length + ')</summary>';
+    const barre = document.createElement('div'); barre.className = 'barre';
+    const bg = document.createElement('button'); bg.className = 'groupe'; bg.textContent = 'Tous les ' + titre.toLowerCase().replace('mêlée', 'combattants').replace('soutien', 'soutiens');
+    bg.onclick = () => choisirGroupe(membres, bg, titre); barre.appendChild(bg); boutons.push(bg);
+    membres.forEach(Z => { const b = document.createElement('button'); b.textContent = Z.nom; b.onclick = () => choisir(Z, b); barre.appendChild(b); boutons.push(b); });
+    d.appendChild(barre); zone.appendChild(d);
+  });
+  const carte = document.getElementById('carte');
+  function marquer(b) { boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
+  function fiche(cat, nom, texte) { document.getElementById('ficheCat').textContent = cat; document.getElementById('ficheNom').textContent = nom; document.getElementById('ficheTexte').textContent = texte; }
+  function choisir(Z, b) {
+    marquer(b); vider(); vueGroupe = false; grille = null; cadrage = Z.taille || 1;
+    etat.textContent = 'Habillage…';
+    setTimeout(() => { ajouter(Z, 0, 0, 0); etat.textContent = ''; }, 20);
+    carte.src = BASE + 'assets/art_min/cards/' + Z.id + '.webp'; carte.hidden = false; carte.alt = 'Carte : ' + Z.nom;
+    fiche(Z.cat + ' · ' + nomArme(Z), Z.nom, Z.texte);
+  }
+  // une famille entière en rangées ; les modèles sont habillés un par un pour ne pas figer la page
+  function choisirGroupe(membres, b, titre) {
+    marquer(b); vider(); vueGroupe = true; carte.hidden = true;
+    const portrait = toile.clientWidth < toile.clientHeight, col = portrait ? 4 : 8, rangs = Math.ceil(membres.length / col);
+    grille = { col, rangs };
+    membres.forEach((Z, i) => file.push([Z, ((i % col) - (col - 1) / 2) * 1.05, (Math.floor(i / col) - (rangs - 1) / 2) * 1.25, i]));
+    fiche(titre, titre + ' : ' + membres.length + ' survivants', 'Chacun enchaîne ses gestes à son rythme. Choisis un survivant pour le voir de près avec sa carte.');
+  }
+  const NOMS_ARMES = { pistolet: 'revolver', sniper: 'fusil de précision', pompe: 'fusil à pompe', arbalete: 'arbalète', lanceFlammes: 'lance-flammes', bazooka: 'bazooka', cloueur: 'cloueur', torche: 'torche', bouteille: 'cocktails', couteaux: 'couteaux', fouet: 'fouet', lasso: 'lasso', megaphone: 'mégaphone', lanterne: 'lanterne', hache: 'hache', couperet: 'couperet', baton: 'bâton', crosse: 'crosse', batonCrane: 'bâton à crâne', haltere: 'haltère', fourche: 'fourche', katana: 'sabre', epee: 'glaive et bouclier', maillet: 'maillet', matraque: 'matraque et bouclier', batte: 'batte', pogo: 'bâton sauteur', cle: 'clé', grandeCle: 'clé géante', levier: 'levier', trousse: 'trousse de soins', seringue: 'seringue', fiole: 'fiole', perceuse: 'perceuse', chalumeau: 'chalumeau', pinces: 'pinces électriques', rouleau: 'ruban', taser: 'pistolet électrique', porte: 'porte de train', poings: 'poings', fusil: 'fusil' };
+  const nomArme = Z => (Z.gauche === 'arc' ? 'arc' : Z.gauche === 'pistolet' ? 'deux revolvers' : NOMS_ARMES[Z.arme] || 'mains nues');
+
+  let actionChoisie = 'auto';
+  document.querySelectorAll('#actions button').forEach(b => (b.onclick = () => {
+    actionChoisie = b.dataset.act;
+    document.querySelectorAll('#actions button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    persos.forEach(p => { p.chrono = 0; jouer(p, actionChoisie === 'auto' ? MS.PROGRAMME[p.etape][0] : actionChoisie); });
+  }));
+
+  // ---------- Caméra ----------
+  const cam = new THREE.OrthographicCamera(-3, 3, 3, -3, .1, 100);
+  let mode = 'trois', angle = .45, glisse = null, vitesse = 1;
+  toile.addEventListener('pointerdown', e => { glisse = e.clientX; toile.setPointerCapture(e.pointerId); });
+  toile.addEventListener('pointermove', e => { if (glisse !== null) { angle -= (e.clientX - glisse) * .01; glisse = e.clientX; } });
+  toile.addEventListener('pointerup', () => (glisse = null));
+  // cadrage : hauteur de scène visible, assez grande pour le survivant (ou la famille entière, en largeur comme en hauteur)
+  let grille = null;
+  function placer() {
+    const w = toile.clientWidth, h = toile.clientHeight, r = w / h;
+    rendu.setSize(w, h, false);
+    let H = 2.15 * cadrage, hy = 0.92 * cadrage;
+    if (grille) { H = Math.max(grille.rangs * 1.25 + 1.4, (grille.col * 1.05 + 0.5) / r); hy = 0.55; }
+    if (mode === 'dessus') H *= grille ? 0.85 : 0.6;
+    Object.assign(cam, { left: -H / 2 * r, right: H / 2 * r, top: H / 2, bottom: -H / 2 });
+    cam.updateProjectionMatrix();
+    if (mode === 'dessus') { cam.position.set(0, 20, .001); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); return; }
+    const a = mode === 'face' ? 0 : angle, haut = mode === 'face' ? 0.6 : 6;
+    cam.position.set(Math.sin(a) * 12, haut + hy, Math.cos(a) * 12); cam.up.set(0, 1, 0); cam.lookAt(0, hy, 0);
+  }
+  let prec = performance.now(), images = 0, tempsMesure = 0;
+  function boucle(ms) {
+    const brut = (ms - prec) / 1000, dt = Math.min(.25, brut) * vitesse; prec = ms;
+    images++; tempsMesure += brut;
+    try {
+      if (file.length) { const [Z, x, z, i] = file.shift(); ajouter(Z, x, z, i); etat.textContent = 'Habillage : ' + persos.length + ' / ' + (persos.length + file.length); }
+      else if (tempsMesure > .5) {
+        const p = persos.length === 1 ? persos[0] : null;
+        etat.textContent = Math.round(images / tempsMesure) + ' images/s' + (p && p.action ? ' · geste : ' + p.action.getClip().name : '');
+        images = 0; tempsMesure = 0;
+      }
+      for (const p of persos) {
+        p.mixer.update(dt);
+        if (actionChoisie === 'auto') {
+          p.chrono += dt;
+          const prog = MS.PROGRAMME;
+          if (p.chrono > prog[p.etape][1]) { p.chrono = 0; p.etape = (p.etape + 1) % prog.length; jouer(p, prog[p.etape][0]); }
+        }
+      }
+      placer(); rendu.render(scene, cam);
+    } catch (e) { etat.textContent = 'Erreur : ' + e.message; console.warn(e); }
+    requestAnimationFrame(boucle);
+  }
+  const vues = { bDessus: 'dessus', bTrois: 'trois', bFace: 'face' };
+  for (const id in vues) document.getElementById(id).onclick = () => { mode = vues[id]; for (const j in vues) document.getElementById(j).setAttribute('aria-pressed', String(j === id)); };
+  const bN = document.getElementById('bNuit');
+  bN.onclick = () => {
+    const nuit = bN.getAttribute('aria-pressed') !== 'true'; bN.setAttribute('aria-pressed', String(nuit));
+    ciel.intensity = nuit ? .2 : .62; soleil.intensity = nuit ? .15 : .85; contre.intensity = nuit ? .3 : .35;
+    scene.background.set(nuit ? 0x0e1018 : 0x2c3022);
+  };
+  const bL = document.getElementById('bLent');
+  bL.onclick = () => { const on = bL.getAttribute('aria-pressed') !== 'true'; bL.setAttribute('aria-pressed', String(on)); vitesse = on ? .25 : 1; };
+  // au départ : le survivant demandé dans l'adresse (#gun), sinon Miss One-Colt
+  const depart = MS.ROSTER.find(Z => Z.id === location.hash.slice(1)) || MS.ROSTER[0];
+  choisir(depart, boutons.find(b => b.textContent === depart.nom));
+  window.MAQ = { choisir: id => { const Z = MS.ROSTER.find(z => z.id === id); choisir(Z, boutons.find(b => b.textContent === Z.nom)); }, groupe: f => boutons.filter(b => b.className === 'groupe')[f].click(), action: a => document.querySelector('[data-act="' + a + '"]').click(), vue: v => document.getElementById(v).click() };
+  requestAnimationFrame(boucle);
+}
+</script>
+</body>
+</html>

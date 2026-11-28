@@ -252,8 +252,10 @@ window.zombiesMixamo = function (THREE) {
   const motifDe = (zone, Z) =>
     zone === 'peau' || zone === 'mains' || (Z.peauNue || []).includes(zone) ? 0 : (Z.cuir || []).includes(zone) ? 2 : 1;
   // matériau peint : le motif est calculé dans le corps lui-même (il suit les plis), sans texture à déplier
-  function materiauPeint() {
+  // propre : peau saine des survivants (sans marbrures de pourriture)
+  function materiauPeint(propre) {
     const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: degrade, skinning: true });
+    m.customProgramCacheKey = () => (propre ? 'peau-propre' : 'peau-zombie'); // même code, deux shaders différents
     m.onBeforeCompile = s => {
       s.vertexShader =
         'attribute float motif;\nvarying float vMotif;\nvarying vec3 vPosCorps;\n' +
@@ -273,8 +275,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
           `#include <color_fragment>
  float gros = bruitDoux(vPosCorps * .06), fin = bruitDoux(vPosCorps * .22 + 7.);
  if (vMotif < .5) { // peau : marbrures sombres et plaques claires
-   diffuseColor.rgb *= .84 + .3 * gros;
-   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.36, .3, .18), smoothstep(.6, .85, fin) * .55);
+   ${propre ? 'diffuseColor.rgb *= .95 + .08 * gros;' : 'diffuseColor.rgb *= .84 + .3 * gros;\n   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.36, .3, .18), smoothstep(.6, .85, fin) * .55);'}
  } else if (vMotif < 1.5) { // tissu : trame fine, usure, plis plus sombres
    float trame = .95 + .05 * sin(vPosCorps.x * 2.2 + vPosCorps.z * 2.2) * sin(vPosCorps.y * 2.2);
    diffuseColor.rgb *= trame * (.88 + .2 * gros) * (1. - smoothstep(.72, .9, fin) * .25);
@@ -321,7 +322,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('motif', new THREE.BufferAttribute(motifs, 1));
-    mesh.material = materiauPeint();
+    mesh.material = materiauPeint(Z.propre);
     mesh.castShadow = true;
     const bord = new THREE.SkinnedMesh(g, contourSouple(1.9)); // trait plus épais, comme l'encre des dessins
     bord.bind(mesh.skeleton, mesh.bindMatrix);
@@ -1296,5 +1297,24 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       o.add(mesh);
     }
   }
-  return { ROSTER, habiller, fusionner };
+  // outils d'habillage partagés avec les survivants (src/survivants-3d.js)
+  const outils = {
+    G,
+    T,
+    texture,
+    fond,
+    taches,
+    fibres,
+    tissu,
+    cuir,
+    cheveux,
+    degrade,
+    SPH,
+    MECHE,
+    piece,
+    tour,
+    anneau,
+  };
+  Object.assign(outils, { os, accroche, silhouette, chevelure, chignon, materiauMeche, peindreCorps, placeYeux });
+  return { ROSTER, habiller, fusionner, outils };
 };
