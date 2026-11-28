@@ -524,9 +524,10 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       salete: 0.25,
       sang: 0.08,
       roles: {
+        toucher: ['touche', 1.4],
         marcher: ['marche', 1],
         courir: ['marche', 1.5],
-        attendre: ['repos', 1],
+        attendre: ['gratte', 1],
         attaquer: ['attaque', 1],
         mordre: ['morsure', 1],
         crier: ['cri', 1],
@@ -535,6 +536,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       prog: [
         ['marcher', 4],
         ['attaquer', 5],
+        ['toucher', 1.4],
         ['crier', 2.8],
         ['marcher', 3],
         ['mordre', 6.6],
@@ -591,6 +593,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       epaules: [0.95, 0.95],
       peauNue: ['avantBras', 'jambes'],
       roles: {
+        toucher: ['touche', 1.4],
         marcher: ['marche2', 1.1],
         courir: ['course', 1],
         attendre: ['repos', 1.2],
@@ -658,6 +661,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       epaules: [1.22, 1.1],
       peauNue: ['bras', 'avantBras'],
       roles: {
+        toucher: ['touche', 1.4],
         marcher: ['marche', 0.7],
         courir: ['marche', 0.9],
         attendre: ['repos', 0.75],
@@ -669,6 +673,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       prog: [
         ['marcher', 6],
         ['attaquer', 6],
+        ['toucher', 1.4],
         ['attendre', 3],
         ['mordre', 5.4],
         ['crier', 3.5],
@@ -735,6 +740,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       sang: 0.06,
       ventre: [0.95, 0.95],
       roles: {
+        toucher: ['rampeVite', 2],
         marcher: ['rampe', 1],
         courir: ['rampeVite', 1],
         attendre: ['rampe', 0.25],
@@ -795,6 +801,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       crache: true,
       peauNue: ['avantBras', 'jambes'],
       roles: {
+        toucher: ['touche', 1.4],
         marcher: ['marche2', 0.9],
         courir: ['marche', 1.2],
         attendre: ['repos', 1],
@@ -846,10 +853,11 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       epaules: [1.12, 1.05],
       cuir: ['haut', 'bras', 'avantBras', 'bassin', 'cuisses', 'jambes', 'pieds'],
       roles: {
+        toucher: ['touche', 1.4],
         marcher: ['marche', 0.85],
         courir: ['marche', 1.2],
         attendre: ['repos', 0.9],
-        attaquer: ['attaque', 0.9],
+        attaquer: ['coupTete', 0.9],
         mordre: ['morsure', 0.9],
         crier: ['cri', 0.9],
         mourir: ['mort', 1],
@@ -857,6 +865,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       prog: [
         ['marcher', 5],
         ['attaquer', 5],
+        ['toucher', 1.4],
         ['attendre', 2.5],
         ['mordre', 6.6],
         ['mourir', 3.5],
@@ -916,7 +925,8 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       ventre: [1, 1.05],
       peauNue: ['avantBras', 'jambes'],
       roles: {
-        marcher: ['marche2', 0.9],
+        toucher: ['touche', 1.4],
+        marcher: ['titube', 1],
         courir: ['marche', 1.2],
         attendre: ['repos', 1],
         attaquer: ['cou', 1],
@@ -968,10 +978,11 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       sang: 0.06,
       ventre: [1.05, 1.05],
       roles: {
+        toucher: ['touche', 1.4],
         marcher: ['marche', 1.1],
         courir: ['course', 1],
         attendre: ['repos', 1],
-        attaquer: ['attaque', 1.1],
+        attaquer: ['coupTete', 1],
         mordre: ['morsure2', 1],
         crier: ['cri', 1],
         mourir: ['mort', 1.1],
@@ -1031,10 +1042,11 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       bras: 1.08,
       peauNue: ['bras', 'avantBras'],
       roles: {
+        toucher: ['touche', 1.4],
         marcher: ['marche', 0.7],
         courir: ['marche', 1],
         attendre: ['repos', 0.7],
-        attaquer: ['attaque', 0.75],
+        attaquer: ['poings', 0.8],
         mordre: ['morsure2', 0.7],
         crier: ['cri', 0.7],
         mourir: ['mort', 0.7],
@@ -1079,6 +1091,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       ventre: [1.15, 1.2],
       peauNue: ['avantBras', 'jambes'],
       roles: {
+        toucher: ['touche', 1.4],
         marcher: ['marche2', 0.7],
         courir: ['marche', 0.9],
         attendre: ['repos', 0.8],
@@ -1137,6 +1150,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       tete: 1.0,
       bras: 1.06,
       roles: {
+        toucher: ['touche', 1.4],
         marcher: ['marche', 1.1],
         courir: ['course', 1.05],
         attendre: ['repos', 1],

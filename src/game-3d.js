@@ -245,21 +245,25 @@
       const v = inst.v,
         now = inst.nowJeu;
       if (v.dying) return 'mourir';
+      if (now - (v.flash || -1e9) < 450) return 'toucher'; // touché : il encaisse le coup (animation Mixamo)
       if (now - (v.atk || -1e9) < 600) return 'attaquer';
       const bouge = now - v.t0 < v.dur;
       return bouge ? (v.k === 'run' || v.k === 'zero' ? 'courir' : 'marcher') : 'attendre';
     }
     function jouer(inst, geste) {
-      if (inst.geste === geste) return;
+      // un nouveau coup pendant la réaction la relance depuis le début
+      const nouveauCoup = geste === 'toucher' && inst.v.flash !== inst.coupJoue;
+      if (inst.geste === geste && !nouveauCoup) return;
+      if (geste === 'toucher') inst.coupJoue = inst.v.flash;
       const [nom, vitesse] = inst.mod.Z.roles[geste],
         clip = CLIPS[nom],
         a = inst.mixer.clipAction(clip),
-        unique = geste === 'mourir';
+        unique = geste === 'mourir' || geste === 'toucher';
       a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat);
       a.clampWhenFinished = unique;
       a.timeScale = vitesse;
       a.reset().play();
-      if (inst.action) inst.action.crossFadeTo(a, 0.25, false);
+      if (inst.action && inst.action !== a) inst.action.crossFadeTo(a, geste === 'toucher' ? 0.08 : 0.25, false);
       else a.time = Math.random() * clip.duration; // chacun démarre à un moment différent de son pas
       inst.action = a;
       inst.geste = geste;
