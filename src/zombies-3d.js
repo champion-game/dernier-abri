@@ -165,6 +165,19 @@ window.zombiesMixamo = function (THREE) {
   const bruit3 = (x, y, z) => Math.sin(x * 9.1 + y * 3.7) * Math.cos(y * 7.3 - z * 5.1) * Math.sin(z * 8.7 + x * 2.3);
   const composante = (a, i, k) => [a.getX, a.getY, a.getZ, a.getW][k].call(a, i);
   Object.assign(T, {
+    cicatrice: tissu('#5e3a2e'),
+    fil: tissu('#1e1814'),
+    cuirFonce: cuir('#3a2a1e'),
+    tablier: cuir('#6e4a30'),
+    hachoir: texture((g, S) => {
+      const d = g.createLinearGradient(0, 0, S, 0);
+      d.addColorStop(0, '#7a8088');
+      d.addColorStop(0.5, '#d8dde2');
+      d.addColorStop(1, '#6a7078');
+      g.fillStyle = d;
+      g.fillRect(0, 0, S, S);
+      taches(g, S, 10, '#6e1810', 4, 16, 0.8);
+    }),
     navy: tissu('#3e3846'),
     sacoche: cuir('#8e6e52'),
     gris: cheveux('#b8ad9c', '#e2d8c8', '#6e6458'),
@@ -313,6 +326,53 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
     const bord = new THREE.SkinnedMesh(g, contourSouple(1.9)); // trait plus épais, comme l'encre des dessins
     bord.bind(mesh.skeleton, mesh.bindMatrix);
     mesh.parent.add(bord);
+  }
+  // Place des yeux mesurée sur le visage du mannequin : hauteur, écart et avant de la tête, dans le repère de l'os de la tête
+  // (en centimètres). Les yeux posés là font corps avec le visage au lieu de flotter devant.
+  function placeYeux(obj) {
+    let corps = null;
+    obj.traverse(o => {
+      if (o.isSkinnedMesh && !corps && /Surface/.test(o.name)) corps = o;
+    });
+    if (!corps)
+      obj.traverse(o => {
+        if (o.isSkinnedMesh && !corps) corps = o;
+      });
+    const sk = corps.skeleton,
+      it = sk.bones.findIndex(b => b.name.replace(':', '') === 'mixamorigHead'),
+      g = corps.geometry,
+      pos = g.attributes.position,
+      idx = g.attributes.skinIndex,
+      poids = g.attributes.skinWeight;
+    if (it < 0) return { x: 4.3, y: 8, z: 12 }; // repli : position réglée à la main
+    const versOs = new THREE.Matrix4().multiplyMatrices(sk.boneInverses[it], corps.bindMatrix),
+      v = new THREE.Vector3(),
+      pts = [];
+    for (let i = 0; i < pos.count; i++) {
+      let best = 0,
+        w = -1;
+      for (let k = 0; k < 4; k++) {
+        const p = composante(poids, i, k);
+        if (p > w) {
+          w = p;
+          best = composante(idx, i, k);
+        }
+      }
+      if (best === it) pts.push(v.fromBufferAttribute(pos, i).applyMatrix4(versOs).clone());
+    }
+    let yMin = 1e9,
+      yMax = -1e9,
+      demiLarge = 0;
+    for (const p of pts) {
+      yMin = Math.min(yMin, p.y);
+      yMax = Math.max(yMax, p.y);
+      demiLarge = Math.max(demiLarge, Math.abs(p.x));
+    }
+    const y = yMin + (yMax - yMin) * 0.55,
+      x = demiLarge * 0.36;
+    let z = -1e9;
+    for (const p of pts) if (Math.abs(p.y - y) < 1.5 && Math.abs(Math.abs(p.x) - x) < 1.5) z = Math.max(z, p.z);
+    return { x, y, z: z > -1e9 ? z : 10 };
   }
   const os = (racine, nom) => {
     let b = null;
@@ -575,85 +635,81 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
     },
     {
       id: 'fat',
-      taille: 1.1,
-      tete: 1.1,
+      taille: 1.12,
+      tete: 0.95,
+      bras: 1.05,
       nom: 'Gonflé',
       sprite: 'z_fat',
-      texte: 'Le cuistot. Très lent, il frappe fort (2 dégâts) avec sa casserole.',
+      texte: 'Le boucher. Très lent, il frappe fort (2 dégâts) avec son hachoir.',
       couleurs: {
         peau: ZV,
-        mains: ZVm,
+        mains: '#b9a64e',
         avantBras: ZV,
-        bras: '#eadacb',
-        haut: '#eadacb',
-        bassin: '#5c524c',
-        cuisses: '#5c524c',
-        jambes: '#5c524c',
-        pieds: '#2e241c',
+        bras: ZV,
+        haut: '#8a8478',
+        bassin: '#3e3530',
+        cuisses: '#3e3530',
+        jambes: '#3e3530',
+        pieds: '#2a1c14',
       },
       salete: 0.35,
-      sang: 0.14,
-      ventre: [1.45, 1.7],
-      epaules: [1.15, 1.1],
-      peauNue: ['avantBras'],
+      sang: 0.2,
+      ventre: [1.6, 1.85],
+      epaules: [1.22, 1.1],
+      peauNue: ['bras', 'avantBras'],
       roles: {
-        marcher: ['marche2', 0.75],
+        marcher: ['marche', 0.7],
         courir: ['marche', 0.9],
-        attendre: ['repos', 0.8],
-        attaquer: ['attaque', 0.8],
-        mordre: ['morsure2', 0.85],
-        crier: ['cri', 0.8],
-        mourir: ['mort', 0.9],
+        attendre: ['repos', 0.75],
+        attaquer: ['attaque', 0.75],
+        mordre: ['morsure2', 0.8],
+        crier: ['cri', 0.75],
+        mourir: ['mort', 0.85],
       },
       prog: [
-        ['marcher', 5],
+        ['marcher', 6],
         ['attaquer', 6],
         ['attendre', 3],
         ['mordre', 5.4],
         ['crier', 3.5],
         ['mourir', 3.5],
       ],
+      // même marche que le Colosse
       habiller(r) {
-        const t = accroche(r, 'Head', [0, 9, 0]);
+        // crâne rasé couturé : cicatrices et points de suture
+        const t = accroche(r, 'Head', [0, 6, 0]);
+        [
+          [0, 0.1, 0.02, 0],
+          [0.05, 0.07, -0.04, 0.9],
+          [-0.06, 0.06, 0.03, -0.7],
+        ].forEach(([x, y, z, rz]) => {
+          const c = G();
+          c.position.set(x, y, z);
+          c.rotation.set(0, 0, rz);
+          t.add(c);
+          piece(
+            new THREE.CylinderGeometry(0.006, 0.006, 0.1, 6),
+            T.cicatrice,
+            c,
+            [0, 0, 0],
+            [1, 1, 1],
+            [Math.PI / 2, 0, 0],
+          );
+          for (let k = -2; k <= 2; k++) piece(new THREE.BoxGeometry(0.025, 0.004, 0.004), T.fil, c, [0, 0, k * 0.02]);
+        });
+        // tablier de cuir taché sur le ventre (accroché aux hanches, qui ne sont pas élargies)
+        const d = accroche(r, 'Hips', [0, 16, 0]);
         piece(
-          tour([
-            [0, 0],
-            [0.11, 0],
-            [0.115, 0.05],
-            [0.15, 0.1],
-            [0.165, 0.15],
-            [0.14, 0.19],
-            [0.07, 0.2],
-            [0, 0.19],
-          ]),
-          T.toque,
-          t,
+          new THREE.SphereGeometry(1, 24, 16, Math.PI * 0.14, Math.PI * 0.72, Math.PI * 0.1, Math.PI * 0.72),
+          T.tablier,
+          d,
+          [0, 0, 0],
+          [0.3, 0.36, 0.34],
         );
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          piece(SPH, T.toque, t, [Math.cos(a) * 0.09, 0.2, Math.sin(a) * 0.09], [0.07, 0.05, 0.07]);
-        }
-        const c = accroche(r, 'Neck', [0, 2, 0]);
-        piece(anneau(0.075, 0.025), T.bandana, c, [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
-        [-1, 1].forEach(s => piece(SPH, T.bandana, c, [s * 0.04, 0, -0.09], [0.045, 0.02, 0.025], [0, 0, s * 0.45]));
+        // hachoir de boucher
         const m = accroche(r, 'RightHand', [0, 8, 3]);
-        piece(new THREE.CylinderGeometry(0.011, 0.012, 0.2, 8), T.metal, m, [0, 0.1, 0]);
-        piece(
-          tour([
-            [0, 0],
-            [0.08, 0],
-            [0.095, 0.015],
-            [0.1, 0.055],
-            [0.092, 0.057],
-            [0.085, 0.02],
-            [0, 0.01],
-          ]),
-          T.metal,
-          m,
-          [0, 0.26, 0],
-          [1, 1, 1],
-          [0, 0, Math.PI / 2],
-        );
+        piece(new THREE.CylinderGeometry(0.016, 0.018, 0.13, 8), T.bois, m, [0, 0.05, 0]);
+        piece(new THREE.BoxGeometry(0.012, 0.16, 0.1), T.hachoir, m, [0, 0.19, 0.035]);
       },
     },
     {
@@ -1152,13 +1208,14 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
     // deux points lumineux par œil (couleur du zombie, cœur blanc), toujours devant le visage, comme dans la maquette
     const coul = new THREE.Color(COULEUR_YEUX[Z.id] || '#ff4a3a'),
       t = TAILLE_YEUX[Z.id] || 1;
+    const Y = placeYeux(obj);
     [
       ['oeilG', 4.3],
       ['oeilD', -4.3],
     ].forEach(([nom, x]) => {
       const oeil = new THREE.Object3D();
       oeil.name = nom;
-      oeil.position.set(x, 8, 12);
+      oeil.position.set(Math.sign(x) * Y.x, Y.y, Y.z); // place mesurée sur le visage du mannequin
       os(obj, 'Head').add(oeil);
       [
         [coul, 1.5, 0, 10],
