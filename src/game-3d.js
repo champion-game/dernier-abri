@@ -566,32 +566,51 @@
       });
       return pres;
     }
-    // geste selon ce que fait le survivant dans le jeu
+    // geste en cours qui doit aller à son terme (coup, geste rare) : joué une fois, sans être relancé à chaque coup
+    const enCoursDe = (inst, ...gestes) => gestes.includes(inst.geste) && inst.action && inst.action.isRunning();
+    // geste selon ce que fait le survivant dans le jeu (v320 : plus de gestes relancés en rafale)
     function gesteDe(inst, now) {
       const i = inst.i,
+        Z = inst.mod.Z,
         nuit = typeof S !== 'undefined' && S.busy;
       if (now - victoireT < 4500) return 'victoire';
-      if (now - (ouchT[i] || -1e9) < 450) return 'toucher';
+      // un coup commencé va jusqu'au bout ; le suivant alterne les deux variantes
+      if (enCoursDe(inst, 'agir', 'agir2')) return inst.geste;
+      // touché : au plus une réaction toutes les 2,5 s (les porteurs de bouclier encaissent sans arrêt)
+      if (enCoursDe(inst, 'toucher')) return 'toucher';
+      if (now - (ouchT[i] || -1e9) < 450 && now - (inst.toucheT || -1e9) > 2500) {
+        inst.toucheT = now;
+        return 'toucher';
+      }
       const ta = now - Math.max(atkT[i] || -1e9, castT[i] || -1e9);
-      if (ta < 1100) return Math.round(atkT[i] || 0) % 2 ? 'agir2' : 'agir';
-      if (nuit && MS.priseDe(inst.mod.Z) === 'soin' && colossePres(i, now)) return 'peur';
+      if (ta < 1100) {
+        inst.nCoups = (inst.nCoups || 0) + 1;
+        return inst.nCoups % 2 ? 'agir' : 'agir2';
+      }
+      if (nuit && MS.priseDe(Z) === 'soin' && colossePres(i, now)) return 'peur';
+      // geste rare (l'Hercule se frappe la poitrine, cri du Gladiateur) : de temps en temps, puis retour au repos
+      if (MS.aGeste(Z, 'rare')) {
+        if (enCoursDe(inst, 'rare')) return 'rare';
+        if (inst.geste === 'rare') inst.prochainRare = now + 9000 + Math.random() * 7000;
+        if (inst.prochainRare == null) inst.prochainRare = now + 3000 + Math.random() * 6000;
+        if (now > inst.prochainRare) return 'rare';
+      }
       return nuit ? 'viser' : 'attendre';
     }
     function jouer(inst, geste) {
-      const nouveauCoup = geste === 'toucher' && ouchT[inst.i] !== inst.coupJoue;
-      if (inst.geste === geste && !nouveauCoup) return;
-      if (geste === 'toucher') inst.coupJoue = ouchT[inst.i];
-      const g = MS.geste(inst.mod.Z, geste) || MS.geste(inst.mod.Z, 'attendre'),
+      const relance = (geste === 'agir' || geste === 'agir2') && inst.geste === geste && !inst.action.isRunning();
+      if (inst.geste === geste && !relance) return;
+      const g = MS.geste(inst.mod.Z, geste),
         clip = CLIPS[g[0]];
       if (!clip) return;
       const a = inst.mixer.clipAction(clip),
-        unique = geste === 'toucher' || geste === 'victoire';
+        unique = ['toucher', 'victoire', 'agir', 'agir2', 'rare'].includes(geste);
       a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat);
       a.clampWhenFinished = unique;
       a.timeScale = g[1];
       a.reset().play();
       if (inst.action && inst.action !== a) inst.action.crossFadeTo(a, geste === 'toucher' ? 0.08 : 0.25, false);
-      else a.time = Math.random() * clip.duration;
+      else if (!unique) a.time = Math.random() * clip.duration;
       inst.action = a;
       inst.geste = geste;
       if (inst.siege) inst.siege.visible = /^assis/.test(g[0]); // fauteuil et chaise pliante seulement assis

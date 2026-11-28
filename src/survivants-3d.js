@@ -2187,10 +2187,11 @@ window.survivantsMixamo = function (THREE, M) {
   };
   // gestes propres à certains survivants (remplacent ceux de leur façon de se battre)
   const GESTES_PERSO = {
-    cop: { attendre: ['torse', 1] }, // l'Hercule se frappe la poitrine
-    ringgiant: { attendre: ['torse', 0.85] },
+    // « rare » : geste de temps en temps au repos (toutes les 9 à 16 s), jamais en boucle
+    cop: { rare: ['torse', 1] }, // l'Hercule se frappe la poitrine
+    ringgiant: { rare: ['torse', 0.85] },
     axe: { agir2: ['hacheCombo', 1] }, // une hache dans chaque main : enchaînement
-    gladiator: { attendre: ['cri', 1] },
+    gladiator: { rare: ['cri', 1] },
     pogo: { agir2: ['cri', 1] },
     monk: { agir: ['hache360', 1], agir2: ['coupPied', 1] }, // bâton qui tournoie, coup de pied retourné
     saint: { agir2: ['cri', 1] },
@@ -2210,6 +2211,7 @@ window.survivantsMixamo = function (THREE, M) {
   };
   const PROGRAMME = [
     ['attendre', 4],
+    ['rare', 2.6],
     ['viser', 2.5],
     ['agir', 3.5],
     ['toucher', 1.2],
@@ -4026,9 +4028,12 @@ ${fonctions}
         : Z.cat === 'Soutien' && PRISE[Z.arme] !== 'melee'
           ? 'soin'
           : PRISE[Z.arme] || 'pistolet');
+  const gestesDe = Z => Object.assign({}, COMMUNS, GESTES[priseDe(Z)], GESTES_PERSO[Z.id]);
+  // geste d'une action ; une action absente (agir2, rare) retombe sur la plus proche, puis sur l'attente
   function geste(Z, action) {
-    const g = Object.assign({}, COMMUNS, GESTES[priseDe(Z)], GESTES_PERSO[Z.id]);
-    return g[action] || g[action.replace(/2$/, '')];
+    const g = gestesDe(Z);
+    return g[action] || g[action.replace(/2$/, '')] || g.attendre;
   }
-  return { ROSTER, habiller, fusionner: M.fusionner, geste, PROGRAMME, priseDe };
+  const aGeste = (Z, action) => !!gestesDe(Z)[action];
+  return { ROSTER, habiller, fusionner: M.fusionner, geste, aGeste, PROGRAMME, priseDe };
 };
