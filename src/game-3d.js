@@ -25,7 +25,7 @@
   // Avant, chaque image lente s'additionnait et l'habillage des survivants suffisait à faire revenir les dessins.
   let calmeJusqua = 0;
   const calme = () => (calmeJusqua = performance.now() + 1500);
-  function creerGardeFou() {
+  function creerGardeFou(seuil = () => 22) {
     let images = 0,
       temps = 0,
       alertes = 0;
@@ -36,7 +36,7 @@
       if (temps < 3) return false;
       const ips = images / temps;
       images = temps = 0;
-      alertes = ips < 22 ? alertes + 1 : 0;
+      alertes = ips < seuil() ? alertes + 1 : 0;
       return alertes >= 2;
     };
   }
@@ -144,6 +144,34 @@
     return drawUnitInnerDessin.apply(this, arguments);
   };
 
+  // Qualité partagée par les deux grilles 3D (v322) : au lieu de couper d'un coup, on baisse d'abord la cadence du rendu
+  // 3D (30, puis 15, puis 8 images 3D par seconde ; le jeu, lui, reste fluide et les personnages se déplacent toujours
+  // au rythme du jeu). La 3D ne se coupe que si l'appareil ne suit toujours pas au plus bas.
+  const TELEPHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; // sans lissage des contours : plus léger
+  const CADENCES = [30, 15, 8];
+  let niveau3D = 0;
+  const coupures = []; // une fonction par grille 3D, appelée si l'appareil ne suit vraiment pas
+  (function surveiller() {
+    // au plus bas, on ne coupe que sous 15 images/s : le jeu seul tourne peut-être déjà vers 20 sur ce téléphone
+    const garde = creerGardeFou(() => (niveau3D < CADENCES.length - 1 ? 22 : 15));
+    let prec = performance.now();
+    function mesure(now) {
+      const reel = Math.min(2, (now - prec) / 1000);
+      prec = now;
+      if ((DIRECT || SURV) && garde(reel)) {
+        if (niveau3D < CADENCES.length - 1) {
+          niveau3D++;
+          console.warn('Personnages 3D : rendu allégé à ' + CADENCES[niveau3D] + ' images par seconde');
+        } else {
+          coupures.forEach(couper => couper());
+          return;
+        }
+      }
+      requestAnimationFrame(mesure);
+    }
+    requestAnimationFrame(mesure);
+  })();
+
   // planches préparées à l'avance : un personnage passe en 3D dès que toutes ses planches sont chargées
   const index = document.createElement('script');
   index.src = 'assets/3d/planches.js';
@@ -223,7 +251,12 @@
       MONDE = 1.24,
       DEMI = (MONDE * GRILLE) / 2;
     const toile = document.createElement('canvas');
-    const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    const rendu = new THREE.WebGLRenderer({
+      canvas: toile,
+      antialias: !TELEPHONE,
+      alpha: true,
+      preserveDrawingBuffer: true,
+    });
     rendu.setPixelRatio(1);
     rendu.setSize(CASE * GRILLE, CASE * GRILLE, false);
     rendu.setClearColor(0x000000, 0);
@@ -346,13 +379,25 @@
         return [px - ((inst.case % GRILLE) + 0.5) * CASE, py - (Math.floor(inst.case / GRILLE) + 0.5) * CASE];
       });
     }
-    // garde-fou : si l'appareil n'arrive plus à suivre, retour aux planches d'images
-    const lentZ = creerGardeFou();
-    let prec = performance.now();
+    // cadence du rendu selon la qualité partagée ; coupure si l'appareil ne suit vraiment pas
+    let coupe = false,
+      prec = performance.now(),
+      cumul = 0;
+    coupures.push(() => {
+      coupe = true;
+      console.warn('Zombies 3D en direct : appareil trop lent, retour aux images préparées');
+      annoncer(_t('Zombies 3D coupés : l’appareil ne suit pas.'));
+      [...instances.values()].forEach(liberer);
+      DIRECT = null;
+    });
     function image(now) {
-      const reel = Math.min(0.5, (now - prec) / 1000),
-        dt = Math.min(0.1, reel);
+      if (coupe) return;
+      const reel = Math.min(0.5, (now - prec) / 1000);
       prec = now;
+      cumul += reel;
+      if (cumul < 1 / (CADENCES[niveau3D] + 1)) return requestAnimationFrame(image);
+      const dt = Math.min(0.15, cumul);
+      cumul = 0;
       creations = 0;
       try {
         for (const inst of [...instances.values()]) {
@@ -369,13 +414,6 @@
             inst.pret = true;
             reperesYeux(inst);
           });
-          if (lentZ(reel)) {
-            console.warn('Zombies 3D en direct : appareil trop lent, retour aux images préparées');
-            annoncer(_t('Zombies 3D coupés : l’appareil ne suit pas.'));
-            [...instances.values()].forEach(liberer);
-            DIRECT = null;
-            return;
-          }
         }
       } catch (e) {
         console.warn(e);
@@ -474,7 +512,12 @@
       PX_M = T / M_PAR_CASE,
       ZOOM_PIECES = 1.45; // drawUnit grossit toutes les pièces de 1,45 : on l'annule pour rester à l'échelle du plateau // pixels du plateau par mètre (avant le grossissement des pièces), réglé sur la taille des sprites
     const toile = document.createElement('canvas');
-    const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    const rendu = new THREE.WebGLRenderer({
+      canvas: toile,
+      antialias: !TELEPHONE,
+      alpha: true,
+      preserveDrawingBuffer: true,
+    });
     rendu.setPixelRatio(1);
     rendu.setSize(CASE * GRILLE, CASE * GRILLE, false);
     rendu.setClearColor(0x000000, 0);
@@ -634,23 +677,24 @@
       if (inst.siege) inst.siege.visible = /^assis/.test(g[0]); // fauteuil et chaise pliante seulement assis
     }
 
-    // rendu limité à 30 images/s (les téléphones à 60 ou 120 Hz n'ont pas à payer double) ; garde-fou à chaque image du jeu
-    const lentS = creerGardeFou();
-    let prec = performance.now(),
+    // cadence du rendu selon la qualité partagée (au plus 30 images 3D par seconde) ; coupure si l'appareil ne suit pas
+    let coupe = false,
+      prec = performance.now(),
       cumul = 0;
+    coupures.push(() => {
+      coupe = true;
+      console.warn('Survivants 3D en direct : appareil trop lent, retour aux dessins');
+      annoncer(_t('Survivants 3D coupés : l’appareil ne suit pas.'));
+      [...instances.values()].forEach(liberer);
+      SURV = null;
+    });
     function image(now) {
+      if (coupe) return;
       const reel = Math.min(2, (now - prec) / 1000);
       prec = now;
-      if (instances.size && lentS(reel)) {
-        console.warn('Survivants 3D en direct : appareil trop lent, retour aux dessins');
-        annoncer(_t('Survivants 3D coupés : l’appareil ne suit pas.'));
-        [...instances.values()].forEach(liberer);
-        SURV = null;
-        return;
-      }
       cumul += reel;
-      if (cumul < 1 / 31) return requestAnimationFrame(image);
-      const dt = Math.min(0.1, cumul);
+      if (cumul < 1 / (CADENCES[niveau3D] + 1)) return requestAnimationFrame(image);
+      const dt = Math.min(0.15, cumul);
       cumul = 0;
       creations = 0;
       try {
