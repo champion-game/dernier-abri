@@ -2190,7 +2190,8 @@ window.survivantsMixamo = function (THREE, M) {
     // « rare » : geste de temps en temps au repos (toutes les 9 à 16 s), jamais en boucle
     cop: { rare: ['torse', 1] }, // l'Hercule se frappe la poitrine
     ringgiant: { rare: ['torse', 0.85] },
-    axe: { agir2: ['hacheCombo', 1] }, // une hache dans chaque main : enchaînement
+    // v327 (Amine) : coups de hache de haut en bas (Standing Melee Attack Downward), un peu plus vif une fois sur deux
+    axe: { agir: ['hacheDescendant', 1], agir2: ['hacheDescendant', 1.2] },
     gladiator: { rare: ['cri', 1] },
     pogo: { agir2: ['cri', 1] },
     monk: { agir: ['hache360', 1], agir2: ['coupPied', 1] }, // bâton qui tournoie, coup de pied retourné
@@ -2215,10 +2216,11 @@ window.survivantsMixamo = function (THREE, M) {
   // v326 : choisis pour se lire vu du dessus (grands gestes des bras) ; animations Mixamo d'Amine : pouce (Standing
   // Thumbs Up), applaudir (Cheering), menacer (Threatening), provoquer (Taunt), fusilRecharge (Reloading), deception (Loser)
   const PAUSES_COMMUNES = [
-    ['regarderAutour', 1, true],
+    ['regarderAutour', 1.2, true], // Look Around (6,3 s)
     ['pouce', 1.2, false],
-    ['etirer', 1, false],
+    ['etirer', 1.6, false], // Arm Stretching, long (8,9 s) : accéléré
     ['applaudir', 1, false],
+    ['salut', 1, false], // Salute
   ];
   const PAUSES = {
     pistolet: [

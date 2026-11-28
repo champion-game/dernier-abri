@@ -158,7 +158,7 @@ function scene3d(base, json) {
     persos.push(p);
   }
   // gestes de repos du jeu (v324) : recharger, provoquer, encourager… ; ceux pas encore téléchargés sont signalés
-  const PAUSES_TOUTES = ['regarderAutour', 'pouce', 'etirer', 'applaudir', 'pistoletRecharge', 'fusilRecharge', 'provoquer', 'menacer', 'deception'];
+  const PAUSES_TOUTES = ['regarderAutour', 'pouce', 'etirer', 'applaudir', 'pistoletRecharge', 'fusilRecharge', 'provoquer', 'menacer', 'deception', 'salut'];
   function gestePause(p) {
     const liste = MS.pauses(p.Z, false, nom => !!CLIPS[nom], true);
     if (!liste.length) return MS.geste(p.Z, 'attendre');
