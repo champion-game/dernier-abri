@@ -47,6 +47,7 @@ h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; 
 .cadre { position: relative; }
 #vue { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; background: #2d3324; touch-action: none; }
 @media (max-width: 760px) { #vue { aspect-ratio: 4 / 5; } h1 { font-size: 1.45rem; } }
+#carte.sprite { background: rgba(22,20,15,.55); border-color: var(--trait); }
 #carte { position: absolute; right: 8px; top: 8px; width: 22%; max-width: 150px; border: 2px solid var(--encre); border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
 #fiche { background: var(--carton); border: 1px solid var(--trait); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
 #fiche h2 { font-family: var(--titre); font-weight: 400; font-size: 1.3rem; margin: 0; }
@@ -58,7 +59,7 @@ h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; 
 <body>
 <div class="page">
   <h1>Les survivants de Barricard en 3D</h1>
-  <p class="intro">Les 58 survivants du jeu, habillés aux couleurs de leur carte, armés, et animés par les captures de mouvement Mixamo. Ils s’ouvrent vus de haut, comme dans le jeu. Choisis-en un pour le voir de près à côté de sa carte, ou une famille entière. Glisse le doigt sur la scène pour tourner autour.</p>
+  <p class="intro">Les 58 survivants du jeu, habillés aux couleurs de leur sprite vu de haut, armés, et animés par les captures de mouvement Mixamo. Ils s’ouvrent vus de haut, comme dans le jeu. Choisis-en un pour le voir de près à côté de son sprite, ou une famille entière. Glisse le doigt sur la scène pour tourner autour.</p>
   <div id="familles"></div>
   <p class="legende">Vue et gestes</p>
   <div class="barre">
@@ -179,13 +180,17 @@ function scene3d(base, json) {
     d.appendChild(barre); zone.appendChild(d);
   });
   const carte = document.getElementById('carte');
+  const AVEC_SPRITE = ['gun', 'snp', 'xbow', 'flame', 'molo', 'swat', 'hunter', 'doc', 'nailer', 'ranger', 'chief_police', 'chief_trap', 'v_sniper', 'heavyflame', 'chief_rail', 'hirond', 'veuve', 'axe', 'cop', 'butch', 'monk', 'riot', 'pitch', 'amb', 'orderly', 'chief_farm', 'handler', 'assassin', 'saint', 'rempart', 'med', 'mech', 'lead', 'pharma', 'priest', 'carp', 'chief_care', 'chief_tech', 'chief_comm', 'welder', 'fieldnurse', 'genmech', 'v_medic', 'bielle', 'aiguille'];
   function marquer(b) { boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
   function fiche(cat, nom, texte) { document.getElementById('ficheCat').textContent = cat; document.getElementById('ficheNom').textContent = nom; document.getElementById('ficheTexte').textContent = texte; }
   function choisir(Z, b) {
     marquer(b); vider(); vueGroupe = false; grille = null; cadrage = Z.taille || 1;
     etat.textContent = 'Habillage…';
     setTimeout(() => { ajouter(Z, 0, 0, 0); etat.textContent = ''; }, 20);
-    carte.src = BASE + 'assets/art_min/cards/' + Z.id + '.webp'; carte.hidden = false; carte.alt = 'Carte : ' + Z.nom;
+    // en coin : le sprite vu de haut du jeu (la référence des couleurs), sinon la carte
+    const sprite = AVEC_SPRITE.includes(Z.id);
+    carte.src = BASE + (sprite ? 'assets/art/sprites/' : 'assets/art_min/cards/') + Z.id + '.webp'; carte.hidden = false;
+    carte.alt = (sprite ? 'Sprite du jeu : ' : 'Carte : ') + Z.nom; carte.classList.toggle('sprite', sprite);
     fiche(Z.cat + ' · ' + nomArme(Z), Z.nom, Z.texte);
   }
   // une famille entière en rangées ; les modèles sont habillés un par un pour ne pas figer la page
