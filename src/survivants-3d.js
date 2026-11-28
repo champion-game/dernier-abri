@@ -2586,8 +2586,6 @@ window.survivantsMixamo = function (THREE, M) {
         ['ceinture', encre],
       ],
       arme: 'pompe',
-      ventre: [1.08, 1.05],
-      epaules: [1.15, 1.05],
       texte: 'Barbu taciturne en tenue noire au fusil à pompe : de près, rien ne passe.',
     }),
     S('xbow', 'Arbalète de camp', 'Tireuse', {
@@ -2666,8 +2664,6 @@ window.survivantsMixamo = function (THREE, M) {
       texte: 'Numéro de foire en résille : ses lames volent en éventail sans qu’elle regarde.',
     }),
     S('hunter', 'Écureuil-Vif', 'Tireur', {
-      taille: 0.85,
-      tete: 1.1,
       peau: 'claire',
       h: orange,
       c: orange,
@@ -2724,7 +2720,6 @@ window.survivantsMixamo = function (THREE, M) {
       vis: [['moustache', blanc]],
       nez: '#d04a3a',
       arme: 'fusil',
-      ventre: [1.1, 1.05],
       texte: 'Retraité en survêtement orange et claquettes : il tire depuis sa chaise pliante.',
     }),
     S('chief_police', 'La Dompteuse', 'Cheffe', {
@@ -2775,7 +2770,6 @@ window.survivantsMixamo = function (THREE, M) {
         ['sacoche', brun],
       ],
       arme: 'bazooka',
-      epaules: [1.1, 1.05],
       texte: 'Ancien artificier : un tube sur l’épaule, et un trou dans la horde.',
     }),
     S('v_sniper', 'L’Œil des secours', 'Tireur', {
@@ -2904,8 +2898,6 @@ window.survivantsMixamo = function (THREE, M) {
       corps: [['tablier', creme]],
       arme: 'hache',
       gauche: 'hache',
-      ventre: [1.05, 1.05],
-      epaules: [1.15, 1.05],
       texte: 'Bûcheron costaud, une hache dans chaque main.',
     }),
     S('cop', 'L’Hercule', 'Mêlée', {
@@ -2926,8 +2918,6 @@ window.survivantsMixamo = function (THREE, M) {
         ['ceintureChampion', '#c8a040'],
       ],
       arme: 'poings',
-      ventre: [1.1, 1.05],
-      epaules: [1.35, 1.12],
       texte: 'Hercule de foire, maillot rayé et ceinture de champion : ses poings suffisent.',
     }),
     S('butch', 'Gros Couperet', 'Mêlée', {
@@ -2940,8 +2930,6 @@ window.survivantsMixamo = function (THREE, M) {
       chap: ['cowboy', encre],
       corps: [['tablier', orangeF]],
       arme: 'couperet',
-      ventre: [1.25, 1.15],
-      epaules: [1.15, 1.05],
       texte: 'Le boucher du village, tablier taché, couperet en main.',
     }),
     S('monk', 'Le Moine voisin', 'Mêlée', {
@@ -2976,8 +2964,6 @@ window.survivantsMixamo = function (THREE, M) {
       arme: 'poings',
       prise: 'melee',
       bouclier: 'rond',
-      ventre: [1.1, 1.05],
-      epaules: [1.3, 1.12],
       texte: 'Videur du cirque, gilet étoilé et bouclier rond : personne ne passe.',
     }),
     S('pitch', 'Clown de rodéo', 'Mêlée', {
@@ -3106,8 +3092,6 @@ window.survivantsMixamo = function (THREE, M) {
       arme: 'poings',
       prise: 'melee',
       bouclier: 'porte',
-      ventre: [1.15, 1.1],
-      epaules: [1.35, 1.12],
       texte: 'Il a arraché la porte du train de 7 h 12 et s’en sert de bouclier.',
     }),
     S('skater', 'Skateur à clé', 'Mêlée', {
@@ -3145,7 +3129,6 @@ window.survivantsMixamo = function (THREE, M) {
       texte: 'Elle arrive avec son tigre, et le tigre a faim.',
     }),
     S('ringgiant', 'Le Géant du ring', 'Mêlée', {
-      taille: 1.22,
       peau: 'mate',
       h: rouge,
       b: 'peau',
@@ -3162,8 +3145,6 @@ window.survivantsMixamo = function (THREE, M) {
         ['poignets', creme],
       ],
       arme: 'poings',
-      ventre: [1.15, 1.1],
-      epaules: [1.4, 1.15],
       texte: 'Catcheur géant, ceinture de champion : ses poings suffisent.',
     }),
     S('gladiator', 'Le Gladiateur punk', 'Mêlée', {
@@ -3177,7 +3158,6 @@ window.survivantsMixamo = function (THREE, M) {
       corps: [['mailles'], ['plastron', encre2], ['basque', rouge]],
       arme: 'epee',
       bouclier: 'rondNoir',
-      epaules: [1.12, 1.05],
       texte: 'Punk en cotte de mailles : glaive et bouclier à pointes.',
     }),
     S('pogo', 'Le Roi du pogo', 'Mêlée', {
@@ -3277,7 +3257,6 @@ window.survivantsMixamo = function (THREE, M) {
         ['chaussettes', blanc],
       ],
       arme: 'perceuseVerte',
-      ventre: [1.35, 1.25],
       texte: 'En sandales et chaussettes, il répare les barricades à la perceuse.',
     }),
     S('chief_care', 'La Mère Abbesse', 'Cheffe', {
@@ -3400,8 +3379,6 @@ window.survivantsMixamo = function (THREE, M) {
         ['ceinture', encre],
       ],
       arme: 'levier',
-      ventre: [1.1, 1.05],
-      epaules: [1.25, 1.08],
       texte: 'Aiguilleur de la gare : il change les voies d’un coup de levier.',
     }),
     S('ruban', 'La Rubanière', 'Soutien', {
@@ -3449,6 +3426,281 @@ window.survivantsMixamo = function (THREE, M) {
     }),
   ];
   // petits ajouts propres à un seul survivant
+
+  // ---------- Gabarits : taille, carrure et musculature, d'après les illustrations ----------
+  // sculpt : épaisseur ajoutée (cm, négatif = plus fin) par région du corps, appliquée sur le corps au repos
+  // ventre/epaules : élargissement du tronc par les os (comme les zombies) ; taille : échelle générale ; tete : taille de la tête
+  const GABARITS = {
+    normal: { sculpt: {} },
+    mince: {
+      ventre: [0.92, 0.9],
+      epaules: [0.95, 0.95],
+      sculpt: {
+        bras: -0.7,
+        avantBras: -0.5,
+        epaules: -0.6,
+        torse: -0.6,
+        ventre: -1,
+        cuisses: -0.8,
+        mollets: -0.6,
+        cou: -0.3,
+      },
+    },
+    athletique: {
+      epaules: [1.06, 1.02],
+      sculpt: {
+        bras: 1.32,
+        avantBras: 0.84,
+        epaules: 1.68,
+        torse: 1.2,
+        poitrine: 0.96,
+        ventre: -0.6,
+        cuisses: 0.96,
+        mollets: 0.6,
+        cou: 0.48,
+      },
+    },
+    costaud: {
+      ventre: [1.06, 1.05],
+      epaules: [1.14, 1.06],
+      sculpt: {
+        bras: 2.86,
+        avantBras: 2.08,
+        epaules: 3.38,
+        torse: 2.6,
+        poitrine: 1.82,
+        ventre: 0.78,
+        cuisses: 2.08,
+        mollets: 1.3,
+        cou: 1.82,
+      },
+    },
+    colosse: {
+      ventre: [1.1, 1.08],
+      epaules: [1.28, 1.1],
+      tete: 0.94,
+      sculpt: {
+        bras: 4.59,
+        avantBras: 3.51,
+        epaules: 4.86,
+        torse: 4.05,
+        poitrine: 2.97,
+        ventre: 1.35,
+        hanches: 0.81,
+        cuisses: 3.24,
+        mollets: 2.16,
+        cou: 3.24,
+      },
+    },
+    gros: {
+      ventre: [1.22, 1.2],
+      epaules: [1.1, 1.06],
+      sculpt: {
+        bras: 1.6,
+        avantBras: 0.9,
+        epaules: 1.4,
+        torse: 2.2,
+        poitrine: 1.6,
+        ventre: 6.5,
+        hanches: 2.4,
+        cuisses: 2.4,
+        mollets: 1,
+        cou: 1.8,
+      },
+    },
+    // silhouette féminine : épaules et bras fins, taille marquée, hanches et poitrine
+    feminin: {
+      ventre: [0.9, 0.9],
+      epaules: [0.92, 0.94],
+      sculpt: {
+        bras: -0.8,
+        avantBras: -0.6,
+        epaules: -0.9,
+        torse: -0.4,
+        poitrine: 2.2,
+        ventre: -1.4,
+        hanches: 1.8,
+        cuisses: 0.6,
+        mollets: -0.2,
+        cou: -0.5,
+      },
+    },
+    feminineSportive: {
+      ventre: [0.92, 0.92],
+      epaules: [0.97, 0.96],
+      sculpt: {
+        bras: 0.3,
+        avantBras: 0.2,
+        epaules: 0.2,
+        poitrine: 2,
+        ventre: -1.4,
+        hanches: 1.4,
+        cuisses: 1,
+        mollets: 0.4,
+        cou: -0.3,
+      },
+    },
+    enfant: {
+      tete: 1.14,
+      ventre: [0.92, 0.92],
+      epaules: [0.9, 0.92],
+      sculpt: { bras: -0.7, avantBras: -0.6, epaules: -0.8, torse: -0.6, cuisses: -0.6, mollets: -0.5, cou: -0.5 },
+    },
+    // âgé : membres plus maigres, un peu de ventre
+    vieux: {
+      epaules: [0.96, 0.98],
+      sculpt: {
+        bras: -0.9,
+        avantBras: -0.7,
+        epaules: -0.6,
+        torse: -0.4,
+        ventre: 1.8,
+        cuisses: -0.9,
+        mollets: -0.8,
+        cou: -0.2,
+      },
+    },
+    vieuxSec: {
+      ventre: [0.94, 0.92],
+      epaules: [0.94, 0.95],
+      sculpt: {
+        bras: -1.1,
+        avantBras: -0.8,
+        epaules: -0.9,
+        torse: -0.8,
+        ventre: -0.4,
+        cuisses: -1.1,
+        mollets: -0.9,
+        cou: -0.5,
+      },
+    },
+    mamie: {
+      ventre: [1.04, 1.04],
+      epaules: [0.9, 0.94],
+      tete: 1.03,
+      sculpt: {
+        bras: -0.6,
+        avantBras: -0.6,
+        epaules: -0.8,
+        poitrine: 1.6,
+        ventre: 2.4,
+        hanches: 2,
+        cuisses: 0.6,
+        mollets: -0.3,
+      },
+    },
+  };
+  // gabarit et taille de chaque survivant (relevés sur les illustrations)
+  const CARRURES = {
+    gun: ['feminin', 0.95],
+    twocolts: ['feminin', 0.97],
+    snp: ['feminineSportive', 0.96],
+    sht: ['costaud', 1.05],
+    xbow: ['feminin', 0.93],
+    flame: ['athletique', 1],
+    molo: ['feminineSportive', 0.95],
+    swat: ['feminin', 0.95],
+    hunter: ['enfant', 0.8],
+    doc: ['mamie', 0.88],
+    nailer: ['feminin', 0.93],
+    ranger: ['vieux', 0.95],
+    chief_police: ['feminineSportive', 0.98],
+    chief_trap: ['vieuxSec', 0.96],
+    rocket: ['costaud', 1.02],
+    v_sniper: ['athletique', 1],
+    heavyflame: ['mince', 1.02],
+    chief_rail: ['vieuxSec', 1.04],
+    hirond: ['feminin', 0.93],
+    veuve: ['feminin', 0.93],
+    sauteur: ['athletique', 0.98],
+    survolte: ['mince', 1],
+    axe: ['colosse', 1.08],
+    cop: ['colosse', 1.05],
+    butch: ['gros', 1.05],
+    monk: ['athletique', 0.98],
+    riot: ['colosse', 1.06],
+    pitch: ['mince', 1],
+    amb: ['feminin', 0.95],
+    orderly: ['vieux', 1.02],
+    chief_farm: ['feminin', 0.95],
+    handler: ['feminin', 0.98],
+    assassin: ['athletique', 0.97],
+    saint: ['vieuxSec', 1],
+    rempart: ['colosse', 1.1],
+    skater: ['mince', 0.94],
+    fauves: ['feminineSportive', 0.95],
+    ringgiant: ['colosse', 1.25],
+    gladiator: ['costaud', 1.02],
+    pogo: ['mince', 1],
+    med: ['feminin', 0.93],
+    mech: ['mince', 0.95],
+    lead: ['vieux', 1],
+    pharma: ['feminin', 0.92],
+    priest: ['vieuxSec', 1.02],
+    carp: ['gros', 0.92],
+    chief_care: ['feminin', 1],
+    chief_tech: ['athletique', 1.02],
+    chief_comm: ['feminin', 0.95],
+    welder: ['feminineSportive', 0.95],
+    fieldnurse: ['feminin', 0.95],
+    genmech: ['mince', 1],
+    v_medic: ['vieuxSec', 1],
+    bielle: ['mamie', 0.92],
+    aiguille: ['gros', 1.05],
+    ruban: ['feminin', 0.93],
+    marabout: ['athletique', 1.02],
+    hertz: ['vieuxSec', 0.98],
+  };
+  ROSTER.forEach(Z => {
+    const [g, taille] = CARRURES[Z.id] || ['normal', 1],
+      G0 = GABARITS[g];
+    Object.assign(Z, { gabarit: g, taille, ventre: G0.ventre, epaules: G0.epaules, tete: Z.tete || G0.tete });
+  });
+  // région du corps de chaque os (plus fine que les zones de couleur)
+  function regionDe(nom) {
+    nom = nom.replace('mixamorig', '').replace(':', '');
+    if (/Neck/.test(nom)) return 'cou';
+    if (/Shoulder/.test(nom)) return 'epaules';
+    if (/ForeArm/.test(nom)) return 'avantBras';
+    if (/Arm/.test(nom)) return 'bras';
+    if (/Spine2/.test(nom)) return 'torse';
+    if (/Spine/.test(nom)) return 'ventre';
+    if (/Hips/.test(nom)) return 'hanches';
+    if (/UpLeg/.test(nom)) return 'cuisses';
+    if (/Leg/.test(nom)) return 'mollets';
+    return null;
+  }
+  // Sculpte le corps au repos : chaque sommet est poussé le long de sa normale, d'une épaisseur mélangée selon les os qui
+  // le font bouger (pas de cassure aux articulations). Ventre et poitrine gonflent vers l'avant, hanches sur les côtés et
+  // l'arrière. Rien n'est étiré : les gestes restent propres, même coudes pliés.
+  function sculpter(mesh, sc) {
+    const g = mesh.geometry,
+      p = g.attributes.position,
+      n = g.attributes.normal,
+      idx = g.attributes.skinIndex,
+      poids = g.attributes.skinWeight;
+    if (!n) return;
+    const regions = mesh.skeleton.bones.map(b => regionDe(b.name));
+    for (let i = 0; i < p.count; i++) {
+      const nx = n.getX(i),
+        nz = n.getZ(i);
+      let d = 0;
+      for (let k = 0; k < 4; k++) {
+        const w = composante(poids, i, k);
+        if (!w) continue;
+        const r = regions[composante(idx, i, k)];
+        if (!r) continue;
+        let e = sc[r] || 0;
+        if (r === 'ventre') e = e > 0 ? e * (0.3 + 0.7 * Math.max(0, nz)) : e;
+        if (r === 'torse') e += (sc.poitrine || 0) * Math.max(0, nz - 0.2) * 1.4;
+        if (r === 'hanches') e *= 0.4 + 0.6 * Math.max(Math.abs(nx), -nz);
+        d += w * e;
+      }
+      if (d) p.setXYZ(i, p.getX(i) + nx * d, p.getY(i) + n.getY(i) * d, p.getZ(i) + nz * d);
+    }
+    p.needsUpdate = true;
+    g.computeBoundingSphere();
+  }
   CORPS.etoileCuisse = (r, c) =>
     ['LeftUpLeg', 'RightUpLeg'].forEach(n => etoile(accroche(r, n, [0, 20, 9]), c, [0, 0, 0], 0.035));
   CORPS.chaussettes = (r, c) =>
@@ -3636,6 +3888,7 @@ ${fonctions}
     });
     O.silhouette(obj, Z.ventre || [1, 1], Z.epaules || [1, 1]);
     if (Z.tete) os(obj, 'Head').scale.setScalar(Z.tete);
+    meshes.forEach(m => sculpter(m, (GABARITS[Z.gabarit] || GABARITS.normal).sculpt));
     meshes.forEach(m => peindre(m, Z));
     // repère de la tête : la sphère de rayon R centrée en C couvre exactement le crâne mesuré
     const forme = mesureTete(obj),

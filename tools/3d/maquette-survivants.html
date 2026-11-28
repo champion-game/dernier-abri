@@ -184,7 +184,7 @@ function scene3d(base, json) {
   function marquer(b) { boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
   function fiche(cat, nom, texte) { document.getElementById('ficheCat').textContent = cat; document.getElementById('ficheNom').textContent = nom; document.getElementById('ficheTexte').textContent = texte; }
   function choisir(Z, b) {
-    marquer(b); vider(); vueGroupe = false; grille = null; cadrage = (Z.taille || 1) + (Z.hausse || 0) * 0.8;
+    marquer(b); vider(); vueGroupe = false; grille = null; cadrage = Math.max(1.05, Z.taille || 1) + (Z.hausse || 0) * 0.8; // même cadrage pour tous : les tailles se comparent
     etat.textContent = 'Habillage…';
     setTimeout(() => { ajouter(Z, 0, 0, 0); etat.textContent = ''; }, 20);
     // en coin : l'illustration de la carte, référence des tenues et des couleurs
