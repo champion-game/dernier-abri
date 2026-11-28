@@ -1,0 +1,341 @@
+<title>Barricard test Mixamo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Oswald:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Mise en page : une grande scène 3D, les boutons de vue au-dessus, une courte explication. */
+:root {
+  --fond: #16140f;
+  --carton: #24201a;
+  --encre: #ece3cf;
+  --pale: #a99d84;
+  --rouille: #c8562f;
+  --trait: #3a3328;
+  --titre: 'Special Elite', 'Courier New', monospace;
+  --chiffre: 'Oswald', 'Arial Narrow', sans-serif;
+  --texte: 'Atkinson Hyperlegible', Verdana, sans-serif;
+  color-scheme: dark;
+}
+body {
+  background: var(--fond); color: var(--encre); font-family: var(--texte);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.page { max-width: 1100px; margin: 0 auto; display: grid; gap: 14px; }
+h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; text-wrap: balance; }
+.intro { color: var(--pale); margin: 0; max-width: 62ch; line-height: 1.5; }
+.barre { display: flex; gap: 8px; flex-wrap: wrap; }
+.barre button {
+  font-family: var(--chiffre); font-size: 1rem; letter-spacing: .04em; text-transform: uppercase;
+  background: var(--carton); color: var(--encre); border: 1px solid var(--trait);
+  padding: 8px 14px; border-radius: 4px; cursor: pointer;
+}
+.barre button[aria-pressed="true"] { background: var(--rouille); border-color: var(--rouille); }
+.barre button:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+#vue { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; background: #2d3324; touch-action: none; }
+@media (max-width: 760px) { #vue { aspect-ratio: 4 / 5; } h1 { font-size: 1.45rem; } }
+#etat { color: var(--pale); font-family: var(--chiffre); letter-spacing: .05em; text-transform: uppercase; font-size: .85rem; margin: 0; }
+</style>
+
+<div class="page">
+  <h1>Test Mixamo : quatre zombies animés par de vrais acteurs</h1>
+  <p class="intro">De gauche à droite : le facteur, la coureuse, le gros et le rampant, habillés sur le squelette du mannequin Mixamo. Tous leurs gestes viennent de la capture de mouvement (13 animations), rien n'est calculé à la main. Par défaut, chacun enchaîne ses gestes à son rythme ; les boutons les font tous jouer la même action. Le corps est d'un seul tenant : il plie aux coudes, aux genoux et à la taille. Glisse le doigt pour tourner autour.</p>
+  <div class="barre">
+    <button id="bDessus" aria-pressed="false">Vue du jeu (dessus)</button>
+    <button id="bTrois" aria-pressed="true">Vue de 3/4</button>
+    <button id="bLent" aria-pressed="false">Ralenti</button>
+  </div>
+  <div class="barre" id="actions">
+    <button data-act="auto" aria-pressed="true">Tout enchaîner</button>
+    <button data-act="marcher" aria-pressed="false">Marcher</button>
+    <button data-act="courir" aria-pressed="false">Courir</button>
+    <button data-act="attendre" aria-pressed="false">Attendre</button>
+    <button data-act="attaquer" aria-pressed="false">Attaquer</button>
+    <button data-act="mordre" aria-pressed="false">Mordre</button>
+    <button data-act="crier" aria-pressed="false">Crier</button>
+    <button data-act="mourir" aria-pressed="false">Mourir</button>
+  </div>
+  <p id="etat">Chargement de l'animation…</p>
+  <canvas id="vue"></canvas>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
+<script>__FBXLOADER__</script>
+<script>
+const XBOT64 = '__XBOT__';
+const CLIPS_JSON = __CLIPS__;
+const R = (a, b) => a + Math.random() * (b - a);
+const G = () => new THREE.Group();
+
+// ---------- Textures peintes ----------
+function texture(peindre, taille = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = taille;
+  peindre(c.getContext('2d'), taille);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+}
+const fond = (g, S, c) => { g.fillStyle = c; g.fillRect(0, 0, S, S); };
+function taches(g, S, n, coul, rmin, rmax, a) { g.fillStyle = coul; for (let i = 0; i < n; i++) { const r = R(rmin, rmax); g.globalAlpha = R(a * .4, a); g.beginPath(); g.ellipse(R(0, S), R(0, S), r, r * R(.5, 1), R(0, 3), 0, 6.3); g.fill(); } g.globalAlpha = 1; }
+function fibres(g, S, n, coul, a, long, angle) { g.strokeStyle = coul; g.lineWidth = 1; for (let i = 0; i < n; i++) { const x = R(0, S), y = R(0, S), an = angle == null ? R(0, 6.3) : angle + R(-.2, .2), l = R(long * .5, long); g.globalAlpha = R(a * .3, a); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(an) * l, y + Math.sin(an) * l); g.stroke(); } g.globalAlpha = 1; }
+const tissu = (c, extra) => texture((g, S) => { fond(g, S, c); fibres(g, S, 1400, 'rgba(0,0,0,.5)', .18, 5); fibres(g, S, 600, 'rgba(255,255,255,.5)', .12, 4); extra && extra(g, S); });
+const cuir = c => texture((g, S) => { fond(g, S, c); taches(g, S, 30, 'rgba(0,0,0,.6)', 10, 40, .18); fibres(g, S, 120, 'rgba(255,235,200,.8)', .3, 14); });
+const cheveux = (b, cl, so) => texture((g, S) => { fond(g, S, b); fibres(g, S, 900, so, .7, 40, Math.PI / 2); fibres(g, S, 500, cl, .55, 34, Math.PI / 2); });
+const T = {
+  navy: tissu('#22294a'), sacoche: cuir('#8b6a40'), cuir: cuir('#6e4628'), papier: tissu('#efe5cf'),
+  cire: tissu('#b3261e'), gris: cheveux('#9c9a96', '#d8d6d0', '#5a5854'), laiton: tissu('#d6a645'),
+  blond: cheveux('#e6be55', '#fbe39a', '#a87a26'), rose: tissu('#e2508a'), blanc: tissu('#f1ece0'),
+  toque: tissu('#e2dacb', (g, S) => taches(g, S, 30, '#cfc6b6', 10, 30, .3)),
+  bandana: tissu('#b2282a', (g, S) => { g.fillStyle = 'rgba(255,240,230,.85)'; for (let x = 6; x < S; x += 22) for (let y = 6; y < S; y += 22) { g.beginPath(); g.arc(x, y, 2.5, 0, 6.3); g.fill(); } }),
+  metal: texture((g, S) => { const d = g.createLinearGradient(0, 0, S, 0); d.addColorStop(0, '#6c7279'); d.addColorStop(.5, '#e1e5ea'); d.addColorStop(1, '#5c6168'); g.fillStyle = d; g.fillRect(0, 0, S, S); }),
+  bois: tissu('#8a5a32'),
+  cheveuxBruns: cheveux('#4a3424', '#7a5a40', '#24180f'),
+  verre: tissu('#d8a440'),
+};
+
+// ---------- Ombrage en aplats et contour sombre ----------
+const degrade = (() => { const t = new THREE.DataTexture(new Uint8Array([85, 140, 190, 228]), 4, 1, THREE.LuminanceFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+const contourRigide = e => new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * ${e.toFixed(4)}, 1.0); }`, fragmentShader: 'void main(){ gl_FragColor = vec4(0.09,0.065,0.05,1.0); }' });
+// contour d'un corps qui se déforme : gonflé après le calcul de la peau
+function contourSouple(epais) {
+  const m = new THREE.MeshLambertMaterial({ color: 0x000000, emissive: 0x17110d, side: THREE.BackSide, skinning: true }); // Lambert : ses normales suivent la peau
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\n transformed += normalize(objectNormal) * ${epais.toFixed(2)};`); };
+  return m;
+}
+const SPH = new THREE.SphereGeometry(1, 24, 16);
+function piece(geo, tex, parent, pos = [0, 0, 0], sc = [1, 1, 1], rot) {
+  const m = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ map: tex, gradientMap: degrade }));
+  m.position.set(...pos); m.scale.set(...sc); if (rot) m.rotation.set(...rot); m.castShadow = true;
+  m.add(new THREE.Mesh(geo, contourRigide(.012 / ((sc[0] + sc[1] + sc[2]) / 3))));
+  parent.add(m); return m;
+}
+const tour = pts => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 28);
+const anneau = (r, e) => new THREE.TorusGeometry(r, e, 10, 28);
+
+// ---------- Habiller le mannequin ----------
+// Couleur de chaque zone du corps, choisie d'après l'os qui la fait bouger le plus
+function zoneDe(nom) {
+  nom = nom.replace('mixamorig', '');
+  if (/Head|Neck/.test(nom)) return 'peau';
+  if (/Hand/.test(nom)) return 'mains';
+  if (/ForeArm/.test(nom)) return 'avantBras';
+  if (/Arm|Shoulder/.test(nom)) return 'bras';
+  if (/Spine/.test(nom)) return 'haut';
+  if (/Hips/.test(nom)) return 'bassin';
+  if (/UpLeg/.test(nom)) return 'cuisses';
+  if (/Leg/.test(nom)) return 'jambes';
+  if (/Foot|Toe/.test(nom)) return 'pieds';
+  return 'haut';
+}
+// bruit de couleur : taches de crasse et de pourriture, pour un rendu peint
+const bruit3 = (x, y, z) => Math.sin(x * 9.1 + y * 3.7) * Math.cos(y * 7.3 - z * 5.1) * Math.sin(z * 8.7 + x * 2.3);
+const composante = (a, i, k) => [a.getX, a.getY, a.getZ, a.getW][k].call(a, i);
+function peindreCorps(mesh, couleurs, saleté) {
+  const g = mesh.geometry, idx = g.attributes.skinIndex, poids = g.attributes.skinWeight, pos = g.attributes.position;
+  const os = mesh.skeleton.bones.map(b => zoneDe(b.name));
+  const col = new Float32Array(pos.count * 3), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    let best = 0, w = -1;
+    for (let k = 0; k < 4; k++) { const p = composante(poids, i, k); if (p > w) { w = p; best = composante(idx, i, k); } }
+    const zone = os[best] || 'haut';
+    c.set(couleurs[zone] || couleurs.haut);
+    const n = bruit3(pos.getX(i) * .02, pos.getY(i) * .02, pos.getZ(i) * .02);
+    c.multiplyScalar(1 + n * .12 - (n > .55 ? saleté : 0));
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  mesh.material = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: degrade, skinning: true });
+  mesh.castShadow = true;
+  const bord = new THREE.SkinnedMesh(g, contourSouple(1.4)); // le corps est en centimètres
+  bord.bind(mesh.skeleton, mesh.bindMatrix); mesh.parent.add(bord); mesh.userData.bord = bord;
+}
+const os = (racine, nom) => { let b = null; racine.traverse(o => { if (o.isBone && o.name.replace(':', '') === 'mixamorig' + nom) b = o; }); return b; };
+// accessoire accroché à un os : modelé en mètres, l'os compte en centimètres
+function accroche(racine, nom, pos = [0, 0, 0], rot) { const g = G(); g.scale.setScalar(100); g.position.set(...pos); if (rot) g.rotation.set(...rot); os(racine, nom).add(g); return g; }
+// silhouette propre à chaque zombie : épaisseur du ventre et des épaules (les os enfants gardent leur taille)
+function silhouette(racine, ventre, epaules) {
+  const s = os(racine, 'Spine'), s1 = os(racine, 'Spine1');
+  s.scale.set(ventre[0], 1, ventre[1]); s1.scale.set(epaules[0], 1, epaules[1]);
+  const kx = 1 / (ventre[0] * epaules[0]), kz = 1 / (ventre[1] * epaules[1]);
+  ['Neck', 'LeftShoulder', 'RightShoulder'].forEach(n => os(racine, n).scale.set(kx, 1, kz));
+}
+
+const TENUES = {
+  facteur: {
+    couleurs: { peau: '#8fa267', mains: '#86995e', avantBras: '#323d63', bras: '#323d63', haut: '#323d63', bassin: '#252c48', cuisses: '#262d4a', jambes: '#262d4a', pieds: '#2e241c' },
+    saleté: .25, ventre: [1, 1], epaules: [1, 1],
+    accessoires(r) {
+      const t = accroche(r, 'Head', [0, 10, 1]);
+      piece(tour([[0, 0], [.105, 0], [.112, .05], [.112, .08], [.1, .095], [0, .1]]), T.navy, t);
+      piece(SPH, T.navy, t, [0, .02, .1], [.08, .012, .06]);
+      piece(SPH, T.laiton, t, [0, .06, .11], [.02, .02, .008]);
+      for (let i = 0; i < 9; i++) { const a = Math.PI * (1.1 + i * .1); piece(SPH, T.gris, t, [Math.cos(a) * .1, -.01, Math.sin(a) * .1], [.035, .025, .035]); }
+      const d = accroche(r, 'Spine2', [0, -6, -13]);
+      piece(new THREE.BoxGeometry(.3, .22, .09), T.sacoche, d, [0, 0, 0]);
+      piece(SPH, T.cire, d, [0, .02, -.05], [.022, .022, .008]);
+      piece(new THREE.BoxGeometry(.13, .08, .01), T.papier, d, [0, .02, -.047]);
+    },
+  },
+  coureuse: {
+    couleurs: { peau: '#93a66b', mains: '#89a062', avantBras: '#93a66b', bras: '#86ad54', haut: '#86ad54', bassin: '#3c3f46', cuisses: '#3c3f46', jambes: '#93a66b', pieds: '#d8d2c6' },
+    saleté: .2, ventre: [.92, .92], epaules: [.95, .95],
+    accessoires(r) {
+      const t = accroche(r, 'Head', [0, 6, 0]);
+      piece(SPH, T.blond, t, [0, .02, -.01], [.105, .095, .11]);
+      piece(anneau(.1, .014), T.rose, t, [0, .0, 0], [1, 1, 1], [Math.PI / 2 - .25, 0, 0]);
+      let par = t; const queue = [];
+      for (let i = 0; i < 6; i++) { const g = G(); g.position.set(0, i ? -.01 : .05, i ? -.045 : -.11); par.add(g); piece(SPH, T.blond, g, [0, 0, 0], [.045 - i * .004, .035, .055]); queue.push(g); par = g; }
+      ['LeftForeArm', 'RightForeArm'].forEach(n => piece(anneau(.035, .014), T.rose, accroche(r, n, [0, 20, 0]), [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
+      return { queue };
+    },
+  },
+  gros: {
+    couleurs: { peau: '#8fa267', mains: '#86995e', avantBras: '#8fa267', bras: '#d9ccb4', haut: '#d9ccb4', bassin: '#5c5a58', cuisses: '#5c5a58', jambes: '#5c5a58', pieds: '#2e241c' },
+    saleté: .35, ventre: [1.45, 1.7], epaules: [1.15, 1.1],
+    accessoires(r) {
+      const t = accroche(r, 'Head', [0, 9, 0]);
+      piece(tour([[0, 0], [.11, 0], [.115, .05], [.15, .1], [.165, .15], [.14, .19], [.07, .2], [0, .19]]), T.toque, t);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; piece(SPH, T.toque, t, [Math.cos(a) * .09, .2, Math.sin(a) * .09], [.07, .05, .07]); }
+      const c = accroche(r, 'Neck', [0, 2, 0]);
+      piece(anneau(.075, .025), T.bandana, c, [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
+      [-1, 1].forEach(s => piece(SPH, T.bandana, c, [s * .04, 0, -.09], [.045, .02, .025], [0, 0, s * .45]));
+      const m = accroche(r, 'RightHand', [0, 8, 3]);
+      piece(new THREE.CylinderGeometry(.011, .012, .2, 8), T.metal, m, [0, .1, 0]);
+      piece(tour([[0, 0], [.08, 0], [.095, .015], [.1, .055], [.092, .057], [.085, .02], [0, .01]]), T.metal, m, [0, .26, 0], [1, 1, 1], [0, 0, Math.PI / 2]);
+    },
+  },
+  rampant: {
+    couleurs: { peau: '#8a9d62', mains: '#82955a', avantBras: '#8a9d62', bras: '#7a8a96', haut: '#3a4a6a', bassin: '#3a4a6a', cuisses: '#3a4a6a', jambes: '#34425e', pieds: '#2e241c' },
+    saleté: .4, ventre: [.95, .95], epaules: [1, 1],
+    accessoires(r) {
+      const t = accroche(r, 'Head', [0, 6, 0]);
+      piece(SPH, T.cheveuxBruns, t, [0, .03, -.015], [.105, .09, .11]);
+      piece(anneau(.1, .01), T.cuir, t, [0, .045, 0], [1, 1, 1], [Math.PI / 2 - .3, 0, 0]);
+      [-1, 1].forEach(s => piece(anneau(.025, .009), T.metal, t, [s * .035, .07, .085], [1, 1, 1], [-.4, 0, 0]));
+      [-1, 1].forEach(s => piece(SPH, T.verre, t, [s * .035, .07, .087], [.02, .02, .008], [-.4, 0, 0]));
+    },
+  },
+};
+
+// ---------- Scène ----------
+const toile = document.getElementById('vue');
+const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true });
+rendu.setPixelRatio(Math.min(1.25, devicePixelRatio || 1)); // léger pour les téléphones
+rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2d3324);
+scene.add(new THREE.HemisphereLight(0xc8d6ff, 0x3a3020, .6));
+const soleil = new THREE.DirectionalLight(0xffe4b8, .8); soleil.position.set(-2, 10, 3); soleil.castShadow = true;
+soleil.shadow.mapSize.set(512, 512); Object.assign(soleil.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); scene.add(soleil);
+const contre = new THREE.DirectionalLight(0xbfd4ff, .3); contre.position.set(3, 4, -6); scene.add(contre);
+const solTex = texture((g, S) => {
+  fond(g, S, '#3b4630'); taches(g, S, 160, '#2c3524', 10, 40, .5); taches(g, S, 160, '#56653f', 8, 30, .35);
+  for (let i = 0; i < S * 5; i++) { const x = R(0, S), y = R(0, S); g.strokeStyle = Math.random() < .5 ? 'rgba(120,140,80,.6)' : 'rgba(30,38,22,.6)'; g.lineWidth = R(1, 2.5); g.beginPath(); g.moveTo(x, y); g.lineTo(x + R(-4, 4), y - R(4, 10)); g.stroke(); }
+}, 512);
+solTex.repeat.set(4, 4);
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshLambertMaterial({ map: solTex }));
+sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+
+const etat = document.getElementById('etat');
+const persos = [];
+const CLIPS = {};
+for (const nom in CLIPS_JSON) {
+  CLIPS[nom] = THREE.AnimationClip.parse(CLIPS_JSON[nom]);
+  CLIPS[nom].uuid = THREE.MathUtils.generateUUID(); // sans identifiant, le moteur confond tous les clips
+}
+// geste joué par chaque zombie pour chaque action, avec sa vitesse
+const ROLES = {
+  facteur: { marcher: ['marche', 1], courir: ['marche', 1.5], attendre: ['repos', 1], attaquer: ['attaque', 1], mordre: ['morsure', 1], crier: ['cri', 1], mourir: ['mort', 1] },
+  coureuse: { marcher: ['marche2', 1.1], courir: ['course', 1], attendre: ['repos', 1.2], attaquer: ['attaque', 1.3], mordre: ['cou', 1.1], crier: ['cri', 1.2], mourir: ['agonie', 1] },
+  gros: { marcher: ['marche2', .75], courir: ['marche', .9], attendre: ['repos', .8], attaquer: ['attaque', .8], mordre: ['morsure2', .85], crier: ['cri', .8], mourir: ['mort', .9] },
+  rampant: { marcher: ['rampe', 1], courir: ['rampeVite', 1], attendre: ['rampe', .25], attaquer: ['rampeVite', 1.4], mordre: ['rampe', 1.6], crier: ['rampe', .5], mourir: ['agonie', 1] },
+};
+// enchaînement propre à chacun : il marche, attaque, mord, crie... et parfois meurt puis repart
+const PROGRAMMES = {
+  facteur: [['marcher', 4], ['attaquer', 5], ['crier', 2.8], ['marcher', 3], ['mordre', 6.6], ['mourir', 3.5]],
+  coureuse: [['courir', 4], ['mordre', 4], ['attendre', 3], ['courir', 3], ['attaquer', 4], ['mourir', 3.8]],
+  gros: [['marcher', 5], ['attaquer', 6], ['attendre', 3], ['mordre', 5.4], ['crier', 3.5], ['mourir', 3.5]],
+  rampant: [['marcher', 5], ['courir', 3], ['attendre', 2.5], ['courir', 3], ['mourir', 4]],
+};
+function jouer(p, action) {
+  const [clip, vitesse] = ROLES[p.nom][action];
+  const a = p.mixer.clipAction(CLIPS[clip]);
+  const unique = action === 'mourir'; // la mort se joue une fois et reste au sol
+  a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = unique;
+  a.timeScale = vitesse;
+  if (p.action === a) return;
+  a.reset().play();
+  if (p.action) p.action.crossFadeTo(a, .35, false); // fondu : un geste glisse dans le suivant
+  p.action = a;
+}
+function charger() {
+  const bin = Uint8Array.from(atob(XBOT64), ch => ch.charCodeAt(0)).buffer;
+  const loader = new THREE.FBXLoader();
+  ['facteur', 'coureuse', 'gros', 'rampant'].forEach((nom, k) => {
+    const obj = loader.parse(bin, '');
+    obj.scale.setScalar(.01);
+    const meshes = []; obj.traverse(o => { if (o.isSkinnedMesh) meshes.push(o); });
+    const p = { obj, nom, meshes, mixer: new THREE.AnimationMixer(obj), etape: k % PROGRAMMES[nom].length, chrono: k * .7 };
+    const tenue = TENUES[nom];
+    silhouette(obj, tenue.ventre, tenue.epaules);
+    meshes.forEach(m => peindreCorps(m, tenue.couleurs, tenue.saleté));
+    p.extra = tenue.accessoires(obj) || {};
+    jouer(p, PROGRAMMES[nom][p.etape][0]);
+    // en portrait (téléphone) : deux rangées de deux, sinon une seule rangée
+    if (toile.clientWidth < toile.clientHeight) obj.position.set((k % 2 - .5) * 1.5, 0, (Math.floor(k / 2) - .5) * 1.7);
+    else obj.position.set((k - 1.5) * 1.45, 0, 0);
+    scene.add(obj); persos.push(p);
+  });
+  etat.textContent = Object.keys(CLIPS).length + ' animations chargées';
+}
+let actionChoisie = 'auto';
+document.querySelectorAll('#actions button').forEach(b => (b.onclick = () => {
+  actionChoisie = b.dataset.act;
+  document.querySelectorAll('#actions button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  persos.forEach(p => { p.chrono = 0; jouer(p, actionChoisie === 'auto' ? PROGRAMMES[p.nom][p.etape][0] : actionChoisie); });
+}));
+
+// ---------- Caméra ----------
+const cam = new THREE.OrthographicCamera(-3, 3, 3, -3, .1, 100);
+let mode = 'trois', angle = .5, glisse = null, vitesse = 1;
+toile.addEventListener('pointerdown', e => { glisse = e.clientX; toile.setPointerCapture(e.pointerId); });
+toile.addEventListener('pointermove', e => { if (glisse !== null) { angle -= (e.clientX - glisse) * .01; glisse = e.clientX; } });
+toile.addEventListener('pointerup', () => (glisse = null));
+function placer() {
+  const w = toile.clientWidth, h = toile.clientHeight, r = w / h, demi = mode === 'dessus' ? 1.9 : 1.8;
+  rendu.setSize(w, h, false);
+  if (r >= 1) Object.assign(cam, { left: -demi * r, right: demi * r, top: demi, bottom: -demi }); else Object.assign(cam, { left: -demi * 1.25, right: demi * 1.25, top: demi * 1.25 / r, bottom: -demi * 1.25 / r });
+  cam.updateProjectionMatrix();
+  if (mode === 'dessus') { cam.position.set(0, 20, .001); cam.up.set(-Math.sin(angle * 0), 0, -1); }
+  else { cam.position.set(Math.sin(angle) * 12, 8, Math.cos(angle) * 12); cam.up.set(0, 1, 0); }
+  cam.lookAt(0, mode === 'dessus' ? 0 : .8, 0);
+}
+let prec = performance.now(), images = 0, tempsMesure = 0;
+const NOMS = { facteur: 'Facteur', coureuse: 'Coureuse', gros: 'Gros', rampant: 'Rampant' };
+function boucle(ms) {
+  // le temps des animations suit l'horloge réelle, même si l'écran se redessine lentement
+  const brut = (ms - prec) / 1000, dt = Math.min(.25, brut) * vitesse; prec = ms;
+  images++; tempsMesure += brut;
+  if (tempsMesure > .5) { // geste de chaque zombie et images par seconde, affichés en direct
+    etat.textContent = Math.round(images / tempsMesure) + ' images/s · ' + persos.map(p => NOMS[p.nom] + ' : ' + (p.action ? p.action.getClip().name + ' ' + p.action.time.toFixed(1) + ' s' : '-')).join(' · ');
+    images = 0; tempsMesure = 0;
+  }
+  try {
+    for (const p of persos) {
+      p.mixer.update(dt);
+      if (actionChoisie === 'auto') { // passe au geste suivant de son programme
+        p.chrono += dt;
+        const prog = PROGRAMMES[p.nom];
+        if (p.chrono > prog[p.etape][1]) { p.chrono = 0; p.etape = (p.etape + 1) % prog.length; jouer(p, prog[p.etape][0]); }
+      }
+      // la queue de cheval suit la tête avec un temps de retard
+      if (p.extra && p.extra.queue) p.extra.queue.forEach((q, i) => (q.rotation.x = .9 + Math.sin(ms / 160 - i * .6) * .12));
+    }
+    placer(); rendu.render(scene, cam);
+  } catch (e) { console.warn(e); }
+  requestAnimationFrame(boucle);
+}
+const boutons = { bDessus: 'dessus', bTrois: 'trois' };
+for (const id in boutons) document.getElementById(id).onclick = () => { mode = boutons[id]; for (const j in boutons) document.getElementById(j).setAttribute('aria-pressed', String(j === id)); };
+const bL = document.getElementById('bLent'); bL.onclick = () => { const on = bL.getAttribute('aria-pressed') !== 'true'; bL.setAttribute('aria-pressed', String(on)); vitesse = on ? .25 : 1; };
+try { charger(); } catch (e) { etat.textContent = 'Erreur de chargement : ' + e.message; console.error(e); }
+requestAnimationFrame(boucle);
+</script>

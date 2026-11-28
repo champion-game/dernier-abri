@@ -1,0 +1,615 @@
+<title>Barricard roster zombies 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Oswald:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Mise en page : le choix du zombie, la scène 3D (avec le dessin d'origine en coin), puis la fiche du zombie choisi. */
+:root {
+  --fond: #16140f;
+  --carton: #24201a;
+  --encre: #ece3cf;
+  --pale: #a99d84;
+  --rouille: #c8562f;
+  --trait: #3a3328;
+  --titre: 'Special Elite', 'Courier New', monospace;
+  --chiffre: 'Oswald', 'Arial Narrow', sans-serif;
+  --texte: 'Atkinson Hyperlegible', Verdana, sans-serif;
+  color-scheme: dark;
+}
+body {
+  background: var(--fond); color: var(--encre); font-family: var(--texte);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.page { max-width: 1100px; margin: 0 auto; display: grid; gap: 12px; }
+h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; text-wrap: balance; }
+.intro { color: var(--pale); margin: 0; max-width: 64ch; line-height: 1.5; }
+.barre { display: flex; gap: 6px; flex-wrap: wrap; }
+.barre button {
+  font-family: var(--chiffre); font-size: .95rem; letter-spacing: .04em; text-transform: uppercase;
+  background: var(--carton); color: var(--encre); border: 1px solid var(--trait);
+  padding: 7px 12px; border-radius: 4px; cursor: pointer;
+}
+.barre button[aria-pressed="true"] { background: var(--rouille); border-color: var(--rouille); }
+.barre button:disabled { opacity: .45; cursor: default; }
+.barre button:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+.cadre { position: relative; }
+#vue { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; background: #2d3324; touch-action: none; }
+@media (max-width: 760px) { #vue { aspect-ratio: 4 / 5; } h1 { font-size: 1.45rem; } }
+#dessin { position: absolute; right: 8px; top: 8px; width: 22%; max-width: 140px; background: rgba(22,20,15,.8); border: 1px solid var(--trait); border-radius: 5px; padding: 4px; }
+#fiche { background: var(--carton); border: 1px solid var(--trait); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
+#fiche h2 { font-family: var(--titre); font-weight: 400; font-size: 1.3rem; margin: 0; }
+#fiche p { margin: 0; color: var(--pale); line-height: 1.45; max-width: 70ch; }
+#etat { color: var(--pale); font-family: var(--chiffre); letter-spacing: .05em; text-transform: uppercase; font-size: .8rem; margin: 0; }
+.legende { font-family: var(--chiffre); text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; color: var(--pale); margin: 0; }
+</style>
+
+<div class="page">
+  <h1>Les zombies de Barricard en 3D</h1>
+  <p class="intro">Tout le roster, habillé avec les couleurs des dessins et animé par les captures de mouvement Mixamo. Choisis un zombie pour le voir de près à côté de son dessin, ou « Tous » pour la horde. Glisse le doigt sur la scène pour tourner autour.</p>
+  <p class="legende">Zombie</p>
+  <div class="barre" id="choix"></div>
+  <p class="legende">Vue et gestes</p>
+  <div class="barre">
+    <button id="bDessus" aria-pressed="false">Vue du jeu (dessus)</button>
+    <button id="bTrois" aria-pressed="true">Vue de 3/4</button>
+    <button id="bLent" aria-pressed="false">Ralenti</button>
+    <button id="bNuit" aria-pressed="false">Nuit</button>
+  </div>
+  <div class="barre" id="actions">
+    <button data-act="auto" aria-pressed="true">Tout enchaîner</button>
+    <button data-act="marcher" aria-pressed="false">Marcher</button>
+    <button data-act="courir" aria-pressed="false">Courir</button>
+    <button data-act="attendre" aria-pressed="false">Attendre</button>
+    <button data-act="attaquer" aria-pressed="false">Attaquer</button>
+    <button data-act="mordre" aria-pressed="false">Mordre</button>
+    <button data-act="crier" aria-pressed="false">Crier</button>
+    <button data-act="toucher" aria-pressed="false">Toucher</button>
+    <button data-act="mourir" aria-pressed="false">Mourir</button>
+  </div>
+  <p id="etat">Chargement…</p>
+  <div class="cadre"><canvas id="vue"></canvas><img id="dessin" alt="" hidden></div>
+  <div id="fiche"><h2 id="ficheNom">La horde</h2><p id="ficheTexte"></p></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
+<script>__FBXLOADER__</script>
+<script>
+const XBOT64 = '__XBOT__';
+const CLIPS_JSON = __CLIPS__;
+const SPRITES = __SPRITES__;
+__COMMUN__
+Object.assign(T, {
+  cicatrice: tissu('#5e3a2e'), fil: tissu('#1e1814'), cuirFonce: cuir('#3a2a1e'),
+  tablier: cuir('#6e4a30'), hachoir: texture((g, S) => { const d = g.createLinearGradient(0, 0, S, 0); d.addColorStop(0, '#7a8088'); d.addColorStop(.5, '#d8dde2'); d.addColorStop(1, '#6a7078'); g.fillStyle = d; g.fillRect(0, 0, S, S); taches(g, S, 10, '#6e1810', 4, 16, .8); }),
+  navy: tissu('#3e3846'),
+  sacoche: cuir('#8e6e52'),
+  gris: cheveux('#b8ad9c', '#e2d8c8', '#6e6458'),
+  blond: cheveux('#d6c081', '#efdca4', '#9a7e42'),
+  rose: tissu('#c46a72'),
+  toque: tissu('#f2e4d4'),
+  bandana: tissu('#8e3a2e'),
+  cheveuxBruns: cheveux('#4b3c2c', '#7e5e44', '#20150c'),
+  noir: cuir('#222226'), casque: texture((g, S) => { fond(g, S, '#1c1c20'); g.fillStyle = '#d8d2c4'; g.fillRect(S * .46, 0, S * .08, S); taches(g, S, 20, 'rgba(255,255,255,.4)', 4, 14, .15); }),
+  chaine: texture((g, S) => { const d = g.createLinearGradient(0, 0, S, 0); d.addColorStop(0, '#5c6168'); d.addColorStop(.5, '#d0d4d8'); d.addColorStop(1, '#4c5158'); g.fillStyle = d; g.fillRect(0, 0, S, S); }),
+  fourrure: texture((g, S) => { fond(g, S, '#f3e8dc'); fibres(g, S, 1600, '#b8b0a0', .5, 18); fibres(g, S, 800, '#ffffff', .6, 14); }),
+  perle: tissu('#ece6da'), bordeaux: tissu('#7c4c47'),
+  orange: tissu('#cf9342', (g, S) => { g.fillStyle = '#c9ccd0'; g.fillRect(0, S * .4, S, S * .12); g.fillRect(0, S * .7, S, S * .12); taches(g, S, 14, '#5a3a1a', 6, 20, .3); }),
+  jaune: tissu('#cd982f', (g, S) => taches(g, S, 16, '#8a6a10', 6, 18, .3)),
+  masque: tissu('#71332b', (g, S) => {
+    g.fillStyle = '#c8a050';
+    for (let i = 0; i < 7; i++) { const x = S * (.1 + i * .13); g.beginPath(); g.moveTo(x, S); g.quadraticCurveTo(x + 12, S * .55, x + 4, S * .25); g.quadraticCurveTo(x + 20, S * .6, x + 26, S); g.fill(); }
+  }),
+  voile: tissu('#f4f0e8', (g, S) => { g.strokeStyle = 'rgba(170,40,40,.8)'; g.lineWidth = 8; g.strokeRect(4, 4, S - 8, S - 8); }),
+  rougeVif: tissu('#8e3a2e'), roseFonce: tissu('#b27c71'), noeudRose: tissu('#c08a86'),
+  filtre: texture((g, S) => { fond(g, S, '#3a3c40'); for (let y = 0; y < S; y += 16) { g.fillStyle = '#5a5e64'; g.fillRect(0, y, S, 6); } }),
+  vertPeau: texture((g, S) => { fond(g, S, '#a8a46a'); taches(g, S, 30, '#55663a', 6, 20, .4); }),
+});
+
+// Corps peint : couleur par zone, salissures et taches de sang
+// motif de chaque zone : 0 peau, 1 tissu, 2 cuir
+const motifDe = (zone, Z) => (zone === 'peau' || zone === 'mains' || (Z.peauNue || []).includes(zone) ? 0 : (Z.cuir || []).includes(zone) ? 2 : 1);
+// matériau peint : le motif est calculé dans le corps lui-même (il suit les plis), sans texture à déplier
+function materiauPeint() {
+  const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: degrade, skinning: true });
+  m.onBeforeCompile = s => {
+    s.vertexShader = 'attribute float motif;\nvarying float vMotif;\nvarying vec3 vPosCorps;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMotif = motif; vPosCorps = position;');
+    s.fragmentShader = `varying float vMotif;\nvarying vec3 vPosCorps;
+float hachage(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(hachage(i), hachage(i + vec3(1,0,0)), f.x), mix(hachage(i + vec3(0,1,0)), hachage(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hachage(i + vec3(0,0,1)), hachage(i + vec3(1,0,1)), f.x), mix(hachage(i + vec3(0,1,1)), hachage(i + vec3(1,1,1)), f.x), f.y), f.z); }
+` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ float gros = bruitDoux(vPosCorps * .06), fin = bruitDoux(vPosCorps * .22 + 7.);
+ if (vMotif < .5) { // peau : marbrures sombres et plaques claires
+   diffuseColor.rgb *= .84 + .3 * gros;
+   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.36, .3, .18), smoothstep(.6, .85, fin) * .55);
+ } else if (vMotif < 1.5) { // tissu : trame fine, usure, plis plus sombres
+   float trame = .95 + .05 * sin(vPosCorps.x * 2.2 + vPosCorps.z * 2.2) * sin(vPosCorps.y * 2.2);
+   diffuseColor.rgb *= trame * (.88 + .2 * gros) * (1. - smoothstep(.72, .9, fin) * .25);
+ } else { // cuir : patine et éraflures claires
+   diffuseColor.rgb *= .8 + .35 * gros;
+   diffuseColor.rgb += vec3(.08) * smoothstep(.8, .95, fin);
+ }`);
+  };
+  return m;
+}
+function peindreCorps(mesh, couleurs, salete, sang, Z) {
+  const g = mesh.geometry, idx = g.attributes.skinIndex, poids = g.attributes.skinWeight, pos = g.attributes.position;
+  const os = mesh.skeleton.bones.map(b => zoneDe(b.name));
+  const col = new Float32Array(pos.count * 3), motifs = new Float32Array(pos.count), c = new THREE.Color(), rouge = new THREE.Color('#5e1a12');
+  for (let i = 0; i < pos.count; i++) {
+    let best = 0, w = -1;
+    for (let k = 0; k < 4; k++) { const p = composante(poids, i, k); if (p > w) { w = p; best = composante(idx, i, k); } }
+    c.set(couleurs[os[best]] || couleurs.haut);
+    motifs[i] = motifDe(os[best], Z);
+    const x = pos.getX(i) * .02, y = pos.getY(i) * .02, z = pos.getZ(i) * .02;
+    const n = bruit3(x, y, z), n2 = bruit3(x * 2.3 + 5, y * 2.1, z * 1.7 - 3);
+    c.multiplyScalar(1 + n * .12 - (n > .55 ? salete : 0));
+    if (n2 > 1 - sang) c.lerp(rouge, .75);
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('motif', new THREE.BufferAttribute(motifs, 1));
+  mesh.material = materiauPeint();
+  mesh.castShadow = true;
+  const bord = new THREE.SkinnedMesh(g, contourSouple(1.9)); // trait plus épais, comme l'encre des dessins
+  bord.bind(mesh.skeleton, mesh.bindMatrix); mesh.parent.add(bord);
+}
+// Place des yeux mesurée sur le visage du mannequin : hauteur, écart et avant de la tête, dans le repère de l'os de la tête
+// (en centimètres). Les yeux posés là font corps avec le visage au lieu de flotter devant.
+function placeYeux(obj) {
+  let corps = null;
+  obj.traverse(o => { if (o.isSkinnedMesh && !corps && /Surface/.test(o.name)) corps = o; });
+  if (!corps) obj.traverse(o => { if (o.isSkinnedMesh && !corps) corps = o; });
+  const sk = corps.skeleton, it = sk.bones.findIndex(b => b.name.replace(':', '') === 'mixamorigHead'), g = corps.geometry, pos = g.attributes.position, idx = g.attributes.skinIndex, poids = g.attributes.skinWeight;
+  if (it < 0) return { x: 4.3, y: 8, z: 12 }; // repli : position réglée à la main
+  const versOs = new THREE.Matrix4().multiplyMatrices(sk.boneInverses[it], corps.bindMatrix), v = new THREE.Vector3(), pts = [];
+  for (let i = 0; i < pos.count; i++) {
+    let best = 0, w = -1;
+    for (let k = 0; k < 4; k++) { const p = composante(poids, i, k); if (p > w) { w = p; best = composante(idx, i, k); } }
+    if (best === it) pts.push(v.fromBufferAttribute(pos, i).applyMatrix4(versOs).clone());
+  }
+  let yMin = 1e9, yMax = -1e9, demiLarge = 0;
+  for (const p of pts) { yMin = Math.min(yMin, p.y); yMax = Math.max(yMax, p.y); demiLarge = Math.max(demiLarge, Math.abs(p.x)); }
+  const y = yMin + (yMax - yMin) * .55, x = demiLarge * .36;
+  let z = -1e9;
+  for (const p of pts) if (Math.abs(p.y - y) < 1.5 && Math.abs(Math.abs(p.x) - x) < 1.5) z = Math.max(z, p.z);
+  return { x, y, z: z > -1e9 ? z : 10 };
+}
+const os = (racine, nom) => { let b = null; racine.traverse(o => { if (o.isBone && o.name.replace(':', '') === 'mixamorig' + nom) b = o; }); return b; };
+function accroche(racine, nom, pos = [0, 0, 0], rot) { const g = G(); g.scale.setScalar(100); g.position.set(...pos); if (rot) g.rotation.set(...rot); os(racine, nom).add(g); return g; }
+function silhouette(racine, ventre, epaules) {
+  const s = os(racine, 'Spine'), s1 = os(racine, 'Spine1');
+  s.scale.set(ventre[0], 1, ventre[1]); s1.scale.set(epaules[0], 1, epaules[1]);
+  const kx = 1 / (ventre[0] * epaules[0]), kz = 1 / (ventre[1] * epaules[1]);
+  ['Neck', 'LeftShoulder', 'RightShoulder'].forEach(n => os(racine, n).scale.set(kx, 1, kz));
+}
+// Chevelure : des dizaines de mèches plaquées sur le crâne, orientées du sommet vers la nuque comme une vraie coiffure,
+// plus des mèches folles qui rebiquent (zombie mal coiffé). o : texture, densité, longueur, épaisseur, raie, désordre, boucles
+const MECHE = new THREE.SphereGeometry(1, 10, 8);
+function chevelure(t, o) {
+  const tex = o.tex, n = o.n || 70, R = o.rayon || .104, centre = new THREE.Vector3(0, .02, -.01);
+  const haut = new THREE.Vector3(0, 1, 0), m4 = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) {
+    // points répartis sur la sphère (spirale de Fibonacci), gardés au-dessus de la ligne des cheveux
+    const y = 1 - (i + .5) / n * 1.25, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996;
+    const nrm = new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+    if (y < (o.bas || -.15)) continue;
+    if (nrm.z > .45 && y < (o.front || .45)) continue; // le visage reste dégagé
+    // direction de la mèche : vers le bas le long du crâne (vers l'arrière sur le sommet), et s'écarte de la raie
+    let dir = haut.clone().negate().addScaledVector(nrm, nrm.y);
+    if (dir.lengthSq() < .02) dir.set(0, 0, -1).addScaledVector(nrm, -nrm.z);
+    if (o.raie) dir.x += Math.sign(nrm.x || 1) * .6 * Math.max(0, nrm.y);
+    if (o.tire) dir.addScaledVector(new THREE.Vector3(0, .4, -1), o.tire); // cheveux tirés vers un chignon ou une queue
+    dir.normalize();
+    const jit = o.desordre || .25;
+    dir.x += (Math.random() - .5) * jit; dir.z += (Math.random() - .5) * jit; dir.normalize();
+    const x = new THREE.Vector3().crossVectors(dir, nrm).normalize(), z = new THREE.Vector3().crossVectors(x, dir).normalize();
+    const meche = new THREE.Mesh(MECHE, materiauMeche(tex));
+    m4.makeBasis(x, dir, z); meche.quaternion.setFromRotationMatrix(m4);
+    const long = (o.long || .05) * (.75 + Math.random() * .5), large = (o.large || .03) * (.8 + Math.random() * .4);
+    meche.scale.set(large, long, (o.epais || .018));
+    meche.position.copy(centre).addScaledVector(nrm, R).addScaledVector(dir, long * .5);
+    meche.castShadow = true; t.add(meche);
+    if (o.boucles && Math.random() < o.boucles) { // boucle : petite boule frisée posée sur la mèche
+      const b = new THREE.Mesh(MECHE, materiauMeche(tex)); b.scale.setScalar(large * 1.1);
+      b.position.copy(meche.position).addScaledVector(nrm, .012); t.add(b);
+    }
+  }
+  // calotte sous les mèches : pas de trou de crâne entre elles
+  const calotte = new THREE.Mesh(SPH, materiauMeche(tex, true)); calotte.scale.set(R * .98, R * .9, R); calotte.position.copy(centre); t.add(calotte);
+  // mèches folles qui rebiquent
+  for (let i = 0; i < (o.folles || 6); i++) {
+    const a = Math.random() * Math.PI * 2, nrm = new THREE.Vector3(Math.cos(a) * .7, .3 + Math.random() * .6, Math.sin(a) * .7 - .2).normalize();
+    const f = new THREE.Mesh(MECHE, materiauMeche(tex));
+    f.quaternion.setFromUnitVectors(haut, nrm.clone().add(new THREE.Vector3(0, -.3, 0)).normalize());
+    f.scale.set(.008, (o.long || .05) * 1.1, .006); f.position.copy(centre).addScaledVector(nrm, R * 1.05); t.add(f);
+  }
+}
+// matériau d'une mèche, avec un contour fin (le contour des mèches serait trop chargé : seule la calotte en a un)
+const cacheMeche = new Map();
+function materiauMeche(tex, calotte) {
+  const cle = tex.uuid + (calotte ? 'c' : '');
+  if (!cacheMeche.has(cle)) cacheMeche.set(cle, new THREE.MeshToonMaterial({ map: tex, gradientMap: degrade, color: calotte ? 0xb8b8b8 : 0xffffff }));
+  return cacheMeche.get(cle);
+}
+// chignon : boule de mèches enroulées
+function chignon(t, tex, pos, taille) {
+  const c = G(); c.position.set(...pos); t.add(c);
+  piece(SPH, tex, c, [0, 0, 0], [taille, taille * .9, taille]);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, m = new THREE.Mesh(MECHE, materiauMeche(tex)); m.position.set(Math.cos(a) * taille * .7, Math.sin(i * 1.3) * taille * .3, Math.sin(a) * taille * .7); m.scale.set(taille * .55, taille * .3, taille * .3); m.rotation.y = -a; c.add(m); }
+  return c;
+}
+const ZV = '#a8a46a', ZVm = '#988b63'; // peau olive des dessins, mains un peu plus sombres // peau de zombie, mains
+
+// ---------- Le roster ----------
+// Chaque zombie : nom du jeu, dessin, couleurs par zone, silhouette, accessoires, gestes
+const ROSTER = [
+  {
+    id: 'walk', taille: 1.0, tete: 1.05, nom: 'Rôdeur', sprite: 'z_walk', texte: 'Le facteur. Lent, il titube bras tendus avec sa sacoche au dos.',
+    couleurs: { peau: ZV, mains: ZVm, avantBras: '#4f4a58', bras: '#4f4a58', haut: '#4f4a58', bassin: '#3a3540', cuisses: '#3d3844', jambes: '#3d3844', pieds: '#2e241c' },
+    salete: .25, sang: .08,
+    roles: { toucher: ['touche', 1.4], marcher: ['marche', 1], courir: ['marche', 1.5], attendre: ['gratte', 1], attaquer: ['attaque', 1], mordre: ['morsure', 1], crier: ['cri', 1], mourir: ['mort', 1] },
+    prog: [['marcher', 4], ['attaquer', 5], ['toucher', 1.4], ['crier', 2.8], ['marcher', 3], ['mordre', 6.6], ['mourir', 3.5]],
+    habiller(r) {
+      const t = accroche(r, 'Head', [0, 10, 1]);
+      piece(tour([[0, 0], [.105, 0], [.112, .05], [.112, .08], [.1, .095], [0, .1]]), T.navy, t);
+      piece(SPH, T.navy, t, [0, .02, .1], [.08, .012, .06]);
+      piece(SPH, T.laiton, t, [0, .06, .11], [.02, .02, .008]);
+      const h = G(); h.position.y = -.1; t.add(h); chevelure(h, { tex: T.gris, n: 60, bas: -.35, front: .2, long: .05, desordre: .7, folles: 10 });
+      const d = accroche(r, 'Spine2', [0, -6, -13]);
+      piece(new THREE.BoxGeometry(.3, .22, .09), T.sacoche, d);
+      piece(SPH, T.cire, d, [0, .02, -.05], [.022, .022, .008]);
+      piece(new THREE.BoxGeometry(.13, .08, .01), T.papier, d, [0, .02, -.047]);
+    },
+  },
+  {
+    id: 'run', taille: .94, tete: .95, bras: 1.05, nom: 'Coureur', sprite: 'z_run', texte: 'La joggeuse. Rapide, elle fonce et mord au cou.',
+    couleurs: { peau: '#aba765', mains: '#9a9460', avantBras: '#aba765', bras: '#a9b06a', haut: '#a9b06a', bassin: '#3e3a3a', cuisses: '#3e3a3a', jambes: '#aba765', pieds: '#d8ccb4' },
+    salete: .2, sang: .06, ventre: [.92, .92], epaules: [.95, .95], peauNue: ['avantBras', 'jambes'],
+    roles: { toucher: ['touche', 1.4], marcher: ['marche2', 1.1], courir: ['course', 1], attendre: ['repos', 1.2], attaquer: ['attaque', 1.3], mordre: ['cou', 1.1], crier: ['cri', 1.2], mourir: ['agonie', 1] },
+    prog: [['courir', 4], ['mordre', 4], ['attendre', 3], ['courir', 3], ['attaquer', 4], ['mourir', 3.8]],
+    habiller(r, p) {
+      const t = accroche(r, 'Head', [0, 6, 0]);
+      chevelure(t, { tex: T.blond, n: 80, raie: true, tire: .6, long: .055, desordre: .2, folles: 5 });
+      piece(anneau(.1, .014), T.rose, t, [0, 0, 0], [1, 1, 1], [Math.PI / 2 - .25, 0, 0]);
+      let par = t; p.queue = [];
+      for (let i = 0; i < 6; i++) { const g = G(); g.position.set(0, i ? -.01 : .05, i ? -.045 : -.11); par.add(g); for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(MECHE, materiauMeche(T.blond)); m.position.set((k % 2 - .5) * .025, (k > 1 ? .01 : -.01), 0); m.scale.set(.026 - i * .002, .022, .045); m.rotation.z = (k - 1.5) * .2; g.add(m); } p.queue.push(g); par = g; }
+      piece(anneau(.03, .012), T.rose, p.queue[0], [0, 0, .02], [1, 1, 1], [.3, 0, 0]);
+      ['LeftForeArm', 'RightForeArm'].forEach(n => piece(anneau(.035, .014), T.rose, accroche(r, n, [0, 20, 0]), [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
+    },
+  },
+  {
+    id: 'fat', taille: 1.12, tete: .95, bras: 1.05, nom: 'Gonflé', sprite: 'z_fat', texte: 'Le boucher. Très lent, il frappe fort (2 dégâts) avec son hachoir.',
+    couleurs: { peau: ZV, mains: '#b9a64e', avantBras: ZV, bras: ZV, haut: '#8a8478', bassin: '#3e3530', cuisses: '#3e3530', jambes: '#3e3530', pieds: '#2a1c14' },
+    salete: .35, sang: .2, ventre: [1.6, 1.85], epaules: [1.22, 1.1], peauNue: ['bras', 'avantBras'],
+    roles: { toucher: ['touche', 1.4], marcher: ['marche', .7], courir: ['marche', .9], attendre: ['repos', .75], attaquer: ['attaque', .75], mordre: ['morsure2', .8], crier: ['cri', .75], mourir: ['mort', .85] },
+    prog: [['marcher', 6], ['attaquer', 6], ['toucher', 1.4], ['attendre', 3], ['mordre', 5.4], ['crier', 3.5], ['mourir', 3.5]],
+    // même marche que le Colosse
+    habiller(r) {
+      // crâne rasé couturé : cicatrices et points de suture
+      const t = accroche(r, 'Head', [0, 6, 0]);
+      [[0, .1, .02, 0], [.05, .07, -.04, .9], [-.06, .06, .03, -.7]].forEach(([x, y, z, rz]) => {
+        const c = G(); c.position.set(x, y, z); c.rotation.set(0, 0, rz); t.add(c);
+        piece(new THREE.CylinderGeometry(.006, .006, .1, 6), T.cicatrice, c, [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
+        for (let k = -2; k <= 2; k++) piece(new THREE.BoxGeometry(.025, .004, .004), T.fil, c, [0, 0, k * .02]);
+      });
+      // tablier de cuir taché sur le ventre (accroché aux hanches, qui ne sont pas élargies)
+      const d = accroche(r, 'Hips', [0, 16, 0]);
+      piece(new THREE.SphereGeometry(1, 24, 16, Math.PI * .14, Math.PI * .72, Math.PI * .1, Math.PI * .72), T.tablier, d, [0, 0, 0], [.3, .36, .34]);
+      // hachoir de boucher
+      const m = accroche(r, 'RightHand', [0, 8, 3]);
+      piece(new THREE.CylinderGeometry(.016, .018, .13, 8), T.bois, m, [0, .05, 0]);
+      piece(new THREE.BoxGeometry(.012, .16, .1), T.hachoir, m, [0, .19, .035]);
+    },
+  },
+  {
+    id: 'crawl', taille: .95, tete: 1.08, bras: 1.1, nom: 'Rampant', sprite: 'z_crawl', texte: 'Le mécanicien en salopette. Il rampe et passe sous les défenses.',
+    couleurs: { peau: '#a39a6e', mains: '#938a5e', avantBras: '#a39a6e', bras: '#54515d', haut: '#54515d', bassin: '#54515d', cuisses: '#54515d', jambes: '#4a4652', pieds: '#2e241c' },
+    salete: .4, sang: .06, ventre: [.95, .95],
+    roles: { toucher: ['rampeVite', 2], marcher: ['rampe', 1], courir: ['rampeVite', 1], attendre: ['rampe', .25], attaquer: ['rampeVite', 1.4], mordre: ['rampe', 1.6], crier: ['rampe', .5], mourir: ['rampe', .05] },
+    prog: [['marcher', 5], ['courir', 3], ['attendre', 2.5], ['courir', 3], ['attaquer', 2.5]],
+    habiller(r) {
+      const t = accroche(r, 'Head', [0, 6, 0]);
+      chevelure(t, { tex: T.cheveuxBruns, n: 75, rayon: .11, long: .03, large: .028, epais: .022, desordre: .9, boucles: .8, folles: 3 });
+      piece(anneau(.1, .01), T.cuir, t, [0, .045, 0], [1, 1, 1], [Math.PI / 2 - .3, 0, 0]);
+      [-1, 1].forEach(s => { piece(anneau(.025, .009), T.metal, t, [s * .035, .07, .085], [1, 1, 1], [-.4, 0, 0]); piece(SPH, T.verre, t, [s * .035, .07, .087], [.02, .02, .008], [-.4, 0, 0]); });
+    },
+  },
+  {
+    id: 'spit', taille: .9, tete: .95, nom: 'Cracheur', sprite: 'z_spit', texte: 'La mariée. Elle crache sur ce qui est à 2 cases devant elle avant d’avancer.',
+    couleurs: { peau: '#aba765', mains: '#9a9460', avantBras: '#aba765', bras: '#e6d6bf', haut: '#e6d6bf', bassin: '#e6d6bf', cuisses: '#e6d6bf', jambes: '#aba765', pieds: '#d8ccb4' },
+    salete: .25, sang: .12, ventre: [.95, .95], epaules: [.95, .95], crache: true, peauNue: ['avantBras', 'jambes'],
+    roles: { toucher: ['touche', 1.4], marcher: ['marche2', .9], courir: ['marche', 1.2], attendre: ['repos', 1], attaquer: ['cri', 1.2], mordre: ['morsure2', 1], crier: ['cri', 1], mourir: ['agonie', 1] },
+    prog: [['marcher', 4], ['attaquer', 2.5], ['attaquer', 2.5], ['attendre', 2], ['mordre', 4.6], ['mourir', 3.8]],
+    habiller(r, p) {
+      const t = accroche(r, 'Head', [0, 6, 0]);
+      chevelure(t, { tex: T.cheveuxBruns, n: 70, tire: .8, long: .05, desordre: .3, folles: 8 });
+      chignon(t, T.cheveuxBruns, [0, .1, -.07], .05);
+      piece(new THREE.PlaneGeometry(.22, .34, 1, 4), T.voile, t, [0, -.08, -.1], [1, 1, 1], [.25, 0, 0]);
+      const d = accroche(r, 'Spine2', [0, 0, -12]);
+      [-1, 1].forEach(s => piece(SPH, T.rougeVif, d, [s * .06, .02, 0], [.07, .04, .025], [0, 0, s * .4]));
+      piece(SPH, T.rougeVif, d, [0, .02, -.01], [.025, .025, .02]);
+      p.bouche = accroche(r, 'Head', [0, 2, 12]);
+    },
+  },
+  {
+    id: 'armor', taille: 1.14, tete: 1.05, nom: 'Blindé', sprite: 'z_armor', texte: 'Le motard en cuir et casque. Il encaisse 1 dégât de moins par coup, sauf le feu.',
+    couleurs: { peau: ZV, mains: ZVm, avantBras: '#3a322e', bras: '#3a322e', haut: '#3a322e', bassin: '#463d38', cuisses: '#463d38', jambes: '#463d38', pieds: '#1d1612' },
+    salete: .15, sang: .05, ventre: [1.1, 1.1], epaules: [1.12, 1.05], cuir: ['haut', 'bras', 'avantBras', 'bassin', 'cuisses', 'jambes', 'pieds'],
+    roles: { toucher: ['touche', 1.4], marcher: ['marche', .85], courir: ['marche', 1.2], attendre: ['repos', .9], attaquer: ['coupTete', .9], mordre: ['morsure', .9], crier: ['cri', .9], mourir: ['mort', 1] },
+    prog: [['marcher', 5], ['attaquer', 5], ['toucher', 1.4], ['attendre', 2.5], ['mordre', 6.6], ['mourir', 3.5]],
+    habiller(r) {
+      const t = accroche(r, 'Head', [0, 7, 0]);
+      piece(SPH, T.casque, t, [0, .02, 0], [.125, .12, .13]);
+      piece(SPH, T.noir, t, [0, -.02, .08], [.1, .05, .06]);
+      const c = accroche(r, 'Spine2', [0, 0, 0]);
+      for (let i = 0; i < 9; i++) { const a = i / 9; piece(anneau(.022, .007), T.chaine, c, [-.16 + a * .32, .12 - a * .26, .14 + Math.sin(a * Math.PI) * .02], [1, 1, 1], [0, i % 2 ? Math.PI / 2 : 0, .9]); }
+      const e = accroche(r, 'RightShoulder', [0, 12, 0]);
+      piece(SPH, T.noir, e, [0, 0, 0], [.08, .07, .08]);
+      for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; piece(new THREE.ConeGeometry(.018, .07, 8), T.chaine, e, [Math.cos(a) * .07, .02, Math.sin(a) * .07], [1, 1, 1], [Math.sin(a) * 1.3, 0, -Math.cos(a) * 1.3]); }
+    },
+  },
+  {
+    id: 'howl', taille: .86, tete: 1.08, bras: 1.08, nom: 'Hurleur', sprite: 'z_howl', texte: 'La dame au boa. En mourant, elle appelle 2 rôdeurs.',
+    couleurs: { peau: '#aba765', mains: '#9a9460', avantBras: '#aba765', bras: '#7c4c47', haut: '#7c4c47', bassin: '#7c4c47', cuisses: '#7c4c47', jambes: '#aba765', pieds: '#3a2a24' },
+    salete: .2, sang: .08, ventre: [1, 1.05], peauNue: ['avantBras', 'jambes'],
+    roles: { toucher: ['touche', 1.4], marcher: ['titube', 1], courir: ['marche', 1.2], attendre: ['repos', 1], attaquer: ['cou', 1], mordre: ['morsure', 1], crier: ['cri', .85], mourir: ['agonie', 1] },
+    prog: [['marcher', 4], ['crier', 3.3], ['attaquer', 4], ['crier', 3.3], ['mourir', 3.8]],
+    habiller(r) {
+      const t = accroche(r, 'Head', [0, 6, 0]);
+      chevelure(t, { tex: T.gris, n: 70, tire: .9, long: .05, desordre: .35, folles: 12 });
+      chignon(t, T.gris, [0, .12, -.03], .055);
+      const c = accroche(r, 'Neck', [0, 0, 0]);
+      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; piece(SPH, T.fourrure, c, [Math.cos(a) * .12, -.02, Math.sin(a) * .1], [.055, .045, .055]); }
+      for (let i = 0; i < 12; i++) { const a = Math.PI * (.15 + i * .06); piece(SPH, T.perle, c, [Math.cos(a) * .07, -.04, Math.sin(a) * .07 + .01], [.012, .012, .012]); }
+    },
+  },
+  {
+    id: 'sap', taille: 1.06, tete: 1.0, nom: 'Sapeur', sprite: 'z_sap', texte: 'L’ouvrier de chantier. Il fonce sur les murs et explose (15 dégâts au rempart).',
+    couleurs: { peau: ZV, mains: ZVm, avantBras: '#9d8b73', bras: '#9d8b73', haut: '#cf9342', bassin: '#4b3c2c', cuisses: '#4b3c2c', jambes: '#4b3c2c', pieds: '#2e241c' },
+    salete: .3, sang: .06, ventre: [1.05, 1.05],
+    roles: { toucher: ['touche', 1.4], marcher: ['marche', 1.1], courir: ['course', 1], attendre: ['repos', 1], attaquer: ['coupTete', 1], mordre: ['morsure2', 1], crier: ['cri', 1], mourir: ['mort', 1.1] },
+    prog: [['courir', 4], ['attaquer', 4], ['marcher', 3], ['courir', 3], ['mourir', 3]],
+    habiller(r) {
+      const t = accroche(r, 'Head', [0, 8, 0]);
+      piece(tour([[0, 0], [.135, 0], [.135, .012], [.11, .02], [.115, .07], [.08, .11], [0, .12]]), T.jaune, t);
+      const n = G(); n.position.y = -.08; t.add(n); chevelure(n, { tex: T.cheveuxBruns, n: 40, bas: -.4, front: .1, long: .03, desordre: .5, folles: 2 });
+      const v = accroche(r, 'Spine2', [0, 0, 0]);
+      piece(SPH, T.orange, v, [0, -.02, 0], [.19, .2, .15]);
+    },
+  },
+  {
+    id: 'boss', nom: 'Le Colosse', sprite: 'z_boss', texte: 'Le catcheur masqué. Boss énorme : chaque pas fait trembler le sol.',
+    couleurs: { peau: '#a8a46a', mains: ZVm, avantBras: '#a8a46a', bras: '#a8a46a', haut: '#71332b', bassin: '#71332b', cuisses: '#71332b', jambes: '#71332b', pieds: '#2a1508' },
+    salete: .15, sang: .08, ventre: [1.35, 1.35], epaules: [1.3, 1.15], taille: 1.6, tete: .92, bras: 1.08, peauNue: ['bras', 'avantBras'],
+    roles: { toucher: ['touche', 1.4], marcher: ['marche', .7], courir: ['marche', 1], attendre: ['repos', .7], attaquer: ['poings', .8], mordre: ['morsure2', .7], crier: ['cri', .7], mourir: ['mort', .7] },
+    prog: [['marcher', 6], ['crier', 4], ['attaquer', 6.6], ['marcher', 4], ['mourir', 4.5]],
+    habiller(r) {
+      const t = accroche(r, 'Head', [0, 6, 0]);
+      piece(SPH, T.masque, t, [0, .015, .005], [.125, .13, .13], [0, Math.PI, 0]);
+      const c = accroche(r, 'Spine2', [0, 0, 0]);
+      piece(anneau(.17, .012), T.laiton, c, [0, .08, 0], [1, 1, .8], [Math.PI / 2, 0, 0]);
+      ['LeftForeArm', 'RightForeArm'].forEach(n => piece(anneau(.045, .02), T.rougeVif, accroche(r, n, [0, 20, 0]), [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
+    },
+  },
+  {
+    id: 'mere', taille: .84, tete: 1.12, nom: 'La Mère', sprite: 'z_mere', texte: 'La grand-mère en robe rose. Boss : elle fait naître des zombies autour d’elle.',
+    couleurs: { peau: '#aba765', mains: '#9a9460', avantBras: '#aba765', bras: '#b27c71', haut: '#b27c71', bassin: '#b27c71', cuisses: '#b27c71', jambes: '#aba765', pieds: '#3a2a24' },
+    salete: .2, sang: .06, ventre: [1.15, 1.2], peauNue: ['avantBras', 'jambes'],
+    roles: { toucher: ['touche', 1.4], marcher: ['marche2', .7], courir: ['marche', .9], attendre: ['repos', .8], attaquer: ['attaque', .8], mordre: ['morsure', .8], crier: ['cri', .8], mourir: ['mort', .8] },
+    prog: [['marcher', 6], ['crier', 3.5], ['attendre', 3], ['attaquer', 6], ['mourir', 4]],
+    habiller(r) {
+      const t = accroche(r, 'Head', [0, 6, 0]);
+      chevelure(t, { tex: T.gris, n: 70, tire: .6, long: .035, large: .03, epais: .022, desordre: .6, boucles: .6, folles: 4 });
+      chignon(t, T.gris, [0, .1, -.03], .055);
+      [-1, 1].forEach(s => piece(SPH, T.noeudRose, t, [s * .05, .13, -.03], [.045, .025, .02], [0, 0, s * .4]));
+    },
+  },
+  {
+    id: 'zero', nom: 'Le Patient Zéro', sprite: 'z_zero', texte: 'L’homme à la combinaison jaune. Boss : autour de lui, la horde accélère.',
+    couleurs: { peau: '#a8a46a', mains: '#3a322e', avantBras: '#cd982f', bras: '#cd982f', haut: '#cd982f', bassin: '#cd982f', cuisses: '#cd982f', jambes: '#cd982f', pieds: '#3a322e' },
+    salete: .3, sang: .1, ventre: [1.1, 1.1], epaules: [1.1, 1.05], taille: 1.18, tete: 1.0, bras: 1.06,
+    roles: { toucher: ['touche', 1.4], marcher: ['marche', 1.1], courir: ['course', 1.05], attendre: ['repos', 1], attaquer: ['cou', 1.2], mordre: ['morsure', 1], crier: ['cri', 1], mourir: ['agonie', 1] },
+    prog: [['courir', 4], ['crier', 2.8], ['attaquer', 4], ['marcher', 3], ['mourir', 3.8]],
+    habiller(r) {
+      const t = accroche(r, 'Head', [0, 4, 0]);
+      piece(SPH, T.noir, t, [0, -.03, .08], [.08, .07, .05]);
+      [-1, 1].forEach(s => { piece(new THREE.CylinderGeometry(.035, .035, .06, 14), T.filtre, t, [s * .065, -.04, .1], [1, 1, 1], [Math.PI / 2, 0, s * .4]); });
+      piece(anneau(.1, .012), T.noir, t, [0, .0, 0], [1, 1, 1], [Math.PI / 2 - .2, 0, 0]);
+      for (let i = 0; i < 7; i++) { const a = R(0, 6.3), m = new THREE.Mesh(MECHE, materiauMeche(T.cheveuxBruns)); m.position.set(Math.cos(a) * .08, .05 + R(0, .04), Math.sin(a) * .08 - .02); m.scale.set(.012, .03, .008); m.rotation.set(R(-.8, .8), 0, R(-.8, .8)); t.add(m); }
+    },
+  },
+];
+const CHIEN = { id: 'zdog', nom: 'Chien zombie', sprite: 'z_zdog', texte: 'Mixamo n’a que des humains : pas d’animation de chien. Il garde son dessin, ou il faudra un modèle de chien animé à part.' };
+
+// ---------- Scène ----------
+const toile = document.getElementById('vue');
+const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true });
+rendu.setPixelRatio(Math.min(1.25, devicePixelRatio || 1));
+rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2c3022);
+const ciel = new THREE.HemisphereLight(0xf0e2c8, 0x4a3a28, .62); scene.add(ciel);
+const soleil = new THREE.DirectionalLight(0xffdcae, .85); soleil.position.set(-2, 10, 3); soleil.castShadow = true;
+soleil.shadow.mapSize.set(1024, 1024); Object.assign(soleil.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); scene.add(soleil);
+const contre = new THREE.DirectionalLight(0xa8b8e0, .35); contre.position.set(3, 4, -6); scene.add(contre);
+const solTex = texture((g, S) => {
+  fond(g, S, '#363b2b'); taches(g, S, 160, '#262b1d', 10, 40, .5); taches(g, S, 160, '#4c5236', 8, 30, .35); taches(g, S, 60, '#4a3f2c', 10, 30, .3);
+  for (let i = 0; i < S * 5; i++) { const x = R(0, S), y = R(0, S); g.strokeStyle = Math.random() < .5 ? 'rgba(120,140,80,.6)' : 'rgba(30,38,22,.6)'; g.lineWidth = R(1, 2.5); g.beginPath(); g.moveTo(x, y); g.lineTo(x + R(-4, 4), y - R(4, 10)); g.stroke(); }
+}, 512);
+solTex.repeat.set(6, 6);
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshLambertMaterial({ map: solTex }));
+sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+
+// Yeux qui brillent, couleurs du jeu : deux points lumineux posés sur la tête (ils suivent l'animation), sans halo
+const COULEUR_YEUX = { walk: '#ff4a3a', crawl: '#ff4a3a', fat: '#ff4a3a', armor: '#ff4a3a', sap: '#ff4a3a', run: '#9fd8ff', spit: '#b6ff3a', howl: '#c58bff', boss: '#ff9a1a', mere: '#ff5ad2', zero: '#ff3a6a' };
+const TAILLE_YEUX = { fat: 1.05, boss: 1.1, mere: 1.05, zero: 1.05 };
+function poserYeux(obj, Z, p, k) {
+  const coul = new THREE.Color(COULEUR_YEUX[Z.id] || '#ff4a3a'), t = TAILLE_YEUX[Z.id] || 1;
+  p.yeux = [];
+  const Y = placeYeux(obj);
+  [Y.x, -Y.x].forEach(x => {
+    // fixé sur le visage (il suit la tête), mais dessiné par-dessus le crâne et les casques : visible vu du dessus
+    const oeil = G(); oeil.position.set(x, Y.y, Y.z); os(obj, 'Head').add(oeil);
+    // un point lumineux de la couleur des yeux, non éclairé par la scène (aussi vif en pleine nuit), avec un cœur blanc
+    const pupille = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({ color: coul, depthTest: false }));
+    pupille.scale.setScalar(1.5 * t); pupille.renderOrder = 10; oeil.add(pupille);
+    const coeur = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({ color: coul.clone().lerp(new THREE.Color('#ffffff'), .75), depthTest: false }));
+    coeur.scale.setScalar(0.75 * t); coeur.position.z = 1; coeur.renderOrder = 11; oeil.add(coeur);
+    p.yeux.push(oeil);
+  });
+  p.cligne = { periode: 2.6 + ((k * 613) % 2400) / 1000, decal: k * .977 }; // même rythme de clignement que le jeu
+}
+// le visage regarde-t-il à l'opposé de la caméra ? (vu du dessus, jamais : les yeux restent visibles)
+const avantTete = new THREE.Vector3(), posTete = new THREE.Vector3(), versCam = new THREE.Vector3();
+function tourneLeDos(p) {
+  const tete = p.yeux[0].parent;
+  tete.getWorldPosition(posTete);
+  if (mode === 'dessus') return false;
+  // on compare seulement les directions horizontales : un zombie penché regarde le sol, il n'est pas de dos pour autant
+  avantTete.set(0, 0, 1).transformDirection(tete.matrixWorld).setY(0).normalize();
+  versCam.copy(cam.position).sub(posTete).setY(0).normalize();
+  return avantTete.dot(versCam) < -0.3;
+}
+const etat = document.getElementById('etat');
+const persos = [];
+const CLIPS = {};
+for (const nom in CLIPS_JSON) { CLIPS[nom] = THREE.AnimationClip.parse(CLIPS_JSON[nom]); CLIPS[nom].uuid = THREE.MathUtils.generateUUID(); }
+function jouer(p, action) {
+  const [clip, vitesse] = p.Z.roles[action];
+  const a = p.mixer.clipAction(CLIPS[clip]);
+  const unique = action === 'mourir' || action === 'toucher'; // la mort et la réaction au coup se jouent une fois
+  a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = unique;
+  a.timeScale = vitesse;
+  if (p.action === a) return;
+  a.reset().play();
+  if (p.action) p.action.crossFadeTo(a, .35, false);
+  p.action = a; p.geste = action;
+}
+// crachat vert du Cracheur : gouttes qui partent de la bouche quand il attaque
+const gouttes = [];
+const matGoutte = new THREE.MeshBasicMaterial({ color: 0x9ccf3a });
+function cracher(p, dt) {
+  if (p.geste === 'attaquer' && Math.random() < .5) {
+    const m = new THREE.Mesh(SPH, matGoutte); m.scale.setScalar(R(.02, .04));
+    p.bouche.getWorldPosition(m.position);
+    const yaw = p.obj.rotation.y; m.userData.v = new THREE.Vector3(Math.sin(yaw) * R(1.5, 2.5) + R(-.3, .3), R(.5, 1.5), Math.cos(yaw) * R(1.5, 2.5)); m.userData.t = 0;
+    scene.add(m); gouttes.push(m);
+  }
+}
+function charger() {
+  const bin = Uint8Array.from(atob(XBOT64), ch => ch.charCodeAt(0)).buffer;
+  const loader = new THREE.FBXLoader();
+  const portrait = toile.clientWidth < toile.clientHeight, cols = portrait ? 3 : 4, ecart = 1.7;
+  ROSTER.forEach((Z, k) => {
+    const obj = loader.parse(bin, '');
+    obj.scale.setScalar(.01 * (Z.taille || 1));
+    const meshes = []; obj.traverse(o => { if (o.isSkinnedMesh) meshes.push(o); });
+    const p = { obj, Z, mixer: new THREE.AnimationMixer(obj), etape: k % Z.prog.length, chrono: k * .6 };
+    silhouette(obj, Z.ventre || [1, 1], Z.epaules || [1, 1]);
+    if (Z.tete) os(obj, 'Head').scale.setScalar(Z.tete); // tête plus ou moins grosse
+    if (Z.bras) ['LeftArm', 'RightArm'].forEach(n => os(obj, n).scale.set(1, Z.bras, 1)); // bras de zombie qui pendent plus bas
+    meshes.forEach(m => peindreCorps(m, Z.couleurs, Z.salete, Z.sang, Z));
+    Z.habiller(obj, p);
+    poserYeux(obj, Z, p, k);
+    const ligne = Math.floor(k / cols), col = k % cols, nLigne = Math.ceil(ROSTER.length / cols);
+    const base = G(); base.position.set((col - (cols - 1) / 2) * ecart, 0, (ligne - (nLigne - 1) / 2) * ecart * 1.1); scene.add(base);
+    base.add(obj);
+    p.base = base;
+    jouer(p, Z.prog[p.etape][0]);
+    persos.push(p);
+  });
+}
+
+// ---------- Choix du zombie, caméra ----------
+let choisi = null, actionChoisie = 'auto';
+const choix = document.getElementById('choix'), dessin = document.getElementById('dessin');
+function bouton(texte, id, desactive) {
+  const b = document.createElement('button'); b.textContent = texte; b.dataset.id = id; b.setAttribute('aria-pressed', String(id === 'tous'));
+  if (desactive) b.title = 'Pas d’animation Mixamo pour un chien';
+  b.onclick = () => choisir(id);
+  choix.append(b);
+}
+bouton('Tous', 'tous');
+ROSTER.forEach(Z => bouton(Z.nom, Z.id));
+bouton(CHIEN.nom, CHIEN.id, true);
+function choisir(id) {
+  choisi = id === 'tous' ? null : id;
+  choix.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+  const Z = ROSTER.find(z => z.id === id) || (id === 'zdog' ? CHIEN : null);
+  document.getElementById('ficheNom').textContent = Z ? Z.nom : 'La horde';
+  document.getElementById('ficheTexte').textContent = Z ? Z.texte : 'Les 11 zombies humains du jeu. Le chien zombie n’a pas d’animation Mixamo : il garde son dessin pour l’instant.';
+  dessin.hidden = !Z; if (Z) { dessin.src = SPRITES[Z.sprite]; dessin.alt = 'Dessin d’origine : ' + Z.nom; }
+}
+choisir('tous');
+document.querySelectorAll('#actions button').forEach(b => (b.onclick = () => {
+  actionChoisie = b.dataset.act;
+  document.querySelectorAll('#actions button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  persos.forEach(p => { p.chrono = 0; jouer(p, actionChoisie === 'auto' ? p.Z.prog[p.etape][0] : actionChoisie); });
+}));
+const cam = new THREE.OrthographicCamera(-3, 3, 3, -3, .1, 100);
+let mode = 'trois', angle = .4, glisse = null, vitesse = 1;
+const cible = new THREE.Vector3(), cibleVoulue = new THREE.Vector3();
+let zoom = 3, zoomVoulu = 3;
+toile.addEventListener('pointerdown', e => { glisse = e.clientX; toile.setPointerCapture(e.pointerId); });
+toile.addEventListener('pointermove', e => { if (glisse !== null) { angle -= (e.clientX - glisse) * .01; glisse = e.clientX; } });
+toile.addEventListener('pointerup', () => (glisse = null));
+function placer(dt) {
+  const w = toile.clientWidth, h = toile.clientHeight, r = w / h;
+  const p = choisi && persos.find(q => q.Z.id === choisi);
+  if (p) { p.base.getWorldPosition(cibleVoulue); zoomVoulu = .95 * (p.Z.taille || 1); }
+  else { cibleVoulue.set(0, 0, 0); zoomVoulu = r >= 1 ? 3.6 : 4.2; }
+  const k = Math.min(1, dt * 5); cible.lerp(cibleVoulue, k); zoom += (zoomVoulu - zoom) * k; // la caméra glisse vers le zombie choisi
+  rendu.setSize(w, h, false);
+  if (r >= 1) Object.assign(cam, { left: -zoom * r, right: zoom * r, top: zoom, bottom: -zoom }); else Object.assign(cam, { left: -zoom, right: zoom, top: zoom / r, bottom: -zoom / r });
+  cam.updateProjectionMatrix();
+  if (mode === 'dessus') { cam.position.set(cible.x, 20, cible.z + .001); cam.up.set(0, 0, -1); cam.lookAt(cible.x, 0, cible.z); }
+  else { cam.position.set(cible.x + Math.sin(angle) * 12, 8, cible.z + Math.cos(angle) * 12); cam.up.set(0, 1, 0); cam.lookAt(cible.x, .8, cible.z); }
+}
+let prec = performance.now(), images = 0, tempsMesure = 0;
+function boucle(ms) {
+  const brut = Math.max(0, (ms - prec) / 1000), dt = Math.min(.25, brut) * vitesse; prec = ms;
+  images++; tempsMesure += brut;
+  if (tempsMesure > .5) {
+    const p = choisi && persos.find(q => q.Z.id === choisi);
+    etat.textContent = Math.round(images / tempsMesure) + ' images/s' + (p && p.action ? ' · ' + p.Z.nom + ' : ' + p.geste + ' (' + p.action.getClip().name + ' ' + p.action.time.toFixed(1) + ' s)' : ' · ' + persos.length + ' zombies animés');
+    images = 0; tempsMesure = 0;
+  }
+  try {
+    for (const p of persos) {
+      p.mixer.update(dt);
+      if (actionChoisie === 'auto') {
+        p.chrono += dt;
+        if (p.chrono > p.Z.prog[p.etape][1]) { p.chrono = 0; p.etape = (p.etape + 1) % p.Z.prog.length; jouer(p, p.Z.prog[p.etape][0]); }
+      }
+      if (p.queue) p.queue.forEach((q, i) => (q.rotation.x = .9 + Math.sin(ms / 160 - i * .6) * .12));
+      if (p.Z.crache) cracher(p, dt);
+      if (p.yeux) {
+        const ferme = ((ms / 1000 + p.cligne.decal) % p.cligne.periode) < .13;
+        const deDos = tourneLeDos(p); // en vue de 3/4 : un zombie de dos ne montre pas ses yeux
+        p.yeux.forEach(o => { o.scale.set(1, ferme ? .2 : 1, 1); o.visible = !deDos; });
+      }
+    }
+    for (let i = gouttes.length - 1; i >= 0; i--) {
+      const g = gouttes[i]; g.userData.t += dt; g.userData.v.y -= 6 * dt; g.position.addScaledVector(g.userData.v, dt);
+      if (g.position.y < .02 || g.userData.t > 1.5) { scene.remove(g); gouttes.splice(i, 1); }
+    }
+    placer(dt); rendu.render(scene, cam);
+  } catch (e) { etat.textContent = 'Erreur : ' + e.message; console.warn(e); }
+  requestAnimationFrame(boucle);
+}
+const boutons = { bDessus: 'dessus', bTrois: 'trois' };
+for (const id in boutons) document.getElementById(id).onclick = () => { mode = boutons[id]; for (const j in boutons) document.getElementById(j).setAttribute('aria-pressed', String(j === id)); };
+// Nuit : lumières baissées, pour voir briller les yeux comme dans le jeu
+const bN = document.getElementById('bNuit');
+bN.onclick = () => {
+  const nuit = bN.getAttribute('aria-pressed') !== 'true'; bN.setAttribute('aria-pressed', String(nuit));
+  ciel.intensity = nuit ? .16 : .62; soleil.intensity = nuit ? .12 : .85; contre.intensity = nuit ? .25 : .35;
+  scene.background.set(nuit ? 0x0e1018 : 0x2c3022);
+};
+const bL = document.getElementById('bLent'); bL.onclick = () => { const on = bL.getAttribute('aria-pressed') !== 'true'; bL.setAttribute('aria-pressed', String(on)); vitesse = on ? .25 : 1; };
+try { charger(); } catch (e) { etat.textContent = 'Erreur de chargement : ' + e.message; console.error(e); }
+requestAnimationFrame(boucle);
+</script>
