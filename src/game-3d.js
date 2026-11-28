@@ -412,11 +412,16 @@
       CLIPS[nom].uuid = THREE.MathUtils.generateUUID();
     }
     // une case de 1,8 m (le survivant, ses bras et son arme : bâtons et bazooka débordent), vue du dessus
-    const CASE = 128,
+    // une case de 2,2 m : le survivant, ses bras et son arme (bâtons, bazooka, tir allongé débordent d'une case du plateau)
+    const CASE = 140,
       GRILLE = 6,
-      MONDE = 1.8,
+      MONDE = 2.2,
       DEMI = (MONDE * GRILLE) / 2,
-      PX_M = 44; // pixels du plateau par mètre (avant le grossissement des pièces), réglé sur la taille des sprites
+      // échelle commune au plateau : une case (T = 64 px) fait 1,2 m, soit 53 px par mètre — celle des zombies 3D.
+      // Les tailles des gabarits (enfant 0,8, Géant du ring 1,25…) sont dans le modèle : elles se voient d'une case à l'autre.
+      M_PAR_CASE = 1.2,
+      PX_M = T / M_PAR_CASE,
+      ZOOM_PIECES = 1.45; // drawUnit grossit toutes les pièces de 1,45 : on l'annule pour rester à l'échelle du plateau // pixels du plateau par mètre (avant le grossissement des pièces), réglé sur la taille des sprites
     const toile = document.createElement('canvas');
     const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, preserveDrawingBuffer: true });
     rendu.setPixelRatio(1);
@@ -607,7 +612,7 @@
         if (!inst.pret) return false;
         const { x, y } = tc(i),
           a = facing[i] ?? Math.atan2(y - CEN.y, x - CEN.x),
-          sz = MONDE * PX_M;
+          sz = (MONDE * PX_M) / ZOOM_PIECES;
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(a - Math.PI / 2); // le modèle regarde vers le bas de sa case
