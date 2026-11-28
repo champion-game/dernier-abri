@@ -2357,4 +2357,7 @@ I18N.en = {
   '3 ×2 · Attire': '3 ×2 · Lures',
   'Chien moqueur et Chien rieur : Tank, 12 PV, attirent les zombies à 3 cases, 2 morsures de 3 dégâts par tour':
     'Mocking Dog and Laughing Dog: Tank, 12 HP, lure zombies within 3 tiles, 2 bites of 3 damage per turn',
+  // v318 : 3D coupée par le garde-fou
+  'Zombies 3D coupés : l’appareil ne suit pas.': '3D zombies turned off: this device can’t keep up.',
+  'Survivants 3D coupés : l’appareil ne suit pas.': '3D survivors turned off: this device can’t keep up.',
 };

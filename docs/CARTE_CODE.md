@@ -6,7 +6,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2361 lignes)
+2. `src/lang-en.js` (2364 lignes)
 3. `src/engine.js` (6024 lignes)
 4. `src/audio.js` (826 lignes)
 5. `src/art-liste.js` (3 lignes)
@@ -25,7 +25,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 18. `src/game-load.js` (195 lignes)
 19. `src/game-accueil.js` (272 lignes)
 20. `src/game-menufx.js` (308 lignes)
-21. `src/game-3d.js` (636 lignes)
+21. `src/game-3d.js` (676 lignes)
 
 ## Fonctions enveloppées
 
@@ -54,10 +54,10 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `drawPlace` | game-draw.js:6316 | game-fx3.js:315 |
 | `drawShelter` | game-draw.js:5187 | game-fx5.js:506 |
 | `drawSky` | game-draw.js:5914 | game-artx.js:689 |
-| `drawSpr` | game.js:235 | game-3d.js:59 |
-| `drawUnit` | game-draw.js:3209 | game-3d.js:93 |
-| `drawUnitInner` | game-draw.js:3315 | game-3d.js:105 |
-| `drawZombie` | game-draw.js:5319 | game-3d.js:78 |
+| `drawSpr` | game.js:235 | game-3d.js:92 |
+| `drawUnit` | game-draw.js:3209 | game-3d.js:126 |
+| `drawUnitInner` | game-draw.js:3315 | game-3d.js:138 |
+| `drawZombie` | game-draw.js:5319 | game-3d.js:111 |
 | `giftScreen` | game-screens.js:309 | game-anim.js:771 |
 | `hglowFit` | game-menu.js:823 | game-artx.js:345 |
 | `hide` | game-screens.js:654 | game-menufx.js:29 |
@@ -68,7 +68,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `optionsScreen` | game-screens.js:515 | game-artx.js:1344 |
 | `pilesHtml` | game.js:1569 | game-artx.js:1041 |
 | `placeHints` | game-draw.js:7027 | game-fx2.js:246 |
-| `pushSpriteEyes` | game-draw.js:2824 | game-3d.js:88 |
+| `pushSpriteEyes` | game-draw.js:2824 | game-3d.js:121 |
 | `resumeWave` | game-ui.js:1773 | game-anim.js:1008 |
 | `ringFog` | game-draw.js:2096 | game-artx.js:557 |
 | `shelHit` | game-ui.js:609 | game-fx2.js:353 |
@@ -263,8 +263,8 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 > v304 : aperçu des personnages en 3D dans le vrai jeu (essai, pas encore validé par Amine).
 
-- **132** Zombies en 3D en direct
-- **401** Survivants en 3D en direct (v316)
+- **165** Zombies en 3D en direct
+- **434** Survivants en 3D en direct (v316)
 
 ## src/style.css
 

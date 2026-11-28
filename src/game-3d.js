@@ -20,6 +20,39 @@
   } catch (e) {}
   if (!actif) return;
 
+  // Garde-fou partagé (v318) : moyenne des images/s sur des fenêtres de 3 s ; deux fenêtres de suite sous 22 images/s
+  // → l'appareil ne suit pas. Les à-coups ne comptent pas : habillage d'un modèle (calmeJusqua), onglet en arrière-plan.
+  // Avant, chaque image lente s'additionnait et l'habillage des survivants suffisait à faire revenir les dessins.
+  let calmeJusqua = 0;
+  const calme = () => (calmeJusqua = performance.now() + 1500);
+  function creerGardeFou() {
+    let images = 0,
+      temps = 0,
+      alertes = 0;
+    return reel => {
+      if (force || reel > 1 || performance.now() < calmeJusqua) return false;
+      images++;
+      temps += reel;
+      if (temps < 3) return false;
+      const ips = images / temps;
+      images = temps = 0;
+      alertes = ips < 22 ? alertes + 1 : 0;
+      return alertes >= 2;
+    };
+  }
+  // message discret quand la 3D se coupe, pour savoir pourquoi on revoit les dessins
+  function annoncer(texte) {
+    try {
+      const d = document.createElement('div');
+      d.textContent = texte;
+      d.style.cssText =
+        'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;max-width:90vw;padding:8px 12px;' +
+        'border-radius:6px;background:rgba(20,16,12,.92);color:#f0e8d4;font:14px var(--f-body);pointer-events:none';
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 5000);
+    } catch (e) {}
+  }
+
   const ATLAS = {}; // clé du sprite -> { clips: { repos, marche, attaque, tir0, tir1, touche, mort }, echelle } ; un clip = { planche, taille, n, duree, boucle }
   let enCours = null; // personnage en train d'être dessiné (unité ou zombie), pour choisir son geste
   let DIRECT = null; // zombies en 3D en direct, une fois prêts
@@ -206,6 +239,7 @@
         const cadre = Z.id === 'crawl' ? 1.45 : 1; // le rampant allongé a besoin de plus de place
         m.scale.setScalar(0.01 / cadre);
         MODELES[Z.id] = { m, Z, echelle: 1.3 * cadre, decale: 0.12 / cadre };
+        calme();
       } catch (e) {
         console.warn(e);
       }
@@ -295,8 +329,8 @@
       });
     }
     // garde-fou : si l'appareil n'arrive plus à suivre, retour aux planches d'images
-    let lent = 0,
-      prec = performance.now();
+    const lentZ = creerGardeFou();
+    let prec = performance.now();
     function image(now) {
       const reel = Math.min(0.5, (now - prec) / 1000),
         dt = Math.min(0.1, reel);
@@ -317,10 +351,9 @@
             inst.pret = true;
             reperesYeux(inst);
           });
-          // plus de 2 s cumulées sous 32 images/s : l'appareil ne suit pas
-          lent = reel > 1 / 32 ? lent + reel : Math.max(0, lent - reel);
-          if (lent > 2 && !force) {
+          if (lentZ(reel)) {
             console.warn('Zombies 3D en direct : appareil trop lent, retour aux images préparées');
+            annoncer(_t('Zombies 3D coupés : l’appareil ne suit pas.'));
             [...instances.values()].forEach(liberer);
             DIRECT = null;
             return;
@@ -456,6 +489,7 @@
         MS.fusionner(m);
         m.scale.setScalar(0.01 * (Z.taille || 1));
         MODELES[id] = { m, Z };
+        calme();
       } catch (e) {
         console.warn('Survivant 3D', id, e);
         MODELES[id] = null;
@@ -483,6 +517,7 @@
         c = cases.indexOf(null);
       if (!mod || c < 0 || creations >= 1) return null; // un nouveau par image au plus
       creations++;
+      if (!(reserve[u.t] && reserve[u.t].length)) calme(); // copier un modèle prend un instant
       const obj = (reserve[u.t] && reserve[u.t].pop()) || THREE.SkeletonUtils.clone(mod.m);
       obj.userData.mixer = obj.userData.mixer || new THREE.AnimationMixer(obj);
       obj.position.set(
@@ -562,12 +597,24 @@
       if (inst.siege) inst.siege.visible = /^assis/.test(g[0]); // fauteuil et chaise pliante seulement assis
     }
 
-    let lent = 0,
-      prec = performance.now();
+    // rendu limité à 30 images/s (les téléphones à 60 ou 120 Hz n'ont pas à payer double) ; garde-fou à chaque image du jeu
+    const lentS = creerGardeFou();
+    let prec = performance.now(),
+      cumul = 0;
     function image(now) {
-      const reel = Math.min(0.5, (now - prec) / 1000),
-        dt = Math.min(0.1, reel);
+      const reel = Math.min(2, (now - prec) / 1000);
       prec = now;
+      if (instances.size && lentS(reel)) {
+        console.warn('Survivants 3D en direct : appareil trop lent, retour aux dessins');
+        annoncer(_t('Survivants 3D coupés : l’appareil ne suit pas.'));
+        [...instances.values()].forEach(liberer);
+        SURV = null;
+        return;
+      }
+      cumul += reel;
+      if (cumul < 1 / 31) return requestAnimationFrame(image);
+      const dt = Math.min(0.1, cumul);
+      cumul = 0;
       creations = 0;
       try {
         const nuit = typeof S !== 'undefined' && !!S.busy;
@@ -584,13 +631,6 @@
         if (instances.size) {
           rendu.render(scene, cam);
           instances.forEach(inst => (inst.pret = true));
-          lent = reel > 1 / 30 ? lent + reel : Math.max(0, lent - reel);
-          if (lent > 2.5 && !force) {
-            console.warn('Survivants 3D en direct : appareil trop lent, retour aux dessins');
-            [...instances.values()].forEach(liberer);
-            SURV = null;
-            return;
-          }
         }
       } catch (e) {
         console.warn(e);
