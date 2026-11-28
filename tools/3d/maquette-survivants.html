@@ -58,12 +58,12 @@ h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; 
 <body>
 <div class="page">
   <h1>Les survivants de Barricard en 3D</h1>
-  <p class="intro">Les 58 survivants du jeu, habillés aux couleurs de leur carte, armés, et animés par les captures de mouvement Mixamo. Choisis-en un pour le voir de près à côté de sa carte, ou une famille entière. Glisse le doigt sur la scène pour tourner autour.</p>
+  <p class="intro">Les 58 survivants du jeu, habillés aux couleurs de leur carte, armés, et animés par les captures de mouvement Mixamo. Ils s’ouvrent vus de haut, comme dans le jeu. Choisis-en un pour le voir de près à côté de sa carte, ou une famille entière. Glisse le doigt sur la scène pour tourner autour.</p>
   <div id="familles"></div>
   <p class="legende">Vue et gestes</p>
   <div class="barre">
-    <button id="bDessus" aria-pressed="false">Vue du jeu (dessus)</button>
-    <button id="bTrois" aria-pressed="true">Vue de 3/4</button>
+    <button id="bDessus" aria-pressed="true">Vue du jeu (dessus)</button>
+    <button id="bTrois" aria-pressed="false">Vue de 3/4</button>
     <button id="bFace" aria-pressed="false">De face</button>
     <button id="bLent" aria-pressed="false">Ralenti</button>
     <button id="bNuit" aria-pressed="false">Nuit</button>
@@ -210,7 +210,7 @@ function scene3d(base, json) {
 
   // ---------- Caméra ----------
   const cam = new THREE.OrthographicCamera(-3, 3, 3, -3, .1, 100);
-  let mode = 'trois', angle = .45, glisse = null, vitesse = 1;
+  let mode = 'dessus', angle = .45, glisse = null, vitesse = 1;
   toile.addEventListener('pointerdown', e => { glisse = e.clientX; toile.setPointerCapture(e.pointerId); });
   toile.addEventListener('pointermove', e => { if (glisse !== null) { angle -= (e.clientX - glisse) * .01; glisse = e.clientX; } });
   toile.addEventListener('pointerup', () => (glisse = null));
