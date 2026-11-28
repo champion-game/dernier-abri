@@ -715,7 +715,9 @@
       });
       if (!libres.length) return;
       const inst = libres[Math.floor(Math.random() * libres.length)],
-        choix = MS.pauses(inst.mod.Z, nuit, existe);
+        u = typeof G !== 'undefined' && G && G.grid ? G.grid[inst.i] : null,
+        blesse = !!u && u.hp / Math.max(1, Z.maxHp(G, u)) < 0.34,
+        choix = MS.pauses(inst.mod.Z, nuit, existe, blesse);
       if (!choix.length) return;
       inst.pause = choix[Math.floor(Math.random() * choix.length)];
       inst.pauseT = now;

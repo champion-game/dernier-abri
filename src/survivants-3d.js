@@ -2212,50 +2212,62 @@ window.survivantsMixamo = function (THREE, M) {
   // ---------- Gestes de repos (v324) : un survivant à la fois, de temps en temps, pour rendre le camp vivant ----------
   // [animation, vitesse, permis la nuit]. Une animation absente de survivants-clips-jeu.json est ignorée : les
   // gestes à télécharger sur Mixamo (recharger, applaudir, provoquer…) s'ajoutent tout seuls une fois convertis.
+  // v326 : choisis pour se lire vu du dessus (grands gestes des bras) ; animations Mixamo d'Amine : pouce (Standing
+  // Thumbs Up), applaudir (Cheering), menacer (Threatening), provoquer (Taunt), fusilRecharge (Reloading), deception (Loser)
   const PAUSES_COMMUNES = [
     ['regarderAutour', 1, true],
-    ['pouce', 1, false],
+    ['pouce', 1.2, false],
     ['etirer', 1, false],
     ['applaudir', 1, false],
   ];
   const PAUSES = {
     pistolet: [
       ['pistoletRecharge', 1, true],
+      ['menacer', 1.2, false],
       ['crier', 1.2, false],
     ],
     fusil: [
-      ['fusilRecharge', 1, true],
-      ['crier', 1.2, false],
+      ['fusilRecharge', 1.1, true],
+      ['menacer', 1.2, false],
     ],
-    arc: [['crier', 1.2, false]],
-    lancer: [
-      ['provoquer', 1, false],
+    arc: [
       ['crier', 1.2, false],
+      ['menacer', 1.2, false],
+    ],
+    lancer: [
+      ['provoquer', 1.2, false],
+      ['menacer', 1.2, false],
     ],
     melee: [
-      ['provoquer', 1, false],
+      ['provoquer', 1.2, false],
+      ['menacer', 1.2, false],
       ['torse', 1, false],
       ['cri', 1, false],
     ],
     uneMain: [
-      ['provoquer', 1, false],
+      ['provoquer', 1.2, false],
+      ['menacer', 1.2, false],
       ['torse', 1, false],
       ['cri', 1, false],
     ],
     boxe: [
-      ['provoquer', 1, false],
+      ['provoquer', 1.2, false],
+      ['menacer', 1.2, false],
       ['torse', 1, false],
     ],
     bouclier: [
-      ['provoquer', 1, false],
+      ['provoquer', 1.2, false],
+      ['menacer', 1.2, false],
       ['cri', 1, false],
     ],
     soin: [['crier', 1.2, false]],
   };
   // gestes possibles pour ce survivant ; son geste « rare » (l'Hercule se frappe la poitrine) compte double
-  function pauses(Z, nuit, existe) {
+  // blesse : un survivant blessé (moins d'un tiers de ses PV) se décourage de temps en temps, le jour
+  function pauses(Z, nuit, existe, blesse) {
     const rare = GESTES_PERSO[Z.id] && GESTES_PERSO[Z.id].rare,
       liste = [...PAUSES_COMMUNES, ...(PAUSES[priseDe(Z)] || [])];
+    if (blesse) liste.push(['deception', 1, false], ['deception', 1, false]);
     if (rare) liste.push([rare[0], rare[1], false], [rare[0], rare[1], false]);
     // les assis (fauteuil, chaise pliante) ne se lèvent pas pour gesticuler
     if (/^assis/.test(geste(Z, 'attendre')[0])) return [];
