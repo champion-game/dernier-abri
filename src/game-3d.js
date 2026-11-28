@@ -91,12 +91,20 @@
   };
   const drawUnitDessin = drawUnit;
   drawUnit = function (i, u, now) {
-    enCours = { unite: i, now, decalage: (i * 0.53) % 7 };
+    enCours = { unite: i, u, now, decalage: (i * 0.53) % 7 };
     try {
       return drawUnitDessin.apply(this, arguments);
     } finally {
       enCours = null;
     }
+  };
+
+  // survivants en 3D en direct : dessinés depuis leur case de la grille quand leur modèle est prêt
+  let SURV = null;
+  const drawUnitInnerDessin = drawUnitInner;
+  drawUnitInner = function (i, u, now) {
+    if (SURV && SURV.dessiner(i, u, now)) return;
+    return drawUnitInnerDessin.apply(this, arguments);
   };
 
   // planches préparées à l'avance : un personnage passe en 3D dès que toutes ses planches sont chargées
@@ -127,6 +135,7 @@
     f => 'assets/lib/' + f,
   );
   LIBS.push('src/zombies-3d.js?v=' + (typeof VERSION === 'string' ? VERSION.split(' ')[0] : ''));
+  LIBS.push('src/survivants-3d.js?v=' + (typeof VERSION === 'string' ? VERSION.split(' ')[0] : ''));
   (function charger(k) {
     if (modeCode) return; // zombies faits en code : planches seulement, pas de 3D en direct
     if (k >= LIBS.length) {
@@ -134,8 +143,13 @@
         fetch('assets/3d/xbot.fbx').then(r => r.arrayBuffer()),
         fetch('assets/3d/zombies-clips.json').then(r => r.json()),
       ])
-        .then(([base, json]) => zombiesEnDirect(window.THREE, base, json))
-        .catch(e => console.warn('Zombies 3D en direct indisponibles :', e));
+        .then(([base, json]) => {
+          zombiesEnDirect(window.THREE, base, json);
+          return fetch('assets/3d/survivants-clips-jeu.json')
+            .then(r => r.json())
+            .then(json2 => survivantsEnDirect(window.THREE, base, json2));
+        })
+        .catch(e => console.warn('Personnages 3D en direct indisponibles :', e));
       return;
     }
     const s = document.createElement('script');
@@ -367,6 +381,236 @@
         ctx.save();
         ctx.translate(x, y);
         if (m === 'rot') ctx.rotate(a - b);
+        ctx.drawImage(
+          toile,
+          (inst.case % GRILLE) * CASE,
+          Math.floor(inst.case / GRILLE) * CASE,
+          CASE,
+          CASE,
+          -sz / 2,
+          -sz / 2,
+          sz,
+          sz,
+        );
+        ctx.restore();
+        return true;
+      },
+    };
+  }
+
+  // ---------- Survivants en 3D en direct (v316) ----------
+  // Même principe que les zombies : une grille WebGL à part, une case par survivant posé, rendue une fois par image,
+  // puis recopiée à sa place. Habillage et gestes : src/survivants-3d.js (maquette « Barricard survivants 3D »).
+  function survivantsEnDirect(THREE, base, json) {
+    const MZ = window.zombiesMixamo(THREE),
+      MS = window.survivantsMixamo(THREE, MZ),
+      CLIPS = {},
+      ROSTER = {};
+    MS.ROSTER.forEach(Z => (ROSTER[Z.id] = Z));
+    for (const nom in json) {
+      CLIPS[nom] = THREE.AnimationClip.parse(json[nom]);
+      CLIPS[nom].uuid = THREE.MathUtils.generateUUID();
+    }
+    // une case de 1,8 m (le survivant, ses bras et son arme : bâtons et bazooka débordent), vue du dessus
+    const CASE = 128,
+      GRILLE = 6,
+      MONDE = 1.8,
+      DEMI = (MONDE * GRILLE) / 2,
+      PX_M = 44; // pixels du plateau par mètre (avant le grossissement des pièces), réglé sur la taille des sprites
+    const toile = document.createElement('canvas');
+    const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, preserveDrawingBuffer: true });
+    rendu.setPixelRatio(1);
+    rendu.setSize(CASE * GRILLE, CASE * GRILLE, false);
+    rendu.setClearColor(0x000000, 0);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.8));
+    const soleil = new THREE.DirectionalLight(0xfff0d8, 0.85);
+    soleil.position.set(-3, 10, 3);
+    scene.add(soleil);
+    const cam = new THREE.OrthographicCamera(-DEMI, DEMI, DEMI, -DEMI, 0.1, 50);
+    cam.position.set(0, 20, 0.001);
+    cam.up.set(0, 0, -1); // l'avant du modèle (+z) regarde vers le bas de l'écran
+    cam.lookAt(0, 0, 0);
+
+    // modèles habillés à la demande (seulement les survivants posés), quand le navigateur a du temps libre
+    const corps = new THREE.FBXLoader().parse(base, ''),
+      MODELES = {},
+      demandes = [],
+      auRepos = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 1500 }) : f => setTimeout(f, 50);
+    let enPreparation = false;
+    function preparer() {
+      const id = demandes.shift();
+      if (!id) return (enPreparation = false);
+      try {
+        const Z = ROSTER[id],
+          m = THREE.SkeletonUtils.clone(corps);
+        m.traverse(o => {
+          if (o.isSkinnedMesh) o.geometry = o.geometry.clone();
+        });
+        MS.habiller(m, Z);
+        MS.fusionner(m);
+        m.scale.setScalar(0.01 * (Z.taille || 1));
+        MODELES[id] = { m, Z };
+      } catch (e) {
+        console.warn('Survivant 3D', id, e);
+        MODELES[id] = null;
+      }
+      auRepos(preparer);
+    }
+    function demander(id) {
+      if (id in MODELES || demandes.includes(id)) return;
+      demandes.push(id);
+      if (!enPreparation) {
+        enPreparation = true;
+        auRepos(preparer);
+      }
+    }
+
+    const cases = new Array(GRILLE * GRILLE).fill(null),
+      instances = new Map(), // case du plateau -> survivant 3D
+      reserve = {};
+    let creations = 0;
+    function instancePour(i, u) {
+      let inst = instances.get(i);
+      if (inst && inst.id !== u.t) liberer(inst), (inst = null); // une autre carte a pris la place
+      if (inst) return inst;
+      const mod = MODELES[u.t],
+        c = cases.indexOf(null);
+      if (!mod || c < 0 || creations >= 1) return null; // un nouveau par image au plus
+      creations++;
+      const obj = (reserve[u.t] && reserve[u.t].pop()) || THREE.SkeletonUtils.clone(mod.m);
+      obj.userData.mixer = obj.userData.mixer || new THREE.AnimationMixer(obj);
+      obj.position.set(
+        -DEMI + ((c % GRILLE) + 0.5) * MONDE,
+        mod.Z.hausse || 0,
+        -DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE,
+      );
+      scene.add(obj);
+      inst = {
+        i,
+        id: u.t,
+        obj,
+        mixer: obj.userData.mixer,
+        case: c,
+        mod,
+        vu: performance.now(),
+        pret: false,
+        geste: null,
+        action: null,
+      };
+      inst.siege = obj.getObjectByName('siege');
+      cases[c] = inst;
+      instances.set(i, inst);
+      return inst;
+    }
+    function liberer(inst) {
+      scene.remove(inst.obj);
+      inst.mixer.stopAllAction();
+      (reserve[inst.id] = reserve[inst.id] || []).push(inst.obj);
+      cases[inst.case] = null;
+      instances.delete(inst.i);
+    }
+
+    // aube : les survivants fêtent la nuit tenue pendant quelques secondes
+    let nuitAvant = false,
+      victoireT = -1e9;
+    // un Colosse proche fait peur aux soutiens
+    function colossePres(i, now) {
+      if (typeof V === 'undefined' || !V.forEach) return false;
+      const p = tc(i);
+      let pres = false;
+      V.forEach(v => {
+        if (pres || v.k !== 'boss' || v.dying) return;
+        const q = zpos(v, now);
+        if (Math.hypot(q.x - p.x, q.y - p.y) < 150) pres = true;
+      });
+      return pres;
+    }
+    // geste selon ce que fait le survivant dans le jeu
+    function gesteDe(inst, now) {
+      const i = inst.i,
+        nuit = typeof S !== 'undefined' && S.busy;
+      if (now - victoireT < 4500) return 'victoire';
+      if (now - (ouchT[i] || -1e9) < 450) return 'toucher';
+      const ta = now - Math.max(atkT[i] || -1e9, castT[i] || -1e9);
+      if (ta < 1100) return Math.round(atkT[i] || 0) % 2 ? 'agir2' : 'agir';
+      if (nuit && MS.priseDe(inst.mod.Z) === 'soin' && colossePres(i, now)) return 'peur';
+      return nuit ? 'viser' : 'attendre';
+    }
+    function jouer(inst, geste) {
+      const nouveauCoup = geste === 'toucher' && ouchT[inst.i] !== inst.coupJoue;
+      if (inst.geste === geste && !nouveauCoup) return;
+      if (geste === 'toucher') inst.coupJoue = ouchT[inst.i];
+      const g = MS.geste(inst.mod.Z, geste) || MS.geste(inst.mod.Z, 'attendre'),
+        clip = CLIPS[g[0]];
+      if (!clip) return;
+      const a = inst.mixer.clipAction(clip),
+        unique = geste === 'toucher' || geste === 'victoire';
+      a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat);
+      a.clampWhenFinished = unique;
+      a.timeScale = g[1];
+      a.reset().play();
+      if (inst.action && inst.action !== a) inst.action.crossFadeTo(a, geste === 'toucher' ? 0.08 : 0.25, false);
+      else a.time = Math.random() * clip.duration;
+      inst.action = a;
+      inst.geste = geste;
+      if (inst.siege) inst.siege.visible = /^assis/.test(g[0]); // fauteuil et chaise pliante seulement assis
+    }
+
+    let lent = 0,
+      prec = performance.now();
+    function image(now) {
+      const reel = Math.min(0.5, (now - prec) / 1000),
+        dt = Math.min(0.1, reel);
+      prec = now;
+      creations = 0;
+      try {
+        const nuit = typeof S !== 'undefined' && !!S.busy;
+        if (nuitAvant && !nuit && typeof S !== 'undefined' && S.dawn) victoireT = now;
+        nuitAvant = nuit;
+        for (const inst of [...instances.values()]) {
+          if (now - inst.vu > 800) {
+            liberer(inst);
+            continue;
+          }
+          jouer(inst, gesteDe(inst, inst.nowJeu || now));
+          inst.mixer.update(dt);
+        }
+        if (instances.size) {
+          rendu.render(scene, cam);
+          instances.forEach(inst => (inst.pret = true));
+          lent = reel > 1 / 30 ? lent + reel : Math.max(0, lent - reel);
+          if (lent > 2.5 && !force) {
+            console.warn('Survivants 3D en direct : appareil trop lent, retour aux dessins');
+            [...instances.values()].forEach(liberer);
+            SURV = null;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+      requestAnimationFrame(image);
+    }
+    requestAnimationFrame(image);
+
+    SURV = {
+      // dessine le survivant depuis sa case ; faux tant que son modèle n'est pas prêt (le dessin d'origine reste)
+      dessiner(i, u, now) {
+        if (typeof OPT !== 'undefined' && OPT.eco) return false; // Mode économie : dessins
+        if (!ROSTER[u.t]) return false;
+        demander(u.t);
+        const inst = instancePour(i, u);
+        if (!inst) return false;
+        inst.vu = performance.now();
+        inst.nowJeu = now;
+        if (!inst.pret) return false;
+        const { x, y } = tc(i),
+          a = facing[i] ?? Math.atan2(y - CEN.y, x - CEN.x),
+          sz = MONDE * PX_M;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(a - Math.PI / 2); // le modèle regarde vers le bas de sa case
         ctx.drawImage(
           toile,
           (inst.case % GRILLE) * CASE,
