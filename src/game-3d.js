@@ -25,21 +25,21 @@
   // Avant, chaque image lente s'additionnait et l'habillage des survivants suffisait à faire revenir les dessins.
   let calmeJusqua = 0;
   const calme = () => (calmeJusqua = performance.now() + 1500);
-  function creerGardeFou(seuil = () => 22) {
+  // mesure les images/s du jeu par fenêtres de 3 s : rend la moyenne à la fin de chaque fenêtre, sinon null
+  function creerGardeFou() {
     let images = 0,
-      temps = 0,
-      alertes = 0;
+      temps = 0;
     return reel => {
-      if (force || reel > 1 || performance.now() < calmeJusqua) return false;
+      if (force || reel > 1 || performance.now() < calmeJusqua) return null;
       images++;
       temps += reel;
-      if (temps < 3) return false;
+      if (temps < 3) return null;
       const ips = images / temps;
       images = temps = 0;
-      alertes = ips < seuil() ? alertes + 1 : 0;
-      return alertes >= 2;
+      return ips;
     };
   }
+
   // message discret quand la 3D se coupe, pour savoir pourquoi on revoit les dessins
   function annoncer(texte) {
     try {
@@ -151,20 +151,38 @@
   const CADENCES = [30, 15, 8];
   let niveau3D = 0;
   const coupures = []; // une fonction par grille 3D, appelée si l'appareil ne suit vraiment pas
+  // un écran ouvert par-dessus le plateau (choix de carte, aube, menus, mode test) ou l'onglet caché : le téléphone
+  // ralentit pour l'afficher, ce n'est pas la faute de la 3D. Pas de mesure, et la 3D se fige en attendant.
+  const ecranOuvert = () =>
+    (typeof document !== 'undefined' && document.hidden) || (typeof ov !== 'undefined' && ov && !ov.hidden);
   (function surveiller() {
-    // au plus bas, on ne coupe que sous 15 images/s : le jeu seul tourne peut-être déjà vers 20 sur ce téléphone
-    const garde = creerGardeFou(() => (niveau3D < CADENCES.length - 1 ? 22 : 15));
-    let prec = performance.now();
+    const garde = creerGardeFou();
+    let prec = performance.now(),
+      lentes = 0,
+      fluides = 0;
     function mesure(now) {
       const reel = Math.min(2, (now - prec) / 1000);
       prec = now;
-      if ((DIRECT || SURV) && garde(reel)) {
-        if (niveau3D < CADENCES.length - 1) {
-          niveau3D++;
-          console.warn('Personnages 3D : rendu allégé à ' + CADENCES[niveau3D] + ' images par seconde');
-        } else {
-          coupures.forEach(couper => couper());
-          return;
+      if (ecranOuvert()) calmeJusqua = Math.max(calmeJusqua, now + 3000); // 3 s de répit après sa fermeture
+      const ips = DIRECT || SURV ? garde(reel) : null;
+      if (ips != null) {
+        // au plus bas, on ne coupe que sous 15 images/s : le jeu seul tourne peut-être déjà vers 20 sur ce téléphone
+        const seuil = niveau3D < CADENCES.length - 1 ? 22 : 15;
+        lentes = ips < seuil ? lentes + 1 : 0;
+        fluides = ips > 40 ? fluides + 1 : 0;
+        if (lentes >= 2) {
+          lentes = 0;
+          if (niveau3D < CADENCES.length - 1) {
+            niveau3D++;
+            console.warn('Personnages 3D : rendu allégé à ' + CADENCES[niveau3D] + ' images par seconde');
+          } else {
+            coupures.forEach(couper => couper());
+            return;
+          }
+        } else if (fluides >= 3 && niveau3D > 0) {
+          // de nouveau fluide (un ralentissement passager l'avait fait baisser) : la qualité remonte d'un cran
+          fluides = 0;
+          niveau3D--;
         }
       }
       requestAnimationFrame(mesure);
@@ -395,7 +413,10 @@
       const reel = Math.min(0.5, (now - prec) / 1000);
       prec = now;
       cumul += reel;
-      if (cumul < 1 / (CADENCES[niveau3D] + 1)) return requestAnimationFrame(image);
+      if (cumul < 1 / (CADENCES[niveau3D] + 1) || ecranOuvert()) {
+        if (ecranOuvert()) cumul = 0;
+        return requestAnimationFrame(image);
+      }
       const dt = Math.min(0.15, cumul);
       cumul = 0;
       creations = 0;
@@ -693,7 +714,10 @@
       const reel = Math.min(2, (now - prec) / 1000);
       prec = now;
       cumul += reel;
-      if (cumul < 1 / (CADENCES[niveau3D] + 1)) return requestAnimationFrame(image);
+      if (cumul < 1 / (CADENCES[niveau3D] + 1) || ecranOuvert()) {
+        if (ecranOuvert()) cumul = 0;
+        return requestAnimationFrame(image);
+      }
       const dt = Math.min(0.15, cumul);
       cumul = 0;
       creations = 0;
