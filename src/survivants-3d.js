@@ -2105,33 +2105,35 @@ window.survivantsMixamo = function (THREE, M) {
   };
 
   // ---------- Gestes : quelle animation pour chaque action, selon la façon de se battre ----------
+  // v319 (Amine) : plus de pose « bras ballants » : au repos, chacun reste en garde arme prête, les archers bandent
+  // lentement leur arc et les soutiens sont occupés à genoux (soin, réparation)
   // actions communes à tous : victoire (à l'aube) et peur (un Colosse approche)
   const COMMUNS = { victoire: ['victoire', 1], peur: ['peur', 1] };
   const GESTES = {
     pistolet: {
-      attendre: ['repos', 1],
+      attendre: ['pistoletRepos', 1],
       viser: ['pistoletRepos', 1],
       agir: ['pistoletTir', 1],
       toucher: ['touche', 1.2],
       mourir: ['mort', 1],
     },
     fusil: {
-      attendre: ['repos', 1],
+      attendre: ['fusilRepos', 1],
       viser: ['fusilRepos', 1],
       agir: ['fusilTir', 0.6],
       toucher: ['touche2', 1],
       mourir: ['fusilMort', 1],
     },
     arc: {
-      attendre: ['repos', 1],
-      viser: ['repos', 1],
+      attendre: ['arc', 0.35],
+      viser: ['arc', 0.35],
       agir: ['arc', 1],
       toucher: ['touche', 1.2],
       mourir: ['mort', 1],
     },
     // arme à deux mains (bâton, fourche, masse, sabre…)
     melee: {
-      attendre: ['repos', 1],
+      attendre: ['epeeRepos', 1],
       viser: ['epeeRepos', 1],
       agir: ['epeeFrappe', 1],
       agir2: ['epeeFrappe2', 1],
@@ -2167,16 +2169,16 @@ window.survivantsMixamo = function (THREE, M) {
     },
     // lancer de bouteilles et de couteaux
     lancer: {
-      attendre: ['attente', 1],
-      viser: ['attente', 1],
+      attendre: ['hacheRepos', 1],
+      viser: ['hacheGarde', 1],
       agir: ['lancer', 1],
       toucher: ['touche', 1.2],
       mourir: ['mort', 1],
     },
     // soutiens : soigner ou réparer à genoux
     soin: {
-      attendre: ['attente', 1],
-      viser: ['repos', 1],
+      attendre: ['soin2', 0.8],
+      viser: ['soin2', 1],
       agir: ['soin', 1],
       agir2: ['soin2', 1],
       toucher: ['touche', 1.2],
