@@ -2209,6 +2209,58 @@ window.survivantsMixamo = function (THREE, M) {
     marabout: { agir: ['soinMagique', 1] }, // grigris : soin « magique » debout
     priest: { agir: ['soinMagique', 1] },
   };
+  // ---------- Gestes de repos (v324) : un survivant à la fois, de temps en temps, pour rendre le camp vivant ----------
+  // [animation, vitesse, permis la nuit]. Une animation absente de survivants-clips-jeu.json est ignorée : les
+  // gestes à télécharger sur Mixamo (recharger, applaudir, provoquer…) s'ajoutent tout seuls une fois convertis.
+  const PAUSES_COMMUNES = [
+    ['regarderAutour', 1, true],
+    ['pouce', 1, false],
+    ['etirer', 1, false],
+    ['applaudir', 1, false],
+  ];
+  const PAUSES = {
+    pistolet: [
+      ['pistoletRecharge', 1, true],
+      ['crier', 1.2, false],
+    ],
+    fusil: [
+      ['fusilRecharge', 1, true],
+      ['crier', 1.2, false],
+    ],
+    arc: [['crier', 1.2, false]],
+    lancer: [
+      ['provoquer', 1, false],
+      ['crier', 1.2, false],
+    ],
+    melee: [
+      ['provoquer', 1, false],
+      ['torse', 1, false],
+      ['cri', 1, false],
+    ],
+    uneMain: [
+      ['provoquer', 1, false],
+      ['torse', 1, false],
+      ['cri', 1, false],
+    ],
+    boxe: [
+      ['provoquer', 1, false],
+      ['torse', 1, false],
+    ],
+    bouclier: [
+      ['provoquer', 1, false],
+      ['cri', 1, false],
+    ],
+    soin: [['crier', 1.2, false]],
+  };
+  // gestes possibles pour ce survivant ; son geste « rare » (l'Hercule se frappe la poitrine) compte double
+  function pauses(Z, nuit, existe) {
+    const rare = GESTES_PERSO[Z.id] && GESTES_PERSO[Z.id].rare,
+      liste = [...PAUSES_COMMUNES, ...(PAUSES[priseDe(Z)] || [])];
+    if (rare) liste.push([rare[0], rare[1], false], [rare[0], rare[1], false]);
+    // les assis (fauteuil, chaise pliante) ne se lèvent pas pour gesticuler
+    if (/^assis/.test(geste(Z, 'attendre')[0])) return [];
+    return liste.filter(g => existe(g[0]) && (!nuit || g[2]));
+  }
   const PROGRAMME = [
     ['attendre', 4],
     ['rare', 2.6],
@@ -4035,5 +4087,5 @@ ${fonctions}
     return g[action] || g[action.replace(/2$/, '')] || g.attendre;
   }
   const aGeste = (Z, action) => !!gestesDe(Z)[action];
-  return { ROSTER, habiller, fusionner: M.fusionner, geste, aGeste, PROGRAMME, priseDe };
+  return { ROSTER, habiller, fusionner: M.fusionner, geste, aGeste, pauses, PROGRAMME, priseDe };
 };

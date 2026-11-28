@@ -149,6 +149,10 @@
   // au rythme du jeu). La 3D ne se coupe que si l'appareil ne suit toujours pas au plus bas.
   const TELEPHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; // sans lissage des contours : plus léger
   const CADENCES = [30, 15, 8];
+  // v324 : vue de 3/4 partagée par les zombies et les survivants (caméra penchée de 35° depuis la verticale), comme des
+  // figurines sur un plateau : on voit visages, torses et tenues au lieu du seul crâne ; les modèles tournent en 3D.
+  const PENTE = (35 * Math.PI) / 180,
+    COS_PENTE = Math.cos(PENTE);
   let niveau3D = 0;
   const coupures = []; // une fonction par grille 3D, appelée si l'appareil ne suit vraiment pas
   // un écran ouvert par-dessus le plateau (choix de carte, aube, menus, mode test) ou l'onglet caché : le téléphone
@@ -264,9 +268,11 @@
       CLIPS[nom].uuid = THREE.MathUtils.generateUUID(); // sans identifiant, le moteur confond tous les clips
     }
     // la grille : une case de 1,24 m (le zombie et ses bras tendus) par zombie, vue du dessus
-    const CASE = 112,
+    // v324 : vue de 3/4 comme les survivants ; la case passe de 1,24 à 1,7 m pour loger la tête au-dessus des pieds
+    const CASE = TELEPHONE ? 128 : 150,
       GRILLE = 8,
-      MONDE = 1.24,
+      MONDE = 1.7,
+      AGRANDI = MONDE / 1.24, // la case est plus grande qu'avant : on la dessine plus grande pour garder la taille du zombie
       DEMI = (MONDE * GRILLE) / 2;
     const toile = document.createElement('canvas');
     const rendu = new THREE.WebGLRenderer({
@@ -281,11 +287,15 @@
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.75));
     const soleil = new THREE.DirectionalLight(0xfff0d8, 0.8);
-    soleil.position.set(-3, 10, 3);
+    soleil.position.set(-3, 10, 6);
     scene.add(soleil);
+    const contreJour = new THREE.DirectionalLight(0xa8c4ff, 0.35);
+    contreJour.position.set(3, 6, -8);
+    scene.add(contreJour);
+    const PIEDS = 0.2 * MONDE; // les pieds sous le centre de la case, la tête au-dessus
     const cam = new THREE.OrthographicCamera(-DEMI, DEMI, DEMI, -DEMI, 0.1, 50);
-    cam.position.set(0, 20, 0.001);
-    cam.up.set(0, 0, -1);
+    cam.position.set(0, 20 * COS_PENTE, 20 * Math.sin(PENTE));
+    cam.up.set(0, 1, 0);
     cam.lookAt(0, 0, 0);
 
     // un modèle habillé par type de zombie, préparé quand le navigateur a du temps libre
@@ -332,7 +342,7 @@
       obj.position.set(
         -DEMI + ((c % GRILLE) + 0.5) * MONDE,
         0,
-        -DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE - mod.decale,
+        (-DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE + PIEDS) / COS_PENTE,
       );
       scene.add(obj);
       inst = {
@@ -394,7 +404,11 @@
         o.getWorldPosition(point).project(cam); // coordonnées de -1 à 1 sur toute la grille
         const px = ((point.x + 1) / 2) * CASE * GRILLE,
           py = ((1 - point.y) / 2) * CASE * GRILLE;
-        return [px - ((inst.case % GRILLE) + 0.5) * CASE, py - (Math.floor(inst.case / GRILLE) + 0.5) * CASE];
+        // depuis les pieds, qui sont posés sur la position du zombie dans le jeu
+        return [
+          px - ((inst.case % GRILLE) + 0.5) * CASE,
+          py - (Math.floor(inst.case / GRILLE) + 0.5) * CASE - (PIEDS / MONDE) * CASE,
+        ];
       });
     }
     // cadence du rendu selon la qualité partagée ; coupure si l'appareil ne suit vraiment pas
@@ -451,15 +465,15 @@
         if (!inst || !inst.pret || !inst.yeux || !spec || !ctx.getTransform) return false;
         const d = sprK('z_' + v.k)[1];
         if (!d) return false;
-        const sz = d[2] * inst.mod.echelle,
-          b = d[0] === 'rot' ? d[1] : 0,
+        const sz = d[2] * inst.mod.echelle * AGRANDI,
           m = ctx.getTransform(),
-          // même rotation que drawSpr (-b), puis passage à l'écran
+          // l'image 3D a été dessinée droite à l'écran (rotation du contexte annulée) : même correction pour les yeux
+          r = inst.theta || 0,
           versEcran = ([dx, dy]) => {
             const x = (dx / CASE) * sz,
               y = (dy / CASE) * sz,
-              lx = x * Math.cos(b) + y * Math.sin(b),
-              ly = -x * Math.sin(b) + y * Math.cos(b);
+              lx = x * Math.cos(r) + y * Math.sin(r),
+              ly = -x * Math.sin(r) + y * Math.cos(r);
             return [m.a * lx + m.c * ly + m.e, m.b * lx + m.d * ly + m.f];
           };
         EYES.push({
@@ -487,10 +501,18 @@
         const d = sprK(k)[1];
         if (!d) return false;
         const [m, b, z] = d,
-          sz = z * (mul || 1) * inst.mod.echelle;
+          sz = z * (mul || 1) * inst.mod.echelle * AGRANDI;
+        if (m !== 'rot' || !ctx.getTransform) return false;
+        // drawZombie a déjà tourné le contexte vers la direction du zombie (theta) : on tourne le modèle dans la scène 3D
+        // (même orientation que l'ancienne image tournée de theta + a - b) et on dessine l'image droite à l'écran
+        const t = ctx.getTransform(),
+          theta = Math.atan2(t.b, t.a) + a;
+        inst.obj.rotation.y = b - theta;
+        inst.theta = theta;
         ctx.save();
         ctx.translate(x, y);
-        if (m === 'rot') ctx.rotate(a - b);
+        ctx.rotate(-theta + a);
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(
           toile,
           (inst.case % GRILLE) * CASE,
@@ -498,7 +520,7 @@
           CASE,
           CASE,
           -sz / 2,
-          -sz / 2,
+          -sz / 2 - (PIEDS / MONDE) * sz,
           sz,
           sz,
         );
@@ -523,7 +545,8 @@
     }
     // une case de 1,8 m (le survivant, ses bras et son arme : bâtons et bazooka débordent), vue du dessus
     // une case de 2,2 m : le survivant, ses bras et son arme (bâtons, bazooka, tir allongé débordent d'une case du plateau)
-    const CASE = 140,
+    // v324 : cases plus fines (la vue de 3/4 montre visages et tenues, qui méritent plus de pixels)
+    const CASE = TELEPHONE ? 150 : 180,
       GRILLE = 6,
       MONDE = 2.2,
       DEMI = (MONDE * GRILLE) / 2,
@@ -545,11 +568,16 @@
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.8));
     const soleil = new THREE.DirectionalLight(0xfff0d8, 0.85);
-    soleil.position.set(-3, 10, 3);
+    soleil.position.set(-3, 10, 6);
     scene.add(soleil);
+    // contre-jour froid : détache la silhouette du plateau (bord des épaules et de la tête éclairé)
+    const contreJour = new THREE.DirectionalLight(0xa8c4ff, 0.4);
+    contreJour.position.set(3, 6, -8);
+    scene.add(contreJour);
+    const PIEDS = 0.2 * MONDE; // les pieds sous le centre de la case : la place libre est au-dessus, pour la tête
     const cam = new THREE.OrthographicCamera(-DEMI, DEMI, DEMI, -DEMI, 0.1, 50);
-    cam.position.set(0, 20, 0.001);
-    cam.up.set(0, 0, -1); // l'avant du modèle (+z) regarde vers le bas de l'écran
+    cam.position.set(0, 20 * COS_PENTE, 20 * Math.sin(PENTE));
+    cam.up.set(0, 1, 0); // l'avant du modèle (+z) regarde vers le bas de l'écran
     cam.lookAt(0, 0, 0);
 
     // modèles habillés à la demande (seulement les survivants posés), quand le navigateur a du temps libre
@@ -602,10 +630,11 @@
       if (!(reserve[u.t] && reserve[u.t].length)) calme(); // copier un modèle prend un instant
       const obj = (reserve[u.t] && reserve[u.t].pop()) || THREE.SkeletonUtils.clone(mod.m);
       obj.userData.mixer = obj.userData.mixer || new THREE.AnimationMixer(obj);
+      // le sol est vu en raccourci : les rangées sont espacées de MONDE / cos(pente) pour garder des cases carrées à l'écran
       obj.position.set(
         -DEMI + ((c % GRILLE) + 0.5) * MONDE,
         mod.Z.hausse || 0,
-        -DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE,
+        (-DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE + PIEDS) / COS_PENTE,
       );
       scene.add(obj);
       inst = {
@@ -652,10 +681,22 @@
     const enCoursDe = (inst, ...gestes) => gestes.includes(inst.geste) && inst.action && inst.action.isRunning();
     // geste selon ce que fait le survivant dans le jeu (v320 : plus de gestes relancés en rafale)
     function gesteDe(inst, now) {
+      const nuit = typeof S !== 'undefined' && S.busy;
+      if (now - victoireT < 4500) return (inst.pause = null), 'victoire';
+      const g = gesteAction(inst, now, nuit);
+      if (g) return (inst.pause = null), g;
+      // geste de repos choisi par choisirPause : joué une fois jusqu'au bout, puis retour à l'attente
+      if (inst.pause) {
+        if (enCoursDe(inst, 'pause')) return 'pause';
+        if (inst.geste !== 'pause') return 'pause';
+        inst.pause = null;
+      }
+      return nuit ? 'viser' : 'attendre';
+    }
+    // ce que le jeu impose (coup, touché, peur) ; rien au repos
+    function gesteAction(inst, now, nuit) {
       const i = inst.i,
-        Z = inst.mod.Z,
-        nuit = typeof S !== 'undefined' && S.busy;
-      if (now - victoireT < 4500) return 'victoire';
+        Z = inst.mod.Z;
       // un coup commencé va jusqu'au bout ; le suivant alterne les deux variantes
       if (enCoursDe(inst, 'agir', 'agir2')) return inst.geste;
       // touché : au plus une réaction toutes les 2,5 s (les porteurs de bouclier encaissent sans arrêt)
@@ -670,23 +711,44 @@
         return inst.nCoups % 2 ? 'agir' : 'agir2';
       }
       if (nuit && MS.priseDe(Z) === 'soin' && colossePres(i, now)) return 'peur';
-      // geste rare (l'Hercule se frappe la poitrine, cri du Gladiateur) : de temps en temps, puis retour au repos
-      if (MS.aGeste(Z, 'rare')) {
-        if (enCoursDe(inst, 'rare')) return 'rare';
-        if (inst.geste === 'rare') inst.prochainRare = now + 9000 + Math.random() * 7000;
-        if (inst.prochainRare == null) inst.prochainRare = now + 3000 + Math.random() * 6000;
-        if (now > inst.prochainRare) return 'rare';
-      }
-      return nuit ? 'viser' : 'attendre';
+      return null;
+    }
+    // Gestes de repos (v324) : recharger, encourager, provoquer, s'étirer… Un seul survivant à la fois sur tout le
+    // plateau, chacun au plus toutes les 15 s ; le jour un geste toutes les 4 à 8 s, la nuit seulement les gestes
+    // calmes (recharger, regarder autour) toutes les 9 à 15 s, et jamais chez un survivant qui vient de se battre.
+    let prochainePause = performance.now() + 3000;
+    const existe = nom => !!CLIPS[nom];
+    function choisirPause(now) {
+      if (now < prochainePause) return;
+      const nuit = typeof S !== 'undefined' && !!S.busy,
+        tous = [...instances.values()];
+      prochainePause = now + (nuit ? 9000 + Math.random() * 6000 : 4000 + Math.random() * 4000);
+      if (tous.some(inst => inst.pause)) return; // quelqu'un gesticule déjà
+      const libres = tous.filter(inst => {
+        const t = inst.nowJeu || now,
+          calmeDepuis = t - Math.max(atkT[inst.i] || -1e9, castT[inst.i] || -1e9, ouchT[inst.i] || -1e9);
+        return (
+          inst.pret &&
+          (inst.geste === 'attendre' || inst.geste === 'viser') &&
+          now - (inst.pauseT || -1e9) > 15000 &&
+          calmeDepuis > (nuit ? 5000 : 1500)
+        );
+      });
+      if (!libres.length) return;
+      const inst = libres[Math.floor(Math.random() * libres.length)],
+        choix = MS.pauses(inst.mod.Z, nuit, existe);
+      if (!choix.length) return;
+      inst.pause = choix[Math.floor(Math.random() * choix.length)];
+      inst.pauseT = now;
     }
     function jouer(inst, geste) {
       const relance = (geste === 'agir' || geste === 'agir2') && inst.geste === geste && !inst.action.isRunning();
       if (inst.geste === geste && !relance) return;
-      const g = MS.geste(inst.mod.Z, geste),
+      const g = geste === 'pause' ? inst.pause : MS.geste(inst.mod.Z, geste),
         clip = CLIPS[g[0]];
       if (!clip) return;
       const a = inst.mixer.clipAction(clip),
-        unique = ['toucher', 'victoire', 'agir', 'agir2', 'rare'].includes(geste);
+        unique = ['toucher', 'victoire', 'agir', 'agir2', 'pause'].includes(geste);
       a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat);
       a.clampWhenFinished = unique;
       a.timeScale = g[1];
@@ -725,6 +787,7 @@
         const nuit = typeof S !== 'undefined' && !!S.busy;
         if (nuitAvant && !nuit && typeof S !== 'undefined' && S.dawn) victoireT = now;
         nuitAvant = nuit;
+        choisirPause(now);
         for (const inst of [...instances.values()]) {
           if (now - inst.vu > 800) {
             liberer(inst);
@@ -758,9 +821,11 @@
         const { x, y } = tc(i),
           a = facing[i] ?? Math.atan2(y - CEN.y, x - CEN.x),
           sz = (MONDE * PX_M) / ZOOM_PIECES;
+        inst.obj.rotation.y = Math.PI / 2 - a; // tourné vers sa cible dans la scène 3D
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(a - Math.PI / 2); // le modèle regarde vers le bas de sa case
+        ctx.imageSmoothingQuality = 'high';
+        // les pieds (PIEDS sous le centre de la case) sur le centre du jeton
         ctx.drawImage(
           toile,
           (inst.case % GRILLE) * CASE,
@@ -768,7 +833,7 @@
           CASE,
           CASE,
           -sz / 2,
-          -sz / 2,
+          -sz / 2 - (PIEDS / MONDE) * sz,
           sz,
           sz,
         );
