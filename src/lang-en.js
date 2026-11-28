@@ -2360,4 +2360,11 @@ I18N.en = {
   // v318 : 3D coupée par le garde-fou
   'Zombies 3D coupés : l’appareil ne suit pas.': '3D zombies turned off: this device can’t keep up.',
   'Survivants 3D coupés : l’appareil ne suit pas.': '3D survivors turned off: this device can’t keep up.',
+  // v321 : état de la 3D
+  'Zombies 3D indisponibles': '3D zombies unavailable',
+  'Survivants 3D prêts': '3D survivors ready',
+  'Survivants 3D indisponibles': '3D survivors unavailable',
+  'Personnages 3D : fichier introuvable': '3D characters: file not found',
+  'Mode économie : personnages 3D coupés': 'Power saving mode: 3D characters off',
+  'Personnages 3D : chargement…': '3D characters: loading…',
 };

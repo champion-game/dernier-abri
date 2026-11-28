@@ -43,13 +43,17 @@
   // message discret quand la 3D se coupe, pour savoir pourquoi on revoit les dessins
   function annoncer(texte) {
     try {
-      const d = document.createElement('div');
+      const d = document.createElement('div'),
+        empiles = document.querySelectorAll('.annonce-3d').length; // plusieurs messages : l'un au-dessus de l'autre
+      d.className = 'annonce-3d';
       d.textContent = texte;
       d.style.cssText =
-        'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;max-width:90vw;padding:8px 12px;' +
+        'position:fixed;left:50%;bottom:' +
+        (16 + empiles * 44) +
+        'px;transform:translateX(-50%);z-index:9999;max-width:90vw;padding:8px 12px;' +
         'border-radius:6px;background:rgba(20,16,12,.92);color:#f0e8d4;font:14px var(--f-body);pointer-events:none';
       document.body.appendChild(d);
-      setTimeout(() => d.remove(), 5000);
+      setTimeout(() => d.remove(), 6000);
     } catch (e) {}
   }
 
@@ -169,26 +173,40 @@
   );
   LIBS.push('src/zombies-3d.js?v=' + (typeof VERSION === 'string' ? VERSION.split(' ')[0] : ''));
   LIBS.push('src/survivants-3d.js?v=' + (typeof VERSION === 'string' ? VERSION.split(' ')[0] : ''));
+  // état de la 3D affiché au lancement, pour savoir pourquoi on verrait encore les dessins
+  setTimeout(() => {
+    if (typeof OPT !== 'undefined' && OPT.eco) annoncer(_t('Mode économie : personnages 3D coupés'));
+    else if (!modeCode) annoncer(_t('Personnages 3D : chargement…'));
+  }, 0);
   (function charger(k) {
     if (modeCode) return; // zombies faits en code : planches seulement, pas de 3D en direct
     if (k >= LIBS.length) {
-      Promise.all([
-        fetch('assets/3d/xbot.fbx').then(r => r.arrayBuffer()),
-        fetch('assets/3d/zombies-clips.json').then(r => r.json()),
-      ])
+      // zombies et survivants chargés chacun de leur côté : si l'un échoue, l'autre s'affiche quand même
+      const corps = fetch('assets/3d/xbot.fbx').then(r => r.arrayBuffer());
+      Promise.all([corps, fetch('assets/3d/zombies-clips.json').then(r => r.json())])
+        .then(([base, json]) => zombiesEnDirect(window.THREE, base, json))
+        .catch(e => {
+          console.warn('Zombies 3D en direct indisponibles :', e);
+          annoncer(_t('Zombies 3D indisponibles') + ' (' + (e && e.message) + ')');
+        });
+      Promise.all([corps, fetch('assets/3d/survivants-clips-jeu.json').then(r => r.json())])
         .then(([base, json]) => {
-          zombiesEnDirect(window.THREE, base, json);
-          return fetch('assets/3d/survivants-clips-jeu.json')
-            .then(r => r.json())
-            .then(json2 => survivantsEnDirect(window.THREE, base, json2));
+          survivantsEnDirect(window.THREE, base, json);
+          annoncer(_t('Survivants 3D prêts'));
         })
-        .catch(e => console.warn('Personnages 3D en direct indisponibles :', e));
+        .catch(e => {
+          console.warn('Survivants 3D en direct indisponibles :', e);
+          annoncer(_t('Survivants 3D indisponibles') + ' (' + (e && e.message) + ')');
+        });
       return;
     }
     const s = document.createElement('script');
     s.src = LIBS[k];
     s.onload = () => charger(k + 1);
-    s.onerror = () => console.warn('Zombies 3D : fichier introuvable', LIBS[k]);
+    s.onerror = () => {
+      console.warn('Personnages 3D : fichier introuvable', LIBS[k]);
+      annoncer(_t('Personnages 3D : fichier introuvable') + ' ' + LIBS[k]);
+    };
     document.head.appendChild(s);
   })(0);
 
