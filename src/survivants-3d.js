@@ -2201,6 +2201,10 @@ window.survivantsMixamo = function (THREE, M) {
     doc: { attendre: ['assis2', 1] }, // dans son fauteuil roulant
     ranger: { attendre: ['assis2', 1] }, // sur sa chaise pliante
     sauteur: { agir2: ['hacheCoupPied', 1] },
+    snp: { viser: ['couche', 0.6], agir: ['couche', 1] }, // la Biathlète tire allongée, comme sur sa carte
+    v_sniper: { agir2: ['couche', 1] },
+    marabout: { agir: ['soinMagique', 1] }, // grigris : soin « magique » debout
+    priest: { agir: ['soinMagique', 1] },
   };
   const PROGRAMME = [
     ['attendre', 4],
