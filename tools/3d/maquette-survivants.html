@@ -76,6 +76,8 @@ h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; 
     <button data-act="agir" aria-pressed="false">Agir</button>
     <button data-act="toucher" aria-pressed="false">Touché</button>
     <button data-act="mourir" aria-pressed="false">Mourir</button>
+    <button data-act="victoire" aria-pressed="false">Victoire</button>
+    <button data-act="peur" aria-pressed="false">Peur</button>
   </div>
   <p id="etat">Chargement…</p>
   <div class="cadre"><canvas id="vue"></canvas><img id="carte" alt="" hidden></div>
@@ -158,6 +160,9 @@ function scene3d(base, json) {
     const a = p.mixer.clipAction(clip);
     const unique = action === 'mourir';
     a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = unique; a.timeScale = vitesse;
+    // le siège (fauteuil, chaise pliante) n'apparaît que pendant le geste assis
+    const siege = p.obj.getObjectByName('siege');
+    if (siege) siege.visible = /^assis/.test(nom);
     if (p.action === a) return;
     a.reset().play();
     if (p.action) p.action.crossFadeTo(a, .3, false);

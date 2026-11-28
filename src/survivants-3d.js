@@ -2104,7 +2104,9 @@ window.survivantsMixamo = function (THREE, M) {
     planchette: m => ARMES.planchette(m),
   };
 
-  // ---------- Gestes : quelle animation pour chaque action, selon la façon de tenir l'arme ----------
+  // ---------- Gestes : quelle animation pour chaque action, selon la façon de se battre ----------
+  // actions communes à tous : victoire (à l'aube) et peur (un Colosse approche)
+  const COMMUNS = { victoire: ['victoire', 1], peur: ['peur', 1] };
   const GESTES = {
     pistolet: {
       attendre: ['repos', 1],
@@ -2127,6 +2129,7 @@ window.survivantsMixamo = function (THREE, M) {
       toucher: ['touche', 1.2],
       mourir: ['mort', 1],
     },
+    // arme à deux mains (bâton, fourche, masse, sabre…)
     melee: {
       attendre: ['repos', 1],
       viser: ['epeeRepos', 1],
@@ -2135,13 +2138,69 @@ window.survivantsMixamo = function (THREE, M) {
       toucher: ['epeeImpact', 1],
       mourir: ['epeeMort', 1],
     },
-    soin: {
-      attendre: ['repos', 1],
-      viser: ['repos', 1],
-      agir: ['pistoletGenou', 1],
+    // arme à une main (hache, couperet, matraque, clé, glaive, fouet, lasso) : pack Mixamo « Pro Melee Axe »
+    uneMain: {
+      attendre: ['hacheRepos', 1],
+      viser: ['hacheGarde', 1],
+      agir: ['hacheCoup', 1],
+      agir2: ['hacheCoup2', 1],
+      toucher: ['hacheParade', 1],
+      mourir: ['epeeMort', 1],
+    },
+    // poings : garde de boxe, coups au sac, crochet
+    boxe: {
+      attendre: ['boxeGarde', 1],
+      viser: ['boxeGarde', 1],
+      agir: ['boxeCoup', 1],
+      agir2: ['boxeCoup2', 1],
+      toucher: ['toucheVentre', 1],
+      mourir: ['mort', 1],
+    },
+    // bouclier : garde, coup d'épaule, parade
+    bouclier: {
+      attendre: ['bouclierGarde', 1],
+      viser: ['bouclierGarde', 1],
+      agir: ['bouclierCoup', 1],
+      agir2: ['bouclierParade', 1],
+      toucher: ['bouclierParade', 1],
+      mourir: ['epeeMort', 1],
+    },
+    // lancer de bouteilles et de couteaux
+    lancer: {
+      attendre: ['attente', 1],
+      viser: ['attente', 1],
+      agir: ['lancer', 1],
       toucher: ['touche', 1.2],
       mourir: ['mort', 1],
     },
+    // soutiens : soigner ou réparer à genoux
+    soin: {
+      attendre: ['attente', 1],
+      viser: ['repos', 1],
+      agir: ['soin', 1],
+      agir2: ['soin2', 1],
+      toucher: ['touche', 1.2],
+      mourir: ['mort', 1],
+    },
+  };
+  // gestes propres à certains survivants (remplacent ceux de leur façon de se battre)
+  const GESTES_PERSO = {
+    cop: { attendre: ['torse', 1] }, // l'Hercule se frappe la poitrine
+    ringgiant: { attendre: ['torse', 0.85] },
+    axe: { agir2: ['hacheCombo', 1] }, // une hache dans chaque main : enchaînement
+    gladiator: { attendre: ['cri', 1] },
+    pogo: { agir2: ['cri', 1] },
+    monk: { agir: ['hache360', 1], agir2: ['coupPied', 1] }, // bâton qui tournoie, coup de pied retourné
+    saint: { agir2: ['cri', 1] },
+    chief_police: { agir: ['hacheCoup2', 1], agir2: ['hacheRevers', 1] }, // coups de fouet
+    fauves: { agir: ['hacheCoup2', 1], agir2: ['hacheRevers', 1] },
+    handler: { agir: ['hacheCoup2', 1], agir2: ['tourbillon', 1] },
+    chief_farm: { agir: ['hacheRevers', 1], agir2: ['tourbillon', 1] }, // lasso
+    chief_comm: { agir: ['crier', 1] }, // au mégaphone
+    lead: { agir: ['crier', 1] }, // coup de sifflet et encouragements
+    doc: { attendre: ['assis2', 1] }, // dans son fauteuil roulant
+    ranger: { attendre: ['assis2', 1] }, // sur sa chaise pliante
+    sauteur: { agir2: ['hacheCoupPied', 1] },
   };
   const PROGRAMME = [
     ['attendre', 4],
@@ -2150,12 +2209,16 @@ window.survivantsMixamo = function (THREE, M) {
     ['toucher', 1.2],
     ['agir2', 3.5],
     ['mourir', 4],
+    ['victoire', 4.5],
   ];
   const PRISE = {};
   'fusil sniper pompe arbalete lanceFlammes bazooka cloueur'.split(' ').forEach(k => (PRISE[k] = 'fusil'));
-  'hache couperet baton goupillon batonCrane fourche katana epee maillet matraque pogo grandeCle levier pioche poings'
+  'baton goupillon batonCrane fourche katana maillet pogo grandeCle levier pioche masse planche crosse'
     .split(' ')
     .forEach(k => (PRISE[k] = 'melee'));
+  'hache couperet matraque epee fouet lasso cle chaine cisailles'.split(' ').forEach(k => (PRISE[k] = 'uneMain'));
+  'bouteille couteauxEventail couteau'.split(' ').forEach(k => (PRISE[k] = 'lancer'));
+  PRISE.poings = 'boxe';
 
   // ---------- Peau ----------
   const PEAU = {
@@ -2688,6 +2751,7 @@ window.survivantsMixamo = function (THREE, M) {
       chap: ['cornette', encre],
       vis: [['lunettes']],
       corps: [
+        ['fauteuil', '#2a2420'],
         ['robe', encre],
         ['tablier', creme],
         ['col', blanc],
@@ -2719,6 +2783,7 @@ window.survivantsMixamo = function (THREE, M) {
       coif: ['ebouriffe', blanc],
       vis: [['moustache', blanc]],
       nez: '#d04a3a',
+      corps: [['chaisePliante', '#d8662c']],
       arme: 'fusil',
       texte: 'Retraité en survêtement orange et claquettes : il tire depuis sa chaise pliante.',
     }),
@@ -2868,7 +2933,6 @@ window.survivantsMixamo = function (THREE, M) {
         ['gants', encre],
       ],
       arme: 'poings',
-      prise: 'melee',
       texte: 'Casse-cou des viaducs : il saute sur la horde poings en avant.',
     }),
     S('survolte', 'Le Survolté', 'Tireur', {
@@ -2962,7 +3026,6 @@ window.survivantsMixamo = function (THREE, M) {
         ['poignets', encre],
       ],
       arme: 'poings',
-      prise: 'melee',
       bouclier: 'rond',
       texte: 'Videur du cirque, gilet étoilé et bouclier rond : personne ne passe.',
     }),
@@ -3090,7 +3153,6 @@ window.survivantsMixamo = function (THREE, M) {
         ['ceinture', encre],
       ],
       arme: 'poings',
-      prise: 'melee',
       bouclier: 'porte',
       texte: 'Il a arraché la porte du train de 7 h 12 et s’en sert de bouclier.',
     }),
@@ -3107,7 +3169,6 @@ window.survivantsMixamo = function (THREE, M) {
         ['ceinture', encre],
       ],
       arme: 'cle',
-      prise: 'melee',
       texte: 'Il dévale les rampes sur son skate, une clé à molette en main.',
     }),
     S('fauves', 'La Reine des fauves', 'Mêlée', {
@@ -3125,7 +3186,6 @@ window.survivantsMixamo = function (THREE, M) {
         ['poignets', encre],
       ],
       arme: 'fouet',
-      prise: 'melee',
       texte: 'Elle arrive avec son tigre, et le tigre a faim.',
     }),
     S('ringgiant', 'Le Géant du ring', 'Mêlée', {
@@ -3701,6 +3761,48 @@ window.survivantsMixamo = function (THREE, M) {
     p.needsUpdate = true;
     g.computeBoundingSphere();
   }
+  // sièges des survivants assis (visibles seulement pendant le geste « assis », voir la maquette) : posés au sol,
+  // sous le bassin (57 cm en position assise), dans le repère du personnage
+  function siege(r) {
+    const g = G();
+    g.name = 'siege';
+    g.scale.setScalar(100);
+    g.visible = false;
+    r.add(g);
+    return g;
+  }
+  CORPS.fauteuil = (r, c) => {
+    const g = siege(r),
+      f = metal('#7a7e86');
+    piece(BOITE, cr(c), g, [0, 0.46, -0.06], [0.44, 0.05, 0.42]);
+    piece(BOITE, cr(c), g, [0, 0.72, -0.28], [0.44, 0.45, 0.04], [-0.1, 0, 0]);
+    [-1, 1].forEach(s => {
+      piece(anneau(0.29, 0.018), NOIR, g, [s * 0.27, 0.3, -0.1], [1, 1, 1], [0, PI / 2, 0]);
+      piece(anneau(0.25, 0.008), f, g, [s * 0.29, 0.3, -0.1], [1, 1, 1], [0, PI / 2, 0]);
+      for (let k = 0; k < 6; k++) piece(BOITE, f, g, [s * 0.27, 0.3, -0.1], [0.006, 0.5, 0.006], [(k * PI) / 6, 0, 0]);
+      piece(anneau(0.05, 0.014), NOIR, g, [s * 0.2, 0.05, 0.22], [1, 1, 1], [0, PI / 2, 0]);
+      barre(f, g, 'y', [s * 0.22, 0.6, -0.3], 0.012, 0.5);
+      barre(f, g, 'z', [s * 0.22, 0.62, -0.08], 0.012, 0.4);
+    });
+  };
+  CORPS.chaisePliante = (r, c) => {
+    const g = siege(r),
+      f = metal('#9aa0a8'),
+      toile = memo('toile' + c, () =>
+        O.texture((x, S) => {
+          O.fond(x, S, c);
+          x.fillStyle = '#f0e8d4';
+          for (let i = 0; i < S; i += 32) x.fillRect(i, 0, 14, S);
+        }),
+      );
+    piece(BOITE, toile, g, [0, 0.42, -0.06], [0.48, 0.03, 0.42]);
+    piece(BOITE, toile, g, [0, 0.72, -0.3], [0.48, 0.32, 0.03], [-0.25, 0, 0]);
+    [-1, 1].forEach(s => {
+      piece(BOITE, f, g, [s * 0.25, 0.22, -0.06], [0.02, 0.62, 0.02], [0.75, 0, 0]);
+      piece(BOITE, f, g, [s * 0.25, 0.22, -0.06], [0.02, 0.62, 0.02], [-0.75, 0, 0]);
+      piece(BOITE, f, g, [s * 0.25, 0.6, -0.18], [0.02, 0.02, 0.36]);
+    });
+  };
   CORPS.etoileCuisse = (r, c) =>
     ['LeftUpLeg', 'RightUpLeg'].forEach(n => etoile(accroche(r, n, [0, 20, 9]), c, [0, 0, 0], 0.035));
   CORPS.chaussettes = (r, c) =>
@@ -3908,10 +4010,18 @@ ${fonctions}
     if (Z.bouclier) BOUCLIERS[Z.bouclier](obj);
   }
   // façon de bouger : selon l'arme (ou l'arc pour les archers sans arme à droite)
+  // façon de se battre : bouclier d'abord, puis l'arme (ou l'arc pour les archers sans arme à droite)
   const priseDe = Z =>
-    Z.prise || (Z.gauche === 'arc' ? 'arc' : PRISE[Z.arme] || (Z.cat === 'Soutien' ? 'soin' : 'pistolet'));
+    Z.prise ||
+    (Z.bouclier
+      ? 'bouclier'
+      : Z.gauche === 'arc'
+        ? 'arc'
+        : Z.cat === 'Soutien' && PRISE[Z.arme] !== 'melee'
+          ? 'soin'
+          : PRISE[Z.arme] || 'pistolet');
   function geste(Z, action) {
-    const g = GESTES[priseDe(Z)];
+    const g = Object.assign({}, COMMUNS, GESTES[priseDe(Z)], GESTES_PERSO[Z.id]);
     return g[action] || g[action.replace(/2$/, '')];
   }
   return { ROSTER, habiller, fusionner: M.fusionner, geste, PROGRAMME, priseDe };
