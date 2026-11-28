@@ -149,10 +149,6 @@
   // au rythme du jeu). La 3D ne se coupe que si l'appareil ne suit toujours pas au plus bas.
   const TELEPHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; // sans lissage des contours : plus léger
   const CADENCES = [30, 15, 8];
-  // v324 : vue de 3/4 partagée par les zombies et les survivants (caméra penchée de 35° depuis la verticale), comme des
-  // figurines sur un plateau : on voit visages, torses et tenues au lieu du seul crâne ; les modèles tournent en 3D.
-  const PENTE = (35 * Math.PI) / 180,
-    COS_PENTE = Math.cos(PENTE);
   let niveau3D = 0;
   const coupures = []; // une fonction par grille 3D, appelée si l'appareil ne suit vraiment pas
   // un écran ouvert par-dessus le plateau (choix de carte, aube, menus, mode test) ou l'onglet caché : le téléphone
@@ -268,11 +264,9 @@
       CLIPS[nom].uuid = THREE.MathUtils.generateUUID(); // sans identifiant, le moteur confond tous les clips
     }
     // la grille : une case de 1,24 m (le zombie et ses bras tendus) par zombie, vue du dessus
-    // v324 : vue de 3/4 comme les survivants ; la case passe de 1,24 à 1,7 m pour loger la tête au-dessus des pieds
-    const CASE = TELEPHONE ? 128 : 150,
+    const CASE = 112,
       GRILLE = 8,
-      MONDE = 1.7,
-      AGRANDI = MONDE / 1.24, // la case est plus grande qu'avant : on la dessine plus grande pour garder la taille du zombie
+      MONDE = 1.24,
       DEMI = (MONDE * GRILLE) / 2;
     const toile = document.createElement('canvas');
     const rendu = new THREE.WebGLRenderer({
@@ -287,15 +281,15 @@
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.75));
     const soleil = new THREE.DirectionalLight(0xfff0d8, 0.8);
-    soleil.position.set(-3, 10, 6);
+    soleil.position.set(-3, 10, 3);
     scene.add(soleil);
+    // contre-jour froid (v324) : détache la silhouette du plateau (bord des épaules et de la tête éclairé)
     const contreJour = new THREE.DirectionalLight(0xa8c4ff, 0.35);
     contreJour.position.set(3, 6, -8);
     scene.add(contreJour);
-    const PIEDS = 0.2 * MONDE; // les pieds sous le centre de la case, la tête au-dessus
     const cam = new THREE.OrthographicCamera(-DEMI, DEMI, DEMI, -DEMI, 0.1, 50);
-    cam.position.set(0, 20 * COS_PENTE, 20 * Math.sin(PENTE));
-    cam.up.set(0, 1, 0);
+    cam.position.set(0, 20, 0.001);
+    cam.up.set(0, 0, -1);
     cam.lookAt(0, 0, 0);
 
     // un modèle habillé par type de zombie, préparé quand le navigateur a du temps libre
@@ -342,7 +336,7 @@
       obj.position.set(
         -DEMI + ((c % GRILLE) + 0.5) * MONDE,
         0,
-        (-DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE + PIEDS) / COS_PENTE,
+        -DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE - mod.decale,
       );
       scene.add(obj);
       inst = {
@@ -404,11 +398,7 @@
         o.getWorldPosition(point).project(cam); // coordonnées de -1 à 1 sur toute la grille
         const px = ((point.x + 1) / 2) * CASE * GRILLE,
           py = ((1 - point.y) / 2) * CASE * GRILLE;
-        // depuis les pieds, qui sont posés sur la position du zombie dans le jeu
-        return [
-          px - ((inst.case % GRILLE) + 0.5) * CASE,
-          py - (Math.floor(inst.case / GRILLE) + 0.5) * CASE - (PIEDS / MONDE) * CASE,
-        ];
+        return [px - ((inst.case % GRILLE) + 0.5) * CASE, py - (Math.floor(inst.case / GRILLE) + 0.5) * CASE];
       });
     }
     // cadence du rendu selon la qualité partagée ; coupure si l'appareil ne suit vraiment pas
@@ -465,15 +455,15 @@
         if (!inst || !inst.pret || !inst.yeux || !spec || !ctx.getTransform) return false;
         const d = sprK('z_' + v.k)[1];
         if (!d) return false;
-        const sz = d[2] * inst.mod.echelle * AGRANDI,
+        const sz = d[2] * inst.mod.echelle,
+          b = d[0] === 'rot' ? d[1] : 0,
           m = ctx.getTransform(),
-          // l'image 3D a été dessinée droite à l'écran (rotation du contexte annulée) : même correction pour les yeux
-          r = inst.theta || 0,
+          // même rotation que drawSpr (-b), puis passage à l'écran
           versEcran = ([dx, dy]) => {
             const x = (dx / CASE) * sz,
               y = (dy / CASE) * sz,
-              lx = x * Math.cos(r) + y * Math.sin(r),
-              ly = -x * Math.sin(r) + y * Math.cos(r);
+              lx = x * Math.cos(b) + y * Math.sin(b),
+              ly = -x * Math.sin(b) + y * Math.cos(b);
             return [m.a * lx + m.c * ly + m.e, m.b * lx + m.d * ly + m.f];
           };
         EYES.push({
@@ -501,18 +491,10 @@
         const d = sprK(k)[1];
         if (!d) return false;
         const [m, b, z] = d,
-          sz = z * (mul || 1) * inst.mod.echelle * AGRANDI;
-        if (m !== 'rot' || !ctx.getTransform) return false;
-        // drawZombie a déjà tourné le contexte vers la direction du zombie (theta) : on tourne le modèle dans la scène 3D
-        // (même orientation que l'ancienne image tournée de theta + a - b) et on dessine l'image droite à l'écran
-        const t = ctx.getTransform(),
-          theta = Math.atan2(t.b, t.a) + a;
-        inst.obj.rotation.y = b - theta;
-        inst.theta = theta;
+          sz = z * (mul || 1) * inst.mod.echelle;
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(-theta + a);
-        ctx.imageSmoothingQuality = 'high';
+        if (m === 'rot') ctx.rotate(a - b);
         ctx.drawImage(
           toile,
           (inst.case % GRILLE) * CASE,
@@ -520,7 +502,7 @@
           CASE,
           CASE,
           -sz / 2,
-          -sz / 2 - (PIEDS / MONDE) * sz,
+          -sz / 2,
           sz,
           sz,
         );
@@ -545,8 +527,7 @@
     }
     // une case de 1,8 m (le survivant, ses bras et son arme : bâtons et bazooka débordent), vue du dessus
     // une case de 2,2 m : le survivant, ses bras et son arme (bâtons, bazooka, tir allongé débordent d'une case du plateau)
-    // v324 : cases plus fines (la vue de 3/4 montre visages et tenues, qui méritent plus de pixels)
-    const CASE = TELEPHONE ? 150 : 180,
+    const CASE = 140,
       GRILLE = 6,
       MONDE = 2.2,
       DEMI = (MONDE * GRILLE) / 2,
@@ -568,16 +549,15 @@
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.8));
     const soleil = new THREE.DirectionalLight(0xfff0d8, 0.85);
-    soleil.position.set(-3, 10, 6);
+    soleil.position.set(-3, 10, 3);
     scene.add(soleil);
-    // contre-jour froid : détache la silhouette du plateau (bord des épaules et de la tête éclairé)
-    const contreJour = new THREE.DirectionalLight(0xa8c4ff, 0.4);
+    // contre-jour froid (v324) : détache la silhouette du plateau (bord des épaules et de la tête éclairé)
+    const contreJour = new THREE.DirectionalLight(0xa8c4ff, 0.35);
     contreJour.position.set(3, 6, -8);
     scene.add(contreJour);
-    const PIEDS = 0.2 * MONDE; // les pieds sous le centre de la case : la place libre est au-dessus, pour la tête
     const cam = new THREE.OrthographicCamera(-DEMI, DEMI, DEMI, -DEMI, 0.1, 50);
-    cam.position.set(0, 20 * COS_PENTE, 20 * Math.sin(PENTE));
-    cam.up.set(0, 1, 0); // l'avant du modèle (+z) regarde vers le bas de l'écran
+    cam.position.set(0, 20, 0.001);
+    cam.up.set(0, 0, -1); // l'avant du modèle (+z) regarde vers le bas de l'écran
     cam.lookAt(0, 0, 0);
 
     // modèles habillés à la demande (seulement les survivants posés), quand le navigateur a du temps libre
@@ -630,11 +610,10 @@
       if (!(reserve[u.t] && reserve[u.t].length)) calme(); // copier un modèle prend un instant
       const obj = (reserve[u.t] && reserve[u.t].pop()) || THREE.SkeletonUtils.clone(mod.m);
       obj.userData.mixer = obj.userData.mixer || new THREE.AnimationMixer(obj);
-      // le sol est vu en raccourci : les rangées sont espacées de MONDE / cos(pente) pour garder des cases carrées à l'écran
       obj.position.set(
         -DEMI + ((c % GRILLE) + 0.5) * MONDE,
         mod.Z.hausse || 0,
-        (-DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE + PIEDS) / COS_PENTE,
+        -DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE,
       );
       scene.add(obj);
       inst = {
@@ -821,11 +800,9 @@
         const { x, y } = tc(i),
           a = facing[i] ?? Math.atan2(y - CEN.y, x - CEN.x),
           sz = (MONDE * PX_M) / ZOOM_PIECES;
-        inst.obj.rotation.y = Math.PI / 2 - a; // tourné vers sa cible dans la scène 3D
         ctx.save();
         ctx.translate(x, y);
-        ctx.imageSmoothingQuality = 'high';
-        // les pieds (PIEDS sous le centre de la case) sur le centre du jeton
+        ctx.rotate(a - Math.PI / 2); // le modèle regarde vers le bas de sa case
         ctx.drawImage(
           toile,
           (inst.case % GRILLE) * CASE,
@@ -833,7 +810,7 @@
           CASE,
           CASE,
           -sz / 2,
-          -sz / 2 - (PIEDS / MONDE) * sz,
+          -sz / 2,
           sz,
           sz,
         );

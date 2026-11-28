@@ -66,6 +66,7 @@ h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; 
     <button id="bDessus" aria-pressed="true">Vue du jeu (dessus)</button>
     <button id="bTrois" aria-pressed="false">Vue de 3/4</button>
     <button id="bFace" aria-pressed="false">De face</button>
+    <button id="bVisage" aria-pressed="false">Visage</button>
     <button id="bLent" aria-pressed="false">Ralenti</button>
     <button id="bNuit" aria-pressed="false">Nuit</button>
   </div>
@@ -78,6 +79,7 @@ h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; 
     <button data-act="mourir" aria-pressed="false">Mourir</button>
     <button data-act="victoire" aria-pressed="false">Victoire</button>
     <button data-act="peur" aria-pressed="false">Peur</button>
+    <button data-act="repos" aria-pressed="false">Gestes de repos</button>
   </div>
   <p id="etat">Chargement…</p>
   <div class="cadre"><canvas id="vue"></canvas><img id="carte" alt="" hidden></div>
@@ -155,17 +157,25 @@ function scene3d(base, json) {
     jouer(p, actionChoisie === 'auto' ? MS.PROGRAMME[p.etape][0] : actionChoisie);
     persos.push(p);
   }
+  // gestes de repos du jeu (v324) : recharger, provoquer, encourager… ; ceux pas encore téléchargés sont signalés
+  const PAUSES_TOUTES = ['regarderAutour', 'pouce', 'etirer', 'applaudir', 'pistoletRecharge', 'fusilRecharge', 'provoquer'];
+  function gestePause(p) {
+    const liste = MS.pauses(p.Z, false, nom => !!CLIPS[nom]);
+    if (!liste.length) return MS.geste(p.Z, 'attendre');
+    p.nPause = ((p.nPause ?? -1) + 1) % liste.length;
+    return liste[p.nPause];
+  }
   function jouer(p, action) {
-    const [nom, vitesse] = MS.geste(p.Z, action), clip = CLIPS[nom];
+    const [nom, vitesse] = action === 'repos' ? gestePause(p) : MS.geste(p.Z, action), clip = CLIPS[nom];
     const a = p.mixer.clipAction(clip);
-    const unique = action === 'mourir';
+    const unique = action === 'mourir' || action === 'repos';
     a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = unique; a.timeScale = vitesse;
     // le siège (fauteuil, chaise pliante) n'apparaît que pendant le geste assis
     const siege = p.obj.getObjectByName('siege');
     if (siege) siege.visible = /^assis/.test(nom);
-    if (p.action === a) return;
+    if (p.action === a && action !== 'repos') return;
     a.reset().play();
-    if (p.action) p.action.crossFadeTo(a, .3, false);
+    if (p.action && p.action !== a) p.action.crossFadeTo(a, .3, false);
     p.action = a;
   }
 
@@ -232,10 +242,22 @@ function scene3d(base, json) {
     let H = 2.15 * cadrage, hy = 0.92 * cadrage;
     if (grille) { H = Math.max(grille.rangs * 1.25 + 1.4, (grille.col * 1.05 + 0.5) / r); hy = 0.55; }
     if (mode === 'dessus') H *= grille ? 0.85 : 0.6;
+    if (mode === 'visage' && !grille) { H = 0.5 * cadrage; hy = 1.62 * cadrage; }
     Object.assign(cam, { left: -H / 2 * r, right: H / 2 * r, top: H / 2, bottom: -H / 2 });
     cam.updateProjectionMatrix();
     if (mode === 'dessus') { cam.position.set(0, 20, .001); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); return; }
-    const a = mode === 'face' ? 0 : angle, haut = mode === 'face' ? 0.6 : 6;
+    // gros plan : la caméra suit la tête animée du survivant
+    if (mode === 'visage' && !grille && persos[0]) {
+      const p = persos[0];
+      if (!p.tete) p.obj.traverse(o => { if (!p.tete && o.isBone && /Head$/.test(o.name)) p.tete = o; });
+      if (p.tete) {
+        const t = p.tete.getWorldPosition(new THREE.Vector3());
+        t.y += 0.06;
+        cam.position.set(t.x + Math.sin(angle * 0.4) * 12, t.y + 1.2, t.z + Math.cos(angle * 0.4) * 12); cam.up.set(0, 1, 0); cam.lookAt(t);
+        return;
+      }
+    }
+    const a = mode === 'face' || mode === 'visage' ? 0 : angle, haut = mode === 'face' ? 0.6 : mode === 'visage' ? 0.15 : 6;
     cam.position.set(Math.sin(a) * 12, haut + hy, Math.cos(a) * 12); cam.up.set(0, 1, 0); cam.lookAt(0, hy, 0);
   }
   let prec = performance.now(), images = 0, tempsMesure = 0;
@@ -246,11 +268,13 @@ function scene3d(base, json) {
       if (file.length) { const [Z, x, z, i] = file.shift(); ajouter(Z, x, z, i); etat.textContent = 'Habillage : ' + persos.length + ' / ' + (persos.length + file.length); }
       else if (tempsMesure > .5) {
         const p = persos.length === 1 ? persos[0] : null;
-        etat.textContent = Math.round(images / tempsMesure) + ' images/s' + (p && p.action ? ' · geste : ' + p.action.getClip().name : '');
+        const manque = actionChoisie === 'repos' ? PAUSES_TOUTES.filter(n => !CLIPS[n]) : [];
+        etat.textContent = Math.round(images / tempsMesure) + ' images/s' + (p && p.action ? ' · geste : ' + p.action.getClip().name : '') + (manque.length ? ' · à télécharger : ' + manque.join(', ') : '');
         images = 0; tempsMesure = 0;
       }
       for (const p of persos) {
         p.mixer.update(dt);
+        if (actionChoisie === 'repos' && p.action && !p.action.isRunning()) { p.chrono += dt; if (p.chrono > .6) { p.chrono = 0; jouer(p, 'repos'); } }
         if (actionChoisie === 'auto') {
           p.chrono += dt;
           const prog = MS.PROGRAMME;
@@ -261,7 +285,7 @@ function scene3d(base, json) {
     } catch (e) { etat.textContent = 'Erreur : ' + e.message; console.warn(e); }
     requestAnimationFrame(boucle);
   }
-  const vues = { bDessus: 'dessus', bTrois: 'trois', bFace: 'face' };
+  const vues = { bDessus: 'dessus', bTrois: 'trois', bFace: 'face', bVisage: 'visage' };
   for (const id in vues) document.getElementById(id).onclick = () => { mode = vues[id]; for (const j in vues) document.getElementById(j).setAttribute('aria-pressed', String(j === id)); };
   const bN = document.getElementById('bNuit');
   bN.onclick = () => {

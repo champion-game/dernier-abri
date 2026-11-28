@@ -3991,32 +3991,32 @@ ${fonctions}
     mesh.material = materiauSurvivant(Z);
   }
 
-  // yeux, sourcils et nez discrets : le mannequin n'a pas de visage
+  // Visage (v325) : le mannequin n'en a pas. Yeux avec blanc et pupille, sourcils épais de la couleur des cheveux
+  // (froncés chez les combattants), nez et bouche : lisible en gros plan, discret vu du dessus. Sans contour noir.
   function visage(t, Y, Z) {
-    const fonce = new THREE.MeshBasicMaterial({ color: 0x1a120c }),
-      blanc = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const aplat = c => new THREE.MeshBasicMaterial({ color: c }),
+      trait = (geo, mat, pos, sc) => {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(...pos);
+        m.scale.set(...sc);
+        t.add(m);
+        return m;
+      },
+      fonce = aplat(0x1a120c),
+      blanc = aplat(0xf2ece0),
+      reflet = aplat(0xffffff),
+      poil = aplat(Z.coif && Z.coif[1] ? eclaircir(Z.coif[1], -0.3) : 0x2a1c12),
+      fronce = /Mêlée/.test(Z.cat || '') ? 0.22 : -0.1; // sourcils en V pour les combattants, détendus sinon
     [-1, 1].forEach(s => {
-      const oeil = new THREE.Mesh(SPH, fonce);
-      oeil.scale.set(0.011, 0.014, 0.006);
-      oeil.position.set(s * Y.x, Y.y, Y.z + 0.002);
-      t.add(oeil);
-      const reflet = new THREE.Mesh(SPH, blanc);
-      reflet.scale.setScalar(0.0035);
-      reflet.position.set(s * Y.x + 0.003, Y.y + 0.004, Y.z + 0.007);
-      t.add(reflet);
-      const sourcil = new THREE.Mesh(BOITE, fonce);
-      sourcil.scale.set(0.026, 0.005, 0.006);
-      sourcil.position.set(s * Y.x, Y.y + 0.024, Y.z);
-      sourcil.rotation.z = s * -0.12;
-      t.add(sourcil);
+      trait(SPH, blanc, [s * Y.x, Y.y, Y.z - 0.002], [0.022, 0.017, 0.008]);
+      trait(SPH, fonce, [s * (Y.x - 0.003), Y.y - 0.001, Y.z + 0.004], [0.011, 0.0135, 0.006]);
+      trait(SPH, reflet, [s * (Y.x - 0.003) + 0.004, Y.y + 0.005, Y.z + 0.009], [0.0038, 0.0038, 0.0038]);
+      trait(BOITE, poil, [s * Y.x, Y.y + 0.031, Y.z + 0.001], [0.04, 0.009, 0.01]).rotation.z = s * fronce;
     });
     // nez (rouge pour Papy Ball-trap) et bouche
     const nez = Z.nez ? uni(Z.nez) : tx(eclaircir(PEAU[Z.peau] || Z.peau, -0.05));
-    piece(SPH, nez, t, [0, Y.y - 0.025, Y.z + 0.004], Z.nez ? [0.02, 0.02, 0.018] : [0.012, 0.018, 0.012]);
-    const bouche = new THREE.Mesh(BOITE, fonce);
-    bouche.scale.set(0.022, 0.0035, 0.005);
-    bouche.position.set(0, Y.y - 0.05, Y.z - 0.004);
-    t.add(bouche);
+    piece(SPH, nez, t, [0, Y.y - 0.027, Y.z + 0.006], Z.nez ? [0.02, 0.02, 0.018] : [0.014, 0.02, 0.014]);
+    trait(BOITE, fonce, [0, Y.y - 0.058, Y.z + 0.002], [0.03, 0.005, 0.012]);
   }
 
   // Forme de la tête du mannequin (plus haute que large) : centre et demi-tailles en cm dans le repère de l'os de la tête,
