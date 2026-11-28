@@ -388,8 +388,8 @@ window.PLANCHES_3D = {
    "marche": {
     "fichier": "z_howl-marche.webp",
     "taille": 96,
-    "n": 26,
-    "duree": 1.703,
+    "n": 24,
+    "duree": 1.6,
     "boucle": true
    },
    "repos": {
@@ -435,8 +435,8 @@ window.PLANCHES_3D = {
    "attaque": {
     "fichier": "z_sap-attaque.webp",
     "taille": 96,
-    "n": 27,
-    "duree": 2.273,
+    "n": 25,
+    "duree": 2.1,
     "boucle": true
    },
    "mort": {
@@ -468,8 +468,8 @@ window.PLANCHES_3D = {
    "attaque": {
     "fichier": "z_boss-attaque.webp",
     "taille": 96,
-    "n": 25,
-    "duree": 2.1,
+    "n": 15,
+    "duree": 1.209,
     "boucle": true
    },
    "mort": {
