@@ -133,26 +133,25 @@ window.survivantsMixamo = function (THREE, M) {
   // Calotte : coque posée sur le crâne, mèches dessinées du sommet vers le bas (c'est ce qu'on voit d'en haut).
   // bas : jusqu'où elle descend (0 = sommet, 1 = menton) ; front : hauteur de la ligne du front
   const cacheCalottes = new Map();
+  // deux morceaux de sphère : le dessus du crâne jusqu'à la ligne du front, puis l'arrière et les côtés jusqu'à « bas »,
+  // ouverts devant pour dégager le visage (joues : 1 = couvre aussi les joues, comme un voile)
   function calotteGeo(bas, front, joues) {
     const cle = [bas, front, joues].join();
     if (cacheCalottes.has(cle)) return cacheCalottes.get(cle);
-    const g = new THREE.SphereGeometry(1, 36, 22, 0, PI * 2, 0, PI * bas);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i),
-        y = p.getY(i),
-        z = p.getZ(i);
-      // devant et sous la ligne du front : rentré dans le crâne (le visage reste dégagé, front légèrement arrondi)
-      const ligne = front + 0.18 * Math.abs(x) * (1 - joues);
-      if (z > 0.15 && y < ligne) p.setXYZ(i, x * 0.86, y * 0.86, z * 0.8);
-    }
+    const t0 = Math.acos(Math.max(-0.9, Math.min(0.95, front))),
+      ouvert = joues ? 0.75 : 1.1;
+    const dessus = new THREE.SphereGeometry(1, 36, 10, 0, PI * 2, 0, t0);
+    const parts = [dessus];
+    if (PI * bas > t0 + 0.02)
+      parts.push(new THREE.SphereGeometry(1, 30, 10, PI / 2 + ouvert, PI * 2 - ouvert * 2, t0, PI * bas - t0));
+    const g = THREE.BufferGeometryUtils.mergeBufferGeometries(parts.map(x => x.toNonIndexed()));
     g.computeVertexNormals();
     cacheCalottes.set(cle, g);
     return g;
   }
   function calotte(t, c, o = {}) {
-    const k = R * (o.marge || 1.07);
-    return piece(calotteGeo(o.bas || 0.56, o.front == null ? 0.42 : o.front, o.joues || 0), hc(c), t, C, [
+    const k = R * Math.max(o.marge || 1.13, 1.1); // assez large pour que le crâne ne perce pas
+    return piece(calotteGeo(o.bas || 0.56, o.front == null ? 0.26 : o.front, o.joues || 0), hc(c), t, C, [
       k,
       k,
       k * 1.02,
@@ -221,6 +220,10 @@ window.survivantsMixamo = function (THREE, M) {
     carre: (t, c) => calotte(t, c, { bas: 0.7, front: 0.35, marge: 1.12 }),
     long(t, c) {
       calotte(t, c, { bas: 0.62, marge: 1.1 });
+      // mèches qui encadrent le visage
+      [-1, 1].forEach(s =>
+        piece(SPH, hc(c), t, [s * 0.098, C[1] - 0.07, C[2] + 0.02], [0.03, 0.12, 0.055], [0, 0, s * 0.08]),
+      );
       // rideau de cheveux dans le dos, jusqu'aux épaules
       voile(
         new THREE.CylinderGeometry(1, 1.15, 1, 24, 1, true, PI / 2 + 0.25, PI - 0.5),
@@ -255,6 +258,24 @@ window.survivantsMixamo = function (THREE, M) {
     chignon(t, c) {
       calotte(t, c, { bas: 0.58 });
       chignon(t, c, 'nuque');
+    },
+    // couettes : deux touffes nouées sur les côtés, en mèches pointues comme sur les illustrations
+    couettes(t, c) {
+      calotte(t, c, { bas: 0.58, marge: 1.08 });
+      [-1, 1].forEach(s => {
+        const n = pos(s * 0.85, 0.35, -0.45, R * 1.1);
+        piece(anneau(0.018, 0.007), uni('#2a2420'), t, n, [1, 1, 1], [0, PI / 2, 0]);
+        for (let i = 0; i < 5; i++) {
+          const m = piece(
+            CONE,
+            hc(c),
+            t,
+            [n[0] + s * 0.03, n[1] - 0.02 + (i - 2) * 0.012, n[2] - 0.01 + (i % 2) * 0.015],
+            [0.022, 0.12, 0.018],
+          );
+          m.rotation.set((i - 2) * 0.25, 0, s * (1.9 + (i % 3) * 0.2));
+        }
+      });
     },
     chignonHaut(t, c) {
       calotte(t, c, { bas: 0.58 });
@@ -553,6 +574,7 @@ window.survivantsMixamo = function (THREE, M) {
       piece(g, tx(c), t, [C[0], C[1] + 0.005, C[2]], [1, 1, 1.05]);
       piece(anneau(0.11, 0.004), cr('#3a3020'), t, [0, C[1] - 0.06, C[2] + 0.02], [1, 1, 1], [0.3, 0, 0]);
       if (o.croix) croix(t, '#c8302a', '#f1ece0', [0, C[1] + 0.132, C[2]], [-PI / 2, 0, 0], 0.05);
+      if (o.bande) piece(anneau(0.128, 0.012), tx(o.bande), t, [0, C[1] + 0.035, C[2]], [1, 1, 1.05], [PI / 2, 0, 0]);
     },
     chantier(t, c) {
       const g = tour(
@@ -923,12 +945,14 @@ window.survivantsMixamo = function (THREE, M) {
     sifflet: r => barre(ACIER, accroche(r, 'Neck', [0, -6, 9]), 'z', [0, -0.08, 0.02], 0.012, 0.035),
     jupe: (r, c) =>
       piece(
-        tour([
-          [0.15, 0.08],
-          [0.2, -0.14],
-          [0.21, -0.2],
-          [0, -0.2],
-        ]),
+        tour(
+          [
+            [0.15, 0.08],
+            [0.2, -0.14],
+            [0.21, -0.2],
+            [0, -0.2],
+          ].reverse(),
+        ),
         tx(c),
         accroche(r, 'Hips', [0, 2, 0]),
       ),
@@ -2135,805 +2159,1302 @@ window.survivantsMixamo = function (THREE, M) {
 
   // ---------- Peau ----------
   const PEAU = {
-    claire: '#e8b48e',
-    rose: '#e8a68a',
-    mate: '#c48a5c',
-    bronzee: '#ac7048',
+    claire: '#e2a67e',
+    rose: '#e49a80',
+    mate: '#c08050',
+    bronzee: '#a86840',
     foncee: '#7a4a30',
-    agee: '#dcb49a',
+    agee: '#d8a88a',
   };
 
-  // ---------- Le roster : chaque survivant du jeu, d'après son sprite vu de haut ----------
-  // h haut, b bras, ab avant-bras, bs bassin, c cuisses, j jambes, p pieds ; motif [type, couleur, zones] ;
-  // coif [style, couleur] ; chap [type, couleur, options] ; vis ; corps ; arme (main droite) ; gauche ; bouclier
+  // ---------- Détails relevés sur les illustrations des cartes ----------
+  // étoile à cinq branches (pogo, gilet du videur)
+  const ETOILE = Array.from({ length: 10 }, (_, i) => {
+    const a = PI / 2 + (i * PI) / 5,
+      r = i % 2 ? 0.4 : 1;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  });
+  const etoile = (parent, c, pos, k, rot) =>
+    piece(
+      profil(
+        ETOILE.map(([x, y]) => [x * k, y * k]),
+        0.006,
+      ),
+      uni(c),
+      parent,
+      pos,
+      [1, 1, 1],
+      rot,
+    );
+  // fourrure (loup, caniche) : fibres claires et sombres
+  const fourrure = c =>
+    memo('fourrure' + c, () =>
+      O.texture((g, S) => {
+        O.fond(g, S, c);
+        O.fibres(g, S, 1500, eclaircir(c, -0.35), 0.6, 18);
+        O.fibres(g, S, 800, eclaircir(c, 0.35), 0.5, 14);
+      }),
+    );
+  const maille = memo('maille', () =>
+    O.texture((g, S) => {
+      O.fond(g, S, '#5a5e64');
+      g.strokeStyle = '#c8ccd2';
+      g.lineWidth = 2;
+      for (let y = 0; y < S; y += 10)
+        for (let x = (y / 10) % 2 ? 5 : 0; x < S; x += 10) {
+          g.beginPath();
+          g.arc(x, y, 4, 0, PI * 2);
+          g.stroke();
+        }
+    }),
+  );
+  Object.assign(CHAPEAUX, {
+    // bandeau noué (biathlète, toubib) : bande autour du front, nœud et pans derrière
+    bandeau(t, c) {
+      piece(anneau(0.108, 0.014), tx(c), t, [0, C[1] + 0.035, C[2]], [1, 1, 1.06], [PI / 2 - 0.2, 0, 0]);
+      const n = pos(0, 0.15, -1.05, R * 1.08);
+      piece(SPH, tx(c), t, n, [0.018, 0.016, 0.014]);
+      [-1, 1].forEach(s =>
+        piece(BOITE, tx(c), t, [n[0] + s * 0.02, n[1] - 0.03, n[2] - 0.01], [0.022, 0.06, 0.005], [0.3, 0, s * 0.5]),
+      );
+    },
+    // caniche rose perché sur la tête de la dresseuse, et sa plume
+    caniche(t, c) {
+      const f = fourrure(c),
+        g = G();
+      g.position.set(0, C[1] + 0.13, C[2] - 0.01);
+      g.scale.setScalar(1.5);
+      t.add(g);
+      piece(SPH, f, g, [0, 0.03, 0], [0.05, 0.04, 0.07]);
+      piece(SPH, f, g, [0, 0.08, 0.06], [0.04, 0.042, 0.04]);
+      piece(SPH, f, g, [0, 0.07, 0.1], [0.018, 0.016, 0.025]);
+      piece(SPH, uni('#2a2420'), g, [0, 0.072, 0.124], [0.008, 0.008, 0.006]);
+      [-1, 1].forEach(s => piece(SPH, f, g, [s * 0.035, 0.07, 0.05], [0.015, 0.03, 0.015]));
+      piece(SPH, f, g, [0, 0.07, -0.07], [0.02, 0.02, 0.02]);
+      [
+        [-0.03, 0.04],
+        [0.03, 0.04],
+        [-0.03, -0.04],
+        [0.03, -0.04],
+      ].forEach(([x, z]) => piece(SPH, f, g, [x, -0.01, z], [0.016, 0.016, 0.016]));
+      piece(anneau(0.03, 0.006), uni('#b8342a'), g, [0, 0.05, 0.055], [1, 1, 1], [PI / 2 - 0.3, 0, 0]);
+      piece(
+        profil(
+          [
+            [0, 0],
+            [0.04, 0.08],
+            [0.045, 0.2],
+            [0.02, 0.26],
+            [0.005, 0.18],
+            [-0.01, 0.07],
+          ],
+          0.008,
+        ),
+        tx('#2a2420'),
+        t,
+        [0.06, C[1] + 0.1, C[2] - 0.05],
+      ).rotation.set(-0.6, 0.3, -0.5);
+    },
+  });
+  Object.assign(CHAPEAUX, {
+    aureole: (t, c) => lueur(anneau(0.11, 0.008), c, t, [0, C[1] + 0.17, C[2] - 0.03], [1, 1, 1], [PI / 2 - 0.4, 0, 0]),
+    // coiffe d'infirmière à croix verte
+    coiffeInfirmiere(t, c) {
+      piece(BOITE, BLANC, t, [0, C[1] + 0.1, C[2] + 0.03], [0.15, 0.05, 0.1], [-0.3, 0, 0]);
+      croix(t, c, null, [0, C[1] + 0.115, C[2] + 0.083], [-0.3, 0, 0], 0.035);
+    },
+  });
+  Object.assign(VISAGE, {
+    // foulard remonté sur le nez
+    foulardVisage: (t, Y, c) => piece(SPH, tx(c), t, [0, Y.y - 0.06, Y.z - 0.04], [0.1, 0.06, 0.072]),
+    // masque à gaz : groin, cartouche filtrante et grosses lunettes vertes
+    masqueGaz(t, Y, c) {
+      piece(SPH, tx(c || '#463a32'), t, [0, Y.y - 0.055, Y.z - 0.02], [0.07, 0.06, 0.055]);
+      barre(ACIER_SOMBRE, t, 'z', [0, Y.y - 0.07, Y.z + 0.04], 0.03, 0.045);
+      [-1, 1].forEach(s => {
+        piece(CYL, cr('#2a2420'), t, [s * Y.x, Y.y, Y.z + 0.004], [0.026, 0.016, 0.026], [PI / 2, 0, 0]);
+        lueur(SPH, '#9aff6a', t, [s * Y.x, Y.y, Y.z + 0.013], [0.02, 0.02, 0.006]);
+      });
+      piece(anneau(0.11, 0.008), cr('#2a2420'), t, [0, Y.y, C[2]], [1, 1, 1.08], [PI / 2, 0, 0]);
+    },
+  });
+  // longueur de la jambe (cm, de la cheville au genou), pour les échasses
+  const longueurOs = (r, nom) => os(r, nom).position.length();
+  Object.assign(CORPS, {
+    // basques de veste qui tombent sur les hanches
+    basque: (r, c) =>
+      piece(
+        tour(
+          [
+            [0.155, 0.06],
+            [0.19, -0.1],
+            [0, -0.1],
+          ].reverse(),
+        ),
+        tx(c),
+        accroche(r, 'Hips', [0, 4, 0]),
+      ),
+    // robe longue (religieuses, moine, prophète) : jusqu'à mi-mollet
+    robe: (r, c) =>
+      piece(
+        tour(
+          [
+            [0.15, 0.08],
+            [0.21, -0.25],
+            [0.25, -0.55],
+            [0.24, -0.58],
+            [0, -0.58],
+          ].reverse(),
+        ),
+        tx(c),
+        accroche(r, 'Hips', [0, 2, 0]),
+      ),
+    // lasso enroulé à la hanche
+    lassoHanche(r, c) {
+      const h = accroche(r, 'Hips', [-16, -4, 0]);
+      for (let i = 0; i < 3; i++)
+        piece(anneau(0.075 - i * 0.006, 0.007), tx(c), h, [0, -i * 0.012, 0], [1, 1, 1], [0, PI / 2, 0]);
+    },
+    ceintureChampion(r, c) {
+      const h = accroche(r, 'Hips', [0, 6, 0]);
+      piece(anneau(0.15, 0.026), cr('#2a2420'), h, [0, 0, 0], [1, 0.78, 1], [PI / 2, 0, 0]);
+      piece(CYL, metal(c), h, [0, 0, 0.125], [0.07, 0.012, 0.055], [PI / 2, 0, 0]);
+      piece(CYL, metal(eclaircir(c, -0.2)), h, [0, 0, 0.135], [0.035, 0.008, 0.03], [PI / 2, 0, 0]);
+    },
+    // gilet noir à étoiles du videur
+    giletEtoiles(r, c) {
+      CORPS.gilet(r, c);
+      const p = accroche(r, 'Spine2', [0, -4, 13]);
+      [
+        [-0.08, 0.06],
+        [0.08, 0.06],
+        [-0.09, -0.06],
+        [0.09, -0.06],
+      ].forEach(([x, y]) => etoile(p, '#ecdcb6', [x, y, 0.004], 0.022));
+    },
+    etoile: (r, c) => etoile(accroche(r, 'Spine2', [0, 0, 13.5]), c, [0, 0, 0], 0.05),
+    // épaulières en cotte de mailles
+    mailles: r =>
+      ['LeftShoulder', 'RightShoulder'].forEach(n =>
+        piece(SPH, maille, accroche(r, n, [0, 12, 0]), [0, 0.01, 0], [0.1, 0.065, 0.1]),
+      ),
+    // stéthoscope autour du cou
+    stethoscope(r) {
+      const c = accroche(r, 'Neck', [0, -2, 0]);
+      piece(
+        new THREE.TorusGeometry(0.075, 0.006, 6, 24, PI * 1.3),
+        cr('#2a2420'),
+        c,
+        [0, 0, 0.005],
+        [1, 1, 1],
+        [PI / 2, 0, PI * 0.35],
+      );
+      [-1, 1].forEach(s =>
+        piece(
+          tube(
+            [
+              [s * 0.06, 0, 0.05],
+              [s * 0.05, -0.08, 0.1],
+              [s * 0.02, -0.16, 0.11],
+            ],
+            0.005,
+            10,
+          ),
+          cr('#2a2420'),
+          c,
+        ),
+      );
+      piece(CYL, ACIER, c, [0.02, -0.17, 0.11], [0.018, 0.008, 0.018], [PI / 2, 0, 0]);
+    },
+    // échasses du Géant de feu : prolongent les jambes sous les pieds (le modèle est surélevé d'autant, voir Z.hausse)
+    echasses(r, c) {
+      ['LeftLeg', 'RightLeg'].forEach(n => {
+        const l = longueurOs(r, n.replace('Leg', 'Foot'));
+        const a = accroche(r, n, [0, l * 0.7, 0]);
+        barre(bois(c), a, 'y', [0, 0.32, -0.02], 0.022, 0.75);
+        piece(BOITE, bois(eclaircir(c, -0.2)), a, [0, 0.1, 0.02], [0.06, 0.02, 0.1]);
+        [0, 0.12].forEach(y =>
+          piece(anneau(0.045, 0.008), cr('#2a2420'), a, [0, y - 0.02, 0], [1, 1, 1], [PI / 2, 0, 0]),
+        );
+      });
+    },
+    // bras gauche mécanique du Roi de la casse
+    brasMeca(r) {
+      const a = accroche(r, 'LeftForeArm', [0, 0, 0]);
+      for (let i = 0; i < 3; i++)
+        piece(
+          CYL,
+          i % 2 ? ACIER_SOMBRE : ACIER,
+          a,
+          [0, 0.04 + i * 0.07, 0],
+          [0.05 - i * 0.004, 0.06, 0.05 - i * 0.004],
+        );
+      [0.02, 0.24].forEach(y => piece(SPH, LAITON, a, [0, y, 0], [0.04, 0.04, 0.04]));
+      const m = accroche(r, 'LeftHand', [0, 2, 0]);
+      piece(SPH, ACIER_SOMBRE, m, [0, 0.02, 0], [0.045, 0.04, 0.04]);
+      [-1, 0, 1].forEach(k =>
+        piece(CONE, ACIER, m, [k * 0.025, 0.08, k ? 0 : 0.02], [0.012, 0.07, 0.012], [k ? 0 : 0.3, 0, -k * 0.25]),
+      );
+    },
+    // cape de fourrure (peau de loup du chef scout)
+    capeFourrure(r, c) {
+      voile(
+        new THREE.CylinderGeometry(1, 1.5, 1, 20, 1, true, PI / 2 + 0.3, PI - 0.6),
+        fourrure(c),
+        accroche(r, 'Spine2', [0, 14, -2]),
+        [0, -0.35, 0],
+        [0.16, 0.7, 0.14],
+      );
+      piece(SPH, fourrure(c), accroche(r, 'LeftShoulder', [0, 10, 0]), [0, 0.03, 0], [0.1, 0.06, 0.11]);
+    },
+    brassard: (r, c) => piece(CYL, tx(c), accroche(r, 'LeftArm', [0, 14, 0]), [0, 0, 0], [0.05, 0.06, 0.05]),
+    brassards: (r, c) =>
+      ['LeftArm', 'RightArm'].forEach(n =>
+        piece(CYL, tx(c), accroche(r, n, [0, 18, 0]), [0, 0, 0], [0.05, 0.05, 0.05]),
+      ),
+    // bandes réfléchissantes (veste de pompier) sur bras et jambes
+    bandes: (r, c) =>
+      ['LeftForeArm', 'RightForeArm', 'LeftLeg', 'RightLeg'].forEach(n =>
+        piece(
+          CYL,
+          uni(c),
+          accroche(r, n, [0, 12, 0]),
+          [0, 0, 0],
+          [n.includes('Leg') ? 0.06 : 0.045, 0.025, n.includes('Leg') ? 0.06 : 0.045],
+        ),
+      ),
+    harnais: (r, c) => bretelles(r, cr(c), 0.03),
+  });
+  Object.assign(ARMES, {
+    masse(m) {
+      barre(BOIS, m, 'x', [0.2, 0, 0], 0.017, 0.8);
+      piece(
+        profil(
+          [
+            [-0.06, -0.07],
+            [0.06, -0.07],
+            [0.06, 0.12],
+            [-0.06, 0.12],
+          ],
+          0.09,
+        ),
+        metal('#8a8e94'),
+        m,
+        [0.62, -0.02, 0],
+        [1, 1, 1],
+        [0, 0, PI / 2],
+      );
+    },
+    // grosse planche de bois cloutée (Sœur Mêlée)
+    planche(m) {
+      piece(BOITE, bois('#a87a4a'), m, [0.3, 0, 0], [0.9, 0.11, 0.035]);
+      [0.5, 0.65].forEach(x => piece(SPH, ACIER, m, [x, 0.03, 0.02], [0.008, 0.008, 0.008]));
+    },
+    // chaîne passée sur l'épaule (Roi de la casse) : maillons alternés
+    chaine(m) {
+      for (let i = 0; i < 12; i++)
+        piece(anneau(0.024, 0.007), ACIER, m, [0.03 + i * 0.038, 0, 0], [1.4, 1, 1], [i % 2 ? PI / 2 : 0, 0, 0]);
+      piece(
+        tube(
+          [
+            [0.48, 0, 0],
+            [0.54, 0.03, 0],
+            [0.54, 0.08, 0],
+            [0.5, 0.08, 0],
+          ],
+          0.01,
+          10,
+        ),
+        ACIER_SOMBRE,
+        m,
+      );
+    },
+    cisailles(m) {
+      const g = G();
+      g.scale.setScalar(1.8);
+      m.add(g);
+      ARMES.secateur(g);
+    },
+    // éventail de trois couteaux de lancer
+    couteauxEventail(m) {
+      [-0.45, 0, 0.45].forEach(a => {
+        const g = G();
+        g.rotation.x = a;
+        m.add(g);
+        ARMES.couteau(g);
+      });
+    },
+    perceuseVerte: m => ARMES.perceuse(m, '#4a8a44'),
+  });
+  Object.assign(GAUCHE, {
+    hache: m => ARMES.hache(m),
+    torche: m => ARMES.torche(m),
+    couteauxEventail: m => ARMES.couteauxEventail(m),
+  });
+  'masse planche chaine'.split(' ').forEach(k => (PRISE[k] = 'melee'));
+
+  // ---------- Palette des illustrations : crème, encre, et la couleur de la famille ----------
+  const creme = '#f0e8d4',
+    creme2 = '#d8caa8',
+    encre = '#2a2420',
+    encre2 = '#463a32',
+    orange = '#d8662c',
+    orangeF = '#a84c22',
+    rouge = '#b8342a',
+    rougeF = '#7a2620',
+    vert = '#4a8a44',
+    vertF = '#2e5e30',
+    jean = '#4a6a98',
+    rose = '#e2909e',
+    brun = '#7a4a2a',
+    blond = '#e8c870',
+    blanc = '#e2dccf',
+    gris = '#a8a49c';
+
+  // ---------- Le roster : chaque survivant du jeu, d'après son illustration ----------
+  // h haut, b bras, ab avant-bras, bs bassin, c cuisses, j jambes, p pieds ; motifs [[type, couleur, zones], …] ;
+  // coif [style, couleur] ; chap [type, couleur, options] ; vis ; corps ; arme (main droite) ; gauche ; bouclier ; nez
   const S = (id, nom, cat, o) => Object.assign({ id, nom, cat }, o);
-  const CARREAUX = ['carreaux', '#2a1a16', ['haut', 'bras', 'avantBras']];
   const ROSTER = [
-    // --- tireurs ---
+    // --- tireurs (orange) ---
     S('gun', 'Miss One-Colt', 'Tireuse', {
       peau: 'claire',
-      h: '#eadcc0',
-      ab: '#7a4a2e',
-      c: '#7a4a30',
-      p: '#3a2618',
-      coif: ['tresse', '#b8502a'],
-      chap: ['cowboy', '#7c4d33'],
+      h: creme,
+      b: orange,
+      ab: orange,
+      c: orange,
+      j: orange,
+      p: encre,
+      coif: ['tresse', orangeF],
+      chap: ['cowboy', encre2],
       corps: [
-        ['foulard', '#b2282a'],
-        ['ceinture', '#5a3a22'],
+        ['basque', orange],
+        ['foulard', orangeF],
+        ['ceinture', brun],
+        ['lassoHanche', '#c8a060'],
       ],
       arme: 'pistolet',
       gauche: 'pistolet',
-      texte: 'Cow-girl de la fête foraine : deux vieux revolvers, et elle ne rate presque jamais.',
+      texte: 'Cow-girl de la fête foraine : veste à franges, deux vieux revolvers, et elle ne rate presque jamais.',
     }),
     S('twocolts', 'Miss Two-Colts', 'Tireuse', {
       peau: 'claire',
-      h: '#8a2a22',
-      ab: '#3a2618',
-      c: '#2a2a36',
-      p: '#1e1814',
-      coif: ['tresse', '#b8502a'],
-      chap: ['cowboy', '#2a2220'],
+      h: creme,
+      b: orange,
+      ab: orange,
+      c: orange,
+      j: orange,
+      p: encre,
+      coif: ['tresse', orangeF],
+      chap: ['cowboy', '#efe2c4'],
       corps: [
-        ['foulard', '#e8c060'],
-        ['ceinture', '#3a2618'],
+        ['basque', orange],
+        ['foulard', encre],
+        ['ceinture', brun],
+        ['lassoHanche', '#c8a060'],
       ],
       arme: 'pistolet',
       gauche: 'pistolet',
-      texte: 'La même, en noir : un revolver dans chaque main.',
+      texte: 'La grande sœur, chapeau clair : un revolver dans chaque main.',
     }),
     S('snp', 'La Biathlète', 'Tireuse', {
       peau: 'claire',
-      h: '#b8322a',
-      motif: ['rayures', '#efe4cf', ['bras', 'avantBras']],
-      c: '#3a3a3a',
-      p: '#2a2a2a',
-      coif: ['chignonHaut', '#e6c45a'],
+      h: creme2,
+      motifs: [['camo', '#8a7a62', ['haut', 'bras', 'avantBras', 'bassin', 'cuisses', 'jambes']]],
+      c: creme2,
+      p: encre,
+      coif: ['queue', blond],
+      chap: ['bandeau', blanc],
+      corps: [
+        ['gants', encre],
+        ['brassard', orange],
+      ],
       arme: 'sniper',
-      texte: 'Ancienne championne de biathlon : elle tire de très loin.',
+      texte: 'Ancienne championne de biathlon, en treillis clair : elle tire de très loin.',
     }),
     S('sht', 'Calibre 12', 'Tireur', {
       peau: 'mate',
-      h: '#9a2a22',
-      motif: CARREAUX,
-      c: '#3a3630',
-      p: '#1e1814',
-      coif: ['chauve'],
-      vis: [['barbe', '#2a1e14']],
+      h: encre2,
+      c: encre2,
+      p: encre,
+      coif: ['court', encre],
+      vis: [['barbe', encre]],
       corps: [
-        ['gilet', '#3a2a22'],
-        ['sacDos', '#2a2622'],
+        ['gilet', encre],
+        ['brassard', orange],
+        ['gants', encre],
+        ['ceinture', encre],
       ],
       arme: 'pompe',
       ventre: [1.08, 1.05],
-      epaules: [1.12, 1.05],
-      texte: 'Taciturne au fusil à pompe : de près, rien ne passe.',
+      epaules: [1.15, 1.05],
+      texte: 'Barbu taciturne en tenue noire au fusil à pompe : de près, rien ne passe.',
     }),
     S('xbow', 'Arbalète de camp', 'Tireuse', {
       peau: 'claire',
-      h: '#6e6e3c',
-      c: '#4a4030',
-      p: '#3a2618',
-      coif: ['tresse', '#c8642a'],
+      h: orange,
+      ab: 'peau',
+      c: encre,
+      j: 'peau',
+      p: encre,
+      peauNue: ['avantBras', 'jambes'],
+      coif: ['long', encre],
+      chap: ['scout', orange],
       corps: [
-        ['sacoche', '#7a5236'],
-        ['ceinture', '#5a3a22'],
+        ['foulard', orangeF],
+        ['ceinture', brun],
       ],
       arme: 'arbalete',
-      texte: 'Monitrice de colonie de vacances, arbalète au poing.',
+      texte: 'Monitrice de colonie, grand chapeau et short noir, arbalète au poing.',
     }),
     S('flame', 'Cracheur de feu', 'Tireur', {
       peau: 'bronzee',
-      h: '#efe4cf',
-      motif: ['rayures', '#b8322a', ['haut']],
-      b: 'peau',
-      ab: 'peau',
-      c: '#26221e',
-      p: '#1e1814',
-      peauNue: ['bras', 'avantBras'],
-      coif: ['crete', '#1e1814'],
-      corps: [['poignets', '#5a3a22']],
+      h: 'peau',
+      c: encre,
+      p: encre,
+      peauNue: ['haut', 'bras', 'avantBras'],
+      motifs: [['tatouages', encre, ['haut', 'bras', 'avantBras']]],
+      coif: ['crete', encre],
+      corps: [
+        ['poignets', encre],
+        ['ceinture', encre],
+        ['sacoche', brun],
+      ],
       arme: 'torche',
-      texte: 'Artiste de cirque : il souffle le feu sur la horde.',
+      gauche: 'torche',
+      texte: 'Artiste de cirque tatoué : une torche dans chaque main, il souffle le feu sur la horde.',
     }),
     S('molo', 'La Barmaid', 'Tireuse', {
       peau: 'claire',
-      h: '#d8708a',
+      h: encre,
+      b: 'peau',
       ab: 'peau',
-      c: '#2e2a26',
-      p: '#1e1814',
-      peauNue: ['avantBras'],
-      coif: ['carre', '#e07a98'],
-      corps: [['bretelles', '#2a2622']],
+      c: encre2,
+      p: encre,
+      peauNue: ['bras', 'avantBras'],
+      motifs: [['tatouages', encre, ['bras']]],
+      coif: ['herisse', orange],
+      corps: [
+        ['brassards', orange],
+        ['ceinture', encre],
+      ],
       arme: 'bouteille',
       gauche: 'bouteilleBrune',
-      texte: 'Elle lance ses cocktails enflammés comme elle servait les clients.',
+      texte: 'Punk au gilet clouté : elle lance ses cocktails enflammés comme elle servait les clients.',
     }),
     S('swat', 'Lanceuse de couteaux', 'Tireuse', {
       peau: 'claire',
-      h: '#a83228',
-      ab: '#6a4a30',
-      c: '#2a2220',
-      p: '#3a2618',
-      coif: ['herisse', '#1e1814'],
-      corps: [['ceinture', '#2a2220']],
-      arme: 'couteau',
-      gauche: 'couteau',
-      texte: 'Numéro de foire : ses lames volent sans qu’elle regarde.',
+      h: encre,
+      b: 'peau',
+      ab: 'peau',
+      c: 'peau',
+      j: 'peau',
+      p: orange,
+      bs: orange,
+      peauNue: ['bras', 'avantBras'],
+      motifs: [
+        ['resille', encre, ['cuisses', 'jambes']],
+        ['carreaux', rougeF, ['bassin']],
+      ],
+      coif: ['couettes', orange],
+      corps: [
+        ['foulard', orange],
+        ['basque', orange],
+      ],
+      arme: 'couteauxEventail',
+      gauche: 'couteauxEventail',
+      texte: 'Numéro de foire en résille : ses lames volent en éventail sans qu’elle regarde.',
     }),
     S('hunter', 'Écureuil-Vif', 'Tireur', {
       taille: 0.85,
       tete: 1.1,
       peau: 'claire',
-      h: '#7a7a3a',
-      c: '#5a4a32',
-      p: '#3a2618',
-      coif: ['court', '#6a3a1e'],
-      chap: ['bandana', '#e6b830'],
-      corps: [['carquois', '#6a4a30']],
+      h: orange,
+      c: orange,
+      j: 'peau',
+      p: brun,
+      peauNue: ['jambes'],
+      coif: ['court', encre],
+      chap: ['scout', orange],
+      corps: [
+        ['foulard', orangeF],
+        ['ceinture', brun],
+      ],
       gauche: 'arc',
       arme: 'aucune',
-      texte: 'Le gamin du camp, vif comme un écureuil, toujours un arc à la main.',
+      texte: 'Le gamin du camp, tout en orange, toujours un arc à la main.',
     }),
     S('doc', 'Sœur Pistole', 'Tireuse', {
       peau: 'agee',
-      h: '#26222a',
-      c: '#26222a',
-      p: '#1e1814',
-      coif: ['chignonHaut', '#b4b0a8'],
-      chap: ['noeud', '#f1ece0'],
+      h: encre,
+      c: encre,
+      p: encre,
+      chap: ['cornette', encre],
       vis: [['lunettes']],
-      corps: [['col']],
+      corps: [
+        ['robe', encre],
+        ['tablier', creme],
+        ['col', blanc],
+      ],
       arme: 'pistolet',
       gauche: 'tasse',
-      texte: 'Vieille religieuse : une tasse de thé, un pistolet, et elle bénit en tirant.',
+      texte: 'Vieille religieuse en fauteuil : une tasse de thé, un pistolet, et elle bénit en tirant.',
     }),
     S('nailer', 'La Couvreuse', 'Tireuse', {
       peau: 'claire',
-      h: '#efe4cf',
-      motif: ['rayures', '#c8402a', ['haut', 'bras']],
-      ab: 'peau',
-      c: '#4a5a7a',
-      p: '#5a3a22',
-      coif: ['tresse', '#5a3a22'],
-      chap: ['chantier', '#e8b830'],
-      corps: [['ceintureOutils', '#7a5236']],
+      h: jean,
+      c: jean,
+      p: encre,
+      coif: ['tresse', brun],
+      chap: ['chantier', orange],
+      vis: [['lunettesFront']],
+      corps: [
+        ['gants', encre],
+        ['ceinture', encre],
+      ],
       arme: 'cloueur',
-      texte: 'Couvreuse sur les toits : son cloueur crible la horde.',
+      texte: 'Couvreuse en bleu de travail, casque orange : son cloueur crible la horde.',
     }),
     S('ranger', 'Papy Ball-trap', 'Tireur', {
       peau: 'agee',
-      h: '#a82a22',
-      motif: CARREAUX,
-      c: '#3a3630',
-      p: '#dcb49a',
-      coif: ['couronne', '#c4c0b8'],
-      chap: ['plate', '#9a8462'],
-      vis: [['moustache', '#c4c0b8']],
+      h: orange,
+      c: encre2,
+      p: orange,
+      coif: ['ebouriffe', blanc],
+      vis: [['moustache', blanc]],
+      nez: '#d04a3a',
       arme: 'fusil',
       ventre: [1.1, 1.05],
-      texte: 'Retraité du ball-trap : il tire depuis sa chaise pliante, en sandales.',
+      texte: 'Retraité en survêtement orange et claquettes : il tire depuis sa chaise pliante.',
     }),
     S('chief_police', 'La Dompteuse', 'Cheffe', {
       peau: 'claire',
-      h: '#b8302a',
-      bs: '#b8302a',
+      h: rouge,
+      b: 'peau',
+      ab: 'peau',
+      bs: rouge,
       c: 'peau',
-      j: '#1e1814',
-      p: '#1e1814',
-      peauNue: ['cuisses'],
-      coif: ['boucles', '#d4cec2'],
+      j: encre,
+      p: encre,
+      peauNue: ['bras', 'avantBras', 'cuisses'],
+      coif: ['long', encre],
       corps: [
-        ['epaulettes', '#c8a040'],
-        ['boutons', '#c8a040'],
-        ['ceinture', '#c8a040'],
+        ['poignets', rouge],
+        ['ceinture', encre],
       ],
       arme: 'fouet',
-      texte: 'Dompteuse de tigres : son fouet claque et la horde recule.',
+      texte: 'Dompteuse de tigres en justaucorps rouge et cuissardes : son fouet claque et la horde recule.',
     }),
     S('chief_trap', 'Akela', 'Chef', {
-      peau: 'mate',
-      h: '#6e6e3c',
-      c: '#7a6a4a',
-      p: '#3a2618',
-      coif: ['queue', '#e0c060'],
+      peau: 'agee',
+      h: creme,
+      c: brun,
+      j: 'peau',
+      p: brun,
+      peauNue: ['jambes'],
+      coif: ['court', blanc],
+      chap: ['scout', brun],
+      vis: [['grandeBarbe', blanc]],
       corps: [
-        ['fourrure', '#8a8a8a'],
-        ['carquois', '#6a4a30'],
+        ['foulard', orange],
+        ['capeFourrure', '#4a3e34'],
+        ['ceinture', brun],
       ],
       gauche: 'arc',
       arme: 'aucune',
-      texte: 'Cheffe scoute à la peau de loup : elle pose les pièges et tire à l’arc.',
+      texte: 'Le vieux chef scout sous sa peau de loup, grand arc à la main.',
     }),
     S('rocket', 'Bazooka', 'Tireur', {
       peau: 'mate',
-      h: '#5e6a3a',
-      c: '#4e5a3a',
-      p: '#2a2220',
-      chap: ['bonnet', '#26221e'],
-      corps: [['sacDos', '#6a4a30']],
+      h: creme2,
+      c: orange,
+      p: brun,
+      coif: ['court', encre],
+      corps: [
+        ['ceinture', brun],
+        ['sacoche', brun],
+      ],
       arme: 'bazooka',
       epaules: [1.1, 1.05],
       texte: 'Ancien artificier : un tube sur l’épaule, et un trou dans la horde.',
     }),
     S('v_sniper', 'L’Œil des secours', 'Tireur', {
       peau: 'mate',
-      h: '#6a6a3a',
-      c: '#5a5a42',
-      p: '#2a2220',
-      chap: ['casque', '#5e6a3a'],
-      corps: [['sacDos', '#5a4a30']],
+      h: orange,
+      c: orange,
+      p: encre,
+      coif: ['queue', encre],
+      chap: ['casque', orange, { bande: creme }],
+      vis: [['foulardVisage', orangeF]],
+      corps: [
+        ['bandes', creme],
+        ['gants', encre],
+      ],
       arme: 'sniper',
-      texte: 'Tireur d’élite des secours : il veille depuis les toits.',
+      texte: 'Tireur d’élite des secours, casque et masque orange : il veille depuis les toits.',
     }),
     S('heavyflame', 'Le Géant de feu', 'Tireur', {
-      taille: 1.2,
+      hausse: 0.5,
       peau: 'bronzee',
-      h: '#efe4cf',
-      motif: ['rayures', '#b8322a', ['haut']],
+      h: encre,
       b: 'peau',
       ab: 'peau',
-      c: '#2a2622',
-      p: '#1e1814',
+      c: encre,
+      p: encre,
       peauNue: ['bras', 'avantBras'],
-      coif: ['queue', '#b8402a'],
+      coif: ['queue', encre],
       corps: [
-        ['reservoirs', '#6a2a20'],
-        ['poignets', '#c8a040'],
+        ['echasses', '#8a5a32'],
+        ['brassard', orange],
+        ['gants', encre],
       ],
-      arme: 'lanceFlammes',
-      epaules: [1.15, 1.08],
-      texte: 'Perché sur ses échasses, il arrose la horde au lance-flammes.',
+      arme: 'torche',
+      gauche: 'torche',
+      texte: 'Perché sur ses échasses, il crache des cercles de feu sur la horde.',
     }),
     S('chief_rail', 'Monsieur Terminus', 'Chef', {
       peau: 'agee',
-      h: '#26305a',
-      c: '#26305a',
-      p: '#1e1814',
-      coif: ['court', '#c4c0b8'],
-      chap: ['kepi', '#26305a'],
-      vis: [['moustache', '#c4c0b8']],
+      h: '#2e3446',
+      c: encre,
+      p: encre,
+      coif: ['court', gris],
+      chap: ['kepi', encre],
+      vis: [['barbe', gris]],
       corps: [
-        ['manteau', '#26305a'],
+        ['manteau', encre],
+        ['basque', encre],
+        ['foulard', orange],
         ['boutons', '#c8a040'],
-        ['epaulettes', '#c8a040'],
       ],
       arme: 'lanterne',
-      gauche: 'matraque',
-      texte: 'Chef de gare de la ligne fantôme, lanterne levée.',
+      texte: 'Chef de gare de la ligne fantôme, long manteau noir et lanterne levée.',
     }),
     S('hirond', 'L’Hirondelle des wagons', 'Tireuse', {
       peau: 'mate',
-      h: '#2e3a5a',
-      c: '#2e3a5a',
-      p: '#2a2220',
-      coif: ['herisse', '#d0602a'],
+      h: orange,
+      c: orange,
+      p: encre,
+      coif: ['court', encre],
+      chap: ['casquette', orange],
       corps: [
-        ['gants', '#6a4a30'],
-        ['salopette', '#3a4a6a'],
+        ['foulard', orangeF],
+        ['gants', encre],
+        ['ceinture', encre],
       ],
-      arme: 'pioche',
-      texte: 'Elle saute de wagon en wagon, pioche à la main.',
+      arme: 'fusil',
+      texte: 'Elle saute de wagon en wagon, carabine à la main.',
     }),
     S('veuve', 'La Veuve du Tunnel', 'Tireuse', {
       peau: 'claire',
-      h: '#2e3a5a',
-      c: '#3a3630',
-      p: '#2a2220',
-      coif: ['tresse', '#b4b0a8'],
-      chap: ['scout', '#2e3a5a'],
-      corps: [['boutons', '#c8a040']],
+      h: creme,
+      c: creme,
+      j: 'peau',
+      p: encre,
+      peauNue: ['jambes'],
+      coif: ['couettes', encre],
+      chap: ['scout', creme2],
+      corps: [
+        ['foulard', orange],
+        ['ceinture', brun],
+      ],
       arme: 'arbalete',
-      gauche: 'lanterne',
-      texte: 'Elle guette à la sortie du tunnel, lanterne et arbalète armée.',
+      texte: 'Elle guette à la sortie du tunnel, arbalète armée.',
     }),
     S('sauteur', 'Le Saute-Viaduc', 'Tireur', {
       peau: 'mate',
-      h: '#5a5a42',
-      c: '#4a4a36',
-      p: '#2a2220',
-      coif: ['herisse', '#1e1814'],
+      h: '#6a665e',
+      motifs: [['camo', encre2, ['haut', 'bras', 'avantBras', 'bassin', 'cuisses', 'jambes']]],
+      c: '#6a665e',
+      p: encre,
+      coif: ['queue', encre],
+      chap: ['casque', '#6a665e'],
       corps: [
-        ['gants', '#2a2220'],
-        ['ceinture', '#3a2618'],
+        ['foulard', orange],
+        ['harnais', orangeF],
+        ['gants', encre],
       ],
-      arme: 'pistolet',
-      texte: 'Casse-cou des viaducs : il tire en plein saut.',
+      arme: 'poings',
+      prise: 'melee',
+      texte: 'Casse-cou des viaducs : il saute sur la horde poings en avant.',
     }),
     S('survolte', 'Le Survolté', 'Tireur', {
       peau: 'claire',
-      h: '#d8d0b8',
-      c: '#c8c0a8',
-      p: '#2a2220',
-      coif: ['herisse', '#1e1814'],
-      corps: [['gants', '#3a8a3a']],
-      arme: 'taser',
-      texte: 'Branché sur une batterie de voiture : ses tirs crépitent.',
+      h: creme,
+      c: creme,
+      p: encre,
+      coif: ['herisse', encre],
+      chap: ['bandeau', encre],
+      corps: [
+        ['gants', vert],
+        ['ceinture', encre],
+      ],
+      arme: 'pinces',
+      texte: 'Branché sur une batterie de voiture : ses câbles crépitent.',
     }),
-    // --- mêlée ---
+    // --- mêlée (rouge) ---
     S('axe', 'Fend-la-Bûche', 'Mêlée', {
       peau: 'mate',
-      h: '#a82a22',
-      motif: CARREAUX,
-      c: '#3a3630',
-      p: '#2a2220',
-      coif: ['court', '#2a1e18'],
-      vis: [['barbe', '#2a1e18']],
-      corps: [['bretelles', '#6a4a30']],
+      h: orange,
+      motifs: [['carreaux', orangeF, ['haut', 'bras', 'avantBras']]],
+      c: encre,
+      p: encre,
+      coif: ['court', blanc],
+      chap: ['cowboy', encre2],
+      vis: [['barbe', blanc]],
+      corps: [['tablier', creme]],
       arme: 'hache',
+      gauche: 'hache',
       ventre: [1.05, 1.05],
-      epaules: [1.12, 1.05],
-      texte: 'Bûcheron costaud : chaque coup de hache fend un zombie.',
+      epaules: [1.15, 1.05],
+      texte: 'Bûcheron costaud, une hache dans chaque main.',
     }),
     S('cop', 'L’Hercule', 'Mêlée', {
       peau: 'rose',
-      h: '#efe4cf',
-      motif: ['rayures', '#b8302a', ['haut']],
+      h: creme,
       b: 'peau',
       ab: 'peau',
-      c: '#b8302a',
-      j: '#efe4cf',
-      p: '#1e1814',
-      peauNue: ['bras', 'avantBras'],
+      c: creme,
+      j: 'peau',
+      p: encre,
+      peauNue: ['bras', 'avantBras', 'jambes'],
+      motifs: [['rayures', rouge, ['haut', 'bassin', 'cuisses']]],
       coif: ['chauve'],
-      vis: [['moustache', '#1e1814']],
+      vis: [['moustache', encre]],
       corps: [
-        ['poignets', '#6a4a30'],
-        ['ceinture', '#c8a040'],
+        ['foulard', rouge],
+        ['poignets', encre],
+        ['ceintureChampion', '#c8a040'],
       ],
       arme: 'poings',
       ventre: [1.1, 1.05],
-      epaules: [1.3, 1.1],
-      texte: 'Hercule de foire : ses poings suffisent.',
+      epaules: [1.35, 1.12],
+      texte: 'Hercule de foire, maillot rayé et ceinture de champion : ses poings suffisent.',
     }),
     S('butch', 'Gros Couperet', 'Mêlée', {
       peau: 'rose',
-      h: '#eadcc4',
-      c: '#3a3630',
-      p: '#2a2220',
-      coif: ['court', '#3a2a1e'],
-      chap: ['cowboy', '#6a4430'],
-      corps: [
-        ['bretelles', '#6a4430'],
-        ['tablier', '#7a5236'],
-      ],
+      h: rougeF,
+      motifs: [['carreaux', encre, ['haut', 'bras', 'avantBras']]],
+      c: encre,
+      p: encre,
+      coif: ['court', encre],
+      chap: ['cowboy', encre],
+      corps: [['tablier', orangeF]],
       arme: 'couperet',
-      gauche: 'couteau',
       ventre: [1.25, 1.15],
       epaules: [1.15, 1.05],
       texte: 'Le boucher du village, tablier taché, couperet en main.',
     }),
     S('monk', 'Le Moine voisin', 'Mêlée', {
       peau: 'mate',
-      h: '#d8a82a',
-      c: '#d8a82a',
-      j: '#d8a82a',
-      p: '#8a5a32',
+      h: rouge,
+      c: rouge,
+      j: encre,
+      p: encre,
       coif: ['chauve'],
-      corps: [['ceinture', '#8a5a32']],
+      corps: [
+        ['robe', rouge],
+        ['ceinture', rougeF],
+        ['poignets', encre],
+      ],
       arme: 'baton',
-      texte: 'Moine des arts martiaux : son bâton tourne comme une hélice.',
+      texte: 'Moine des arts martiaux en robe rouge : son bâton tourne comme une hélice.',
     }),
     S('riot', 'Videur du chapiteau', 'Mêlée', {
       peau: 'rose',
-      h: '#2a2e3a',
-      c: '#2a2a36',
-      p: '#1e1814',
-      chap: ['videur', '#262c40'],
-      corps: [['plastron', '#2a2e3a']],
-      arme: 'matraque',
-      bouclier: 'soleil',
+      h: creme,
+      b: 'peau',
+      ab: 'peau',
+      c: rouge,
+      p: encre,
+      peauNue: ['bras', 'avantBras'],
+      motifs: [['rayures', rouge, ['haut']]],
+      chap: ['videur', rougeF],
+      corps: [
+        ['giletEtoiles', encre],
+        ['poignets', encre],
+      ],
+      arme: 'poings',
+      prise: 'melee',
+      bouclier: 'rond',
       ventre: [1.1, 1.05],
-      epaules: [1.25, 1.1],
-      texte: 'Videur du cirque : bouclier peint et matraque, personne ne passe.',
+      epaules: [1.3, 1.12],
+      texte: 'Videur du cirque, gilet étoilé et bouclier rond : personne ne passe.',
     }),
     S('pitch', 'Clown de rodéo', 'Mêlée', {
       peau: 'claire',
-      h: '#a82a22',
-      motif: CARREAUX,
-      c: '#3a5a8a',
-      p: '#2a2220',
-      coif: ['boucles', '#e07a2a'],
-      corps: [['salopette', '#3a5a8a']],
+      h: rouge,
+      motifs: [['carreaux', creme, ['haut', 'bras', 'avantBras']]],
+      c: rouge,
+      p: encre,
+      coif: ['herisse', encre],
+      chap: ['cowboy', rouge],
+      corps: [
+        ['salopette', rouge],
+        ['foulard', creme],
+      ],
       arme: 'fourche',
-      texte: 'Clown de rodéo, fourche à foin en main.',
+      texte: 'Clown de rodéo en salopette rouge, fourche à foin en main.',
     }),
     S('amb', 'Sœur Mêlée', 'Mêlée', {
       peau: 'claire',
-      h: '#1e1c1e',
-      ab: '#efe6d2',
-      c: '#1e1c1e',
-      p: '#1e1814',
-      chap: ['cornette'],
-      corps: [['caisseSoins']],
-      arme: 'matraque',
-      texte: 'Religieuse bagarreuse, sa caisse de soins sur le dos.',
+      h: encre,
+      ab: creme,
+      c: encre,
+      p: encre,
+      chap: ['cornette', encre],
+      corps: [
+        ['robe', encre],
+        ['tablier', creme],
+        ['col', blanc],
+      ],
+      arme: 'planche',
+      texte: 'Religieuse bagarreuse : elle cogne avec une planche pour le salut des âmes.',
     }),
     S('orderly', 'Frère Carillon', 'Mêlée', {
       peau: 'agee',
-      h: '#6a4a30',
-      c: '#6a4a30',
-      j: '#6a4a30',
-      p: '#3a2618',
-      coif: ['couronne', '#c4c0b8'],
-      chap: ['capuche', '#6a4a30'],
-      vis: [['grandeBarbe', '#c4c0b8']],
-      corps: [['ceinture', '#d8c8a0']],
-      arme: 'maillet',
-      texte: 'Sonneur de cloches : son maillet résonne sur les crânes.',
+      h: vert,
+      b: creme,
+      ab: creme,
+      c: vert,
+      p: brun,
+      coif: ['couronne', blanc],
+      chap: ['capuche', creme],
+      vis: [['grandeBarbe', blanc]],
+      corps: [
+        ['robe', vert],
+        ['ceinture', creme],
+      ],
+      arme: 'masse',
+      texte: 'Sonneur de cloches à la barbe blanche : sa masse résonne sur les crânes.',
     }),
     S('chief_farm', 'La Reine du rodéo', 'Cheffe', {
       peau: 'claire',
-      h: '#e08aa0',
-      c: '#efe4cf',
-      p: '#c84a7a',
-      coif: ['tresse', '#e8c870'],
-      chap: ['cowboy', '#e8a0b0'],
+      h: rouge,
+      motifs: [['carreaux', creme, ['haut', 'bras', 'avantBras']]],
+      c: creme,
+      p: encre,
+      coif: ['long', blond],
+      chap: ['cowboy', rose],
       corps: [
-        ['foulard', '#efe4cf'],
-        ['ceinture', '#5a3a22'],
+        ['foulard', rouge],
+        ['ceinture', brun],
+        ['etoileCuisse', rouge],
       ],
       arme: 'lasso',
-      texte: 'Reine du rodéo, montée sur un taureau, lasso au vent.',
+      texte: 'Reine du rodéo, chapeau rose et jambières blanches, lasso au vent.',
     }),
     S('handler', 'Madame Pompon', 'Mêlée', {
       peau: 'claire',
-      h: '#9a2a2a',
-      c: '#1e1814',
-      j: '#b8302a',
-      p: '#1e1814',
-      coif: ['boucles', '#c8c4bc'],
-      chap: ['plume', '#6a3a7a'],
+      h: rouge,
+      c: encre,
+      j: rouge,
+      p: encre,
+      motifs: [['rayures', encre, ['jambes']]],
+      coif: ['long', encre],
+      chap: ['caniche', rose],
       corps: [
         ['epaulettes', '#c8a040'],
         ['boutons', '#c8a040'],
-        ['jupe', '#1e1814'],
+        ['basque', rouge],
       ],
       arme: 'fouet',
-      texte: 'Dresseuse de caniches roses, aussi féroces que bien coiffés.',
+      texte: 'Dresseuse de caniches roses, un caniche perché sur la tête.',
     }),
     S('assassin', 'Le Samouraï', 'Mêlée', {
       peau: 'mate',
-      h: '#d8a82a',
-      c: '#2a2622',
-      p: '#2a2220',
-      coif: ['chignonHaut', '#1e1814'],
-      corps: [['ceinture', '#1e1814']],
+      h: creme,
+      c: orange,
+      p: encre,
+      coif: ['queue', encre],
+      corps: [
+        ['foulard', rouge],
+        ['ceinture', encre],
+      ],
       arme: 'katana',
-      texte: 'Un sabre, un geste, un zombie de moins.',
+      texte: 'Kimono crème et hakama orange : un sabre, un geste, un zombie de moins.',
     }),
     S('saint', 'L’Illuminé', 'Mêlée', {
       peau: 'agee',
-      h: '#d8b030',
-      c: '#d8b030',
-      j: '#d8b030',
-      p: '#8a5a32',
+      h: creme,
+      c: creme,
+      j: creme,
+      p: brun,
       coif: ['chauve'],
-      chap: ['turban', '#7a3a8a'],
-      vis: [['grandeBarbe', '#c4c0b8']],
+      chap: ['aureole', '#ffe08a'],
+      vis: [['grandeBarbe', blanc]],
+      motifs: [['pieces', rouge, ['haut', 'cuisses']]],
+      corps: [
+        ['robe', creme],
+        ['etole', rouge],
+      ],
       arme: 'baton',
-      texte: 'Prophète illuminé : il prêche la fin du monde, bâton levé.',
+      texte: 'Prophète en haillons rapiécés, auréole au-dessus du crâne, bâton levé.',
     }),
     S('rempart', 'Le Rempart du 7 h 12', 'Mêlée', {
       peau: 'mate',
-      h: '#efe4cf',
-      b: '#2e3a5a',
-      c: '#2e3a5a',
-      p: '#3a2618',
-      coif: ['court', '#c4c0b8'],
-      chap: ['casquette', '#2e3a5a'],
+      h: '#3e5478',
+      c: jean,
+      p: encre,
+      coif: ['court', encre],
+      chap: ['casquette', encre],
+      vis: [['barbe', encre]],
       corps: [
-        ['foulard', '#b8302a'],
-        ['bretelles', '#6a4a30'],
+        ['foulard', rouge],
+        ['salopette', jean],
+        ['ceinture', encre],
       ],
-      arme: 'cle',
+      arme: 'poings',
       prise: 'melee',
       bouclier: 'porte',
       ventre: [1.15, 1.1],
-      epaules: [1.3, 1.1],
+      epaules: [1.35, 1.12],
       texte: 'Il a arraché la porte du train de 7 h 12 et s’en sert de bouclier.',
     }),
     S('skater', 'Skateur à clé', 'Mêlée', {
       peau: 'claire',
-      h: '#3a7a4a',
-      c: '#3a4a6a',
-      p: '#efe4cf',
-      coif: ['herisse', '#4a9a3a'],
-      arme: 'grandeCle',
+      h: creme,
+      c: encre2,
+      p: encre,
+      motifs: [['damier', creme, ['pieds']]],
+      coif: ['herisse', vert],
+      vis: [['lunettesFront']],
+      corps: [
+        ['brassards', vert],
+        ['ceinture', encre],
+      ],
+      arme: 'cle',
+      prise: 'melee',
       texte: 'Il dévale les rampes sur son skate, une clé à molette en main.',
     }),
     S('fauves', 'La Reine des fauves', 'Mêlée', {
       peau: 'claire',
-      h: '#d8782a',
+      h: creme,
       b: 'peau',
       ab: 'peau',
-      c: '#b8302a',
-      p: '#1e1814',
+      c: rouge,
+      p: orange,
       peauNue: ['bras', 'avantBras'],
-      coif: ['herisse', '#c8502a'],
+      coif: ['herisse', orange],
+      corps: [
+        ['foulard', orange],
+        ['ceinture', encre],
+        ['poignets', encre],
+      ],
       arme: 'fouet',
+      prise: 'melee',
       texte: 'Elle arrive avec son tigre, et le tigre a faim.',
     }),
     S('ringgiant', 'Le Géant du ring', 'Mêlée', {
       taille: 1.22,
       peau: 'mate',
-      h: 'peau',
-      c: '#b8302a',
-      j: '#b8302a',
-      p: '#1e1814',
-      peauNue: ['haut', 'bras', 'avantBras'],
-      chap: ['catch', '#b8302a'],
+      h: rouge,
+      b: 'peau',
+      ab: 'peau',
+      c: rouge,
+      j: 'peau',
+      p: encre,
+      peauNue: ['bras', 'avantBras', 'jambes'],
+      motifs: [['rayures', encre, ['haut']]],
+      coif: ['chauve'],
+      vis: [['moustache', encre]],
       corps: [
-        ['ceinture', '#c8a040'],
-        ['poignets', '#efe4cf'],
+        ['ceintureChampion', '#c8a040'],
+        ['poignets', creme],
       ],
       arme: 'poings',
       ventre: [1.15, 1.1],
-      epaules: [1.35, 1.15],
-      texte: 'Catcheur géant masqué : ses poings suffisent.',
+      epaules: [1.4, 1.15],
+      texte: 'Catcheur géant, ceinture de champion : ses poings suffisent.',
     }),
     S('gladiator', 'Le Gladiateur punk', 'Mêlée', {
       peau: 'claire',
-      h: '#5a3a22',
-      c: '#b8302a',
-      p: '#2a2220',
-      chap: ['gladiateur', '#b8302a'],
-      corps: [['plastron', '#5a3a22']],
+      h: encre2,
+      c: rouge,
+      p: encre,
+      motifs: [['carreaux', creme, ['bassin', 'cuisses']]],
+      coif: ['herisse', encre],
+      chap: ['gladiateur', rouge],
+      corps: [['mailles'], ['plastron', encre2], ['basque', rouge]],
       arme: 'epee',
       bouclier: 'rondNoir',
       epaules: [1.12, 1.05],
-      texte: 'Punk en armure de récupération : glaive et bouclier.',
+      texte: 'Punk en cotte de mailles : glaive et bouclier à pointes.',
     }),
     S('pogo', 'Le Roi du pogo', 'Mêlée', {
       peau: 'claire',
-      h: '#efe4cf',
-      c: '#efe4cf',
-      p: '#1e1814',
-      coif: ['crete', '#d8782a'],
-      chap: ['couronne'],
-      corps: [['ceinture', '#1e1814']],
-      arme: 'pogo',
+      h: creme,
+      c: creme,
+      p: encre,
+      coif: ['herisse', orange],
+      corps: [
+        ['etoile', rouge],
+        ['foulard', orange],
+        ['ceinture', encre],
+      ],
+      arme: 'poings',
       texte: 'Le roi des concerts punk : il saute, il cogne, il ne s’arrête jamais.',
     }),
-    // --- soutien ---
+    // --- soutien (vert) ---
     S('med', 'Sœur Bicyclette', 'Soutien', {
       peau: 'claire',
-      h: '#1e1c1e',
-      ab: '#efe6d2',
-      c: '#1e1c1e',
-      p: '#1e1814',
-      coif: ['tresse', '#1e1814'],
-      corps: [['col'], ['sacoche', '#a87a4a']],
+      h: encre,
+      ab: creme,
+      c: encre,
+      p: encre,
+      chap: ['cornette', encre],
+      corps: [
+        ['robe', encre],
+        ['tablier', creme],
+        ['col', blanc],
+      ],
       arme: 'trousse',
-      texte: 'Elle pédale de blessé en blessé avec sa sacoche de pansements.',
+      texte: 'Elle pédale de blessé en blessé avec son panier de pansements.',
     }),
     S('mech', 'Mécano stock-car', 'Soutien', {
       peau: 'claire',
-      h: '#2a2e3a',
-      b: '#efe6d2',
-      motif: ['damier', '#1e1c1e', ['bras', 'avantBras']],
-      c: '#3a6a3a',
-      p: '#1e1814',
-      coif: ['chignonHaut', '#4a9a4a'],
+      h: vert,
+      c: vert,
+      p: encre,
+      motifs: [['damier', vertF, ['haut', 'bras', 'avantBras', 'bassin', 'cuisses', 'jambes']]],
+      coif: ['herisse', vert],
       vis: [['lunettesFront']],
-      corps: [['ceinture', '#1e1814']],
+      corps: [
+        ['ceinture', encre],
+        ['gants', encre],
+      ],
       arme: 'cle',
-      texte: 'Pilote de stock-car : elle répare tout avec sa clé.',
+      texte: 'Pilote de stock-car en combinaison à damier : elle répare tout avec sa clé.',
     }),
     S('lead', 'Le Coach', 'Soutien', {
       peau: 'agee',
-      h: '#3a6a3a',
-      motif: ['rayures', '#efe6d2', ['bras']],
-      c: '#e8e2d6',
-      p: '#efe4cf',
-      coif: ['court', '#c4c0b8'],
-      chap: ['casquette', '#3a6a3a'],
-      corps: [['sifflet']],
+      h: creme,
+      c: creme,
+      p: encre,
+      coif: ['ebouriffe', blanc],
+      corps: [['sifflet'], ['ceinture', encre]],
       arme: 'aucune',
-      gauche: 'planchette',
-      texte: 'Vieil entraîneur : un coup de sifflet et tout le monde se bat mieux.',
+      texte: 'Vieil entraîneur en survêtement : un coup de sifflet et tout le monde se bat mieux.',
     }),
     S('pharma', 'Sœur Alambic', 'Soutien', {
       peau: 'claire',
-      h: '#2e3a6a',
-      c: '#2e3a6a',
-      p: '#1e1814',
-      coif: ['tresse', '#e0c070'],
-      corps: [['col'], ['tablier', '#efe6d2']],
+      h: encre,
+      c: encre,
+      p: encre,
+      coif: ['carre', encre],
+      corps: [
+        ['robe', encre],
+        ['tablier', creme],
+        ['ceinture', vert],
+      ],
       arme: 'fiole',
       texte: 'Elle distille des remèdes douteux mais efficaces.',
     }),
     S('priest', 'L’Exorciste', 'Soutien', {
       peau: 'agee',
-      h: '#1e1c1e',
-      c: '#1e1c1e',
-      p: '#1e1814',
-      coif: ['court', '#96928a'],
+      h: encre,
+      c: encre,
+      p: encre,
+      coif: ['court', gris],
       corps: [
-        ['etole', '#7a3a8a'],
-        ['croix', '#c8a040'],
+        ['robe', encre],
+        ['col', blanc],
+        ['etole', vert],
       ],
-      arme: 'goupillon',
-      texte: 'Prêtre exorciste : il asperge d’eau bénite et rassure le camp.',
+      arme: 'crosse',
+      texte: 'Prêtre exorciste : crosse et eau bénite contre la horde.',
     }),
     S('carp', 'Bricoleur du dimanche', 'Soutien', {
       peau: 'rose',
-      h: '#8a8a8a',
-      motif: ['rayures', '#efe6d2', ['haut', 'bras']],
+      h: creme,
       c: '#c8b088',
-      j: '#efe6d2',
-      p: '#8a5a32',
-      coif: ['chauve'],
-      vis: [['moustache', '#3a2a1e']],
-      corps: [['ceintureOutils', '#7a5236']],
-      arme: 'marteau',
-      gauche: 'perceuse',
-      ventre: [1.3, 1.2],
-      texte: 'En sandales et chaussettes, il répare les barricades.',
+      j: 'peau',
+      p: brun,
+      peauNue: ['jambes'],
+      coif: ['couronne', brun],
+      vis: [['moustache', brun]],
+      corps: [
+        ['col', vert],
+        ['chaussettes', blanc],
+      ],
+      arme: 'perceuseVerte',
+      ventre: [1.35, 1.25],
+      texte: 'En sandales et chaussettes, il répare les barricades à la perceuse.',
     }),
     S('chief_care', 'La Mère Abbesse', 'Cheffe', {
       peau: 'claire',
-      h: '#1e1c1e',
-      c: '#1e1c1e',
-      p: '#1e1814',
-      coif: ['tresse', '#1e1814'],
-      corps: [['col'], ['croix', '#c8a040'], ['cape', '#1e1c1e']],
-      arme: 'secateur',
-      texte: 'Elle dirige le dortoir des sœurs d’une main de fer.',
+      h: creme,
+      c: creme,
+      p: encre,
+      chap: ['cornette', encre],
+      corps: [
+        ['robe', creme],
+        ['cape', encre],
+        ['gants', vert],
+      ],
+      arme: 'cisailles',
+      texte: 'Elle dirige le dortoir des sœurs d’une main de fer et de grandes cisailles.',
     }),
     S('chief_tech', 'Le Roi de la casse', 'Chef', {
       peau: 'claire',
-      h: '#9a3a2a',
-      c: '#5a4a3a',
-      p: '#1e1814',
-      coif: ['ebouriffe', '#c4c0b8'],
-      corps: [
-        ['plastron', '#8a3a2a'],
-        ['epaulieres', '#8a4a30'],
-        ['gants', '#3a2a1e'],
-      ],
-      arme: 'perceuseDoree',
-      texte: 'Il règne sur la casse et transforme les épaves en défenses.',
+      h: vert,
+      c: creme,
+      p: encre,
+      coif: ['herisse', blanc],
+      corps: [['salopette', creme], ['brasMeca'], ['gants', encre]],
+      arme: 'chaine',
+      texte: 'Il règne sur la casse : bras mécanique et chaîne sur l’épaule.',
     }),
     S('chief_comm', 'La Présidente', 'Cheffe', {
       peau: 'claire',
-      h: '#a0305a',
-      c: '#a0305a',
+      h: rose,
+      c: rose,
       j: 'peau',
-      p: '#3a2622',
+      p: vert,
       peauNue: ['jambes'],
-      coif: ['boucles', '#b8a8c8'],
+      coif: ['queue', encre],
       corps: [
-        ['jupe', '#a0305a'],
-        ['boutons', '#c8a040'],
+        ['basque', rose],
+        ['col', vert],
       ],
       arme: 'megaphone',
-      gauche: 'pistoletRouge',
-      texte: 'Présidente du comité des fêtes : au mégaphone, elle organise la défense.',
+      texte: 'Présidente du comité des fêtes en tailleur rose : au mégaphone, elle organise la défense.',
     }),
     S('welder', 'Soudeuse masquée', 'Soutien', {
       peau: 'claire',
-      h: '#2e3a5a',
-      c: '#3a3a42',
-      p: '#1e1814',
-      coif: ['chignonHaut', '#7a4a9a'],
-      vis: [['masqueSoudeur']],
+      h: creme,
+      c: creme,
+      p: encre,
+      motifs: [['salete', encre2, ['haut', 'cuisses', 'jambes']]],
+      coif: ['dreads', encre],
+      vis: [['masqueGaz', encre2]],
       corps: [
-        ['gants', '#e8b830'],
-        ['ceinture', '#3a2618'],
+        ['gants', encre],
+        ['ceinture', encre],
       ],
       arme: 'chalumeau',
-      bouclier: 'plaque',
-      texte: 'Masque relevé, chalumeau et plaque de tôle : elle soude en pleine nuit.',
+      texte: 'Masque à gaz et chalumeau : elle soude les barricades en pleine nuit.',
     }),
     S('fieldnurse', 'L’Infirmière', 'Soutien', {
       peau: 'mate',
-      h: '#d8c8a0',
-      c: '#6a6a3a',
-      p: '#3a2618',
-      coif: ['tresse', '#5a3a22'],
-      chap: ['paille'],
-      corps: [
-        ['sacoche', '#7a5236'],
-        ['ceinture', '#5a3a22'],
-      ],
+      h: creme,
+      c: vert,
+      p: encre,
+      coif: ['court', encre],
+      chap: ['coiffeInfirmiere', vert],
+      corps: [['stethoscope'], ['gants', encre], ['ceinture', encre]],
       arme: 'seringue',
-      gauche: 'lanterne',
       texte: 'Infirmière de campagne : une piqûre et on retourne au combat.',
     }),
     S('genmech', 'Professeur Volts', 'Soutien', {
       peau: 'claire',
-      h: '#eadcc4',
-      c: '#3a5a3a',
-      p: '#1e1814',
-      coif: ['chignonHaut', '#c8c4bc'],
-      vis: [['lunettesFront', '#e8c860']],
+      h: vert,
+      c: encre,
+      p: encre,
+      coif: ['herisse', encre],
+      vis: [['lunettesFront']],
       corps: [
-        ['bretelles', '#3a3630'],
-        ['gants', '#1e1814'],
+        ['salopette', encre],
+        ['gants', vert],
       ],
       arme: 'pinces',
-      texte: 'Elle recharge tout le camp avec ses câbles et sa batterie.',
+      texte: 'Il recharge tout le camp avec ses câbles et sa batterie.',
     }),
     S('v_medic', 'Toubib des secours', 'Soutien', {
       peau: 'agee',
-      h: '#6a6a3a',
-      c: '#5a5a42',
-      p: '#3a3630',
-      chap: ['casque', '#5e6a3a', { croix: true }],
-      vis: [['moustache', '#c4c0b8']],
-      corps: [['brassardsCroix', '#c8302a']],
+      h: blanc,
+      c: creme,
+      p: encre,
+      coif: ['ebouriffe', blanc],
+      chap: ['bandeau', creme],
+      vis: [['lunettes'], ['barbe', blanc]],
+      corps: [['basque', blanc], ['croix', vert], ['stethoscope'], ['poignets', creme]],
       arme: 'trousse',
-      gauche: 'pistolet',
-      texte: 'Vieux médecin des secours, casque à croix rouge et mains sûres.',
+      texte: 'Vieux médecin des secours en blouse blanche, bras bandés et mains sûres.',
     }),
     S('bielle', 'Mamie Bielle', 'Soutien', {
       peau: 'agee',
-      h: '#2e3a5a',
-      c: '#2e3a5a',
-      p: '#3a2618',
-      coif: ['court', '#a8a49c'],
+      h: vert,
+      c: vert,
+      p: encre,
+      coif: ['long', gris],
+      chap: ['casquette', vertF],
       corps: [
-        ['foulard', '#b8302a'],
-        ['gants', '#6a4a30'],
+        ['foulard', creme],
+        ['gants', encre],
+        ['ceinture', encre],
       ],
       arme: 'grandeCle',
       texte: 'Ancienne mécanicienne de locomotive, clé géante à la main.',
     }),
     S('aiguille', 'Maître Aiguille', 'Soutien', {
       peau: 'mate',
-      h: '#eadcc0',
-      c: '#3a3630',
-      p: '#2a2220',
-      coif: ['herisse', '#2a1e18'],
+      h: vert,
+      c: encre,
+      p: encre,
+      coif: ['court', encre],
+      chap: ['kepi', encre],
+      vis: [['barbe', encre2]],
       corps: [
-        ['foulard', '#b8302a'],
-        ['bretelles', '#2a2622'],
+        ['foulard', creme],
+        ['gants', encre],
+        ['ceinture', encre],
       ],
       arme: 'levier',
       ventre: [1.1, 1.05],
-      epaules: [1.2, 1.05],
+      epaules: [1.25, 1.08],
       texte: 'Aiguilleur de la gare : il change les voies d’un coup de levier.',
     }),
     S('ruban', 'La Rubanière', 'Soutien', {
       peau: 'claire',
-      h: '#3a6a3a',
-      c: '#2a4a2a',
-      p: '#2a2220',
-      coif: ['queue', '#5a3a22'],
-      chap: ['casquette', '#3a6a3a'],
-      corps: [['ceinture', '#1e1814']],
+      h: vert,
+      c: vert,
+      p: encre,
+      coif: ['court', encre],
+      chap: ['casque', vert],
+      corps: [
+        ['bandes', creme],
+        ['gants', vert],
+        ['ceinture', encre],
+      ],
       arme: 'rouleau',
       texte: 'Elle balise le terrain avec ses rubans.',
     }),
     S('marabout', 'Le Marabout', 'Soutien', {
       peau: 'foncee',
-      h: '#3a6a3a',
-      c: '#eadcc4',
-      p: '#5a3a22',
-      coif: ['dreads', '#1e1814'],
+      h: creme,
+      c: creme,
+      p: encre,
+      coif: ['herisse', encre],
       corps: [
-        ['sacoche', '#8a6a42'],
-        ['foulard', '#d8a82a'],
+        ['foulard', vert],
+        ['ceinture', vert],
+        ['sacoche', creme2],
       ],
       arme: 'batonCrane',
       texte: 'Ses grigris protègent le camp, du moins il le dit.',
     }),
     S('hertz', 'Professeur Hertz', 'Soutien', {
       peau: 'agee',
-      h: '#eadcc4',
-      c: '#3a5a8a',
-      p: '#3a6a3a',
-      coif: ['ebouriffe', '#d8d2c6'],
-      vis: [['lunettes']],
+      h: creme,
+      c: jean,
+      p: vert,
+      coif: ['ebouriffe', blanc],
+      vis: [['lunettesFront']],
       corps: [
-        ['salopette', '#3a5a8a'],
-        ['gants', '#3a6a3a'],
+        ['salopette', jean],
+        ['gants', vert],
       ],
       arme: 'pinces',
       texte: 'Savant fou des ondes : ses inventions crépitent d’étincelles.',
     }),
   ];
+  // petits ajouts propres à un seul survivant
+  CORPS.etoileCuisse = (r, c) =>
+    ['LeftUpLeg', 'RightUpLeg'].forEach(n => etoile(accroche(r, n, [0, 20, 9]), c, [0, 0, 0], 0.035));
+  CORPS.chaussettes = (r, c) =>
+    ['LeftLeg', 'RightLeg'].forEach(n =>
+      piece(CYL, tx(c), accroche(r, n, [0, 34, 0]), [0, 0, 0], [0.052, 0.09, 0.052]),
+    );
 
   // couleurs de chaque zone du corps à partir des raccourcis du roster
   function couleursDe(Z) {
@@ -2952,21 +3473,37 @@ window.survivantsMixamo = function (THREE, M) {
     };
   }
 
-  // ---------- Tissus à motifs (rayures, carreaux, damier) calculés sur le corps ----------
-  // motif du sommet : 0 peau, 1 tissu, 2 cuir, 3 tissu à motif (zones listées dans Z.motif)
+  // ---------- Tissus à motifs calculés sur le corps (coordonnées du corps au repos, en cm) ----------
+  // motif du sommet : 0 peau, 1 tissu, 2 cuir, 3 premier motif, 4 second motif (zones listées dans Z.motifs)
   const MOTIFS = {
-    rayures: 'float coord = abs(vPosCorps.x) > 18. ? vPosCorps.x : vPosCorps.y; float m = step(.5, fract(coord / 7.));',
+    rayures: 'float c = abs(p.x) > 18. ? p.x : p.y; return step(.5, fract(c / 7.));',
     carreaux:
-      'float a = step(.62, fract(vPosCorps.x / 10.)), b = step(.62, fract((vPosCorps.y + vPosCorps.z) / 10.)); float m = a * .5 + b * .5 + (fract(vPosCorps.y / 10.) < .06 ? .4 : 0.);',
-    damier: 'float m = mod(floor(vPosCorps.x / 6.) + floor(vPosCorps.y / 6.) + floor(vPosCorps.z / 6.), 2.);',
+      'float a = step(.62, fract(p.x / 10.)), b = step(.62, fract((p.y + p.z) / 10.)); return a * .5 + b * .5 + (fract(p.y / 10.) < .06 ? .4 : 0.);',
+    damier: 'return mod(floor(p.x / 6.) + floor(p.y / 6.) + floor(p.z / 6.), 2.);',
+    // treillis : grandes taches irrégulières
+    camo: 'return step(.55, bruitDoux(p * .09)) * .9 + step(.7, bruitDoux(p * .14 + 5.)) * .5;',
+    // tatouages : arabesques d'encre sur la peau
+    tatouages:
+      'float v = sin(p.x * .7 + sin(p.y * .45) * 2.5) * sin(p.y * .5 + p.z * .3); return step(.75, abs(v)) * step(.45, bruitDoux(p * .07));',
+    // résille : fin quadrillage en biais
+    resille: 'return max(step(.82, fract((p.x + p.y) / 2.2)), step(.82, fract((p.x - p.y + p.z) / 2.2)));',
+    // bande sur le côté des manches et des jambes (survêtement)
+    bandeBlanche:
+      'if (abs(p.x) > 18. && p.y > 110.) return step(abs(p.z), 1.4); return step(13.5, abs(p.x)) * step(p.y, 100.);',
+    // pièces rapiécées
+    pieces: 'return step(.72, bruitDoux(floor(p / 7.) * 1.7));',
+    // taches de crasse
+    salete: 'return step(.66, bruitDoux(p * .12)) * .5;',
   };
   function materiauSurvivant(Z) {
-    const motif = Z.motif ? MOTIFS[Z.motif[0]] : 'float m = 0.;';
-    const c2 = new THREE.Color(Z.motif ? Z.motif[1] : '#000000');
+    const ms = Z.motifs || [],
+      types = ms.map(m => m[0]);
+    const fonctions = types.map((t, i) => `float motif${i}(vec3 p) { ${MOTIFS[t]} }`).join('\n');
     const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: O.degrade, skinning: true });
-    m.customProgramCacheKey = () => 'survivant-' + (Z.motif ? Z.motif[0] : '');
+    m.customProgramCacheKey = () => 'survivant-' + types.join('-');
     m.onBeforeCompile = s => {
-      s.uniforms.couleur2 = { value: c2 };
+      s.uniforms.couleurA = { value: new THREE.Color(ms[0] ? ms[0][1] : '#000') };
+      s.uniforms.couleurB = { value: new THREE.Color(ms[1] ? ms[1][1] : '#000') };
       s.vertexShader =
         'attribute float motif;\nvarying float vMotif;\nvarying vec3 vPosCorps;\n' +
         s.vertexShader.replace(
@@ -2974,21 +3511,23 @@ window.survivantsMixamo = function (THREE, M) {
           '#include <begin_vertex>\n vMotif = motif; vPosCorps = position;',
         );
       s.fragmentShader =
-        `uniform vec3 couleur2;\nvarying float vMotif;\nvarying vec3 vPosCorps;
+        `uniform vec3 couleurA, couleurB;\nvarying float vMotif;\nvarying vec3 vPosCorps;
 float hachage(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
   return mix(mix(mix(hachage(i), hachage(i + vec3(1,0,0)), f.x), mix(hachage(i + vec3(0,1,0)), hachage(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(hachage(i + vec3(0,0,1)), hachage(i + vec3(1,0,1)), f.x), mix(hachage(i + vec3(0,1,1)), hachage(i + vec3(1,1,1)), f.x), f.y), f.z); }
+${fonctions}
 ` +
         s.fragmentShader.replace(
           '#include <color_fragment>',
           `#include <color_fragment>
  float gros = bruitDoux(vPosCorps * .06), fin = bruitDoux(vPosCorps * .22 + 7.);
+ ${types[0] ? 'if (vMotif > 2.5 && vMotif < 3.5) diffuseColor.rgb = mix(diffuseColor.rgb, couleurA, clamp(motif0(vPosCorps), 0., 1.));' : ''}
+ ${types[1] ? 'if (vMotif > 3.5) diffuseColor.rgb = mix(diffuseColor.rgb, couleurB, clamp(motif1(vPosCorps), 0., 1.));' : ''}
  if (vMotif < .5) { diffuseColor.rgb *= .95 + .08 * gros; }
  else if (vMotif < 1.5 || vMotif > 2.5) {
-   if (vMotif > 2.5) { ${motif} diffuseColor.rgb = mix(diffuseColor.rgb, couleur2, clamp(m, 0., 1.)); }
    float trame = .95 + .05 * sin(vPosCorps.x * 2.2 + vPosCorps.z * 2.2) * sin(vPosCorps.y * 2.2);
-   diffuseColor.rgb *= trame * (.9 + .16 * gros) * (1. - smoothstep(.75, .92, fin) * .18);
+   diffuseColor.rgb *= trame * (.92 + .14 * gros) * (1. - smoothstep(.75, .92, fin) * .15);
  } else { diffuseColor.rgb *= .82 + .3 * gros; diffuseColor.rgb += vec3(.07) * smoothstep(.8, .95, fin); }`,
         );
     };
@@ -3026,11 +3565,14 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
   }
   function peindre(mesh, Z) {
     O.peindreCorps(mesh, couleursDe(Z), 0.05, 0, Object.assign({}, Z, { cuir: ['pieds'], propre: true }));
-    if (Z.motif) {
+    if (Z.motifs) {
       const g = mesh.geometry,
         motifs = g.attributes.motif,
         zones = mesh.skeleton.bones.map(b => zoneDe(b.name));
-      for (let i = 0; i < motifs.count; i++) if (Z.motif[2].includes(zones[osPrincipal(g, i)])) motifs.setX(i, 3);
+      for (let i = 0; i < motifs.count; i++) {
+        const z = zones[osPrincipal(g, i)];
+        Z.motifs.forEach((m, k) => m[2].includes(z) && motifs.setX(i, 3 + k));
+      }
     }
     mesh.material = materiauSurvivant(Z);
   }
@@ -3054,7 +3596,13 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
       sourcil.rotation.z = s * -0.12;
       t.add(sourcil);
     });
-    piece(SPH, tx(eclaircir(PEAU[Z.peau] || Z.peau, -0.05)), t, [0, Y.y - 0.025, Y.z + 0.004], [0.012, 0.018, 0.012]);
+    // nez (rouge pour Papy Ball-trap) et bouche
+    const nez = Z.nez ? uni(Z.nez) : tx(eclaircir(PEAU[Z.peau] || Z.peau, -0.05));
+    piece(SPH, nez, t, [0, Y.y - 0.025, Y.z + 0.004], Z.nez ? [0.02, 0.02, 0.018] : [0.012, 0.018, 0.012]);
+    const bouche = new THREE.Mesh(BOITE, fonce);
+    bouche.scale.set(0.022, 0.0035, 0.005);
+    bouche.position.set(0, Y.y - 0.05, Y.z - 0.004);
+    t.add(bouche);
   }
 
   // Forme de la tête du mannequin (plus haute que large) : centre et demi-tailles en cm dans le repère de l'os de la tête,

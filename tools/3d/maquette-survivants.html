@@ -59,7 +59,7 @@ h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; 
 <body>
 <div class="page">
   <h1>Les survivants de Barricard en 3D</h1>
-  <p class="intro">Les 58 survivants du jeu, habillés aux couleurs de leur sprite vu de haut, armés, et animés par les captures de mouvement Mixamo. Ils s’ouvrent vus de haut, comme dans le jeu. Choisis-en un pour le voir de près à côté de son sprite, ou une famille entière. Glisse le doigt sur la scène pour tourner autour.</p>
+  <p class="intro">Les 58 survivants du jeu, habillés d’après l’illustration de leur carte, armés, et animés par les captures de mouvement Mixamo. Ils s’ouvrent vus de haut, comme dans le jeu. Choisis-en un pour le voir de près à côté de sa carte, ou une famille entière. Glisse le doigt sur la scène pour tourner autour.</p>
   <div id="familles"></div>
   <p class="legende">Vue et gestes</p>
   <div class="barre">
@@ -147,7 +147,7 @@ function scene3d(base, json) {
   function ajouter(Z, x, z, decal) {
     const obj = modele(Z, vueGroupe);
     obj.scale.setScalar(.01 * (Z.taille || 1));
-    obj.position.set(x, 0, z);
+    obj.position.set(x, Z.hausse || 0, z); // surélevé sur ses échasses
     scene.add(obj);
     const p = { obj, Z, mixer: new THREE.AnimationMixer(obj), etape: decal % MS.PROGRAMME.length, chrono: decal * .4, action: null };
     jouer(p, actionChoisie === 'auto' ? MS.PROGRAMME[p.etape][0] : actionChoisie);
@@ -184,11 +184,11 @@ function scene3d(base, json) {
   function marquer(b) { boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
   function fiche(cat, nom, texte) { document.getElementById('ficheCat').textContent = cat; document.getElementById('ficheNom').textContent = nom; document.getElementById('ficheTexte').textContent = texte; }
   function choisir(Z, b) {
-    marquer(b); vider(); vueGroupe = false; grille = null; cadrage = Z.taille || 1;
+    marquer(b); vider(); vueGroupe = false; grille = null; cadrage = (Z.taille || 1) + (Z.hausse || 0) * 0.8;
     etat.textContent = 'Habillage…';
     setTimeout(() => { ajouter(Z, 0, 0, 0); etat.textContent = ''; }, 20);
-    // en coin : le sprite vu de haut du jeu (la référence des couleurs), sinon la carte
-    const sprite = AVEC_SPRITE.includes(Z.id);
+    // en coin : l'illustration de la carte, référence des tenues et des couleurs
+    const sprite = false; // la référence est maintenant l'illustration de la carte
     carte.src = BASE + (sprite ? 'assets/art/sprites/' : 'assets/art_min/cards/') + Z.id + '.webp'; carte.hidden = false;
     carte.alt = (sprite ? 'Sprite du jeu : ' : 'Carte : ') + Z.nom; carte.classList.toggle('sprite', sprite);
     fiche(Z.cat + ' · ' + nomArme(Z), Z.nom, Z.texte);
@@ -201,9 +201,9 @@ function scene3d(base, json) {
     membres.forEach((Z, i) => file.push([Z, ((i % col) - (col - 1) / 2) * 1.05, (Math.floor(i / col) - (rangs - 1) / 2) * 1.25, i]));
     fiche(titre, titre + ' : ' + membres.length + ' survivants', 'Chacun enchaîne ses gestes à son rythme. Choisis un survivant pour le voir de près avec sa carte.');
   }
-  const NOMS_ARMES = { pistolet: 'revolver', sniper: 'fusil de précision', pompe: 'fusil à pompe', arbalete: 'arbalète', lanceFlammes: 'lance-flammes', bazooka: 'bazooka', cloueur: 'cloueur', torche: 'torche', bouteille: 'cocktails', couteau: 'couteaux', fouet: 'fouet', lasso: 'lasso', megaphone: 'mégaphone', lanterne: 'lanterne', hache: 'hache', couperet: 'couperet', baton: 'bâton', goupillon: 'goupillon', batonCrane: 'bâton à crâne', fourche: 'fourche', katana: 'sabre', epee: 'glaive', maillet: 'maillet', matraque: 'matraque', pogo: 'bâton sauteur', cle: 'clé', grandeCle: 'clé géante', levier: 'pied-de-biche', pioche: 'pioche', marteau: 'marteau', trousse: 'trousse de soins', seringue: 'seringue', fiole: 'fiole', perceuseDoree: 'perceuse', chalumeau: 'chalumeau', pinces: 'câbles de démarrage', secateur: 'sécateur', rouleau: 'ruban', taser: 'pistolet électrique', poings: 'poings', fusil: 'fusil' };
-  const NOMS_GAUCHE = { arc: 'arc', pistolet: 'revolver', pistoletRouge: 'pistolet', bouteilleBrune: 'bouteille', couteau: 'couteau', tasse: 'tasse de thé', lanterne: 'lanterne', matraque: 'matraque', perceuse: 'perceuse', planchette: 'planchette' };
-  const NOMS_BOUCLIERS = { soleil: 'bouclier peint', porte: 'porte de train', rondNoir: 'bouclier rond', plaque: 'plaque de tôle' };
+  const NOMS_ARMES = { pistolet: 'revolver', sniper: 'fusil de précision', pompe: 'fusil à pompe', arbalete: 'arbalète', lanceFlammes: 'lance-flammes', bazooka: 'bazooka', cloueur: 'cloueur', torche: 'torche', bouteille: 'cocktails', couteau: 'couteaux', fouet: 'fouet', lasso: 'lasso', megaphone: 'mégaphone', lanterne: 'lanterne', hache: 'hache', couperet: 'couperet', masse: 'masse', planche: 'planche', chaine: 'chaîne', cisailles: 'cisailles', couteauxEventail: 'couteaux de lancer', perceuseVerte: 'perceuse', crosse: 'crosse', baton: 'bâton', goupillon: 'goupillon', batonCrane: 'bâton à crâne', fourche: 'fourche', katana: 'sabre', epee: 'glaive', maillet: 'maillet', matraque: 'matraque', pogo: 'bâton sauteur', cle: 'clé', grandeCle: 'clé géante', levier: 'pied-de-biche', pioche: 'pioche', marteau: 'marteau', trousse: 'trousse de soins', seringue: 'seringue', fiole: 'fiole', perceuseDoree: 'perceuse', chalumeau: 'chalumeau', pinces: 'câbles de démarrage', secateur: 'sécateur', rouleau: 'ruban', taser: 'pistolet électrique', poings: 'poings', fusil: 'fusil' };
+  const NOMS_GAUCHE = { hache: 'seconde hache', torche: 'seconde torche', couteauxEventail: 'couteaux de lancer', arc: 'arc', pistolet: 'revolver', pistoletRouge: 'pistolet', bouteilleBrune: 'bouteille', couteau: 'couteau', tasse: 'tasse de thé', lanterne: 'lanterne', matraque: 'matraque', perceuse: 'perceuse', planchette: 'planchette' };
+  const NOMS_BOUCLIERS = { soleil: 'bouclier peint', porte: 'porte de train', rond: 'bouclier rond', rondNoir: 'bouclier à pointes', plaque: 'plaque de tôle' };
   const nomArme = Z => [NOMS_ARMES[Z.arme], NOMS_GAUCHE[Z.gauche], NOMS_BOUCLIERS[Z.bouclier]].filter(Boolean).join(', ') || 'mains nues';
 
   let actionChoisie = 'auto';
