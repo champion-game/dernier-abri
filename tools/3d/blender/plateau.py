@@ -444,6 +444,8 @@ def camera(nom, ortho, pos, rot, ech=16.0, focale=40):
 
 
 cam_jeu = camera('vue_du_jeu', True, (0, 0, 30), (0, 0, 0), ech=17.2)
+# vue de haut légèrement penchée (20° depuis la verticale) : grille lisible, volumes visibles
+cam_haut = camera('vue_de_haut', False, (0, -8.6, 24), (math.radians(20), 0, 0), focale=42)
 cam_34 = camera('vue_34', False, (0, -17.5, 13.5), (math.radians(52), 0, 0), focale=38)
 
 scene.render.engine = 'CYCLES'
@@ -514,5 +516,8 @@ if 'jour' in quoi:
     rendre('plateau-jour.png', cam_jeu, taille, taille)
 if 'nuit' in quoi:
     rendre('plateau-nuit.png', cam_jeu, taille, taille, nuit=True)
+if 'haut' in quoi:
+    rendre('plateau-haut.png', cam_haut, taille, int(taille * 1.08))
+    rendre('plateau-haut-nuit.png', cam_haut, taille, int(taille * 1.08), nuit=True)
 if '34' in quoi:
     rendre('plateau-34.png', cam_34, int(taille * 1.3), taille)
