@@ -159,7 +159,9 @@ function scene3d() {
   const zone = document.getElementById('lots');
   const toutB = document.createElement('div'); toutB.className = 'barre';
   const bTout = document.createElement('button'); bTout.className = 'groupe'; bTout.textContent = 'Tous les objets (' + PK.LISTE.length + ')';
-  bTout.onclick = () => choisirGroupe(PK.LISTE, bTout, 'Tous les objets'); toutB.appendChild(bTout); boutons.push(bTout); zone.appendChild(toutB);
+  bTout.onclick = () => choisirGroupe(PK.LISTE, bTout, 'Tous les objets'); toutB.appendChild(bTout); boutons.push(bTout);
+  const bRac = document.createElement('button'); bRac.className = 'groupe'; bRac.textContent = 'Murs raccordés'; bRac.dataset.id = 'raccords';
+  bRac.onclick = () => choisirRaccords(bRac); toutB.appendChild(bRac); boutons.push(bRac); zone.appendChild(toutB);
   PK.LOTS.forEach((lot, n) => {
     const membres = PK.LISTE.filter(E => E.lot === lot);
     const d = document.createElement('details'); d.className = 'lot'; d.open = innerWidth > 760;
@@ -192,6 +194,33 @@ function scene3d() {
     // centres sur les cases du plateau (multiples de 1,2 m), alignés sur la grille dessinée
     membres.forEach((E, i) => file.push([E, ((i % col) - Math.floor(col / 2)) * PAS_X, (Math.floor(i / col) - Math.floor(rangs / 2)) * PAS_Z]));
     fiche(titre, titre + ' : ' + membres.length + (membres.length > 1 ? ' objets' : ' objet'), 'Tous jouent la même action en même temps. Choisis un objet pour le voir de près avec son illustration.');
+    chrono = 0; etape = 0;
+  }
+
+  // ---------- Murs raccordés : un plan de cases, raccordé comme dans le jeu ----------
+  // B planches, P pieux, D barrière, T pneus (bois) · M portières, R grille, F grillage (métal) · S sacs, G cages (pierre)
+  // W barbelés, X Nappe de feu, C épave (objet : reste seule même collée à un mur)
+  const PLAN = [
+    'BBBB.PPP..DDD',
+    'B..C.....P..D',
+    'B.....W.....D',
+    '.....WWW.....',
+    'SSS....W.MMRF',
+    'S..GGG......F',
+    'SSG......XX.F',
+    '.........XXX.',
+    '.BPDT........',
+  ];
+  const LETTRES = { B: 'bar', P: 'palis', D: 'barrier', T: 'tire', M: 'modwall', R: 'gate', F: 'fen', S: 'sand', G: 'gabion', W: 'wire', X: 'fire', C: 'car' };
+  function choisirRaccords(b) {
+    marquer(b); vider(); carte.hidden = true; dernierGroupe = [[], b, 'raccords'];
+    const cases = [];
+    PLAN.forEach((ligne, lig) => [...ligne].forEach((ch, col) => LETTRES[ch] && cases.push({ id: LETTRES[ch], col, lig })));
+    const liens = PK.liensDuPlan(cases), cols = PLAN[0].length, rangs = PLAN.length;
+    grille = { col: cols, rangs, PAS_X: CASE, PAS_Z: CASE, cx: ((cols - 1) / 2 - Math.floor(cols / 2)) * CASE, cz: ((rangs - 1) / 2 - Math.floor(rangs / 2)) * CASE };
+    cases.forEach(c => file.push([PK.LISTE.find(E => E.id === c.id), (c.col - Math.floor(cols / 2)) * CASE, (c.lig - Math.floor(rangs / 2)) * CASE, liens.get(c)]));
+    fiche('Murs raccordés', 'Murs raccordés', 'Comme dans le jeu : des murs voisins de la même matière (bois, métal, pierre) forment un seul ouvrage, en ligne, en angle ou en diagonale, avec un poteau aux angles. Les objets comme l’épave restent seuls. Les barbelés voisins forment une ligne de rouleaux, les Nappes de feu voisines un seul brasier.');
+    history.replaceState(null, '', '#raccords');
     chrono = 0; etape = 0;
   }
 
@@ -268,7 +297,8 @@ function scene3d() {
     images++; tempsMesure += brut; temps += dt;
     try {
       if (file.length) {
-        const [E, x, z] = file.shift(); poser(E, x, z);
+        const [E, x, z, liens] = file.shift(); poser(E, x, z);
+        if (liens && items[items.length - 1].raccorder) items[items.length - 1].raccorder(liens);
                 etat.textContent = 'Construction : ' + items.length + ' / ' + (items.length + file.length);
       } else if (tempsMesure > .5) {
         etat.textContent = Math.round(images / tempsMesure) + ' images/s · ' + ({ attendre: 'jour', viser: 'nuit', agir: 'agir', agir2: 'agir', toucher: 'coup reçu', mourir: 'détruit / usé' }[actionCourante]);
@@ -313,7 +343,7 @@ function scene3d() {
   bL.onclick = () => { const on = bL.getAttribute('aria-pressed') !== 'true'; bL.setAttribute('aria-pressed', String(on)); vitesse = on ? .25 : 1; };
   // au départ : la carte demandée dans l'adresse (#mg), sinon tout le pack
   const depart = PK.LISTE.find(E => E.id === location.hash.slice(1));
-  if (depart) choisir(depart, boutons.find(b => b.dataset.id === depart.id)); else bTout.click();
+  if (depart) choisir(depart, boutons.find(b => b.dataset.id === depart.id)); else if (location.hash === '#raccords') bRac.click(); else bTout.click();
   window.MAQ = {
     choisir: id => boutons.find(b => b.dataset.id === id).click(),
     tout: () => bTout.click(),
@@ -355,7 +385,8 @@ function scene3d() {
       }
       vitesse = 0;
     },
-    serre: v => { serre = v; if (dernierGroupe) choisirGroupe(...dernierGroupe); },
+    serre: v => { serre = v; if (dernierGroupe && dernierGroupe[2] !== 'raccords') choisirGroupe(...dernierGroupe); },
+    raccords: () => bRac.click(),
     stats: () => items.map(it => { const n = { id: it.E.id, peau: 0, toon: 0, contour: 0, autre: 0 }; it.racine.traverse(o => { if (!o.isMesh) return; if (o.isSkinnedMesh) n.peau++; else if (o.material.isMeshToonMaterial) n.toon++; else if (o.material.side === THREE.BackSide) n.contour++; else n.autre++; }); return JSON.stringify(n); }).join('\n'),
   };
   requestAnimationFrame(boucle);

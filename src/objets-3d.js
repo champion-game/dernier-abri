@@ -620,6 +620,7 @@ window.objets3D = function (THREE, MZ, PK) {
     m.position.y = 0.0015;
     m.scale.set(taille * 2.2, taille * 2.2, 1);
     m.renderOrder = -1;
+    m.userData.ombreDouce = true;
     r.add(m);
   }
   // une seule forme par couleur (herbe, cailloux) : quelques appels de dessin seulement
@@ -4109,9 +4110,398 @@ window.objets3D = function (THREE, MZ, PK) {
     },
   );
 
+  // ======================================================================
+  // Raccords (règle du jeu, v278) : des murs voisins de la même matière (bois, métal, pierre) forment un seul
+  // ouvrage continu, en ligne droite, en angle ou en diagonale ; les objets (épave, porte forte, bunker,
+  // véhicules, brasero, wagonnet, Grand Final) restent seuls. Les barbelés voisins se raccordent en une ligne de
+  // rouleaux, les Nappes de feu voisines (haut, bas, gauche, droite) en un seul brasier.
+  // it.raccorder(liens) : liens = directions des voisins raccordés, [dx, dz] en cases (diagonales comprises).
+  // Chaque lien reçoit une demi-section, du centre de la case jusqu'à son bord (le voisin pose l'autre moitié).
+  // ======================================================================
+  const FAMILLE = {
+    bar: 'bois',
+    palis: 'bois',
+    barrier: 'bois',
+    tire: 'bois',
+    modwall: 'metal',
+    gate: 'metal',
+    fen: 'metal',
+    sand: 'pierre',
+    gabion: 'pierre',
+    wire: 'barbeles',
+    fire: 'feu',
+  };
+  // le feu ne se propage qu'en croix
+  const EN_CROIX = { feu: true };
+  // pièces réparties régulièrement sur une demi-section, de façon continue d'une case à l'autre :
+  // le centre (x = 0) appartient à la case, la pièce du bord (x = L) à une seule des deux cases (possede)
+  const leLong = (L, pas, possede, f, demi) => {
+    const n = Math.max(1, Math.round(L / pas)),
+      e = L / n;
+    if (demi) for (let i = 0; i < n; i++) f(e * (i + 0.5), i);
+    else for (let i = 1; i <= n; i++) if (i < n || possede) f(e * i, i);
+  };
+  const RACCORDS = {
+    bar: {
+      section(g, L, possede) {
+        P(BOITE, bois(C.bois), g, [L / 2, 0.58, 0.04], [L, 0.12, 0.035]);
+        // lisse posée à plat sur le dessus : le mur se lit aussi vu du dessus
+        P(BOITE, bois(C.boisC), g, [L / 2, 0.655, 0.02], [L, 0.03, 0.15]);
+        P(BOITE, bois(C.boisC), g, [L / 2, 0.16, 0.04], [L, 0.12, 0.035]);
+        const a = Math.atan2(0.4, L);
+        P(BOITE, bois(C.bois), g, [L / 2, 0.37, 0.07], [Math.hypot(L, 0.4), 0.11, 0.035], [0, 0, a]);
+        [0.06, L - 0.06].forEach(x =>
+          [0.58, 0.16].forEach(y => P(CYL, C.acierC, g, [x, y, 0.062], [0.014, 0.01, 0.014], [Math.PI / 2, 0, 0])),
+        );
+      },
+      centre(g) {
+        P(BOITE, bois(C.boisF), g, [0, 0.38, 0], [0.1, 0.76, 0.1]);
+        P(CONE4, bois(C.boisF), g, [0, 0.8, 0], [0.075, 0.08, 0.075], [0, Math.PI / 4, 0]);
+      },
+    },
+    palis: {
+      section(g, L, possede) {
+        P(BOITE, bois(C.boisF), g, [L / 2, 0.05, -0.1], [L, 0.1, 0.1]);
+        P(BOITE, C.brun, g, [L / 2, 0.39, 0.06], [L, 0.018, 0.018]);
+        leLong(L, 0.2, possede, (x, i) => {
+          const p = G();
+          p.position.set(x, 0, -0.1);
+          p.rotation.set(0.42, 0, ((i * 7) % 5) * 0.025 - 0.05);
+          g.add(p);
+          const h = 0.68 + ((i * 3) % 4) * 0.02;
+          P(CYL6, bois(i % 2 ? C.bois : C.boisC), p, [0, h / 2, 0], [0.05, h, 0.05]);
+          P(CONE, bois('#c8a070'), p, [0, h + 0.07, 0], [0.05, 0.14, 0.05]);
+        });
+      },
+      centre(g) {
+        const p = G();
+        p.position.z = -0.1;
+        p.rotation.x = 0.42;
+        g.add(p);
+        P(CYL6, bois(C.boisF), p, [0, 0.38, 0], [0.06, 0.76, 0.06]);
+        P(CONE, bois('#c8a070'), p, [0, 0.83, 0], [0.06, 0.15, 0.06]);
+      },
+    },
+    barrier: {
+      section(g, L, possede) {
+        P(BOITE, texRayures('#efe8d8', C.rouge), g, [L / 2, 0.5, 0], [L, 0.16, 0.04]);
+        P(BOITE, texRayures('#efe8d8', C.rouge), g, [L / 2, 0.585, 0], [L, 0.014, 0.13]);
+        P(BOITE, texRayures('#efe8d8', C.rouge), g, [L / 2, 0.26, 0], [L, 0.1, 0.035]);
+        P(CYL, '#e8a030', g, [L * 0.55, 0.5, 0.022], [0.025, 0.006, 0.025], [Math.PI / 2, 0, 0]);
+      },
+      centre(g, n, coin) {
+        [-1, 1].forEach(f => P(BOITE, bois('#d8d0c0'), g, [0, 0.29, f * 0.12], [0.05, 0.62, 0.04], [f * 0.42, 0, 0]));
+        P(BOITE, C.encre2, g, [0, 0.03, 0], [0.08, 0.06, 0.34]);
+        if (coin || n === 1) {
+          P(CYL, C.encre, g, [0, 0.62, 0], [0.04, 0.08, 0.04]);
+          g.userData.lampe = lampe(g, [0, 0.69, 0], 0xffa020, 0.045, 0.5, 0x6a4a20);
+        }
+      },
+      maj(g, t, nuit) {
+        const l = g.userData.lampe;
+        if (l) l.regler(nuit ? (Math.sin(t * 6) > 0 ? 1 : 0.1) : 0);
+      },
+    },
+    tire: {
+      section(g, L, possede) {
+        leLong(L, 0.3, possede, (x, i) =>
+          [0.06, 0.17].forEach((y, j) => {
+            const p = G();
+            p.position.set(x, y, 0);
+            g.add(p);
+            P(TORE(0.55), C.pneu, p, [0, 0, 0], [0.16, 0.16, 0.09], [Math.PI / 2, 0, 0]);
+            P(
+              TORE(0.2),
+              [C.jaune, C.rouge, '#5a8ad0', C.orange][(i * 2 + j) % 4],
+              p,
+              [0, 0.04, 0],
+              [0.16, 0.16, 0.05],
+              [Math.PI / 2, 0, 0],
+            );
+          }),
+        );
+      },
+      centre(g) {
+        [0.06, 0.17, 0.28].forEach((y, j) => {
+          P(TORE(0.55), C.pneu, g, [0, y, 0], [0.18, 0.18, 0.1], [Math.PI / 2, 0, 0]);
+          P(TORE(0.2), [C.creme, C.jaune, C.rouge][j], g, [0, y + 0.045, 0], [0.18, 0.18, 0.06], [Math.PI / 2, 0, 0]);
+        });
+      },
+    },
+    sand: {
+      section(g, L, possede) {
+        [
+          [0.07, 0],
+          [0.19, 0.115],
+          [0.31, 0],
+        ].forEach(([y, dec], ri) =>
+          leLong(
+            L,
+            0.23,
+            possede,
+            (x, i) =>
+              sac(
+                g,
+                [x, y, ri * -0.012],
+                ((i + ri) % 3) * 0.05 - 0.05,
+                (i + ri) % 3 === 0 ? '#c4b48c' : (i + ri) % 3 === 1 ? C.toile : '#b8a67c',
+              ),
+            dec > 0,
+          ),
+        );
+      },
+      centre(g) {
+        [0.07, 0.19, 0.31].forEach((y, i) => sac(g, [0, y, 0], i * 0.8, i % 2 ? C.toile : '#c4b48c'));
+      },
+    },
+    gabion: {
+      section(g, L, possede) {
+        const l = L - 0.22;
+        if (l <= 0) return;
+        const cage = G();
+        cage.position.x = 0.22 + l / 2;
+        g.add(cage);
+        for (let i = 0; i < Math.round(l * 30); i++)
+          P(
+            CAILLOU,
+            roche(i % 3 ? C.pierre : '#a49a8a'),
+            cage,
+            [
+              (((i * 37) % 100) / 100) * l - l / 2,
+              0.06 + (((i * 53) % 100) / 100) * 0.52,
+              (((i * 71) % 100) / 100) * 0.34 - 0.17,
+            ],
+            [0.075, 0.065, 0.075],
+            [i, i * 2, i * 3],
+          );
+        ajoure(BOITE, texGrille('#c8ccd0', 6, 4), cage, [0, 0.33, 0], [l, 0.64, 0.44]);
+        [0.01, 0.65].forEach(y =>
+          [-1, 1].forEach(s => P(BOITE, metal(C.acier), cage, [0, y, s * 0.22], [l, 0.015, 0.015])),
+        );
+      },
+      centre(g) {
+        for (let i = 0; i < 12; i++)
+          P(
+            CAILLOU,
+            roche(i % 3 ? C.pierre : '#a49a8a'),
+            g,
+            [
+              (((i * 37) % 100) / 100) * 0.36 - 0.18,
+              0.06 + (((i * 53) % 100) / 100) * 0.52,
+              (((i * 71) % 100) / 100) * 0.34 - 0.17,
+            ],
+            [0.075, 0.065, 0.075],
+            [i, i * 2, i * 3],
+          );
+        ajoure(BOITE, texGrille('#c8ccd0', 6, 4), g, [0, 0.33, 0], [0.44, 0.64, 0.44]);
+        [-1, 1].forEach(a =>
+          [-1, 1].forEach(b => P(BOITE, metal(C.acier), g, [a * 0.22, 0.33, b * 0.22], [0.015, 0.66, 0.015])),
+        );
+      },
+    },
+    modwall: {
+      section(g, L, possede) {
+        const couls = [C.rouge, '#3a6a98', C.creme2, '#5a7a48'];
+        const n = Math.max(1, Math.round((L - 0.04) / 0.28)),
+          w = (L - 0.04) / n;
+        for (let i = 0; i < n; i++) {
+          const x = 0.04 + w * (i + 0.5),
+            tole = metal(couls[(i + Math.round(L * 10)) % 4], 0.5);
+          P(BOITE, tole, g, [x, 0.27, (i % 2) * 0.02], [w * 0.98, 0.42, 0.04]);
+          P(BOITE, i % 3 === 2 ? C.encre : texVitre, g, [x, 0.58, (i % 2) * 0.02], [w * 0.86, 0.2, 0.02]);
+          P(BOITE, tole, g, [x, 0.69, (i % 2) * 0.02], [w * 0.98, 0.025, 0.12]);
+          P(BOITE, C.acierC, g, [x + w * 0.3, 0.4, 0.03 + (i % 2) * 0.02], [0.06, 0.02, 0.015]);
+          P(BOITE, '#d8a040', g, [0.04 + w * i, 0.4, 0.04], [0.02, 0.5, 0.02]);
+        }
+        P(BOITE, bois(C.boisF), g, [L * 0.5, 0.3, -0.2], [0.05, 0.05, 0.5], [0.8, 0, 0]);
+      },
+      centre(g) {
+        P(BOITE, metal(C.acier), g, [0, 0.36, 0], [0.07, 0.72, 0.07]);
+      },
+    },
+    gate: {
+      section(g, L, possede) {
+        const cadre = metal('#4a4e54', 0.5);
+        [0.08, 0.5, 0.8].forEach(y => P(BOITE, cadre, g, [L / 2, y, 0], [L, 0.04, 0.04]));
+        P(BOITE, cadre, g, [L / 2, 0.82, 0], [L, 0.012, 0.12]);
+        leLong(L, 0.1, possede, x => {
+          P(CYL, cadre, g, [x, 0.44, 0], [0.013, 0.82, 0.013]);
+          P(CONE, cadre, g, [x, 0.89, 0], [0.025, 0.07, 0.025]);
+        });
+      },
+      centre(g, n, coin) {
+        P(BOITE, metal('#4a4e54', 0.5), g, [0, 0.45, 0], [0.07, 0.9, 0.07]);
+        P(SPH, metal('#4a4e54', 0.5), g, [0, 0.92, 0], [0.05, 0.05, 0.05]);
+        if (!coin) {
+          // cadenas sur la chaîne au milieu de l'ouvrage
+          P(BOITE, metal('#c8a040', 0.2), g, [0, 0.5, 0.06], [0.1, 0.09, 0.04]);
+          P(TORE(0.18, Math.PI), C.acierC, g, [0, 0.55, 0.06], [0.035, 0.045, 0.035]);
+        }
+      },
+    },
+    fen: {
+      section(g, L, possede) {
+        ajoure(new THREE.PlaneGeometry(1, 1), texLosanges, g, [L / 2, 0.4, 0], [L, 0.66, 1]);
+        [0.74, 0.07].forEach(y => P(CYL, C.acierC, g, [L / 2, y, 0], [0.01, L, 0.01], [0, 0, Math.PI / 2]));
+        [0.2, 0.45, 0.7].forEach(y => P(CYL, '#d8a040', g, [L / 2, y, 0.05], [0.004, L, 0.004], [0, 0, Math.PI / 2]));
+      },
+      centre(g) {
+        P(CYL, metal(C.acier), g, [0, 0.42, 0], [0.025, 0.84, 0.025]);
+        [0.2, 0.45, 0.7].forEach(y => P(CYL, C.jaune, g, [0, y, 0.03], [0.018, 0.04, 0.018], [Math.PI / 2, 0, 0]));
+        P(BOITE, C.encre2, g, [0, 0.02, 0], [0.1, 0.04, 0.1]);
+      },
+    },
+    wire: {
+      section(g, L, possede) {
+        const pts = [];
+        const tours = Math.max(2, Math.round(L * 7));
+        for (let i = 0; i <= tours * 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          pts.push(new THREE.Vector3((i / (tours * 12)) * L, 0.16 + Math.sin(a) * 0.15, Math.cos(a) * 0.15));
+        }
+        P(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), tours * 40, 0.006, 4),
+          metal('#9aa0a8', 0.5),
+          g,
+          [0, 0, 0],
+          [1, 1, 1],
+        );
+        P(CYL, C.acierC, g, [L / 2, 0.3, 0], [0.004, L, 0.004], [0, 0, Math.PI / 2]);
+        leLong(L, 0.09, true, (x, i) =>
+          P(
+            BOITE,
+            C.acierC,
+            g,
+            [x, 0.16 + Math.sin(i * 2.3) * 0.15, Math.cos(i * 2.3) * 0.15],
+            [0.004, 0.035, 0.004],
+            [i, i * 2, 0],
+          ),
+        );
+      },
+      centre(g) {
+        P(CYL6, metal(C.encre2), g, [0, 0.17, 0], [0.012, 0.34, 0.012]);
+      },
+    },
+    fire: {
+      garderSolo: true,
+      section(g, L, possede) {
+        tache(g, [L * 0.55, 0.004, 0], 0.32, 0x241a14, 0.95, 0.65);
+        g.userData.feux = [flammes(g, [L * 0.5, 0, 0.05], 0.7, 3, 0.2), flammes(g, [L * 0.85, 0, -0.08], 0.6, 3, 0.2)];
+      },
+      maj(g, t, nuit, act, k) {
+        const f = act === 'mourir' ? Math.max(0, 1 - k * 0.8) : act === 'agir' ? 1.4 : 1;
+        (g.userData.feux || []).forEach((x, i) => x.maj(t + i * 2.1, f));
+      },
+    },
+  };
+
+  // installe it.raccorder(liens) sur un objet raccordable
+  function raccordable(it, R0) {
+    const corps = it.racine.children[0];
+    let solo = null,
+      ouvrage = null,
+      usure = 0;
+    const user = it.usure,
+      majObjet = it.maj;
+    // usure de l'ouvrage : sections penchées, puis affaissées
+    const userOuvrage = () => {
+      if (!ouvrage) return;
+      ouvrage.userData.sections.forEach((s, i) => {
+        s.rotation.x = usure >= 1 && i % 2 === 0 ? 0.08 : 0;
+        s.position.y = usure >= 2 && i % 2 === 1 ? -0.12 : 0;
+        s.scale.y = usure >= 2 && i % 2 === 1 ? 0.85 : 1;
+      });
+    };
+    it.usure = n => {
+      usure = n;
+      if (user) user(n);
+      userOuvrage();
+    };
+    it.maj = (dt, t, act, k) => {
+      majObjet(dt, t, act, k);
+      if (ouvrage && R0.maj) {
+        const nuit = act !== 'attendre';
+        ouvrage.userData.parties.forEach(g => R0.maj(g, t, nuit, act, k));
+      }
+    };
+    it.raccorder = liens => {
+      if (!solo) solo = corps.children.slice();
+      if (ouvrage) corps.remove(ouvrage);
+      ouvrage = null;
+      // la Nappe de feu garde sa flaque au centre ; les murs remplacent leur tronçon seul par l'ouvrage
+      const garderCentre = !!R0.garderSolo;
+      solo.forEach(o => (o.visible = garderCentre || !liens.length));
+      // dans un ouvrage, l'ombre portée suffit : pas de rond sombre sous chaque case
+      it.racine.children.forEach(o => o.userData.ombreDouce && (o.visible = garderCentre || !liens.length));
+      if (!liens.length) return;
+      ouvrage = G();
+      corps.add(ouvrage);
+      const sections = liens.map(([dx, dz]) => {
+        const g = G();
+        g.rotation.y = -Math.atan2(dz, dx);
+        ouvrage.add(g);
+        R0.section(g, Math.hypot(dx, dz) * 0.6, dx > 0 || (dx === 0 && dz > 0));
+        return g;
+      });
+      const parties = sections.slice();
+      if (R0.centre) {
+        const droit = liens.length === 2 && liens[0][0] === -liens[1][0] && liens[0][1] === -liens[1][1];
+        const c = G();
+        ouvrage.add(c);
+        R0.centre(c, liens.length, !droit);
+        parties.push(c);
+      }
+      ouvrage.userData = { sections, parties };
+      PK.fusionnerPieces(ouvrage);
+      userOuvrage();
+    };
+  }
+  LISTE.forEach(E => {
+    const R0 = RACCORDS[E.id];
+    if (!R0) return;
+    const faire = E.faire;
+    E.famille = FAMILLE[E.id];
+    E.faire = ctx => {
+      const it = faire(ctx);
+      raccordable(it, R0);
+      return it;
+    };
+  });
+  // liens d'un plan de cases (règle du jeu) : { cle: [dx, dz]… } pour les objets raccordables
+  function liensDuPlan(cases) {
+    const ici = new Map(cases.map(c => [c.col + ',' + c.lig, c]));
+    const fam = c => (c && FAMILLE[c.id]) || null;
+    const out = new Map();
+    cases.forEach(c => {
+      const f = fam(c);
+      const liens = [];
+      if (f)
+        for (let dz = -1; dz <= 1; dz++)
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dz) continue;
+            const coinsPleins =
+              fam(ici.get(c.col + dx + ',' + c.lig)) === f && fam(ici.get(c.col + ',' + (c.lig + dz))) === f;
+            // le feu va en croix ; en diagonale seulement pour boucher le milieu d'un bloc plein
+            if (EN_CROIX[f] && dx && dz && !coinsPleins) continue;
+            if (fam(ici.get(c.col + dx + ',' + (c.lig + dz))) !== f) continue;
+            // pas de diagonale si un des deux coins fait déjà partie de l'ouvrage (évite les croisements)
+            if (
+              !EN_CROIX[f] &&
+              dx &&
+              dz &&
+              (fam(ici.get(c.col + dx + ',' + c.lig)) === f || fam(ici.get(c.col + ',' + (c.lig + dz))) === f)
+            )
+              continue;
+            liens.push([dx, dz]);
+          }
+      out.set(c, liens);
+    });
+    return out;
+  }
+
   // cadrage d'un objet seul (1 = un survivant debout)
   const CADRES = { tower: 1.3, scare: 1.1, radio: 1.05 };
   LISTE.forEach(E => (E.cadre = CADRES[E.id] || 0.9));
   const LOTS = ['Défenses', 'Postes', 'Pièges'];
-  return { LOTS, LISTE, effets, fusionnerPieces: PK.fusionnerPieces, C };
+  return { LOTS, LISTE, effets, fusionnerPieces: PK.fusionnerPieces, C, FAMILLE, liensDuPlan };
 };
