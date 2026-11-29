@@ -25,7 +25,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 18. `src/game-load.js` (195 lignes)
 19. `src/game-accueil.js` (272 lignes)
 20. `src/game-menufx.js` (308 lignes)
-21. `src/game-3d.js` (1068 lignes)
+21. `src/game-3d.js` (1411 lignes)
 
 ## Fonctions enveloppées
 
@@ -53,11 +53,13 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `drawFog` | game-draw.js:6122 | game-artx.js:570 |
 | `drawFX` | game-draw.js:5726 | game-fx5.js:636 |
 | `drawPlace` | game-draw.js:6316 | game-fx3.js:315 |
+| `drawRamparts` | game-draw.js:4754 | game-3d.js:169 |
 | `drawShelter` | game-draw.js:5187 | game-fx5.js:506 |
 | `drawSky` | game-draw.js:5914 | game-artx.js:689 |
 | `drawSpr` | game.js:235 | game-3d.js:96 |
 | `drawUnit` | game-draw.js:3209 | game-3d.js:130 |
 | `drawUnitInner` | game-draw.js:3315 | game-3d.js:159 |
+| `drawWires` | game-draw.js:4930 | game-3d.js:174 |
 | `drawZombie` | game-draw.js:5319 | game-3d.js:115 |
 | `giftScreen` | game-screens.js:309 | game-anim.js:771 |
 | `hglowFit` | game-menu.js:823 | game-artx.js:345 |
@@ -263,9 +265,11 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 > v304 : aperçu des personnages en 3D dans le vrai jeu (essai, pas encore validé par Amine).
 
-- **232** Zombies en 3D en direct
-- **564** Survivants en 3D en direct (v316)
-- **651** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
+- **247** Zombies en 3D en direct
+- **581** Survivants en 3D en direct (v316)
+- **668** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
+- **1090** v331 : défenses, postes et pièges en 3D (src/objets-3d.js)
+- **1254** rendu : les animations d'abord, puis les images à refaire
 
 ## src/style.css
 

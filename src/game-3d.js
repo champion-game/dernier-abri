@@ -158,7 +158,22 @@
   const drawUnitInnerDessin = drawUnitInner;
   drawUnitInner = function (i, u, now) {
     if (SURV && SURV.dessiner(i, u, now)) return;
+    if (OBJ && OBJ.dessiner(i, u, now)) return;
     return drawUnitInnerDessin.apply(this, arguments);
+  };
+
+  // v331 : défenses, postes et pièges en 3D (src/objets-3d.js). Les murs raccordés et les barbelés sont dessinés à la
+  // place du rempart et des barbelés en 2D, mais seulement quand toutes leurs cases ont leur image 3D (sinon : dessins).
+  let OBJ = null;
+  const drawRampartsDessin = drawRamparts;
+  drawRamparts = function (ramp) {
+    if (OBJ && OBJ.remparts(ramp)) return;
+    return drawRampartsDessin.apply(this, arguments);
+  };
+  const drawWiresDessin = drawWires;
+  drawWires = function () {
+    if (OBJ && OBJ.barbeles()) return;
+    return drawWiresDessin.apply(this, arguments);
   };
 
   // Qualité partagée par les deux grilles 3D (v322) : au lieu de couper d'un coup, on baisse d'abord la cadence du rendu
@@ -243,6 +258,8 @@
   LIBS.push('src/survivants-3d.js?v=' + (typeof VERSION === 'string' ? VERSION.split(' ')[0] : ''));
   // v329 : tourelles, chiens, groupes, véhicules et Chien zombie (maquette tools/3d/maquette-pack.html)
   LIBS.push('src/pack-3d.js?v=' + (typeof VERSION === 'string' ? VERSION.split(' ')[0] : ''));
+  // v331 : défenses, postes et pièges (maquette tools/3d/maquette-objets.html)
+  LIBS.push('src/objets-3d.js?v=' + (typeof VERSION === 'string' ? VERSION.split(' ')[0] : ''));
   // état de la 3D affiché au lancement, pour savoir pourquoi on verrait encore les dessins
   setTimeout(() => {
     if (typeof OPT !== 'undefined' && OPT.eco) annoncer(_t('Mode économie : personnages 3D coupés'));
@@ -659,6 +676,12 @@
     if (PK) PK.LISTE.forEach(E => E.id !== 'zdog' && (PACK[E.id] = E));
     const fxPack = PK ? PK.effets(scene) : null;
     if (fxPack) ['balle', 'obus', 'eclair', 'onde', 'boum'].forEach(n => (fxPack[n] = () => {})); // ils déborderaient sur les cases voisines de la grille
+    if (PK && window.objets3D)
+      try {
+        objetsEnDirect(THREE, MZ, PK);
+      } catch (e) {
+        console.warn('Objets 3D indisponibles :', e);
+      }
     function humainPack(Z) {
       if (!HUMAINS_PACK[Z.id]) {
         const m = THREE.SkeletonUtils.clone(corps);
@@ -1060,6 +1083,326 @@
           sz,
         );
         ctx.restore();
+        return true;
+      },
+    };
+  }
+  // ---------- v331 : défenses, postes et pièges en 3D (src/objets-3d.js) ----------
+  // Un objet ne bouge presque jamais : chaque case garde une image de son objet, rendue une fois puis refaite seulement
+  // quand il change (usure, raccords avec les murs voisins, jour ou nuit). La 3D ne tourne en continu que pendant une
+  // animation (coup reçu, riposte, poste qui agit, piège qui se déclenche) et pour le brasero.
+  function objetsEnDirect(THREE, MZ, PK) {
+    const OB = window.objets3D(THREE, MZ, PK),
+      DEF = {};
+    OB.LISTE.forEach(E => (DEF[E.id] = E));
+    const CASE = 160, // pixels d'une case de la grille 3D
+      GRILLE = 4,
+      MONDE = 2.2, // mètres d'une case : l'objet (1,2 m), sa hauteur, ses halos et ses débris
+      // vue inclinée : vu pile du dessus, un mur n'est qu'un trait. Le sol reste à plat (raccords calés sur la grille du
+      // plateau) et la hauteur monte vers le haut de l'écran (HAUTEUR m d'écran par mètre). L'objet est posé plus bas
+      // dans sa case (BAS) pour laisser la place à sa hauteur.
+      HAUTEUR = 0.5,
+      BAS = 0.38,
+      DEMI = (MONDE * GRILLE) / 2,
+      PX_M = T / 1.2, // une case du plateau (T px) fait 1,2 m
+      ZOOM_PIECES = 1.45, // drawUnit grossit les pièces : annulé pour rester à l'échelle du plateau
+      DUREES = { agir: 1500, toucher: 650 },
+      TOUJOURS = { brasero: true }; // objets animés en permanence
+    const toile = document.createElement('canvas');
+    const rendu = new THREE.WebGLRenderer({
+      canvas: toile,
+      antialias: !TELEPHONE,
+      alpha: true,
+      preserveDrawingBuffer: true,
+    });
+    rendu.setPixelRatio(1);
+    rendu.setSize(CASE * GRILLE, CASE * GRILLE, false);
+    rendu.setClearColor(0x000000, 0);
+    // deux scènes : les images fixes, sans effets, et les objets animés avec leurs effets (débris, fumée, flammes)
+    function sceneEclairee() {
+      const sc = new THREE.Scene();
+      sc.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.5));
+      const soleil = new THREE.DirectionalLight(0xfff0d8, 0.85);
+      soleil.position.set(-6, 6, 4);
+      sc.add(soleil);
+      const contreJour = new THREE.DirectionalLight(0xa8c4ff, 0.35);
+      contreJour.position.set(3, 6, -8);
+      sc.add(contreJour);
+      // tout ce qui est posé dans `incline` est cisaillé : z' = z - HAUTEUR × y
+      const incline = new THREE.Group();
+      incline.matrixAutoUpdate = false;
+      incline.matrix.set(1, 0, 0, 0, 0, 1, 0, 0, 0, -HAUTEUR, 1, 0, 0, 0, 0, 1);
+      sc.add(incline);
+      sc.userData.incline = incline;
+      return sc;
+    }
+    const sceneFixe = sceneEclairee(),
+      sceneAnim = sceneEclairee();
+    const cam = new THREE.OrthographicCamera(-DEMI, DEMI, DEMI, -DEMI, 0.1, 50);
+    cam.position.set(0, 20, 0.001);
+    cam.up.set(0, 0, -1); // +z vers le bas de l'écran, comme les lignes du plateau
+    cam.lookAt(0, 0, 0);
+    const fx = OB.effets(sceneAnim.userData.incline);
+    // effets qui partent loin (balles, obus, éclairs, ondes) : ils déborderaient sur les cases voisines de la grille
+    ['balle', 'obus', 'eclair', 'onde'].forEach(n => fx[n] && (fx[n] = () => {}));
+    // les objets gardent ce relais : leurs effets ne vont dans la scène que pendant une animation
+    let effetsActifs = false;
+    const relais = {};
+    Object.keys(fx).forEach(n => {
+      if (typeof fx[n] === 'function') relais[n] = (...a) => (effetsActifs ? fx[n](...a) : undefined);
+    });
+    let nuit = false;
+    const ctxObjet = { fx: relais, nuit: () => nuit };
+
+    const instances = new Map(), // case du plateau -> objet 3D
+      reserve = {};
+    let creations = 0;
+    const centreCase = c => [-DEMI + ((c % GRILLE) + 0.5) * MONDE, -DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE];
+    function fabriquer(id) {
+      const pris = reserve[id] && reserve[id].pop();
+      if (pris) return pris;
+      if (creations >= 1) return null; // un nouvel objet par image au plus
+      creations++;
+      calme();
+      try {
+        const it = DEF[id].faire(ctxObjet);
+        OB.fusionnerPieces(it.racine);
+        return it;
+      } catch (e) {
+        console.warn('Objet 3D', id, e);
+        DEF[id] = null;
+        return null;
+      }
+    }
+    function liberer(inst) {
+      if (inst.it.racine.parent) inst.it.racine.parent.remove(inst.it.racine);
+      instances.delete(inst.i);
+      (reserve[inst.id] = reserve[inst.id] || []).push(inst.it);
+    }
+    const usureDe = u => {
+      if (!Z.U[u.t].block) return 0;
+      const f = Math.max(0, u.hp) / Math.max(1, Z.maxHp(G, u));
+      return f > 0.66 ? 0 : f > 0.33 ? 1 : 2;
+    };
+    // état voulu de l'objet de la case i, d'après le jeu ; null tant que l'objet n'est pas fabriqué
+    function suivre(i, u, liens, angle = 0) {
+      let inst = instances.get(i);
+      if (inst && inst.id !== u.t) liberer(inst), (inst = null);
+      if (!inst) {
+        const it = fabriquer(u.t);
+        if (!it) return null;
+        inst = { i, id: u.t, it, img: null, cleImg: '', usure: -1, liens: null, anim: null, angle: 0 };
+        inst.atk = atkT[i];
+        inst.coup = Math.max(UHIT[i] || 0, ouchT[i] || 0);
+        instances.set(i, inst);
+      }
+      inst.vu = performance.now();
+      const n = usureDe(u),
+        lk = liens ? JSON.stringify(liens) : '';
+      inst.usureVoulue = n;
+      inst.liensVoulus = liens;
+      inst.angleVoulu = angle;
+      inst.cle = n + '|' + lk + '|' + (nuit ? 1 : 0) + '|' + angle.toFixed(2);
+      inst.cleLiens = lk;
+      // le jeu signale une riposte, un effet ou un piège déclenché (atkT), ou un coup reçu (UHIT, ouchT)
+      const t = performance.now(),
+        coup = Math.max(UHIT[i] || 0, ouchT[i] || 0);
+      if (atkT[i] !== inst.atk) {
+        inst.atk = atkT[i];
+        inst.anim = { act: 'agir', debut: t };
+      } else if (coup !== inst.coup) {
+        inst.coup = coup;
+        if (!inst.anim || inst.anim.act !== 'agir') inst.anim = { act: 'toucher', debut: t };
+      }
+      return inst;
+    }
+    // l'image de l'objet, posée à sa place (le pied de l'objet au centre de la case)
+    function poser(inst, x, y, sz) {
+      if (!inst || !inst.img) return false;
+      const bas = (sz * BAS) / MONDE;
+      ctx.drawImage(inst.img, x - sz / 2, y - sz / 2 - bas, sz, sz);
+      return true;
+    }
+    // un objet seul regarde vers l'extérieur, droit ou à 45° (angle à l'écran, sens des aiguilles d'une montre)
+    function angleSeul(i) {
+      const { x, y } = tc(i),
+        dehors = Math.atan2(y - CEN.y, x - CEN.x) - Math.PI / 2;
+      return Math.round(dehors / (Math.PI / 4)) * (Math.PI / 4);
+    }
+    // liens des murs et des barbelés raccordables (règle de src/objets-3d.js : 8 voisins de la même famille)
+    let cleLiens = '',
+      liensCases = new Map();
+    function liensDuPlateau() {
+      const cases = [];
+      G.grid.forEach((v, k) => {
+        const w = Z.wallAt(G, k) || (v && v.t === 'wire' ? v : null);
+        if (w && OB.FAMILLE[w.t]) {
+          const [lig, col] = Z.rc(k);
+          cases.push({ id: w.t, col, lig, k });
+        }
+      });
+      const cle = cases.map(c => c.k + c.id).join(',');
+      if (cle !== cleLiens) {
+        cleLiens = cle;
+        liensCases = new Map();
+        OB.liensDuPlan(cases).forEach((l, c) => liensCases.set(c.k, l));
+      }
+      return liensCases;
+    }
+    const eco = () => typeof OPT !== 'undefined' && OPT.eco;
+
+    // ---------- rendu : les animations d'abord, puis les images à refaire ----------
+    let coupe = false,
+      prec = performance.now(),
+      cumul = 0;
+    coupures.push(() => {
+      coupe = true;
+      [...instances.values()].forEach(liberer);
+      OBJ = null;
+    });
+    function placer(inst, c, scene) {
+      const [x, z] = centreCase(c);
+      inst.it.racine.position.set(x, 0, z + BAS);
+      inst.it.racine.rotation.y = -inst.angleVoulu; // tourner le modèle : la hauteur reste vers le haut de l'écran
+      if (inst.it.racine.parent !== scene.userData.incline) scene.userData.incline.add(inst.it.racine);
+      if (inst.usure !== inst.usureVoulue && inst.it.usure) inst.it.usure(inst.usureVoulue);
+      inst.usure = inst.usureVoulue;
+      if (inst.liens !== inst.cleLiens && inst.it.raccorder) inst.it.raccorder(inst.liensVoulus || []);
+      inst.liens = inst.cleLiens;
+    }
+    function copier(inst, c) {
+      if (!inst.img) {
+        inst.img = document.createElement('canvas');
+        inst.img.width = inst.img.height = CASE;
+      }
+      const g = inst.img.getContext('2d');
+      g.clearRect(0, 0, CASE, CASE);
+      g.drawImage(toile, (c % GRILLE) * CASE, Math.floor(c / GRILLE) * CASE, CASE, CASE, 0, 0, CASE, CASE);
+    }
+    function image(now) {
+      if (coupe) return;
+      const reel = Math.min(2, (now - prec) / 1000);
+      prec = now;
+      cumul += reel;
+      if (cumul < 1 / (CADENCES[niveau3D] + 1) || ecranOuvert()) {
+        if (ecranOuvert()) cumul = 0;
+        return requestAnimationFrame(image);
+      }
+      const dt = Math.min(0.15, cumul);
+      cumul = 0;
+      creations = 0;
+      try {
+        nuit = typeof S !== 'undefined' && !!S.busy;
+        const base = nuit ? 'viser' : 'attendre',
+          t = now / 1000;
+        const animes = [],
+          aRefaire = [];
+        for (const inst of [...instances.values()]) {
+          if (now - inst.vu > 800) {
+            liberer(inst);
+            continue;
+          }
+          if (inst.anim && now - inst.anim.debut > DUREES[inst.anim.act]) inst.anim = null;
+          if (inst.anim || TOUJOURS[inst.id]) animes.push(inst);
+          else if (inst.cle !== inst.cleImg) aRefaire.push(inst);
+        }
+        // objets animés : chacun garde sa case de la grille tant qu'il bouge (ses effets y restent)
+        const prises = new Set(animes.map(a => a.caseAnim).filter(c => c != null));
+        animes.forEach(inst => {
+          if (inst.caseAnim != null) return;
+          let c = 0;
+          while (prises.has(c)) c++;
+          if (c >= GRILLE * GRILLE) return; // grille pleine : l'objet garde sa dernière image
+          inst.caseAnim = c;
+          prises.add(c);
+        });
+        instances.forEach(inst => {
+          if (inst.caseAnim != null && !animes.includes(inst)) {
+            inst.caseAnim = null; // fin de l'animation : l'image fixe sera refaite
+            sceneAnim.userData.incline.remove(inst.it.racine);
+            inst.cleImg = '';
+            aRefaire.push(inst);
+          }
+        });
+        const enCases = animes.filter(inst => inst.caseAnim != null);
+        if (enCases.length) {
+          effetsActifs = true;
+          enCases.forEach(inst => {
+            placer(inst, inst.caseAnim, sceneAnim);
+            const a = inst.anim;
+            inst.it.maj(dt, t, a ? a.act : base, a ? (now - a.debut) / 1000 : t);
+          });
+          fx.maj(dt);
+          effetsActifs = false;
+          rendu.render(sceneAnim, cam);
+          enCases.forEach(inst => copier(inst, inst.caseAnim));
+        } else if (fx.vider) fx.vider();
+        // images fixes à refaire : jusqu'à une grille par image
+        const lot = aRefaire.slice(0, GRILLE * GRILLE);
+        if (lot.length) {
+          lot.forEach((inst, c) => {
+            placer(inst, c, sceneFixe);
+            inst.it.maj(0.016, t, base, 0);
+            inst.it.maj(0.016, t, base, 5);
+          });
+          rendu.render(sceneFixe, cam);
+          lot.forEach((inst, c) => {
+            copier(inst, c);
+            inst.cleImg = inst.cle;
+            sceneFixe.userData.incline.remove(inst.it.racine);
+          });
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+      requestAnimationFrame(image);
+    }
+    requestAnimationFrame(image);
+
+    OBJ = {
+      // poste, piège ou objet seul, dessiné par drawUnit (pièces grossies de 1,45)
+      dessiner(i, u, now) {
+        if (eco() || !DEF[u.t]) return false;
+        const inst = suivre(i, u, null, angleSeul(i));
+        return poser(inst, tc(i).x, tc(i).y, (MONDE * PX_M) / ZOOM_PIECES);
+      },
+      // murs raccordables à la place du rempart en 2D ; faux (dessins) tant qu'une case n'a pas son image
+      remparts(ramp) {
+        if (eco()) return false;
+        const liens = liensDuPlateau(),
+          murs = [];
+        G.grid.forEach((v, k) => {
+          const w = Z.wallAt(G, k);
+          const l = liens.get(k) || [];
+          if (w && PLAIN.has(w.t) && DEF[w.t]) murs.push([k, w, suivre(k, w, l, l.length ? 0 : angleSeul(k))]);
+          else if (w && PLAIN.has(w.t)) murs.push([k, w, null]);
+        });
+        if (murs.some(m => !m[2] || !m[2].img)) return false;
+        const now = performance.now();
+        murs.forEach(([k, w, inst]) => {
+          const p = tc(k);
+          poser(inst, p.x + wallJit(now, k), p.y, MONDE * PX_M);
+          ramp.add(k);
+          if (w.gold) LABELS.push([p.x, p.y + 4, w.gold > 1 ? w.gold + '★' : '★']);
+        });
+        murs.forEach(([k, w]) => {
+          const p = tc(k),
+            f = Math.max(0, w.hp) / Z.maxHp(G, w);
+          hpBar(p.x, p.y - 24, f, f > 0.4 ? HPC().ok : HPC().low);
+        });
+        return true;
+      },
+      // barbelés raccordés en une ligne de rouleaux, à la place du dessin 2D
+      barbeles() {
+        if (eco() || !DEF.wire) return false;
+        const liens = liensDuPlateau(),
+          cases = [];
+        G.grid.forEach((u, k) => {
+          const l = liens.get(k) || [];
+          if (u && u.t === 'wire') cases.push([k, suivre(k, u, l, l.length ? 0 : angleSeul(k))]);
+        });
+        if (cases.some(c => !c[1] || !c[1].img)) return false;
+        cases.forEach(([k, inst]) => poser(inst, tc(k).x, tc(k).y, MONDE * PX_M));
         return true;
       },
     };
