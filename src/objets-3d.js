@@ -35,24 +35,103 @@ window.objets3D = function (THREE, MZ, PK) {
   // ---------- Matières peintes (mises en cache) ----------
   const cache = {};
   const enCache = (cle, f) => cache[cle] || (cache[cle] = f());
-  const uni = c => enCache('u' + c, () => O.texture((g, S) => O.fond(g, S, c), 8));
+  // patine commune : haut des faces éclairci, bas assombri (fausse occlusion), comme une peinture vieillie
+  function patine(g, S, force = 1) {
+    const d = g.createLinearGradient(0, 0, 0, S);
+    d.addColorStop(0, 'rgba(255,240,210,' + 0.1 * force + ')');
+    d.addColorStop(0.45, 'rgba(0,0,0,0)');
+    d.addColorStop(1, 'rgba(28,18,10,' + 0.32 * force + ')');
+    g.fillStyle = d;
+    g.fillRect(0, 0, S, S);
+  }
+  // coulures (rouille, crasse) qui descendent du haut de la face
+  function coulures(g, S, n, coul, a) {
+    for (let i = 0; i < n; i++) {
+      const x = R(0, S),
+        l = R(S * 0.2, S * 0.7),
+        w = R(1, 3.5);
+      const d = g.createLinearGradient(0, 0, 0, l);
+      d.addColorStop(0, coul);
+      d.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = R(a * 0.4, a);
+      g.fillStyle = d;
+      g.fillRect(x, R(-5, S * 0.3), w, l);
+    }
+    g.globalAlpha = 1;
+  }
+  // rayures claires (métal frotté)
+  function griffures(g, S, n) {
+    g.strokeStyle = 'rgba(235,235,225,.5)';
+    g.lineWidth = 1;
+    for (let i = 0; i < n; i++) {
+      const x = R(0, S),
+        y = R(0, S),
+        a = R(0, 6.3),
+        l = R(4, 14);
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+      g.stroke();
+    }
+  }
+  const uni = c =>
+    enCache('u' + c, () =>
+      O.texture((g, S) => {
+        O.fond(g, S, c);
+        O.taches(g, S, 10, '#000', 2, 6, 0.06);
+        patine(g, S, 0.8);
+      }, 32),
+    );
   const bois = c =>
     enCache('b' + c, () =>
       O.texture((g, S) => {
         O.fond(g, S, c);
-        O.fibres(g, S, 70, 'rgba(40,24,12,.9)', 0.35, S * 0.7, 0);
-        O.taches(g, S, 5, '#2a1a10', 2, 4, 0.6);
+        // veines ondulées dans le sens de la planche
+        g.strokeStyle = 'rgba(40,24,12,.55)';
+        for (let i = 0; i < 16; i++) {
+          const y0 = R(0, S),
+            amp = R(1, 4),
+            per = R(20, 50);
+          g.lineWidth = R(0.6, 1.6);
+          g.beginPath();
+          for (let x = 0; x <= S; x += 4) g.lineTo(x, y0 + Math.sin(x / per + i) * amp);
+          g.stroke();
+        }
+        O.fibres(g, S, 40, 'rgba(255,230,190,.5)', 0.25, S * 0.5, 0);
+        // nœuds
+        for (let i = 0; i < 2; i++) {
+          const x = R(10, S - 10),
+            y = R(10, S - 10);
+          g.strokeStyle = 'rgba(40,24,12,.7)';
+          g.lineWidth = 1.2;
+          [3, 6, 9].forEach(rr => {
+            g.beginPath();
+            g.ellipse(x, y, rr * 1.8, rr * 0.7, 0, 0, 6.3);
+            g.stroke();
+          });
+        }
+        coulures(g, S, 3, 'rgba(30,18,10,.8)', 0.4);
+        patine(g, S, 1);
       }, 128),
     );
   const metal = (c, rouille = 0.35) =>
     enCache('m' + c + rouille, () =>
       O.texture((g, S) => {
         O.fond(g, S, c);
-        O.taches(g, S, 26, '#000', 4, 14, 0.1);
-        O.taches(g, S, 14, '#9a5a32', 3, 10, rouille);
+        O.taches(g, S, 22, '#000', 4, 14, 0.08);
+        griffures(g, S, 26);
+        O.taches(g, S, 10, '#9a5a32', 3, 9, rouille);
+        coulures(g, S, 7, 'rgba(140,72,34,.9)', rouille * 1.6);
+        patine(g, S, 1);
       }, 128),
     );
-  const toile = c => enCache('t' + c, () => O.tissu(c));
+  const toile = c =>
+    enCache('t' + c, () =>
+      O.tissu(c, (g, S) => {
+        O.taches(g, S, 8, '#3a2a1a', 8, 22, 0.12);
+        patine(g, S, 0.9);
+      }),
+    );
   const roche = c =>
     enCache('r' + c, () =>
       O.texture((g, S) => {
@@ -75,6 +154,17 @@ window.objets3D = function (THREE, MZ, PK) {
     DEMI = new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2),
     CAILLOU = new THREE.DodecahedronGeometry(1, 0),
     ECLAT = new THREE.TetrahedronGeometry(1, 0);
+  // langue de flamme : goutte arrondie en bas, pointue en haut (centrée comme un cône de hauteur 1)
+  const FLAMME = O.tour([
+    [0, 0],
+    [0.55, 0.06],
+    [0.8, 0.2],
+    [0.78, 0.38],
+    [0.55, 0.6],
+    [0.28, 0.82],
+    [0, 1],
+  ]);
+  FLAMME.translate(0, -0.5, 0);
   const tores = {};
   const TORE = (e, arc = Math.PI * 2) =>
     tores[e + '/' + arc] || (tores[e + '/' + arc] = new THREE.TorusGeometry(1, e, 8, 28, arc));
@@ -137,6 +227,23 @@ window.objets3D = function (THREE, MZ, PK) {
     d.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = d;
     g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  });
+  // tache de fumée floue et irrégulière
+  const texFumee = enCache('fumee', () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    for (let i = 0; i < 9; i++) {
+      const x = 32 + R(-10, 10),
+        y = 32 + R(-10, 10),
+        r = R(10, 20),
+        d = g.createRadialGradient(x, y, 0, x, y, r);
+      d.addColorStop(0, 'rgba(255,255,255,.55)');
+      d.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = d;
+      g.fillRect(0, 0, 64, 64);
+    }
     return new THREE.CanvasTexture(c);
   });
   function halo(parent, pos, coul, taille) {
@@ -202,8 +309,8 @@ window.objets3D = function (THREE, MZ, PK) {
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + R(-0.3, 0.3),
         d = i ? etale * taille * R(0.5, 1) : 0;
-      const ext = new THREE.Mesh(CONE, lum(0xe8641c, 0.92));
-      const coeur = new THREE.Mesh(CONE, lum(0xffd060));
+      const ext = new THREE.Mesh(FLAMME, lum(0xe8641c, 0.9));
+      const coeur = new THREE.Mesh(FLAMME, lum(0xffd860));
       coeur.scale.set(0.55, 0.6, 0.55);
       coeur.position.y = -0.18;
       ext.add(coeur);
@@ -217,6 +324,9 @@ window.objets3D = function (THREE, MZ, PK) {
       });
     }
     const h = halo(g, [0, 0.12 * taille, 0], 0xff8a30, taille * 1.3);
+    // le halo ne doit pas être coupé net par le sol
+    h.material.depthTest = false;
+    h.renderOrder = 2;
     let force = 1;
     return {
       g,
@@ -230,7 +340,7 @@ window.objets3D = function (THREE, MZ, PK) {
           b.m.rotation.z = Math.sin(t * 7 + b.ph) * 0.14;
           b.m.rotation.x = Math.sin(t * 5 + b.ph) * 0.1;
         });
-        h.material.opacity = Math.min(1, force) * (0.6 + 0.2 * Math.sin(t * 17));
+        h.material.opacity = Math.min(1, force) * (0.32 + 0.1 * Math.sin(t * 17));
         h.scale.setScalar(taille * (1 + 0.5 * force));
       },
     };
@@ -369,6 +479,79 @@ window.objets3D = function (THREE, MZ, PK) {
         liste.length = 0;
       },
     });
+    // fumée douce : taches floues en image (plus de boules), qui tournent, gonflent et montent
+    const matFumee = coul =>
+      new THREE.SpriteMaterial({ map: texFumee, color: coul, transparent: true, depthWrite: false });
+    fx.fumee = (p, coul = 0x9a968c, taille = 0.25, monte = 0.6) => {
+      const s = new THREE.Sprite(matFumee(coul));
+      s.position.copy(p);
+      const v = new THREE.Vector3(R(-0.15, 0.15), monte, R(-0.15, 0.15)),
+        tourne = R(-1.5, 1.5),
+        op = R(0.55, 0.8);
+      s.material.rotation = R(0, 6.3);
+      ajouter(s, R(1.2, 1.7), (e, dt) => {
+        const k = e.age / e.vie;
+        s.position.addScaledVector(v, dt);
+        v.multiplyScalar(1 - dt * 0.6);
+        s.material.rotation += tourne * dt;
+        s.scale.setScalar(taille * (0.7 + k * 2));
+        s.material.opacity = op * (k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85);
+      });
+    };
+    fx.nuage = (p, coul, rayon = 1, duree = 3, op = 0.6) => {
+      for (let i = 0; i < 16; i++) {
+        const s = new THREE.Sprite(matFumee(coul));
+        const a = R(0, Math.PI * 2),
+          d = R(0.15, 1) * rayon,
+          but = new THREE.Vector3(Math.cos(a) * d, R(0.05, 0.3) * rayon, Math.sin(a) * d),
+          taille = R(0.5, 0.8) * rayon,
+          tourne = R(-0.8, 0.8);
+        s.material.rotation = R(0, 6.3);
+        s.position.copy(p);
+        ajouter(s, duree * R(0.75, 1), (e, dt) => {
+          const k = e.age / e.vie,
+            o = 1 - Math.pow(1 - Math.min(1, k * 2.5), 2);
+          s.material.rotation += tourne * dt;
+          s.scale.setScalar(taille * (0.35 + o * 0.8 + k * 0.4));
+          // le centre reste assez haut pour que le sol ne coupe pas le nuage
+          s.position.set(p.x + but.x * o, Math.max(p.y + but.y * o + k * 0.2, s.scale.x * 0.38), p.z + but.z * o);
+          s.material.opacity = op * (k < 0.1 ? k / 0.1 : k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4);
+        });
+      }
+    };
+    // explosion : éclair blanc, boule de feu, fumée noire, onde au sol, débris de terre, brûlure
+    fx.boum = (p, taille = 1) => {
+      fx.eclat(p, 0xfff4d0, 1.6 * taille, 0.18);
+      for (let i = 0; i < 7; i++) {
+        const s = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: texFumee,
+            color: i % 2 ? 0xff9a30 : 0xffd060,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+          }),
+        );
+        const dir = new THREE.Vector3(R(-1, 1), R(0.2, 1), R(-1, 1)).normalize();
+        s.position.copy(p);
+        s.material.rotation = R(0, 6.3);
+        ajouter(s, R(0.35, 0.55), (e, dt) => {
+          const k = e.age / e.vie;
+          s.position.addScaledVector(dir, dt * 1.2 * taille * (1 - k));
+          s.scale.setScalar(taille * (0.25 + k * 0.45));
+          s.material.opacity = 1 - k * k;
+        });
+      }
+      for (let i = 0; i < 7; i++)
+        fx.fumee(
+          p.clone().add(new THREE.Vector3(R(-0.25, 0.25), R(0, 0.2), R(-0.25, 0.25)).multiplyScalar(taille)),
+          0x3a3632,
+          0.4 * taille,
+          0.8,
+        );
+      fx.onde(p.clone().setY(0.02), 0xffc070, 1.3 * taille);
+      fx.etincelles(p, 14);
+      fx.debris(p.clone().setY(0.1), '#4a3a28', 8, 1.2 * taille, 0.035);
+    };
     return fx;
   }
 
@@ -415,6 +598,78 @@ window.objets3D = function (THREE, MZ, PK) {
     return x * x * (3 - 2 * x);
   };
 
+  // ---------- Ancrage au sol : ombre douce sous l'objet, touffes d'herbe et cailloux autour ----------
+  const texOmbre = enCache('ombre', () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d'),
+      d = g.createRadialGradient(32, 32, 4, 32, 32, 32);
+    d.addColorStop(0, 'rgba(0,0,0,1)');
+    d.addColorStop(0.6, 'rgba(0,0,0,.5)');
+    d.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = d;
+    g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  });
+  function ombreDouce(r, taille) {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ map: texOmbre, transparent: true, opacity: 0.5, depthWrite: false }),
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = 0.0015;
+    m.scale.set(taille * 2.2, taille * 2.2, 1);
+    m.renderOrder = -1;
+    r.add(m);
+  }
+  // une seule forme par couleur (herbe, cailloux) : quelques appels de dessin seulement
+  const matSol = {};
+  function habillerSol(r, rayon) {
+    const parCouleur = {};
+    const ajouterForme = (geo, coul, pos, sc, rot) => {
+      const m = new THREE.Matrix4().compose(
+        new THREE.Vector3(...pos),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)),
+        new THREE.Vector3(...sc),
+      );
+      const g = (geo.index ? geo.toNonIndexed() : geo.clone()).applyMatrix4(m);
+      ['uv', 'uv2'].forEach(n => g.deleteAttribute(n));
+      (parCouleur[coul] = parCouleur[coul] || []).push(g);
+    };
+    const place = () => {
+      const a = R(0, Math.PI * 2),
+        d = R(rayon * 0.85, rayon * 1.2);
+      return [Math.max(-0.56, Math.min(0.56, Math.cos(a) * d)), Math.max(-0.56, Math.min(0.56, Math.sin(a) * d))];
+    };
+    const herbes = ['#6a8a3a', '#8aa04a', '#a8a858'];
+    for (let t = 0; t < 4; t++) {
+      const [x, z] = place();
+      for (let i = 0; i < 6; i++) {
+        const h = R(0.08, 0.14);
+        ajouterForme(
+          CONE,
+          herbes[i % 3],
+          [x + R(-0.03, 0.03), h / 2, z + R(-0.03, 0.03)],
+          [0.011, h, 0.011],
+          [R(-0.35, 0.35), 0, R(-0.35, 0.35)],
+        );
+      }
+    }
+    for (let i = 0; i < 5; i++) {
+      const [x, z] = place(),
+        s = R(0.015, 0.035);
+      ajouterForme(CAILLOU, i % 2 ? '#8c8880' : '#6a645a', [x, s * 0.4, z], [s, s * 0.7, s], [R(0, 3), R(0, 3), 0]);
+    }
+    for (const coul in parCouleur) {
+      const geo = THREE.BufferGeometryUtils.mergeBufferGeometries(parCouleur[coul]);
+      if (!geo) continue;
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, matSol[coul] || (matSol[coul] = new THREE.MeshLambertMaterial({ color: coul })));
+      m.castShadow = true;
+      r.add(m);
+    }
+  }
+
   // ---------- Comportement commun d'un objet ----------
   // o : { haut, fort, debris: [couleurs], piege, usure(n), anim(t, dt, act, k, debut, nuit), agir(...) → true si géré,
   //       toucher(...), mourir(...) → true si géré, ruine: couleur de la poussière }
@@ -425,6 +680,8 @@ window.objets3D = function (THREE, MZ, PK) {
     const haut = o.haut || 0.6,
       cols = o.debris || [C.bois];
     const pousse = (n, f) => cols.forEach(c => ctx.fx.debris(monde(corps, R(-0.2, 0.2), haut * 0.6, 0.2), c, n, f));
+    ombreDouce(r, o.ombre || 0.5);
+    if (!o.sansSol) habillerSol(r, o.sol || 0.46);
     return {
       racine: r,
       usure(n) {
@@ -627,6 +884,31 @@ window.objets3D = function (THREE, MZ, PK) {
     P(BOITE, C.encre2, k, [0, 0.19, 0.55], [0.64, 0.08, 0.04]);
     P(BOITE, C.encre2, k, [0, 0.19, -0.55], [0.64, 0.08, 0.04]);
     P(BOITE, C.acierC, k, [0, 0.24, 0.56], [0.5, 0.03, 0.02]);
+    // plaques, rétroviseurs, antenne, poignées et lignes des portières
+    P(
+      BOITE,
+      dessin('plaque', (g, S) => {
+        O.fond(g, S, '#e8e0c8');
+        g.fillStyle = '#2a3a6a';
+        g.fillRect(0, 0, S * 0.12, S);
+        g.fillStyle = '#1a1612';
+        g.font = 'bold ' + S * 0.42 + 'px monospace';
+        g.textAlign = 'center';
+        g.fillText('AB-13', S * 0.56, S * 0.66);
+      }),
+      k,
+      [0, 0.19, 0.573],
+      [0.16, 0.045, 0.006],
+    );
+    P(BOITE, '#e8e0c8', k, [0, 0.19, -0.573], [0.16, 0.045, 0.006]);
+    [-1, 1].forEach(s => {
+      P(BOITE, coul, k, [s * 0.33, 0.4, 0.17], [0.04, 0.03, 0.02]);
+      P(BOITE, '#a8c8d0', k, [s * 0.35, 0.4, 0.165], [0.006, 0.026, 0.016]);
+      P(BOITE, C.encre2, k, [s * 0.312, 0.3, 0.12], [0.004, 0.012, 0.05]);
+      P(BOITE, C.encre2, k, [s * 0.312, 0.3, -0.18], [0.004, 0.012, 0.05]);
+      P(BOITE, C.encre2, k, [s * 0.312, 0.26, -0.03], [0.004, 0.14, 0.006]);
+    });
+    P(CYL, C.encre, k, [0.24, 0.5, -0.46], [0.003, 0.22, 0.003], [0.3, 0, 0]);
     [-1, 1].forEach(s => {
       P(SPH, '#e8dca0', k, [s * 0.22, 0.29, 0.545], [0.05, 0.04, 0.015]);
       P(BOITE, C.rougeF, k, [s * 0.24, 0.29, -0.545], [0.08, 0.04, 0.012]);
@@ -820,6 +1102,11 @@ window.objets3D = function (THREE, MZ, PK) {
         P(BOITE, C.encre2, g, [0, 0.03, 0], [0.08, 0.06, 0.34]);
         return g;
       });
+      // catadioptres et pieds lestés de sacs
+      [-0.18, 0.18].forEach(x =>
+        P(CYL, '#e8a030', planchette, [x, 0.5, 0.022], [0.025, 0.006, 0.025], [Math.PI / 2, 0, 0]),
+      );
+      [-1, 1].forEach(s => sac(c, [s * 0.42, 0.04, 0.14], 0, '#b8a67c', 0.6));
       const lampes = [-1, 1].map(s => {
         P(CYL, C.encre, planchette, [s * 0.38, 0.62, 0], [0.04, 0.08, 0.04]);
         return lampe(planchette, [s * 0.38, 0.69, 0], 0xffa020, 0.045, 0.5, 0x6a4a20);
@@ -2419,6 +2706,7 @@ window.objets3D = function (THREE, MZ, PK) {
         haut: 0.3,
         fort: 0.4,
         debris: [C.toile, C.terre],
+        sansSol: true,
         ruine: 0x5a4630,
         agir(t, dt, k, d) {
           // un coup amorti : poussière qui retombe des sacs

@@ -279,7 +279,7 @@ function scene3d() {
         if (chrono > PROGRAMME[etape][1]) { chrono = 0; etape = (etape + 1) % PROGRAMME.length; appliquer(PROGRAMME[etape][0]); }
       }
       const sombre = nuitForcee || actionCourante !== 'attendre';
-      ciel.intensity += ((sombre ? .25 : .55) - ciel.intensity) * Math.min(1, dt * 3); soleil.intensity += ((sombre ? .25 : 1) - soleil.intensity) * Math.min(1, dt * 3);
+      ciel.intensity += ((sombre ? .28 : .7) - ciel.intensity) * Math.min(1, dt * 3); soleil.intensity += ((sombre ? .25 : 1.15) - soleil.intensity) * Math.min(1, dt * 3);
       scene.background.lerp(fondCible.set(sombre ? 0x14161c : 0x2c3022), Math.min(1, dt * 3));
       depuis += dt;
       for (const p of persos) animerPerso(p, dt);
