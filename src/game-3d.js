@@ -138,6 +138,23 @@
 
   // survivants en 3D en direct : dessinés depuis leur case de la grille quand leur modèle est prêt
   let SURV = null;
+  // v330 (Amine) : un survivant rendu en 3D bouge par ses animations : plus de respiration, d'élan, de sursaut ni de
+  // petits gestes faits en code par-dessus. Restent le glissement d'une case à l'autre et le grossissement au toucher.
+  const unitAnimDessin = unitAnim;
+  unitAnim = function (i, u, now, sc) {
+    if (!(SURV && SURV.gere(i))) return unitAnimDessin.apply(this, arguments);
+    const sl = SLD[i];
+    if (sl) {
+      const q = (now - sl.t) / 240;
+      if (q >= 1) SLD[i] = null;
+      else {
+        const k = (1 - q) * (1 - q);
+        ctx.translate((sl.dx * k) / sc, (sl.dy * k) / sc);
+      }
+    }
+    const tf = tapScale(i, now);
+    if (tf !== 1) ctx.scale(tf, tf);
+  };
   const drawUnitInnerDessin = drawUnitInner;
   drawUnitInner = function (i, u, now) {
     if (SURV && SURV.dessiner(i, u, now)) return;
@@ -855,17 +872,19 @@
       if (nuit && MS.priseDe(Z) === 'soin' && colossePres(i, now)) return 'peur';
       return null;
     }
-    // Gestes de repos (v324) : recharger, encourager, provoquer, s'étirer… Un seul survivant à la fois sur tout le
-    // plateau, chacun au plus toutes les 15 s ; le jour un geste toutes les 4 à 8 s, la nuit seulement les gestes
-    // calmes (recharger, regarder autour) toutes les 9 à 15 s, et jamais chez un survivant qui vient de se battre.
-    let prochainePause = performance.now() + 3000;
+    // Gestes de repos (v324, plus rares en v330) : recharger, encourager, provoquer, s'étirer… Un seul survivant à la
+    // fois sur tout le plateau, chacun au plus toutes les 40 s ; le jour un geste toutes les 12 à 20 s après la fin du
+    // précédent, la nuit seulement les gestes calmes toutes les 25 à 40 s, jamais chez un survivant qui vient de se battre.
+    let prochainePause = performance.now() + 8000;
     const existe = nom => !!CLIPS[nom];
     function choisirPause(now) {
       if (now < prochainePause) return;
       const nuit = typeof S !== 'undefined' && !!S.busy,
         tous = [...instances.values()];
-      prochainePause = now + (nuit ? 9000 + Math.random() * 6000 : 4000 + Math.random() * 4000);
-      if (tous.some(inst => inst.pause)) return; // quelqu'un gesticule déjà
+      const attente = () => (nuit ? 25000 + Math.random() * 15000 : 12000 + Math.random() * 8000);
+      // quelqu'un gesticule déjà : le prochain geste attendra la fin de celui-ci
+      if (tous.some(inst => inst.pause)) return (prochainePause = now + attente());
+      prochainePause = now + attente();
       const libres = tous.filter(inst => {
         const t = inst.nowJeu || now,
           calmeDepuis = t - Math.max(atkT[inst.i] || -1e9, castT[inst.i] || -1e9, ouchT[inst.i] || -1e9);
@@ -873,7 +892,7 @@
           !inst.pack &&
           inst.pret &&
           (inst.geste === 'attendre' || inst.geste === 'viser') &&
-          now - (inst.pauseT || -1e9) > 15000 &&
+          now - (inst.pauseT || -1e9) > 40000 &&
           calmeDepuis > (nuit ? 5000 : 1500)
         );
       });
@@ -885,6 +904,16 @@
       if (!choix.length) return;
       inst.pause = choix[Math.floor(Math.random() * choix.length)];
       inst.pauseT = now;
+    }
+    // v330 : un survivant qui vient d'être posé réagit (salut, pouce, menace, son geste rare…) puis reste au repos
+    const REACTIONS_EXCLUES = ['regarderAutour', 'etirer', 'pistoletGenouRepos', 'deception'];
+    function reagirALaPose(inst) {
+      const choix = MS.pauses(inst.mod.Z, false, existe, false).filter(g => !REACTIONS_EXCLUES.includes(g[0]));
+      if (!choix.length) return;
+      [...instances.values()].forEach(autre => autre !== inst && (autre.pause = null)); // jamais deux à la fois
+      inst.pause = choix[Math.floor(Math.random() * choix.length)];
+      inst.pauseT = performance.now();
+      prochainePause = Math.max(prochainePause, inst.pauseT + 12000);
     }
     // v333 : arme lourde couchée vers la cible pendant le tir (fondu), et recul du corps à chaque coup (Bazooka)
     function armeEtRecul(inst, now, dt) {
@@ -993,6 +1022,11 @@
       ctx.restore();
     }
     SURV = {
+      // vrai quand ce survivant est affiché en 3D (ses animations remplacent celles faites en code)
+      gere(i) {
+        const inst = instances.get(i);
+        return !!inst && inst.pret && !(typeof OPT !== 'undefined' && OPT.eco);
+      },
       // dessine le survivant depuis sa case ; faux tant que son modèle n'est pas prêt (le dessin d'origine reste)
       dessiner(i, u, now) {
         if (typeof OPT !== 'undefined' && OPT.eco) return false; // Mode économie : dessins
@@ -1002,6 +1036,10 @@
         if (!inst) return false;
         inst.vu = performance.now();
         inst.nowJeu = now;
+        if (inst.arrivee == null) {
+          inst.arrivee = now - (bornT[i] || -1e9) < 4000; // carte tout juste posée (le modèle peut mettre un instant à se préparer)
+          if (inst.arrivee && !inst.pack) reagirALaPose(inst);
+        }
         if (!inst.pret) return false;
         const { x, y } = tc(i),
           a = facing[i] ?? Math.atan2(y - CEN.y, x - CEN.x),

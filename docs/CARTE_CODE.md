@@ -25,7 +25,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 18. `src/game-load.js` (195 lignes)
 19. `src/game-accueil.js` (272 lignes)
 20. `src/game-menufx.js` (308 lignes)
-21. `src/game-3d.js` (1030 lignes)
+21. `src/game-3d.js` (1068 lignes)
 
 ## Fonctions enveloppées
 
@@ -45,6 +45,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `show` | game-screens.js:601 | game-anim.js:1305, game-menufx.js:276 |
 | `showAch` | game.js:902 | game-anim.js:1255, game-menufx.js:247 |
 | `syncZ` | game-draw.js:2366 | game-fx2.js:201, game-artx.js:1170 |
+| `unitAnim` | game-draw.js:3116 | game-fx3.js:327, game-3d.js:144 |
 | `axGlow` | game-artx.js:268 | game-accueil.js:253 |
 | `countUp` | game-screens.js:639 | game-anim.js:1264 |
 | `dawnStep` | game-screens.js:35 | game-anim.js:333 |
@@ -56,7 +57,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `drawSky` | game-draw.js:5914 | game-artx.js:689 |
 | `drawSpr` | game.js:235 | game-3d.js:96 |
 | `drawUnit` | game-draw.js:3209 | game-3d.js:130 |
-| `drawUnitInner` | game-draw.js:3315 | game-3d.js:142 |
+| `drawUnitInner` | game-draw.js:3315 | game-3d.js:159 |
 | `drawZombie` | game-draw.js:5319 | game-3d.js:115 |
 | `giftScreen` | game-screens.js:309 | game-anim.js:771 |
 | `hglowFit` | game-menu.js:823 | game-artx.js:345 |
@@ -74,7 +75,6 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `shelHit` | game-ui.js:609 | game-fx2.js:353 |
 | `tapCell` | game-ui.js:1624 | game-ui.js:2074 |
 | `title` | game-menu.js:452 | game-artx.js:354 |
-| `unitAnim` | game-draw.js:3116 | game-fx3.js:327 |
 | `zoomCf` | game-menu.js:268 | game-anim.js:349 |
 
 ## Actions des boutons
@@ -263,9 +263,9 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 > v304 : aperçu des personnages en 3D dans le vrai jeu (essai, pas encore validé par Amine).
 
-- **215** Zombies en 3D en direct
-- **547** Survivants en 3D en direct (v316)
-- **634** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
+- **232** Zombies en 3D en direct
+- **564** Survivants en 3D en direct (v316)
+- **651** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
 
 ## src/style.css
 
