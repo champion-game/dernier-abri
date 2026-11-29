@@ -600,7 +600,10 @@
       // échelle commune au plateau : une case (T = 64 px) fait 1,2 m, soit 53 px par mètre — celle des zombies 3D.
       // Les tailles des gabarits (enfant 0,8, Géant du ring 1,25…) sont dans le modèle : elles se voient d'une case à l'autre.
       M_PAR_CASE = 1.2,
-      PX_M = T / M_PAR_CASE,
+      // v332 (Amine) : à l'échelle réelle, vus du dessus, les survivants faisaient moitié moins que les anciens dessins :
+      // grossis de 1,3 pour remplir leur pastille (les défenses et les zombies 3D gardent l'échelle du plateau)
+      GROSSIR_SURVIVANTS = 1.3,
+      PX_M = (T / M_PAR_CASE) * GROSSIR_SURVIVANTS,
       ZOOM_PIECES = 1.45; // drawUnit grossit toutes les pièces de 1,45 : on l'annule pour rester à l'échelle du plateau // pixels du plateau par mètre (avant le grossissement des pièces), réglé sur la taille des sprites
     const toile = document.createElement('canvas');
     const rendu = new THREE.WebGLRenderer({
