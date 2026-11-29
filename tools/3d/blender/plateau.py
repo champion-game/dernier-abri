@@ -1,12 +1,15 @@
-"""Maquette du plateau de Barricard modélisé dans Blender (essai, v330).
+"""Plateau de Barricard refait dans Blender, d'après le plateau de l'artiste (v331, essai).
 
-Plateau 11 x 11 cases de 1,2 m (même échelle que les modèles 3D du jeu), routes en croix,
-maison au centre, cadre en bois et fer, portails aux sorties des routes, forêt autour,
-et trois cartes posées pour donner l'échelle (planches clouées, vieux tacot, sacs de sable).
+Modèle : assets/art/ui/plateau-mur.webp (le plateau affiché sur téléphone) :
+herbe olive avec taches de terre, grille de lignes noires fines, routes en croix avec pointillés jaunes,
+palissade de planches anthracite cerclée de fer (plaques rivetées, jambes de force, gros coins),
+touffes jaunes le long du mur, cailloux et fleurs blanches. Pas de maison ni de cartes : le jeu les dessine par-dessus.
 
+9 x 9 cases visibles de 1,2 m (même échelle que les modèles 3D du jeu), comme l'image de l'artiste.
 Relancer : pip install bpy, puis
   python tools/3d/blender/plateau.py [dossier_de_sortie]
-Produit plateau.blend et trois rendus : plateau-jour.png (vue du jeu), plateau-nuit.png, plateau-34.png.
+Variables : ECHANTILLONS (40), TAILLE (1000), RENDUS (dessus,haut,nuit).
+Produit plateau.blend et plateau-dessus.png (vue du jeu), plateau-haut.png (penchée de 20°), plateau-nuit.png.
 """
 
 import math
@@ -21,97 +24,121 @@ SORTIE = sys.argv[-1] if len(sys.argv) > 1 and not sys.argv[-1].endswith('.py') 
 os.makedirs(SORTIE, exist_ok=True)
 
 N = 11  # cases par côté, comme Z.N
-CASE = 1.2  # une case fait 1,2 m
+CASE = 1.2
 MID = N // 2
-DEMI = N * CASE / 2  # 6,6 m
-rnd = random.Random(23)
+NV = 9  # cases visibles : l'image de l'artiste montre 9 x 9 cases, calées sur les cases 1 à 9 du jeu
+DEMI = NV * CASE / 2  # 5,4 m : bord intérieur du mur
+MUR = 0.85  # épaisseur de la palissade
+rnd = random.Random(7)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
 
-# ---------- matières ----------
-def matiere(nom, couleur, rugosite=0.85, variante=None, emission=0.0, metal=0.0, bruit=0.0):
-    """Matière simple ; `variante` = seconde couleur tirée au hasard par objet ; `bruit` = taches."""
-    m = bpy.data.materials.new(nom)
-    m.use_nodes = True
-    nt = m.node_tree
-    bsdf = nt.nodes['Principled BSDF']
-    bsdf.inputs['Roughness'].default_value = rugosite
-    bsdf.inputs['Metallic'].default_value = metal
-    col = (*couleur, 1)
-    sortie_couleur = None
-    if variante:
-        info = nt.nodes.new('ShaderNodeObjectInfo')
-        rampe = nt.nodes.new('ShaderNodeValToRGB')
-        rampe.color_ramp.elements[0].color = col
-        rampe.color_ramp.elements[1].color = (*variante, 1)
-        nt.links.new(info.outputs['Random'], rampe.inputs['Fac'])
-        sortie_couleur = rampe.outputs['Color']
-    if bruit:
-        tex = nt.nodes.new('ShaderNodeTexNoise')
-        tex.inputs['Scale'].default_value = 6
-        mix = nt.nodes.new('ShaderNodeMix')
-        mix.data_type = 'RGBA'
-        mix.blend_type = 'MULTIPLY'
-        mix.inputs['Factor'].default_value = bruit
-        # le nœud Mix a des prises A/B pour chaque type : prendre celles en couleur
-        entree_a = next(i for i in mix.inputs if i.name == 'A' and i.type == 'RGBA')
-        entree_b = next(i for i in mix.inputs if i.name == 'B' and i.type == 'RGBA')
-        if sortie_couleur:
-            nt.links.new(sortie_couleur, entree_a)
-        else:
-            entree_a.default_value = col
-        # taches douces : le bruit est ramené entre 0,6 et 1 avant de multiplier
-        clair = nt.nodes.new('ShaderNodeMapRange')
-        clair.inputs['To Min'].default_value = 0.6
-        nt.links.new(tex.outputs['Fac'], clair.inputs['Value'])
-        nt.links.new(clair.outputs['Result'], entree_b)
-        sortie_couleur = next(o for o in mix.outputs if o.name == 'Result' and o.type == 'RGBA')
-    if sortie_couleur:
-        nt.links.new(sortie_couleur, bsdf.inputs['Base Color'])
-    else:
-        bsdf.inputs['Base Color'].default_value = col
-    if emission:
-        bsdf.inputs['Emission Color'].default_value = col
-        bsdf.inputs['Emission Strength'].default_value = emission
-    return m
-
-
 def rgb(h):
-    """Couleur hexadécimale → linéaire (Blender travaille en linéaire)."""
+    """Couleur hexadécimale (prise dans l'image de l'artiste) → linéaire."""
     h = h.lstrip('#')
     c = [int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)]
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
 
+# ---------- matières ----------
+def noeuds(nom):
+    m = bpy.data.materials.new(nom)
+    m.use_nodes = True
+    return m, m.node_tree, m.node_tree.nodes['Principled BSDF']
+
+
+def prise(noeud, nom, type_='RGBA', sortie=False):
+    """Le nœud Mix a des prises du même nom pour chaque type : prendre celle du bon type."""
+    liste = noeud.outputs if sortie else noeud.inputs
+    return next(p for p in liste if p.name == nom and p.type == type_)
+
+
+def matiere(nom, couleur, rugosite=0.9, variante=None, metal=0.0, emission=0.0):
+    m, nt, bsdf = noeuds(nom)
+    bsdf.inputs['Roughness'].default_value = rugosite
+    bsdf.inputs['Metallic'].default_value = metal
+    if variante:  # une teinte tirée au hasard par objet
+        info = nt.nodes.new('ShaderNodeObjectInfo')
+        rampe = nt.nodes.new('ShaderNodeValToRGB')
+        rampe.color_ramp.elements[0].color = (*rgb(couleur), 1)
+        rampe.color_ramp.elements[1].color = (*rgb(variante), 1)
+        nt.links.new(info.outputs['Random'], rampe.inputs['Fac'])
+        nt.links.new(rampe.outputs['Color'], bsdf.inputs['Base Color'])
+    else:
+        bsdf.inputs['Base Color'].default_value = (*rgb(couleur), 1)
+    if emission:
+        bsdf.inputs['Emission Color'].default_value = (*rgb(couleur), 1)
+        bsdf.inputs['Emission Strength'].default_value = emission
+    return m
+
+
+def matiere_peinte(nom, couleurs, echelle, details=8.0, etirement=(1, 1, 1), rugosite=0.95):
+    """Sol peint : un bruit choisit entre plusieurs couleurs (positions, couleur hexa)."""
+    m, nt, bsdf = noeuds(nom)
+    bsdf.inputs['Roughness'].default_value = rugosite
+    coord = nt.nodes.new('ShaderNodeNewGeometry')  # position dans le monde : taches à la même échelle partout
+    etire = nt.nodes.new('ShaderNodeMapping')
+    etire.inputs['Scale'].default_value = etirement
+    tex = nt.nodes.new('ShaderNodeTexNoise')
+    tex.inputs['Scale'].default_value = echelle
+    tex.inputs['Detail'].default_value = details
+    tex.inputs['Roughness'].default_value = 0.62
+    rampe = nt.nodes.new('ShaderNodeValToRGB')
+    el = rampe.color_ramp.elements
+    for _ in range(len(couleurs) - 2):
+        el.new(0.5)
+    for e, (pos, c) in zip(el, couleurs):
+        e.position = pos
+        e.color = (*rgb(c), 1)
+    nt.links.new(coord.outputs['Position'], etire.inputs['Vector'])
+    nt.links.new(etire.outputs['Vector'], tex.inputs['Vector'])
+    nt.links.new(tex.outputs['Fac'], rampe.inputs['Fac'])
+    # fines stries d'herbe ou de terre, multipliées par-dessus
+    stries = nt.nodes.new('ShaderNodeTexNoise')
+    stries.inputs['Scale'].default_value = echelle * 9
+    mult = nt.nodes.new('ShaderNodeMix')
+    mult.data_type = 'RGBA'
+    mult.blend_type = 'MULTIPLY'
+    mult.inputs['Factor'].default_value = 0.35
+    clair = nt.nodes.new('ShaderNodeMapRange')
+    clair.inputs['To Min'].default_value = 0.7
+    nt.links.new(etire.outputs['Vector'], stries.inputs['Vector'])
+    nt.links.new(stries.outputs['Fac'], clair.inputs['Value'])
+    nt.links.new(rampe.outputs['Color'], prise(mult, 'A'))
+    nt.links.new(clair.outputs['Result'], prise(mult, 'B'))
+    nt.links.new(prise(mult, 'Result', sortie=True), bsdf.inputs['Base Color'])
+    return m
+
+
 M = {
-    'terre': matiere('terre', rgb('#3a2a1c'), bruit=0.5),
-    'herbe': matiere('herbe', rgb('#7d9a3a'), variante=rgb('#a3ad48'), bruit=0.35),
-    'touffe': matiere('touffe', rgb('#5d7f2a'), variante=rgb('#9fb04a')),
-    'chemin': matiere('chemin', rgb('#c08a55'), variante=rgb('#b37b48'), bruit=0.45),
-    'orniere': matiere('orniere', rgb('#a87447')),
-    'bois': matiere('bois', rgb('#6b4428'), variante=rgb('#5a3820'), bruit=0.4),
-    'bois_clair': matiere('bois_clair', rgb('#9b6a3e'), variante=rgb('#86582f'), bruit=0.35),
-    'fer': matiere('fer', rgb('#4a4d52'), rugosite=0.45, metal=0.8),
-    'rivet': matiere('rivet', rgb('#9a9ea4'), rugosite=0.3, metal=1.0),
-    'toit': matiere('toit', rgb('#7a3326'), variante=rgb('#5e2a20'), bruit=0.3),
-    'pierre': matiere('pierre', rgb('#7d7a72'), variante=rgb('#5f5d58'), bruit=0.4),
-    'fenetre': matiere('fenetre', rgb('#ffb347'), emission=2.0),
-    'lanterne': matiere('lanterne', rgb('#ffcf6a'), emission=4.0),
-    'sapin': matiere('sapin', rgb('#2f4a22'), variante=rgb('#46642c'), bruit=0.25),
-    'feuillu': matiere('feuillu', rgb('#55702c'), variante=rgb('#7a8a34'), bruit=0.3),
-    'tronc': matiere('tronc', rgb('#4a3020')),
-    'sol_foret': matiere('sol_foret', rgb('#33401f'), variante=rgb('#3c3a20'), bruit=0.6),
-    'rouille': matiere('rouille', rgb('#8e3b22'), variante=rgb('#6d4a2a'), bruit=0.6, rugosite=0.7),
-    'vitre': matiere('vitre', rgb('#1d2830'), rugosite=0.2),
-    'pneu': matiere('pneu', rgb('#1a1a1a')),
-    'sable': matiere('sable', rgb('#b9a273'), variante=rgb('#a08a5c'), bruit=0.3),
-    'fleur': matiere('fleur', rgb('#f2e6a0'), variante=rgb('#e08aa0')),
+    # couleurs relevées dans plateau-mur.webp
+    'herbe': matiere_peinte(
+        'herbe',
+        [(0.38, '#6a6a10'), (0.48, '#887816'), (0.57, '#9c8620'), (0.63, '#ac8a3c'), (0.69, '#ba905a')],
+        0.9,
+    ),
+    'route': matiere_peinte(
+        'route', [(0.35, '#94602f'), (0.5, '#bf7f45'), (0.65, '#a86e3c')], 1.4
+    ),
+    'ligne': matiere('ligne', '#141208'),
+    'pointille': matiere('pointille', '#f2c21c', rugosite=0.6),
+    'planche': matiere('planche', '#1b1a19', variante='#242220'),
+    'planche_sombre': matiere('planche_sombre', '#0c0b0b', variante='#121110'),
+    'fer': matiere('fer', '#575756', rugosite=0.5, metal=0.5, variante='#666462'),
+    'fer_sombre': matiere('fer_sombre', '#2a2b2e', rugosite=0.5, metal=0.6),
+    'rivet': matiere('rivet', '#c9c8c4', rugosite=0.3, metal=0.9),
+    'touffe': matiere('touffe', '#b5a522', variante='#e0cc40'),
+    'fleur': matiere('fleur', '#f4f0d8'),
+    'coeur': matiere('coeur', '#e8c23a'),
+    'caillou': matiere('caillou', '#8f8273', variante='#a99a88'),
+    'fond': matiere('fond', '#0b0a09'),
+    'lanterne': matiere('lanterne', '#ffcf6a', emission=0.0),
 }
 
 
-# ---------- formes de base (un maillage partagé par forme) ----------
+# ---------- formes ----------
 def maillage_cube(nom, biseau=0.0):
     me = bpy.data.meshes.new(nom)
     bm = bmesh.new()
@@ -120,12 +147,10 @@ def maillage_cube(nom, biseau=0.0):
         bmesh.ops.bevel(bm, geom=bm.edges[:], offset=biseau, segments=2, affect='EDGES', profile=0.5)
     bm.to_mesh(me)
     bm.free()
-    for p in me.polygons:
-        p.use_smooth = False
     return me
 
 
-def maillage_cylindre(nom, cotes=12, rayon_haut=0.5):
+def maillage_cylindre(nom, cotes=10, rayon_haut=0.5):
     me = bpy.data.meshes.new(nom)
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=cotes, radius1=0.5, radius2=rayon_haut, depth=1.0)
@@ -140,34 +165,26 @@ def maillage_caillou(nom, graine):
     bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.5)
     r = random.Random(graine)
     for v in bm.verts:
-        v.co *= 0.75 + r.random() * 0.5
+        v.co *= 0.88 + r.random() * 0.2
+        v.co.z = max(v.co.z, -0.1)  # dessous plat
     bm.to_mesh(me)
     bm.free()
-    return me
-
-
-def maillage_prisme(nom):
-    """Toit à deux pentes : prisme triangulaire de 1 x 1 x 1, faîte le long de x."""
-    me = bpy.data.meshes.new(nom)
-    v = [(-0.5, -0.5, 0), (0.5, -0.5, 0), (0.5, 0.5, 0), (-0.5, 0.5, 0), (-0.5, 0, 1), (0.5, 0, 1)]
-    f = [(0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5), (0, 3, 2, 1)]
-    me.from_pydata(v, [], f)
+    for p in me.polygons:
+        p.use_smooth = False
     return me
 
 
 FORME = {
     'cube': maillage_cube('cube'),
-    'case': maillage_cube('case', 0.04),
-    'planche': maillage_cube('planche', 0.015),
+    'planche': maillage_cube('planche', 0.02),
+    'plaque': maillage_cube('plaque', 0.04),
     'cyl': maillage_cylindre('cyl'),
-    'cyl8': maillage_cylindre('cyl8', 8),
-    'cone': maillage_cylindre('cone', 8, 0.0),
-    'prisme': maillage_prisme('prisme'),
-    'cailloux': [maillage_caillou(f'caillou{i}', i) for i in range(4)],
+    'cone': maillage_cylindre('cone', 6, 0.0),
+    'cailloux': [maillage_caillou(f'caillou{i}', i) for i in range(5)],
 }
 
 collections = {}
-SANS_CONTOUR = 'Decor_sans_contour'  # petits détails : un contour encré les noircirait
+SANS_CONTOUR = 'Sol_sans_contour'  # herbe fine et lignes : un contour encré les noircirait
 
 
 def collection(nom):
@@ -178,10 +195,10 @@ def collection(nom):
     return collections[nom]
 
 
-def piece(forme, mat, pos, taille, rot=(0, 0, 0), groupe='Plateau'):
-    """Pose une pièce : `pos` = centre de la base pour un cube (x, y, z_bas)."""
-    me = forme if not isinstance(forme, str) else FORME[forme]
-    o = bpy.data.objects.new('piece', me)
+def piece(forme, mat, pos, taille, rot=(0, 0, 0), groupe='Palissade'):
+    """Pose une pièce ; `pos` = centre de sa base (x, y, z du dessous)."""
+    me = FORME[forme] if isinstance(forme, str) else forme
+    o = bpy.data.objects.new(forme if isinstance(forme, str) else 'caillou', me)
     o.scale = taille
     o.rotation_euler = rot
     o.location = (pos[0], pos[1], pos[2] + taille[2] / 2)
@@ -193,226 +210,156 @@ def piece(forme, mat, pos, taille, rot=(0, 0, 0), groupe='Plateau'):
     return o
 
 
-def centre_case(r, c):
-    return ((c - MID) * CASE, (MID - r) * CASE)
-
-
-def est_route(r, c):
-    return r == MID or c == MID
-
-
-# ---------- plateau ----------
-piece('cube', 'terre', (0, 0, -0.45), (N * CASE + 1.6, N * CASE + 1.6, 0.33))  # socle sous les cases : visible dans les joints
-for r in range(N):
-    for c in range(N):
-        x, y = centre_case(r, c)
-        route = est_route(r, c)
-        haut = 0.26 if route else 0.3  # les routes sont un peu plus basses que l'herbe
-        piece('case', 'chemin' if route else 'herbe', (x, y, -0.3), (1.16, 1.16, haut))
-        if route:
-            continue
-        # touffes d'herbe et petites fleurs : décor léger, pour ne pas gêner la lecture des cartes
-        for _ in range(rnd.randint(2, 5)):
-            tx, ty = x + rnd.uniform(-0.45, 0.45), y + rnd.uniform(-0.45, 0.45)
-            for k in range(3):
-                h = rnd.uniform(0.08, 0.16)
-                piece(
-                    'cone',
-                    'touffe',
-                    (tx + rnd.uniform(-0.04, 0.04), ty + rnd.uniform(-0.04, 0.04), 0),
-                    (0.05, 0.05, h),
-                    (rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), 0),
-                    groupe=SANS_CONTOUR,
-                )
-        if rnd.random() < 0.25:
-            piece('cyl8', 'fleur', (x + rnd.uniform(-0.4, 0.4), y + rnd.uniform(-0.4, 0.4), 0), (0.07, 0.07, 0.03), groupe=SANS_CONTOUR)
-        if rnd.random() < 0.12:
-            s = rnd.uniform(0.14, 0.26)
-            piece(rnd.choice(FORME['cailloux']), 'pierre', (x + rnd.uniform(-0.35, 0.35), y + rnd.uniform(-0.35, 0.35), -s * 0.3), (s, s * 0.9, s * 0.6))
-
-# ornières le long des deux routes (tout le plateau)
+# ---------- sol : herbe, routes, pointillés, grille ----------
+piece('cube', 'herbe', (0, 0, -0.2), (2 * DEMI + 0.4, 2 * DEMI + 0.4, 0.2), groupe=SANS_CONTOUR)
 for sens in (0, 1):
-    for d in (-0.2, 0.2):
-        for i in range(N):
-            if i == MID:
-                continue
-            t = (i - MID) * CASE
-            pos = (t, d, -0.06) if sens == 0 else (d, t, -0.06)
-            taille = (1.1, 0.07, 0.05) if sens == 0 else (0.07, 1.1, 0.05)
-            piece('cube', 'orniere', pos, taille, groupe=SANS_CONTOUR)
+    long_ = 2 * (DEMI + MUR)  # la route s'arrête au bord extérieur du mur
+    taille = (long_, CASE * 0.98, 0.01) if sens == 0 else (CASE * 0.98, long_, 0.01)
+    piece('cube', 'route', (0, 0, 0.002 * sens), taille, groupe=SANS_CONTOUR)
+    # pointillés jaunes au milieu de la route, coupés au carrefour
+    t = -DEMI - MUR
+    while t < DEMI + MUR - 0.3:
+        if abs(t + 0.2) > CASE * 0.6:
+            pos = (t + 0.2, 0, 0.01) if sens == 0 else (0, t + 0.2, 0.01)
+            taille = (0.5, 0.1, 0.004) if sens == 0 else (0.1, 0.5, 0.004)
+            piece('cube', 'pointille', pos, taille, groupe=SANS_CONTOUR)
+        t += 0.8
+for k in range(NV + 1):  # grille de lignes fines, sur l'herbe comme sur la route
+    t = -DEMI + k * CASE
+    piece('cube', 'ligne', (t, 0, 0.012), (0.035, 2 * DEMI, 0.003), groupe=SANS_CONTOUR)
+    piece('cube', 'ligne', (0, t, 0.012), (2 * DEMI, 0.035, 0.003), groupe=SANS_CONTOUR)
+    for j in range(NV + 1):  # petit point aux croisements, comme dans l'image
+        piece('cyl', 'ligne', (t, -DEMI + j * CASE, 0.012), (0.07, 0.07, 0.004), groupe=SANS_CONTOUR)
 
 
-# ---------- maison au centre ----------
-def maison():
-    g = 'Maison'
-    piece('case', 'pierre', (0, 0, -0.04), (1.18, 1.0, 0.1), groupe=g)  # dalle
-    # murs en rondins
-    for k in range(6):
-        piece('cyl', 'bois', (0, -0.36, 0.06 + k * 0.1), (0.1, 0.1, 0.96), (0, math.pi / 2, 0), groupe=g)
-        piece('cyl', 'bois', (0, 0.36, 0.06 + k * 0.1), (0.1, 0.1, 0.96), (0, math.pi / 2, 0), groupe=g)
-        piece('cyl', 'bois', (-0.44, 0, 0.06 + k * 0.1), (0.1, 0.1, 0.8), (math.pi / 2, 0, 0), groupe=g)
-        piece('cyl', 'bois', (0.44, 0, 0.06 + k * 0.1), (0.1, 0.1, 0.8), (math.pi / 2, 0, 0), groupe=g)
-    piece('cube', 'bois', (0, 0, 0.06), (0.86, 0.7, 0.6), groupe=g)
-    # toit à deux pentes avec débord, et faîtage
-    piece('prisme', 'toit', (0, 0, 0.66), (1.2, 1.02, 0.42), groupe=g)
-    piece('cube', 'bois', (0, 0, 1.06), (1.24, 0.08, 0.06), groupe=g)
-    for k in range(5):  # rangées de bardeaux, visibles du dessus
-        for s in (-1, 1):
-            y = s * (0.08 + k * 0.09)
-            z = 0.66 + 0.42 * (1 - abs(y) / 0.51) - 0.01
-            piece('cube', 'toit', (0, y, z), (1.2, 0.02, 0.025), (s * -0.69, 0, 0), groupe=g)
-    # cheminée en pierre
-    piece('cube', 'pierre', (0.3, 0.18, 0.6), (0.16, 0.16, 0.6), groupe=g)
-    piece('cube', 'fer', (0.3, 0.18, 1.2), (0.19, 0.19, 0.04), groupe=g)
-    # porte, fenêtres allumées barricadées
-    piece('cube', 'bois_clair', (0, -0.42, 0.06), (0.2, 0.04, 0.38), groupe=g)
-    for x in (-0.28, 0.28):
-        piece('cube', 'fenetre', (x, -0.42, 0.24), (0.16, 0.03, 0.14), groupe=g)
-        piece('cube', 'bois_clair', (x, -0.44, 0.24), (0.22, 0.02, 0.035), (0, 0.5, 0), groupe=g)
-    for y in (-0.14, 0.14):
-        piece('cube', 'fenetre', (0.5, y, 0.24), (0.03, 0.14, 0.14), groupe=g)
-    # perron et lanterne
-    piece('planche', 'bois_clair', (0, -0.52, 0.02), (0.5, 0.16, 0.05), groupe=g)
-    piece('cube', 'lanterne', (0.16, -0.46, 0.46), (0.05, 0.05, 0.07), groupe=g)
+def sur_route(x, y, marge=0.15):
+    return abs(x) < CASE / 2 + marge or abs(y) < CASE / 2 + marge
 
 
-maison()
-for o in collection('Maison').objects:
-    o.location = (o.location.x * 1.35, o.location.y * 1.35, o.location.z * 1.35)
-    o.scale = o.scale * 1.35
+def touffe(x, y, s=1.0):
+    for _ in range(rnd.randint(5, 9)):
+        a = rnd.uniform(0, 6.28)
+        piece(
+            'cone',
+            'touffe',
+            (x + rnd.uniform(-0.05, 0.05) * s, y + rnd.uniform(-0.05, 0.05) * s, 0),
+            (0.06 * s, 0.06 * s, rnd.uniform(0.22, 0.36) * s),
+            (math.cos(a) * 0.9, math.sin(a) * 0.9, 0),
+            groupe=SANS_CONTOUR,
+        )
 
 
-# ---------- cadre en bois et fer, portails ----------
-def cadre():
-    g = 'Cadre'
-    bord = DEMI + 0.4  # milieu de la poutre
-    porte = CASE / 2 + 0.1
+def fleurs(x, y):
+    for _ in range(rnd.randint(3, 5)):
+        fx, fy = x + rnd.uniform(-0.18, 0.18), y + rnd.uniform(-0.18, 0.18)
+        for p in range(5):
+            a = p * 1.2566
+            piece('cyl', 'fleur', (fx + math.cos(a) * 0.025, fy + math.sin(a) * 0.025, 0.02), (0.035, 0.035, 0.01), groupe=SANS_CONTOUR)
+        piece('cyl', 'coeur', (fx, fy, 0.025), (0.025, 0.025, 0.01), groupe=SANS_CONTOUR)
+
+
+def caillou(x, y, s):
+    # pierre = bloc biseauté penché ; les petites sans contour pour ne pas faire de taches noires
+    rot = (0, 0, rnd.uniform(0, 6))
+    piece(rnd.choice(FORME['cailloux']), 'caillou', (x, y, -0.04), (s, s * 0.8, s * 0.55), rot, groupe=SANS_CONTOUR)
+
+
+# touffes jaunes serrées le long du mur, plus quelques-unes dans l'herbe
+for cote in range(4):
+    for _ in range(26):
+        t = rnd.uniform(-DEMI + 0.2, DEMI - 0.2)
+        d = DEMI - rnd.uniform(0.05, 0.3)
+        x, y = [(t, d), (d, t), (t, -d), (-d, t)][cote]
+        if not sur_route(x, y, 0.1):
+            touffe(x, y, rnd.uniform(0.8, 1.3))
+for _ in range(60):
+    x, y = rnd.uniform(-DEMI + 0.4, DEMI - 0.4), rnd.uniform(-DEMI + 0.4, DEMI - 0.4)
+    if not sur_route(x, y):
+        touffe(x, y, rnd.uniform(0.7, 1.1))
+for _ in range(7):
+    x, y = rnd.uniform(-DEMI + 0.6, DEMI - 0.6), rnd.uniform(-DEMI + 0.6, DEMI - 0.6)
+    if not sur_route(x, y):
+        fleurs(x, y)
+# gros cailloux dans les coins, petits cailloux épars
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        caillou(sx * (DEMI - 0.5), sy * (DEMI - 0.5), rnd.uniform(0.55, 0.65))
+for _ in range(14):
+    x, y = rnd.uniform(-DEMI + 0.3, DEMI - 0.3), rnd.uniform(-DEMI + 0.3, DEMI - 0.3)
+    if not sur_route(x, y):
+        caillou(x, y, rnd.uniform(0.08, 0.16))
+
+
+# ---------- palissade de planches anthracite cerclée de fer ----------
+def plaque_rivetee(x, y, lx, ly, z, rot=0.0):
+    """Plaque de fer clair biseautée avec deux rivets, comme celles de l'artiste."""
+    piece('plaque', 'fer', (x, y, z), (lx, ly, 0.08), (0, 0, rot))
+    ca, sa = math.cos(rot), math.sin(rot)
+    long_ = max(lx, ly)
+    axe = (ca, sa) if lx >= ly else (-sa, ca)
+    for s in (-0.3, 0.3):
+        piece('cyl', 'rivet', (x + axe[0] * s * long_, y + axe[1] * s * long_, z + 0.08), (0.07, 0.07, 0.025))
+
+
+def palissade():
+    porte = CASE / 2 + 0.02  # demi-largeur des passages des routes
+    bord_int = DEMI
     for cote in range(4):
         rot = cote * math.pi / 2
         ca, sa = math.cos(rot), math.sin(rot)
 
-        def place(x, y):  # repère du côté → monde
-            return (x * ca - y * sa, x * sa + y * ca)
+        def monde(u, v):
+            """Repère du côté : u le long du mur, v vers l'extérieur."""
+            return (u * ca - v * sa, u * sa + v * ca) if cote % 2 == 0 else (u * ca - v * sa, u * sa + v * ca)
 
-        long_ = DEMI + 0.7 - porte
+        def boite(forme, mat, u, v, lu, lv, z, h, rz=0.0):
+            x, y = monde(u, v)
+            piece(forme, mat, (x, y, z), (lu, lv, h), (0, 0, rot + rz))
+
         for sgn in (-1, 1):
-            cx = sgn * (porte + long_ / 2)
-            for k in range(3):  # trois planches empilées
-                x, y = place(cx, bord)
-                taille = (long_, 0.58, 0.14) if cote % 2 == 0 else (0.58, long_, 0.14)
-                piece('planche', 'bois', (x, y, -0.2 + k * 0.15), taille, groupe=g)
-            # poteaux cerclés de fer
-            for t in (porte + 0.2, DEMI / 2 + 0.6):
-                x, y = place(sgn * t, bord)
-                piece('planche', 'bois', (x, y, -0.2), (0.4, 0.4, 0.82), groupe=g)
-                piece('cube', 'fer', (x, y, 0.42), (0.44, 0.44, 0.08), groupe=g)
-                piece('cube', 'fer', (x, y, 0.1), (0.43, 0.43, 0.05), groupe=g)
-        # portail : deux grands poteaux, traverse et lanterne
-        for sgn in (-1, 1):
-            x, y = place(sgn * (porte + 0.2), bord)
-            piece('planche', 'bois', (x, y, 0.62), (0.3, 0.3, 0.7), groupe=g)
-        x, y = place(0, bord)
-        taille = (2 * porte + 0.7, 0.22, 0.18) if cote % 2 == 0 else (0.22, 2 * porte + 0.7, 0.18)
-        piece('planche', 'bois_clair', (x, y, 1.28), taille, groupe=g)
-        piece('cube', 'lanterne', (x, y, 1.08), (0.12, 0.12, 0.16), groupe=g)
-        piece('cube', 'fer', (x, y, 1.24), (0.15, 0.15, 0.04), groupe=g)
-        lum = bpy.data.lights.new(f'lanterne{cote}', 'POINT')
-        lum.color = (1.0, 0.62, 0.25)
-        lum.energy = 0
-        lum.shadow_soft_size = 0.2
-        ol = bpy.data.objects.new(f'lanterne{cote}', lum)
-        ol.location = (x, y, 1.0)
-        collection('Lumieres_nuit').objects.link(ol)
-    # coins : équerres de fer et rivets
+            u0, u1 = porte, DEMI + MUR
+            lu, uc = u1 - u0, sgn * (u0 + u1) / 2
+            # deux larges planches posées le long du côté, et un liteau intérieur
+            boite('planche', 'planche', uc, bord_int + MUR * 0.68, lu, MUR * 0.5, 0, 0.5)
+            boite('planche', 'planche', uc, bord_int + MUR * 0.28, lu, MUR * 0.36, 0, 0.44)
+            boite('planche', 'planche_sombre', uc, bord_int + 0.04, lu, 0.1, 0, 0.36)
+            # joints des planches (fentes sombres)
+            for k in range(2):
+                u = sgn * (u0 + 0.6 + k * 1.9 + rnd.uniform(-0.2, 0.2))
+                boite('cube', 'planche_sombre', u, bord_int + MUR * 0.5, 0.04, MUR * 0.9, 0.44, 0.07)
+            # plaques de fer qui traversent le mur, régulièrement
+            for k, u in enumerate((porte + 0.25, porte + 1.75, DEMI - 0.35)):
+                x, y = monde(sgn * u, bord_int + MUR * 0.55)
+                if cote % 2 == 0:
+                    plaque_rivetee(x, y, 0.42, MUR * 1.25, 0.5, rot)
+                else:  # côtés gauche et droit : jambes de force en biais, comme sur l'image
+                    plaque_rivetee(x, y, 0.36, MUR * 1.2, 0.5, rot + sgn * 0.5)
+            # petites pattes de fer sur le liteau intérieur
+            for k in range(3):
+                u = sgn * (porte + 0.9 + k * 1.3)
+                boite('plaque', 'fer_sombre', u, bord_int + 0.05, 0.12, 0.16, 0.36, 0.06)
+            # poteau de fer au bord du passage
+            boite('plaque', 'fer_sombre', sgn * (porte + 0.12), bord_int + MUR * 0.5, 0.28, MUR + 0.1, 0, 0.62)
+            boite('plaque', 'fer', sgn * (porte + 0.12), bord_int + MUR * 0.5, 0.32, 0.4, 0.62, 0.05)
+    # coins : gros poteau carré cerclé de fer et poutre en biais
     for sx in (-1, 1):
         for sy in (-1, 1):
-            x, y = sx * bord, sy * bord
-            piece('planche', 'bois', (x, y, -0.2), (0.7, 0.7, 0.62), groupe=g)
-            piece('cube', 'fer', (x, y, 0.42), (0.78, 0.78, 0.06), groupe=g)
-            for dx in (-0.22, 0.22):
-                for dy in (-0.22, 0.22):
-                    piece('cyl8', 'rivet', (x + dx, y + dy, 0.48), (0.08, 0.08, 0.04), groupe=g)
+            c = DEMI + MUR / 2
+            piece('plaque', 'planche_sombre', (sx * c, sy * c, 0), (MUR + 0.2, MUR + 0.2, 0.62))
+            piece('plaque', 'fer_sombre', (sx * c, sy * c, 0.62), (MUR + 0.26, MUR + 0.26, 0.08))
+            piece('plaque', 'fer', (sx * c, sy * c, 0.7), (0.5, 0.5, 0.05))
+            for dx in (-0.16, 0.16):
+                for dy in (-0.16, 0.16):
+                    piece('cyl', 'rivet', (sx * c + dx, sy * c + dy, 0.75), (0.07, 0.07, 0.025))
+            # grosse poutre en biais posée sur le coin, comme sur l'image
+            piece('plaque', 'planche', (sx * (c + 0.15), sy * (c + 0.15), 0.78), (0.5, 1.5, 0.2), (0, 0, -sx * sy * math.pi / 4))
+            piece('plaque', 'fer', (sx * (c + 0.15), sy * (c + 0.15), 0.98), (0.56, 0.3, 0.04), (0, 0, -sx * sy * math.pi / 4))
 
 
-cadre()
+palissade()
 
 
-# ---------- forêt autour ----------
-def foret():
-    g = 'Foret'
-    piece('cube', 'sol_foret', (0, 0, -0.42), (70, 70, 0.06), groupe=g)
-    for sens in (0, 1):  # les routes continuent dans la forêt
-        for sgn in (-1, 1):
-            c = sgn * (DEMI + 0.8 + 15)
-            pos = (c, 0, -0.38) if sens == 0 else (0, c, -0.38)
-            taille = (30, 1.5, 0.04) if sens == 0 else (1.5, 30, 0.04)
-            piece('cube', 'chemin', pos, taille, groupe=g)
-    for _ in range(900):
-        x, y = rnd.uniform(-30, 30), rnd.uniform(-30, 30)
-        if max(abs(x), abs(y)) < DEMI + 2.8 or min(abs(x), abs(y)) < 1.8:
-            continue
-        if rnd.random() < 0.78:  # sapin : tronc + trois cônes
-            h = rnd.uniform(1.6, 3.0)
-            piece('cyl8', 'tronc', (x, y, -0.4), (0.18, 0.18, h * 0.3), groupe=g)
-            for k in range(3):
-                rad = h * (0.42 - k * 0.1)
-                piece('cone', 'sapin', (x, y, -0.4 + h * (0.18 + k * 0.22)), (rad * 2, rad * 2, h * 0.5), (0, 0, rnd.random() * 6), groupe=g)
-        else:  # feuillu
-            s = rnd.uniform(1.0, 1.8)
-            piece('cyl8', 'tronc', (x, y, -0.4), (0.2, 0.2, s * 0.6), groupe=g)
-            piece(rnd.choice(FORME['cailloux']), 'feuillu', (x, y, -0.4 + s * 0.4), (s * 1.4, s * 1.4, s * 1.1), groupe=g)
-    for _ in range(80):
-        x, y = rnd.uniform(-20, 20), rnd.uniform(-20, 20)
-        if max(abs(x), abs(y)) < DEMI + 1.2:
-            continue
-        s = rnd.uniform(0.3, 0.7)
-        piece(rnd.choice(FORME['cailloux']), 'pierre', (x, y, -0.5), (s, s, s * 0.7), groupe=g)
-
-
-foret()
-
-
-# ---------- trois cartes posées, pour l'échelle ----------
-def planches_clouees(r, c):
-    x, y = centre_case(r, c)
-    g = 'Cartes'
-    for dy in (-0.3, 0.3):  # deux tréteaux en X
-        for s in (-1, 1):
-            piece('planche', 'bois', (x, y + dy, -0.04), (0.06, 0.06, 0.62), (0, s * 0.5, 0), groupe=g)
-    for k in range(3):
-        piece('planche', 'bois_clair', (x + 0.05, y, 0.12 + k * 0.13), (0.06, 1.0, 0.11), (rnd.uniform(-0.06, 0.06), 0, 0), groupe=g)
-    for k in range(3):
-        piece('cyl8', 'rivet', (x + 0.09, y + rnd.uniform(-0.4, 0.4), 0.15 + k * 0.13), (0.03, 0.03, 0.02), (0, math.pi / 2, 0), groupe=g)
-
-
-def vieux_tacot(r, c):
-    x, y = centre_case(r, c)
-    g = 'Cartes'
-    piece('case', 'rouille', (x, y, 0.1), (0.62, 1.08, 0.24), (0, 0, 0.12), groupe=g)
-    piece('case', 'rouille', (x + 0.02, y - 0.06, 0.34), (0.54, 0.56, 0.2), (0, 0, 0.12), groupe=g)
-    piece('cube', 'vitre', (x + 0.02, y - 0.06, 0.36), (0.5, 0.58, 0.14), (0, 0, 0.12), groupe=g)
-    for dx in (-0.31, 0.31):
-        for dy in (-0.34, 0.36):
-            ca, sa = math.cos(0.12), math.sin(0.12)
-            px, py = x + dx * ca - dy * sa, y + dx * sa + dy * ca
-            piece('cyl', 'pneu', (px, py, 0.0), (0.24, 0.24, 0.1), (0, math.pi / 2, 0.12), groupe=g)
-
-
-def sacs_de_sable(r, c):
-    x, y = centre_case(r, c)
-    g = 'Cartes'
-    for rang, n in ((0, 4), (1, 3)):
-        for k in range(n):
-            px = x - 0.42 + k * 0.28 + rang * 0.14
-            piece('case', 'sable', (px, y, -0.02 + rang * 0.15), (0.3, 0.42, 0.17), (0, 0, rnd.uniform(-0.1, 0.1)), groupe=g)
-
-
-planches_clouees(MID, 3)
-vieux_tacot(MID - 1, MID + 1)
-sacs_de_sable(MID + 2, MID - 1)
-
-
-# ---------- éclairage, caméras, rendu ----------
+# ---------- lumières, caméras, rendu ----------
 monde = bpy.data.worlds.new('monde')
 monde.use_nodes = True
 fond = monde.node_tree.nodes['Background']
@@ -420,12 +367,12 @@ scene.world = monde
 
 soleil = bpy.data.objects.new('soleil', bpy.data.lights.new('soleil', 'SUN'))
 scene.collection.objects.link(soleil)
-soleil.data.angle = math.radians(4)
-
-lampe_maison = bpy.data.objects.new('lampe_maison', bpy.data.lights.new('lampe_maison', 'POINT'))
-lampe_maison.location = (0, -0.75, 0.5)
-lampe_maison.data.color = (1.0, 0.6, 0.25)
-collection('Lumieres_nuit').objects.link(lampe_maison)
+soleil.data.angle = math.radians(8)
+lune_fill = bpy.data.objects.new('lune', bpy.data.lights.new('lune', 'POINT'))
+lune_fill.location = (0, 0, 3)
+lune_fill.data.color = (1.0, 0.62, 0.3)
+lune_fill.data.shadow_soft_size = 0.5
+scene.collection.objects.link(lune_fill)
 
 
 def camera(nom, ortho, pos, rot, ech=16.0, focale=40):
@@ -443,33 +390,33 @@ def camera(nom, ortho, pos, rot, ech=16.0, focale=40):
     return o
 
 
-cam_jeu = camera('vue_du_jeu', True, (0, 0, 30), (0, 0, 0), ech=17.2)
-# vue de haut légèrement penchée (20° depuis la verticale) : grille lisible, volumes visibles
-cam_haut = camera('vue_de_haut', False, (0, -8.6, 24), (math.radians(20), 0, 0), focale=42)
-cam_34 = camera('vue_34', False, (0, -17.5, 13.5), (math.radians(52), 0, 0), focale=38)
+ENCADRE = 2 * (DEMI + MUR) + 0.5
+cam_dessus = camera('vue_du_jeu', True, (0, 0, 30), (0, 0, 0), ech=ENCADRE)
+cam_haut = camera('vue_de_haut', False, (0, -7.8, 22.5), (math.radians(20), 0, 0), focale=40)
 
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
 scene.cycles.samples = int(os.environ.get('ECHANTILLONS', 40))
 scene.cycles.use_denoising = True
-scene.cycles.max_bounces = 4
+scene.cycles.max_bounces = 3
 try:
-    scene.view_settings.view_transform = 'AgX'
-    scene.view_settings.look = 'AgX - Punchy'
+    scene.view_settings.view_transform = 'Standard'  # couleurs de l'artiste sans délavage
 except Exception:
     pass
-# contour encré, comme les illustrations du jeu
+scene.render.film_transparent = True  # fond transparent, comme plateau-mur.webp
+scene.render.image_settings.color_mode = 'RGBA'
 scene.render.use_freestyle = True
 scene.render.line_thickness_mode = 'ABSOLUTE'
-scene.render.line_thickness = 1.1
+scene.render.line_thickness = 1.6
 ls = bpy.context.view_layer.freestyle_settings.linesets[0]
 ls.select_by_visibility = True
 ls.select_crease = True
 ls.select_silhouette = True
 ls.select_border = True
+bpy.context.view_layer.freestyle_settings.crease_angle = math.radians(120)
 if ls.linestyle is None:
     ls.linestyle = bpy.data.linestyles.new('encre')
-ls.linestyle.color = (0.08, 0.05, 0.03)
+ls.linestyle.color = (0.0, 0.0, 0.0)
 ls.select_by_collection = True
 ls.collection = collection(SANS_CONTOUR)
 ls.collection_negation = 'EXCLUSIVE'
@@ -477,25 +424,20 @@ ls.collection_negation = 'EXCLUSIVE'
 
 def ambiance(nuit):
     if nuit:
-        fond.inputs['Color'].default_value = (0.02, 0.03, 0.07, 1)
-        fond.inputs['Strength'].default_value = 1.2
-        soleil.data.color = (0.55, 0.65, 1.0)
-        soleil.data.energy = 1.4
-        soleil.rotation_euler = (math.radians(40), math.radians(-25), math.radians(30))
-        M['fenetre'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 12
-        M['lanterne'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 8
-        for o in collection('Lumieres_nuit').objects:
-            o.data.energy = 18 if o.name.startswith('lanterne') else 20
+        fond.inputs['Color'].default_value = (0.05, 0.07, 0.14, 1)
+        fond.inputs['Strength'].default_value = 1.0
+        soleil.data.color = (0.6, 0.7, 1.0)
+        soleil.data.energy = 1.6
+        soleil.rotation_euler = (math.radians(18), math.radians(-14), 0)
+        lune_fill.data.energy = 120
     else:
-        fond.inputs['Color'].default_value = (0.55, 0.62, 0.7, 1)
-        fond.inputs['Strength'].default_value = 0.9
-        soleil.data.color = (1.0, 0.9, 0.72)
-        soleil.data.energy = 3.6
-        soleil.rotation_euler = (math.radians(38), math.radians(28), math.radians(-35))
-        M['fenetre'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 2
-        M['lanterne'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 3
-        for o in collection('Lumieres_nuit').objects:
-            o.data.energy = 0
+        # lumière presque verticale et ambiance forte : rendu à plat comme une illustration
+        fond.inputs['Color'].default_value = (1, 1, 1, 1)
+        fond.inputs['Strength'].default_value = 0.38
+        soleil.data.color = (1.0, 0.96, 0.88)
+        soleil.data.energy = 3.1
+        soleil.rotation_euler = (math.radians(24), math.radians(-18), 0)
+        lune_fill.data.energy = 0
 
 
 def rendre(nom, cam, largeur, hauteur, nuit=False):
@@ -508,16 +450,13 @@ def rendre(nom, cam, largeur, hauteur, nuit=False):
 
 
 ambiance(False)
-scene.camera = cam_jeu
+scene.camera = cam_dessus
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(SORTIE, 'plateau.blend'))
 taille = int(os.environ.get('TAILLE', 1000))
-quoi = os.environ.get('RENDUS', 'jour,nuit,34').split(',')
-if 'jour' in quoi:
-    rendre('plateau-jour.png', cam_jeu, taille, taille)
-if 'nuit' in quoi:
-    rendre('plateau-nuit.png', cam_jeu, taille, taille, nuit=True)
+quoi = os.environ.get('RENDUS', 'dessus,haut,nuit').split(',')
+if 'dessus' in quoi:
+    rendre('plateau-dessus.png', cam_dessus, taille, taille)
 if 'haut' in quoi:
     rendre('plateau-haut.png', cam_haut, taille, int(taille * 1.08))
-    rendre('plateau-haut-nuit.png', cam_haut, taille, int(taille * 1.08), nuit=True)
-if '34' in quoi:
-    rendre('plateau-34.png', cam_34, int(taille * 1.3), taille)
+if 'nuit' in quoi:
+    rendre('plateau-nuit.png', cam_dessus, taille, taille, nuit=True)
