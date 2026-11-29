@@ -15,7 +15,7 @@ window.survivantsMixamo = function (THREE, M) {
     '#' + new THREE.Color(c).lerp(new THREE.Color(k > 0 ? '#ffffff' : '#000000'), Math.abs(k)).getHexString();
   const tx = c => memo('t' + c, () => O.tissu(c)); // tissu
   const cr = c => memo('c' + c, () => O.cuir(c)); // cuir
-  const hc = c => memo('h' + c, () => O.cheveux(c, eclaircir(c, 0.3), eclaircir(c, -0.4))); // cheveux (mèches verticales)
+  const hc = c => memo('h' + c, () => O.cheveux(c, eclaircir(c, 0.45), eclaircir(c, -0.5))); // cheveux (mèches verticales, v329 : plus contrastées pour se lire vu du dessus)
   const uni = c => memo('u' + c, () => O.texture((g, S) => O.fond(g, S, c), 16)); // aplat (peinture, plastique)
   const metal = c =>
     memo('m' + c, () =>
@@ -3559,6 +3559,47 @@ window.survivantsMixamo = function (THREE, M) {
       texte: 'Savant fou des ondes : ses inventions crépitent d’étincelles.',
     }),
   ];
+  // ---------- Teintes vues du dessus (v329) ----------
+  // Les cartes sont en bichromie (orange, noir, crème) : leurs vraies couleurs sont libres. Vu du dessus, on reconnaît un
+  // survivant à son haut (épaules), ses cheveux et son chapeau : 19 hauts crème et des têtes noires ou orange identiques
+  // se confondaient. Chacun reçoit ici une teinte plausible pour son personnage. h : haut, coif : cheveux, chap : chapeau.
+  const TEINTES = {
+    twocolts: { h: '#7a2620' }, // chemise bordeaux (sa jumelle One-Colt reste en crème)
+    chief_trap: { h: '#8a7a4a' }, // uniforme de chef scout kaki
+    veuve: { h: '#4a3550' }, // veuve en violet sombre
+    survolte: { h: '#3a7ac8' }, // bleu électrique
+    riot: { h: '#2a2420' }, // videur en marcel noir rayé rouge (l'Hercule garde le crème rayé rouge)
+    assassin: { h: '#2e3a6a' }, // kimono indigo
+    saint: { h: '#e0a040' }, // robe safran
+    skater: { h: '#2f7a80' }, // sweat bleu canard
+    fauves: { h: '#a83a5a', coif: '#c8902a' }, // dompteuse fuchsia, crinière fauve
+    pogo: { h: '#6a3a8a', coif: '#e2508a' }, // punk violet, crête rose
+    lead: { h: '#2f5aa0' }, // survêtement de coach bleu roi
+    carp: { h: '#a84c22' }, // chemise de bricoleur rouille
+    welder: { h: '#6e4a30' }, // tablier de cuir
+    marabout: { h: '#b07a2a' }, // boubou ocre
+    v_medic: { h: '#6a8a5a' }, // médecin militaire olive
+    rocket: { h: '#5a6a3a', coif: '#c8a050' }, // treillis olive, brosse blonde
+    xbow: { h: '#3e6a3a', coif: '#8a3a1a' }, // archère vert forêt, cheveux auburn
+    hirond: { h: '#3a5a5a', coif: '#6a4426' }, // bleu ardoise
+    ranger: { h: '#6a5a3a' }, // veste de chasse en tweed
+    chief_tech: { h: '#5a4a3a' }, // bleu de travail graisseux
+    genmech: { h: '#c8b030', coif: '#c87a30' }, // blouse jaune « volts », cheveux roux
+    aiguille: { h: '#5a3a2a' }, // aiguilleur en brun
+    bielle: { h: '#8a6a9a' }, // mamie en lilas
+    sht: { coif: '#5a3a24' },
+    hunter: { coif: '#8a5a30' },
+    chief_comm: { coif: '#6a3a20' },
+    fieldnurse: { coif: '#8a5a30' },
+    rempart: { chap: '#c89a30' }, // casquette moutarde
+  };
+  ROSTER.forEach(Z => {
+    const t = TEINTES[Z.id];
+    if (!t) return;
+    if (t.h) Z.h = t.h;
+    if (t.coif && Z.coif) Z.coif = [Z.coif[0], t.coif, ...Z.coif.slice(2)];
+    if (t.chap && Z.chap) Z.chap = [Z.chap[0], t.chap, ...Z.chap.slice(2)];
+  });
   // petits ajouts propres à un seul survivant
 
   // ---------- Gabarits : taille, carrure et musculature, d'après les illustrations ----------
