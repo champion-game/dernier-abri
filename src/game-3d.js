@@ -722,6 +722,18 @@
       inst.pause = choix[Math.floor(Math.random() * choix.length)];
       inst.pauseT = now;
     }
+    // v333 : arme lourde couchée vers la cible pendant le tir (fondu), et recul du corps à chaque coup (Bazooka)
+    function armeEtRecul(inst, now, dt) {
+      const tir = inst.geste === 'agir' || inst.geste === 'agir2';
+      inst.wVise = (inst.wVise || 0) + ((tir ? 1 : 0) - (inst.wVise || 0)) * Math.min(1, dt * 8);
+      MS.animerArmes(inst.obj, inst.wVise);
+      const r = MS.reculDe(inst.mod.Z);
+      if (!r) return;
+      if (inst.z0 == null) inst.z0 = inst.obj.position.z;
+      const t = (now - (inst.reculT || -1e9)) / 1000,
+        k = t < 0 || t > 2 ? 0 : t < 0.07 ? t / 0.07 : Math.exp(-(t - 0.07) * 5); // à-coup en arrière, retour en douceur
+      inst.obj.position.z = inst.z0 - r * k; // le modèle regarde vers +z : le recul l'emmène vers -z
+    }
     function jouer(inst, geste) {
       const relance = (geste === 'agir' || geste === 'agir2') && inst.geste === geste && !inst.action.isRunning();
       if (inst.geste === geste && !relance) return;
@@ -738,6 +750,7 @@
       else if (!unique) a.time = Math.random() * clip.duration;
       inst.action = a;
       inst.geste = geste;
+      if (geste === 'agir' || geste === 'agir2') inst.reculT = performance.now();
       if (inst.siege) inst.siege.visible = /^assis/.test(g[0]); // fauteuil et chaise pliante seulement assis
     }
 
@@ -777,6 +790,7 @@
           jouer(inst, gesteDe(inst, inst.nowJeu || now));
           inst.mixer.update(dt);
           MS.animerFlammes(inst.obj, now / 1000);
+          armeEtRecul(inst, now, dt);
         }
         if (instances.size) {
           rendu.render(scene, cam);

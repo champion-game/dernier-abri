@@ -87,6 +87,29 @@ window.survivantsMixamo = function (THREE, M) {
     lueur(CONE, '#ffd040', f, [0, 0.07, 0], [0.048, 0.14, 0.048]);
     lueur(SPH, '#fff6d0', f, [0, 0.025, 0], [0.04, 0.04, 0.04]);
   }
+  // Armes lourdes tenues pointées vers l'avant pendant le tir (v333) : Gunplay, la seule animation trouvée pour le
+  // bazooka, le dresse vers le ciel ; on le couche à l'horizontale, vers la cible, selon un poids (0 : animation seule).
+  const VISE_AVANT = { bazooka: true };
+  const RECUL = { rocket: 0.22 }; // recul du corps à chaque tir (mètres)
+  const qVise = new THREE.Quaternion(),
+    qParent = new THREE.Quaternion(),
+    qAxe = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), PI / 2 - 0.12); // canon (+Y) vers l'avant (+Z), un peu relevé
+  function animerArmes(obj, poids) {
+    if (!obj.__vise) {
+      obj.__vise = [];
+      obj.traverse(o => o.userData.viseAvant && obj.__vise.push(o));
+      obj.__vise.forEach(o => (o.__q0 = o.quaternion.clone()));
+    }
+    for (const g of obj.__vise) {
+      g.quaternion.copy(g.__q0);
+      if (poids <= 0.001) continue;
+      obj.getWorldQuaternion(qVise).multiply(qAxe); // orientation voulue dans le monde
+      g.parent.getWorldQuaternion(qParent);
+      qVise.premultiply(qParent.invert()); // ramenée dans le repère de la main
+      g.quaternion.slerp(qVise, Math.min(1, poids));
+    }
+  }
+  const reculDe = Z => RECUL[Z.id] || 0;
   const qFlamme = new THREE.Quaternion();
   function animerFlammes(obj, t) {
     if (!obj.__flammes) {
@@ -2222,6 +2245,8 @@ window.survivantsMixamo = function (THREE, M) {
   const GESTES_PERSO = {
     // « rare » : geste de temps en temps au repos (toutes les 9 à 16 s), jamais en boucle
     // les cow-girls fêtent l'aube en faisant tourner leur revolver (Gunplay)
+    // v333 (Amine) : le Bazooka tire avec Gunplay ; le code garde le tube pointé vers l'avant (animerArmes) et ajoute un recul
+    rocket: { agir: ['pistoletJongle', 1.3] },
     gun: { victoire: ['pistoletJongle', 1] },
     twocolts: { victoire: ['pistoletJongle', 1] },
     cop: { rare: ['torse', 1] }, // l'Hercule se frappe la poitrine
@@ -4174,7 +4199,11 @@ ${fonctions}
     if (Z.chap) CHAPEAUX[Z.chap[0]](t, Z.chap[1], Z.chap[2]);
     (Z.vis || []).forEach(([n, c]) => VISAGE[n](t, Y, c));
     (Z.corps || []).forEach(([n, c]) => CORPS[n](obj, c));
-    if (ARMES[Z.arme]) ARMES[Z.arme](tenu(accroche(obj, 'RightHand', POING), Z.arme));
+    if (ARMES[Z.arme]) {
+      const main = tenu(accroche(obj, 'RightHand', POING), Z.arme);
+      if (VISE_AVANT[Z.arme]) main.userData.viseAvant = main.userData.ancre = true;
+      ARMES[Z.arme](main);
+    }
     if (Z.gauche) GAUCHE[Z.gauche](tenu(accroche(obj, 'LeftHand', POING), Z.gauche));
     if (Z.bouclier) BOUCLIERS[Z.bouclier](obj);
   }
@@ -4196,5 +4225,17 @@ ${fonctions}
     return g[action] || g[action.replace(/2$/, '')] || g.attendre;
   }
   const aGeste = (Z, action) => !!gestesDe(Z)[action];
-  return { ROSTER, habiller, fusionner: M.fusionner, geste, aGeste, pauses, animerFlammes, PROGRAMME, priseDe };
+  return {
+    ROSTER,
+    habiller,
+    fusionner: M.fusionner,
+    geste,
+    aGeste,
+    pauses,
+    animerFlammes,
+    animerArmes,
+    reculDe,
+    PROGRAMME,
+    priseDe,
+  };
 };

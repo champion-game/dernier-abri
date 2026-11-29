@@ -1257,7 +1257,8 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
     obj.traverse(o => {
       if (!o.isMesh || o.isSkinnedMesh || o.userData.oeil) return;
       let os_ = o.parent;
-      while (os_ && !os_.isBone) os_ = os_.parent;
+      // un groupe « ancre » (arme qui pivote à part, v333) garde ses pièces fusionnées chez lui, pas dans l'os
+      while (os_ && !os_.isBone && !os_.userData.ancre) os_ = os_.parent;
       if (!os_) return;
       inv.copy(os_.matrixWorld).invert();
       m.multiplyMatrices(inv, o.matrixWorld);

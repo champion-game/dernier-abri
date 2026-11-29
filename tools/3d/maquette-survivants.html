@@ -274,6 +274,9 @@ function scene3d(base, json) {
       }
       for (const p of persos) {
         p.mixer.update(dt); MS.animerFlammes(p.obj, ms / 1000);
+        // arme lourde couchée vers l'avant pendant le tir (comme dans le jeu)
+        const tir = p.action && p.action.getClip() === CLIPS[MS.geste(p.Z, 'agir')[0]] && (actionChoisie === 'agir' || (actionChoisie === 'auto' && /^agir/.test(MS.PROGRAMME[p.etape][0])));
+        p.wVise = (p.wVise || 0) + ((tir ? 1 : 0) - (p.wVise || 0)) * Math.min(1, dt * 8); MS.animerArmes(p.obj, p.wVise);
         if (actionChoisie === 'repos' && p.action && !p.action.isRunning()) { p.chrono += dt; if (p.chrono > .6) { p.chrono = 0; jouer(p, 'repos'); } }
         if (actionChoisie === 'auto') {
           p.chrono += dt;
