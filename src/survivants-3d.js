@@ -2221,6 +2221,9 @@ window.survivantsMixamo = function (THREE, M) {
   // gestes propres à certains survivants (remplacent ceux de leur façon de se battre)
   const GESTES_PERSO = {
     // « rare » : geste de temps en temps au repos (toutes les 9 à 16 s), jamais en boucle
+    // les cow-girls fêtent l'aube en faisant tourner leur revolver (Gunplay)
+    gun: { victoire: ['pistoletJongle', 1] },
+    twocolts: { victoire: ['pistoletJongle', 1] },
     cop: { rare: ['torse', 1] }, // l'Hercule se frappe la poitrine
     ringgiant: { rare: ['torse', 0.85] },
     // v327 (Amine) : coups de hache de haut en bas (Standing Melee Attack Downward), un peu plus vif une fois sur deux
@@ -2260,6 +2263,7 @@ window.survivantsMixamo = function (THREE, M) {
     pistolet: [
       ['pistoletRecharge', 1, true],
       ['pistoletGenouRepos', 1, true], // à genou, arme prête (Pistol Kneeling Idle) : aussi la nuit
+      ['pistoletJongle', 1, false], // v332 : fait tourner son arme (Gunplay), le jour
       ['menacer', 1.2, false],
       ['crier', 1.2, false],
     ],
