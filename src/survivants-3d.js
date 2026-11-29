@@ -88,25 +88,44 @@ window.survivantsMixamo = function (THREE, M) {
     lueur(SPH, '#fff6d0', f, [0, 0.025, 0], [0.04, 0.04, 0.04]);
   }
   // Armes lourdes tenues pointées vers l'avant pendant le tir (v333) : Gunplay, la seule animation trouvée pour le
-  // bazooka, le dresse vers le ciel ; on le couche à l'horizontale, vers la cible, selon un poids (0 : animation seule).
+  // bazooka, le dresse vers le ciel ; on le pose sur l'épaule, vers la cible, selon un poids (0 : animation seule).
   const VISE_AVANT = { bazooka: true };
   const RECUL = { rocket: 0.22 }; // recul du corps à chaque tir (mètres)
   const qVise = new THREE.Quaternion(),
     qParent = new THREE.Quaternion(),
     qAxe = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), PI / 2 - 0.12); // canon (+Y) vers l'avant (+Z), un peu relevé
+  // v334 : pendant le tir, le tube est posé sur l'épaule droite (son milieu juste au-dessus de l'articulation), pointé
+  // vers l'avant ; les mains de Gunplay, levées près du visage, le tiennent. Hors tir, il revient dans la main.
+  const MILIEU_TUBE = new THREE.Vector3(0.1, 0.08, 0), // milieu du tube dans le repère de la main (voir ARMES.bazooka)
+    SUR_EPAULE = new THREE.Vector3(-0.14, 0.08, -0.05), // au-dessus de l'épaule, un peu en arrière (repère de la scène, m)
+    vA = new THREE.Vector3(),
+    vB = new THREE.Vector3(),
+    vEchelle = new THREE.Vector3();
   function animerArmes(obj, poids) {
     if (!obj.__vise) {
       obj.__vise = [];
       obj.traverse(o => o.userData.viseAvant && obj.__vise.push(o));
-      obj.__vise.forEach(o => (o.__q0 = o.quaternion.clone()));
+      obj.__vise.forEach(o => ((o.__q0 = o.quaternion.clone()), (o.__p0 = o.position.clone())));
+      obj.traverse(o => {
+        if (!obj.__epaule && o.isBone && /RightArm$/.test(o.name)) obj.__epaule = o;
+      });
     }
     for (const g of obj.__vise) {
       g.quaternion.copy(g.__q0);
-      if (poids <= 0.001) continue;
-      obj.getWorldQuaternion(qVise).multiply(qAxe); // orientation voulue dans le monde
+      g.position.copy(g.__p0);
+      if (poids <= 0.001 || !obj.__epaule) continue;
+      const k = Math.min(1, poids);
+      // dans la scène, le survivant regarde toujours vers +z (le jeu tourne l'image, pas le modèle)
+      qVise.copy(qAxe); // orientation voulue dans le monde
+      // position voulue du pivot (le poing) pour que le milieu du tube repose sur l'épaule
+      g.getWorldScale(vEchelle);
+      obj.__epaule.getWorldPosition(vA).add(vB.copy(SUR_EPAULE).multiplyScalar(vEchelle.y));
+      vA.sub(vB.copy(MILIEU_TUBE).multiply(vEchelle).applyQuaternion(qVise));
+      g.parent.worldToLocal(vA);
+      g.position.lerp(vA, k);
       g.parent.getWorldQuaternion(qParent);
       qVise.premultiply(qParent.invert()); // ramenée dans le repère de la main
-      g.quaternion.slerp(qVise, Math.min(1, poids));
+      g.quaternion.slerp(qVise, k);
     }
   }
   const reculDe = Z => RECUL[Z.id] || 0;
