@@ -1,7 +1,8 @@
 // Maquette du pack 3D restant (essai, pas encore branché au jeu) : tourelles, chiens, groupes, véhicules et Chien zombie.
 // Les humains reprennent le X Bot habillé par src/survivants-3d.js ; machines, chiens à quatre pattes, têtes de chien
 // et effets sont faits ici en code, avec les mêmes aplats et le même contour sombre (O.piece).
-// packMixamo(THREE, MZ, MS) → { LOTS, LISTE, effets(scene) } ; chaque entrée de LISTE a faire(ctx) → { racine, maj }.
+// packMixamo(THREE, MZ, MS) → { LOTS, LISTE, effets(scene), fusionnerPieces, toonifier } ; chaque entrée de LISTE a
+// faire(ctx) → { racine, maj(dt, t, act, k) }. Branché au jeu par src/game-3d.js (v329), maquette tools/3d/maquette-pack.html.
 function packMixamo(THREE, MZ, MS) {
   const O = MZ.outils;
   // ---------- Palette des illustrations ----------
@@ -1816,5 +1817,5 @@ function packMixamo(THREE, MZ, MS) {
   const CADRES = { convoi: 1.3 };
   LISTE.forEach(E => (E.cadre = CADRES[E.id] || 1));
   const LOTS = ['Tourelles', 'Chiens', 'Groupes', 'Véhicules'];
-  return { LOTS, LISTE, effets, fusionnerPieces, C };
+  return { LOTS, LISTE, effets, fusionnerPieces, toonifier, CLIPS_CHIEN, C };
 }

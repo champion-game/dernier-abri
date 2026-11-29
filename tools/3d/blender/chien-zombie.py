@@ -240,7 +240,7 @@ def creer_pieces():
     p['oreille_g2'] = piece('OreilleGint', cone(0.022, 0.08), m_rose, (0.055, -0.318, 0.66), (1, 0.3, 1), (0.25, -0.3, 0))
     # yeux qui luisent
     for c, s in (('g', 1), ('d', -1)):
-        p['oeil_' + c] = piece('Oeil' + c.upper(), sphere(), m_oeil, (s * 0.048, -0.41, 0.59), (0.016, 0.012, 0.014))
+        p['oeil_' + c] = piece('oeil' + c.upper(), sphere(), m_oeil, (s * 0.048, -0.41, 0.59), (0.016, 0.012, 0.014))
     # crocs du haut, sous le museau
     for i, x in enumerate((-0.03, -0.012, 0.012, 0.03)):
         h = 0.035 if abs(x) > 0.02 else 0.018

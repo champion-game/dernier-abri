@@ -85,11 +85,11 @@ h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; 
 // Fichiers du jeu : chemins relatifs à la racine du dépôt (la page marche depuis tools/3d/ ou publiée à plat)
 const BASE = /\/tools\/3d\//.test(location.pathname) ? '../../' : '';
 const etat = document.getElementById('etat');
-const LIBS = ['assets/lib/three.min.js', 'assets/lib/fflate.min.js', 'assets/lib/FBXLoader.js', 'assets/lib/SkeletonUtils.js', 'assets/lib/BufferGeometryUtils.js', 'assets/lib/GLTFLoader.js', 'src/zombies-3d.js', 'src/survivants-3d.js', 'pack-3d.js'];
+const LIBS = ['assets/lib/three.min.js', 'assets/lib/fflate.min.js', 'assets/lib/FBXLoader.js', 'assets/lib/SkeletonUtils.js', 'assets/lib/BufferGeometryUtils.js', 'assets/lib/GLTFLoader.js', 'src/zombies-3d.js', 'src/survivants-3d.js', 'src/pack-3d.js'];
 (function charger(k) {
   if (k >= LIBS.length) return demarrer();
   const s = document.createElement('script');
-  s.src = LIBS[k] === 'pack-3d.js' ? 'pack-3d.js' : BASE + LIBS[k];
+  s.src = BASE + LIBS[k];
   s.onload = () => charger(k + 1);
   s.onerror = () => (etat.textContent = 'Fichier introuvable : ' + LIBS[k]);
   document.head.appendChild(s);

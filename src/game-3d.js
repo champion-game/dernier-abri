@@ -214,11 +214,18 @@
 
   // ---------- Zombies en 3D en direct ----------
   // bibliothèques chargées l'une après l'autre (seulement avec ?3d=1), puis le corps Mixamo et ses animations
-  const LIBS = ['three.min.js', 'fflate.min.js', 'FBXLoader.js', 'BufferGeometryUtils.js', 'SkeletonUtils.js'].map(
-    f => 'assets/lib/' + f,
-  );
+  const LIBS = [
+    'three.min.js',
+    'fflate.min.js',
+    'FBXLoader.js',
+    'BufferGeometryUtils.js',
+    'SkeletonUtils.js',
+    'GLTFLoader.js',
+  ].map(f => 'assets/lib/' + f);
   LIBS.push('src/zombies-3d.js?v=' + (typeof VERSION === 'string' ? VERSION.split(' ')[0] : ''));
   LIBS.push('src/survivants-3d.js?v=' + (typeof VERSION === 'string' ? VERSION.split(' ')[0] : ''));
+  // v329 : tourelles, chiens, groupes, véhicules et Chien zombie (maquette tools/3d/maquette-pack.html)
+  LIBS.push('src/pack-3d.js?v=' + (typeof VERSION === 'string' ? VERSION.split(' ')[0] : ''));
   // état de la 3D affiché au lancement, pour savoir pourquoi on verrait encore les dessins
   setTimeout(() => {
     if (typeof OPT !== 'undefined' && OPT.eco) annoncer(_t('Mode économie : personnages 3D coupés'));
@@ -318,6 +325,31 @@
       }
       auRepos(preparer);
     })();
+    // v329 : Chien zombie modelé et animé dans Blender (tools/3d/blender/chien-zombie.py), rendu en aplats et contour
+    if (THREE.GLTFLoader && window.packMixamo)
+      fetch('assets/3d/chien-zombie.glb')
+        .then(r => r.arrayBuffer())
+        .then(b => new Promise((ok, ko) => new THREE.GLTFLoader().parse(b, '', ok, ko)))
+        .then(glb => {
+          const PK = window.packMixamo(THREE, M, null),
+            roles = {};
+          glb.animations.forEach(c => (CLIPS['chien_' + c.name] = c));
+          const role = {
+            mourir: 'mort',
+            toucher: 'touche',
+            attaquer: 'attaque',
+            courir: 'course',
+            attendre: 'attente',
+          };
+          for (const g in role) roles[g] = ['chien_' + role[g], 1];
+          roles.marcher = ['chien_course', 0.7]; // trot boiteux : la course ralentie
+          const m = glb.scene;
+          PK.toonifier(m);
+          m.scale.setScalar(0.9);
+          // le dessin du chien est tourné vers le bas (DOWN) : le modèle 3D, lui, se tourne comme les autres zombies
+          MODELES.zdog = { m, Z: { id: 'zdog', roles }, echelle: (34 * 1.3) / 30, decale: -0.05, sansBase: true };
+        })
+        .catch(e => console.warn('Chien zombie 3D indisponible :', e));
 
     const cases = new Array(GRILLE * GRILLE).fill(null),
       instances = new Map(),
@@ -456,7 +488,7 @@
         const d = sprK('z_' + v.k)[1];
         if (!d) return false;
         const sz = d[2] * inst.mod.echelle,
-          b = d[0] === 'rot' ? d[1] : 0,
+          b = d[0] === 'rot' && !inst.mod.sansBase ? d[1] : 0,
           m = ctx.getTransform(),
           // même rotation que drawSpr (-b), puis passage à l'écran
           versEcran = ([dx, dy]) => {
@@ -494,7 +526,7 @@
           sz = z * (mul || 1) * inst.mod.echelle;
         ctx.save();
         ctx.translate(x, y);
-        if (m === 'rot') ctx.rotate(a - b);
+        if (m === 'rot') ctx.rotate(a - (inst.mod.sansBase ? 0 : b));
         ctx.drawImage(
           toile,
           (inst.case % GRILLE) * CASE,
@@ -569,6 +601,10 @@
     function preparer() {
       const id = demandes.shift();
       if (!id) return (enPreparation = false);
+      if (id.startsWith('pack:')) {
+        fabriquerPack(id.slice(5));
+        return auRepos(preparer);
+      }
       try {
         const Z = ROSTER[id],
           m = THREE.SkeletonUtils.clone(corps);
@@ -595,6 +631,100 @@
       }
     }
 
+    // ---------- v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules) ----------
+    // Chaque carte du pack est fabriquée à part (src/pack-3d.js : ses pièces bougent par code, ses humains ont leurs
+    // propres gestes) puis gardée en réserve ; ses effets longs (balles, obus, éclairs, ondes) restent ceux du jeu en 2D.
+    const PK = window.packMixamo ? window.packMixamo(THREE, MZ, MS) : null,
+      PACK = {},
+      HUMAINS_PACK = {},
+      reservePack = {},
+      enFabrication = {};
+    if (PK) PK.LISTE.forEach(E => E.id !== 'zdog' && (PACK[E.id] = E));
+    const fxPack = PK ? PK.effets(scene) : null;
+    if (fxPack) ['balle', 'obus', 'eclair', 'onde', 'boum'].forEach(n => (fxPack[n] = () => {})); // ils déborderaient sur les cases voisines de la grille
+    function humainPack(Z) {
+      if (!HUMAINS_PACK[Z.id]) {
+        const m = THREE.SkeletonUtils.clone(corps);
+        m.traverse(o => {
+          if (o.isSkinnedMesh) o.geometry = o.geometry.clone();
+        });
+        MS.habiller(m, Z);
+        if (Z.apres) Z.apres(m);
+        MS.fusionner(m);
+        PK.fusionnerPieces(m);
+        HUMAINS_PACK[Z.id] = m;
+      }
+      const obj = THREE.SkeletonUtils.clone(HUMAINS_PACK[Z.id]);
+      obj.scale.setScalar(0.01 * (Z.taille || 1));
+      return obj;
+    }
+    function fabriquerPack(id) {
+      enFabrication[id] = (enFabrication[id] || 1) - 1;
+      try {
+        const persos = [],
+          it = PACK[id].faire({
+            fx: fxPack,
+            glb: null,
+            humain(Z) {
+              const obj = humainPack(Z);
+              persos.push({ obj, Z, mixer: new THREE.AnimationMixer(obj), action: null });
+              return obj;
+            },
+          });
+        PK.fusionnerPieces(it.racine);
+        it.persos = persos;
+        (reservePack[id] = reservePack[id] || []).push(it);
+        calme();
+      } catch (e) {
+        console.warn('Carte 3D du pack', id, e);
+        PACK[id] = null;
+      }
+    }
+    function demanderPack(id) {
+      if ((reservePack[id] && reservePack[id].length) || enFabrication[id]) return;
+      enFabrication[id] = 1;
+      demandes.push('pack:' + id);
+      if (!enPreparation) {
+        enPreparation = true;
+        auRepos(preparer);
+      }
+    }
+    // gestes d'un humain du pack : ceux de sa carte (Z.gestes), sinon ceux de sa façon de se battre
+    const gestePack = (Z, geste) =>
+      (Z.gestes && (Z.gestes[geste] || Z.gestes[geste.replace(/2$/, '')])) || MS.geste(Z, geste);
+    function jouerPerso(p, geste) {
+      const g = gestePack(p.Z, geste),
+        clip = CLIPS[g[0]] || CLIPS.repos;
+      if (!clip) return;
+      const a = p.mixer.clipAction(clip),
+        unique = ['toucher', 'victoire', 'agir', 'agir2'].includes(geste);
+      a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat);
+      a.clampWhenFinished = unique;
+      a.timeScale = g[1];
+      a.reset().play();
+      if (p.action && p.action !== a) p.action.crossFadeTo(a, geste === 'toucher' ? 0.08 : 0.25, false);
+      else if (!unique) a.time = Math.random() * clip.duration;
+      p.action = a;
+    }
+    // le geste du jeu vaut pour toute la carte : ses humains le jouent, ses machines le traduisent en mouvement
+    function jouerPack(inst, geste) {
+      const relance = (geste === 'agir' || geste === 'agir2') && inst.geste === geste && !inst.action.isRunning();
+      if (inst.geste === geste && !relance) return;
+      inst.geste = geste;
+      inst.depuis = 0;
+      inst.it.persos.forEach(p => jouerPerso(p, geste));
+      const p0 = inst.it.persos[0];
+      // une carte sans humain (camion) : le coup « dure » 1,2 s, comme une animation
+      const fin = performance.now() + 1200;
+      inst.action = p0 && p0.action ? p0.action : { isRunning: () => performance.now() < fin };
+    }
+    const ACTE_PACK = { agir2: 'agir', peur: 'viser', victoire: 'attendre', pause: 'attendre' };
+    function animerPack(inst, now, dt) {
+      inst.it.persos.forEach(p => p.mixer.update(dt));
+      inst.depuis = (inst.depuis || 0) + dt;
+      inst.it.maj(dt, now / 1000, ACTE_PACK[inst.geste] || inst.geste, inst.depuis);
+    }
+
     const cases = new Array(GRILLE * GRILLE).fill(null),
       instances = new Map(), // case du plateau -> survivant 3D
       reserve = {};
@@ -603,6 +733,7 @@
       let inst = instances.get(i);
       if (inst && inst.id !== u.t) liberer(inst), (inst = null); // une autre carte a pris la place
       if (inst) return inst;
+      if (PACK[u.t]) return instancePack(i, u);
       const mod = MODELES[u.t],
         c = cases.indexOf(null);
       if (!mod || c < 0 || creations >= 1) return null; // un nouveau par image au plus
@@ -633,12 +764,44 @@
       instances.set(i, inst);
       return inst;
     }
+    // carte du pack : reprise de la réserve (fabriquée d'avance), sinon demandée pour plus tard
+    function instancePack(i, u) {
+      const c = cases.indexOf(null),
+        it = reservePack[u.t] && reservePack[u.t].pop();
+      if (!it) return demanderPack(u.t), null;
+      if (c < 0 || creations >= 1) return reservePack[u.t].push(it), null;
+      creations++;
+      it.racine.position.set(-DEMI + ((c % GRILLE) + 0.5) * MONDE, 0, -DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE);
+      scene.add(it.racine);
+      const inst = {
+        i,
+        id: u.t,
+        pack: true,
+        it,
+        obj: it.racine,
+        case: c,
+        mod: { Z: { id: u.t } },
+        vu: performance.now(),
+        pret: false,
+        geste: null,
+        action: null,
+      };
+      cases[c] = inst;
+      instances.set(i, inst);
+      demanderPack(u.t); // une de plus en réserve, pour la prochaine carte identique
+      return inst;
+    }
     function liberer(inst) {
       scene.remove(inst.obj);
-      inst.mixer.stopAllAction();
-      (reserve[inst.id] = reserve[inst.id] || []).push(inst.obj);
       cases[inst.case] = null;
       instances.delete(inst.i);
+      if (inst.pack) {
+        inst.it.persos.forEach(p => (p.mixer.stopAllAction(), (p.action = null)));
+        (reservePack[inst.id] = reservePack[inst.id] || []).push(inst.it);
+        return;
+      }
+      inst.mixer.stopAllAction();
+      (reserve[inst.id] = reserve[inst.id] || []).push(inst.obj);
     }
 
     // aube : les survivants fêtent la nuit tenue pendant quelques secondes
@@ -707,6 +870,7 @@
         const t = inst.nowJeu || now,
           calmeDepuis = t - Math.max(atkT[inst.i] || -1e9, castT[inst.i] || -1e9, ouchT[inst.i] || -1e9);
         return (
+          !inst.pack &&
           inst.pret &&
           (inst.geste === 'attendre' || inst.geste === 'viser') &&
           now - (inst.pauseT || -1e9) > 15000 &&
@@ -787,11 +951,17 @@
             liberer(inst);
             continue;
           }
+          if (inst.pack) {
+            jouerPack(inst, gesteDe(inst, inst.nowJeu || now));
+            animerPack(inst, now, dt);
+            continue;
+          }
           jouer(inst, gesteDe(inst, inst.nowJeu || now));
           inst.mixer.update(dt);
           MS.animerFlammes(inst.obj, now / 1000);
           armeEtRecul(inst, now, dt);
         }
+        if (fxPack) fxPack.maj(dt);
         if (instances.size) {
           rendu.render(scene, cam);
           instances.forEach(inst => (inst.pret = true));
@@ -826,8 +996,8 @@
       // dessine le survivant depuis sa case ; faux tant que son modèle n'est pas prêt (le dessin d'origine reste)
       dessiner(i, u, now) {
         if (typeof OPT !== 'undefined' && OPT.eco) return false; // Mode économie : dessins
-        if (!ROSTER[u.t]) return false;
-        demander(u.t);
+        if (!ROSTER[u.t] && !PACK[u.t]) return false;
+        if (ROSTER[u.t]) demander(u.t);
         const inst = instancePour(i, u);
         if (!inst) return false;
         inst.vu = performance.now();
