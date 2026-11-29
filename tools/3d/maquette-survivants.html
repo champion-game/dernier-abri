@@ -121,8 +121,8 @@ function scene3d(base, json) {
   rendu.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
   rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2c3022);
-  const ciel = new THREE.HemisphereLight(0xdfe6ff, 0x4a3a28, .62); scene.add(ciel);
-  const soleil = new THREE.DirectionalLight(0xffe4b8, .85); soleil.position.set(-3, 10, 4); soleil.castShadow = true;
+  const ciel = new THREE.HemisphereLight(0xdfe6ff, 0x4a3a28, .55); scene.add(ciel);
+  const soleil = new THREE.DirectionalLight(0xffe4b8, 1); soleil.position.set(-6, 6, 4); soleil.castShadow = true;
   soleil.shadow.mapSize.set(1024, 1024); Object.assign(soleil.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); scene.add(soleil);
   const contre = new THREE.DirectionalLight(0xbfd4ff, .35); contre.position.set(3, 4, -6); scene.add(contre);
   const O = MZ.outils;
@@ -290,7 +290,7 @@ function scene3d(base, json) {
   const bN = document.getElementById('bNuit');
   bN.onclick = () => {
     const nuit = bN.getAttribute('aria-pressed') !== 'true'; bN.setAttribute('aria-pressed', String(nuit));
-    ciel.intensity = nuit ? .2 : .62; soleil.intensity = nuit ? .15 : .85; contre.intensity = nuit ? .3 : .35;
+    ciel.intensity = nuit ? .2 : .55; soleil.intensity = nuit ? .15 : 1; contre.intensity = nuit ? .3 : .35;
     scene.background.set(nuit ? 0x0e1018 : 0x2c3022);
   };
   const bL = document.getElementById('bLent');

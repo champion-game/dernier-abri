@@ -49,7 +49,7 @@ window.survivantsMixamo = function (THREE, M) {
     }),
   );
   const ACIER = metal('#9aa0a8'),
-    ACIER_SOMBRE = metal('#4a4e56'),
+    ACIER_SOMBRE = metal('#6a707a'), // v328 : plus clair, se détache de l'herbe vue du dessus
     LAITON = metal('#c8a040'),
     NOIR = cr('#26221e'),
     BLANC = tx('#efe6d2'),
@@ -4057,6 +4057,17 @@ ${fonctions}
     return { centre: bas.clone().add(haut).multiplyScalar(0.5), demi: haut.clone().sub(bas).multiplyScalar(0.5) };
   }
 
+  // v328 : objets tenus grossis pour se lire vu du dessus (un pistolet à l'échelle fait 1 px sur le plateau). Petits
+  // objets ×1,6, armes à feu ×1,3 ; les grandes armes de mêlée (bâtons, fourche, masse…) se voient déjà.
+  const GROSSI = {};
+  'pistolet pistoletRouge couteau couperet cle seringue fiole trousse pinces tasse bouteille bouteilleBrune taser chalumeau cisailles perceuse perceuseVerte perceuseDoree megaphone lanterne rouleau secateur marteau matraque epee couteauxEventail'
+    .split(' ')
+    .forEach(k => (GROSSI[k] = 1.6));
+  'fusil sniper pompe arbalete cloueur lanceFlammes torche hache'.split(' ').forEach(k => (GROSSI[k] = 1.3));
+  function tenu(main, arme) {
+    main.scale.multiplyScalar(GROSSI[arme] || 1);
+    return main;
+  }
   function habiller(obj, Z) {
     const meshes = [];
     obj.traverse(o => {
@@ -4079,8 +4090,8 @@ ${fonctions}
     if (Z.chap) CHAPEAUX[Z.chap[0]](t, Z.chap[1], Z.chap[2]);
     (Z.vis || []).forEach(([n, c]) => VISAGE[n](t, Y, c));
     (Z.corps || []).forEach(([n, c]) => CORPS[n](obj, c));
-    if (ARMES[Z.arme]) ARMES[Z.arme](accroche(obj, 'RightHand', POING));
-    if (Z.gauche) GAUCHE[Z.gauche](accroche(obj, 'LeftHand', POING));
+    if (ARMES[Z.arme]) ARMES[Z.arme](tenu(accroche(obj, 'RightHand', POING), Z.arme));
+    if (Z.gauche) GAUCHE[Z.gauche](tenu(accroche(obj, 'LeftHand', POING), Z.gauche));
     if (Z.bouclier) BOUCLIERS[Z.bouclier](obj);
   }
   // façon de bouger : selon l'arme (ou l'arc pour les archers sans arme à droite)

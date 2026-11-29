@@ -281,7 +281,7 @@
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.75));
     const soleil = new THREE.DirectionalLight(0xfff0d8, 0.8);
-    soleil.position.set(-3, 10, 3);
+    soleil.position.set(-6, 6, 4); // v328 : soleil plus rasant, épaules et chapeaux prennent du volume vu du dessus
     scene.add(soleil);
     // contre-jour froid (v324) : détache la silhouette du plateau (bord des épaules et de la tête éclairé)
     const contreJour = new THREE.DirectionalLight(0xa8c4ff, 0.35);
@@ -547,9 +547,9 @@
     rendu.setSize(CASE * GRILLE, CASE * GRILLE, false);
     rendu.setClearColor(0x000000, 0);
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.8));
-    const soleil = new THREE.DirectionalLight(0xfff0d8, 0.85);
-    soleil.position.set(-3, 10, 3);
+    scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.7));
+    const soleil = new THREE.DirectionalLight(0xfff0d8, 1);
+    soleil.position.set(-6, 6, 4); // v328 : soleil plus rasant, épaules et chapeaux prennent du volume vu du dessus
     scene.add(soleil);
     // contre-jour froid (v324) : détache la silhouette du plateau (bord des épaules et de la tête éclairé)
     const contreJour = new THREE.DirectionalLight(0xa8c4ff, 0.35);
@@ -788,6 +788,25 @@
     }
     requestAnimationFrame(image);
 
+    // v328 : ombre douce sous la figurine, décalée à l'opposé du soleil : les tenues claires se détachent du jeton crème
+    let ombreCache = null;
+    function ombrePortee(sz) {
+      const r = sz * 0.2;
+      if (!ombreCache || ombreCache.r !== r) {
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, 'rgba(20,14,8,.45)');
+        g.addColorStop(0.6, 'rgba(20,14,8,.25)');
+        g.addColorStop(1, 'rgba(20,14,8,0)');
+        ombreCache = { r, g };
+      }
+      ctx.save();
+      ctx.translate(r * 0.25, r * 0.2);
+      ctx.fillStyle = ombreCache.g;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, 7);
+      ctx.fill();
+      ctx.restore();
+    }
     SURV = {
       // dessine le survivant depuis sa case ; faux tant que son modèle n'est pas prêt (le dessin d'origine reste)
       dessiner(i, u, now) {
@@ -804,6 +823,7 @@
           sz = (MONDE * PX_M) / ZOOM_PIECES;
         ctx.save();
         ctx.translate(x, y);
+        ombrePortee(sz);
         ctx.rotate(a - Math.PI / 2); // le modèle regarde vers le bas de sa case
         ctx.drawImage(
           toile,
