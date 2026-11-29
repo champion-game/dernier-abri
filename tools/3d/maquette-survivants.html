@@ -273,7 +273,7 @@ function scene3d(base, json) {
         images = 0; tempsMesure = 0;
       }
       for (const p of persos) {
-        p.mixer.update(dt);
+        p.mixer.update(dt); MS.animerFlammes(p.obj, ms / 1000);
         if (actionChoisie === 'repos' && p.action && !p.action.isRunning()) { p.chrono += dt; if (p.chrono > .6) { p.chrono = 0; jouer(p, 'repos'); } }
         if (actionChoisie === 'auto') {
           p.chrono += dt;

@@ -776,6 +776,7 @@
           }
           jouer(inst, gesteDe(inst, inst.nowJeu || now));
           inst.mixer.update(dt);
+          MS.animerFlammes(inst.obj, now / 1000);
         }
         if (instances.size) {
           rendu.render(scene, cam);

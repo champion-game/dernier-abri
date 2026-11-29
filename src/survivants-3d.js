@@ -67,6 +67,40 @@ window.survivantsMixamo = function (THREE, M) {
     return m;
   }
 
+  // Flamme de torche (v331) : groupe redressé vers le ciel à chaque image et qui vacille (animerFlammes), halo orange
+  // translucide autour d'un cœur jaune ; vu du dessus, une tache de feu claire au bout du manche.
+  const halo = memo('haloFlamme', () =>
+    Object.assign(new THREE.MeshBasicMaterial({ color: '#ff6a10', transparent: true, opacity: 0.5 }), {
+      depthWrite: false,
+    }),
+  );
+  function flamme(parent, pos) {
+    const f = new THREE.Group();
+    f.position.set(...pos);
+    f.userData.flamme = true;
+    parent.add(f);
+    const h = new THREE.Mesh(CONE, halo);
+    h.position.set(0, 0.1, 0);
+    h.scale.set(0.07, 0.2, 0.07);
+    h.userData.oeil = true;
+    f.add(h);
+    lueur(CONE, '#ffd040', f, [0, 0.07, 0], [0.048, 0.14, 0.048]);
+    lueur(SPH, '#fff6d0', f, [0, 0.025, 0], [0.04, 0.04, 0.04]);
+  }
+  const qFlamme = new THREE.Quaternion();
+  function animerFlammes(obj, t) {
+    if (!obj.__flammes) {
+      obj.__flammes = [];
+      obj.traverse(o => o.userData.flamme && obj.__flammes.push(o));
+    }
+    for (const f of obj.__flammes) {
+      f.parent.getWorldQuaternion(qFlamme);
+      f.quaternion.copy(qFlamme.invert()); // pointe toujours vers le haut, quelle que soit la main
+      const k = 1 + 0.16 * Math.sin(t * 17 + f.id) + 0.08 * Math.sin(t * 29 + f.id * 2.3);
+      f.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k));
+    }
+  }
+
   // ---------- Formes ----------
   const CYL = new THREE.CylinderGeometry(1, 1, 1, 18),
     BOITE = new THREE.BoxGeometry(1, 1, 1),
@@ -1215,8 +1249,7 @@ window.survivantsMixamo = function (THREE, M) {
         [0, 0, -PI / 2],
       );
       piece(CYL, cr('#6a5a40'), m, [0.2, 0, 0], [0.034, 0.05, 0.034], [0, 0, PI / 2]);
-      lueur(CONE, '#ff7a20', m, [0.32, 0, 0], [0.06, 0.18, 0.06], [0, 0, -PI / 2]);
-      lueur(CONE, '#ffe08a', m, [0.28, 0, 0], [0.032, 0.1, 0.032], [0, 0, -PI / 2]);
+      flamme(m, [0.24, 0, 0]);
     },
     bouteille(m, c = '#3a6a3a') {
       piece(
@@ -2673,8 +2706,7 @@ window.survivantsMixamo = function (THREE, M) {
         ['lassoHanche', '#c8a060'],
       ],
       arme: 'pistolet',
-      gauche: 'pistolet',
-      texte: 'Cow-girl de la fête foraine : veste à franges, deux vieux revolvers, et elle ne rate presque jamais.',
+      texte: 'Cow-girl de la fête foraine : veste à franges, un vieux revolver, et elle ne rate presque jamais.',
     }),
     S('twocolts', 'Miss Two-Colts', 'Tireuse', {
       peau: 'claire',
@@ -3037,8 +3069,7 @@ window.survivantsMixamo = function (THREE, M) {
       vis: [['barbe', blanc]],
       corps: [['tablier', creme]],
       arme: 'hache',
-      gauche: 'hache',
-      texte: 'Bûcheron costaud, une hache dans chaque main.',
+      texte: 'Bûcheron costaud, sa hache fend les crânes comme des bûches.',
     }),
     S('cop', 'L’Hercule', 'Mêlée', {
       peau: 'rose',
@@ -4161,5 +4192,5 @@ ${fonctions}
     return g[action] || g[action.replace(/2$/, '')] || g.attendre;
   }
   const aGeste = (Z, action) => !!gestesDe(Z)[action];
-  return { ROSTER, habiller, fusionner: M.fusionner, geste, aGeste, pauses, PROGRAMME, priseDe };
+  return { ROSTER, habiller, fusionner: M.fusionner, geste, aGeste, pauses, animerFlammes, PROGRAMME, priseDe };
 };
