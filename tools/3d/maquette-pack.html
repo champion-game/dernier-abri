@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barricard pack 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Oswald:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Mise en page : choix par lot, la scène 3D (illustration de la carte en coin), puis la fiche. Même style que la maquette des survivants. */
+:root {
+  --fond: #16140f;
+  --carton: #24201a;
+  --encre: #ece3cf;
+  --pale: #a99d84;
+  --rouille: #c8562f;
+  --trait: #3a3328;
+  --titre: 'Special Elite', 'Courier New', monospace;
+  --chiffre: 'Oswald', 'Arial Narrow', sans-serif;
+  --texte: 'Atkinson Hyperlegible', Verdana, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--fond); color: var(--encre); font-family: var(--texte);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.page { max-width: 1100px; margin: 0 auto; display: grid; gap: 10px; }
+h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; text-wrap: balance; }
+.intro { color: var(--pale); margin: 0; max-width: 66ch; line-height: 1.5; }
+.lot { display: grid; gap: 6px; }
+.lot summary { font-family: var(--chiffre); text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; color: var(--pale); cursor: pointer; padding: 4px 0; }
+.barre { display: flex; gap: 6px; flex-wrap: wrap; }
+.barre button {
+  font-family: var(--chiffre); font-size: .9rem; letter-spacing: .03em; text-transform: uppercase;
+  background: var(--carton); color: var(--encre); border: 1px solid var(--trait);
+  padding: 6px 10px; border-radius: 4px; cursor: pointer;
+}
+.barre button.groupe { border-color: var(--pale); }
+.barre button[aria-pressed="true"] { background: var(--rouille); border-color: var(--rouille); }
+.barre button:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+.legende { font-family: var(--chiffre); text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; color: var(--pale); margin: 0; }
+.cadre { position: relative; }
+#vue { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; background: #2d3324; touch-action: none; }
+@media (max-width: 760px) { #vue { aspect-ratio: 4 / 5; } h1 { font-size: 1.45rem; } }
+#carte { position: absolute; right: 8px; top: 8px; width: 22%; max-width: 150px; border: 2px solid var(--encre); border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+#fiche { background: var(--carton); border: 1px solid var(--trait); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
+#fiche h2 { font-family: var(--titre); font-weight: 400; font-size: 1.3rem; margin: 0; }
+#fiche p { margin: 0; color: var(--pale); line-height: 1.45; max-width: 70ch; }
+#ficheCat { font-family: var(--chiffre); text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
+#etat { color: var(--pale); font-family: var(--chiffre); letter-spacing: .05em; text-transform: uppercase; font-size: .8rem; margin: 0; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Barricard : le pack 3D restant</h1>
+  <p class="intro">Les 17 cartes et le zombie qui n’avaient pas encore de 3D, d’après leur illustration. Les humains reprennent le mannequin et les animations des survivants ; machines, chiens à quatre pattes, têtes de chien et effets sont faits en code. Chaque carte tient dans sa case du plateau (1,2 m de côté, carré orange), comme en jeu. Choisis une carte ou un lot entier ; « Cases voisines » les pose côte à côte ; glisse le doigt sur la scène pour tourner autour.</p>
+  <div id="lots"></div>
+  <p class="legende">Vue et gestes</p>
+  <div class="barre">
+    <button id="bDessus" aria-pressed="false">Vue du jeu (dessus)</button>
+    <button id="bTrois" aria-pressed="true">Vue de 3/4</button>
+    <button id="bFace" aria-pressed="false">De face</button>
+    <button id="bGros" aria-pressed="false">Gros plan</button>
+    <button id="bCases" aria-pressed="true">Cases du plateau</button>
+    <button id="bSerre" aria-pressed="false">Cases voisines</button>
+    <button id="bLent" aria-pressed="false">Ralenti</button>
+    <button id="bNuit" aria-pressed="false">Nuit</button>
+  </div>
+  <div class="barre" id="actions">
+    <button data-act="auto" aria-pressed="true">Tout enchaîner</button>
+    <button data-act="attendre" aria-pressed="false">Repos</button>
+    <button data-act="viser" aria-pressed="false">En garde (nuit)</button>
+    <button data-act="agir" aria-pressed="false">Agir</button>
+    <button data-act="toucher" aria-pressed="false">Touché</button>
+    <button data-act="mourir" aria-pressed="false">Détruit / mort</button>
+  </div>
+  <p id="etat">Chargement…</p>
+  <div class="cadre"><canvas id="vue"></canvas><img id="carte" alt="" hidden></div>
+  <div id="fiche"><span id="ficheCat"></span><h2 id="ficheNom">…</h2><p id="ficheTexte"></p></div>
+</div>
+<script>
+// Fichiers du jeu : chemins relatifs à la racine du dépôt (la page marche depuis tools/3d/ ou publiée à plat)
+const BASE = /\/tools\/3d\//.test(location.pathname) ? '../../' : '';
+const etat = document.getElementById('etat');
+const LIBS = ['assets/lib/three.min.js', 'assets/lib/fflate.min.js', 'assets/lib/FBXLoader.js', 'assets/lib/SkeletonUtils.js', 'assets/lib/BufferGeometryUtils.js', 'assets/lib/GLTFLoader.js', 'src/zombies-3d.js', 'src/survivants-3d.js', 'pack-3d.js'];
+(function charger(k) {
+  if (k >= LIBS.length) return demarrer();
+  const s = document.createElement('script');
+  s.src = LIBS[k] === 'pack-3d.js' ? 'pack-3d.js' : BASE + LIBS[k];
+  s.onload = () => charger(k + 1);
+  s.onerror = () => (etat.textContent = 'Fichier introuvable : ' + LIBS[k]);
+  document.head.appendChild(s);
+})(0);
+
+function demarrer() {
+  Promise.all([
+    fetch(BASE + 'assets/3d/xbot.fbx')
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .catch(() => fetch(BASE + 'assets/3d/xbot-fbx.txt').then(r => r.text()).then(t => Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0)).buffer)),
+    fetch(BASE + 'assets/3d/survivants-clips.json').then(r => r.json()),
+    // Chien zombie modelé et animé dans Blender (tools/3d/blender/chien-zombie.py)
+    fetch(BASE + 'assets/3d/chien-zombie.glb')
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .catch(() => fetch(BASE + 'assets/3d/chien-zombie-glb.txt').then(r => r.text()).then(t => Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0)).buffer)) // copie base64 (version publiée en ligne)
+      .then(b => new Promise((ok, ko) => new THREE.GLTFLoader().parse(b, '', ok, ko))),
+  ]).then(([base, json, chien]) => scene3d(base, json, { chienZombie: chien })).catch(e => { etat.textContent = 'Erreur de chargement : ' + e.message; console.error(e); });
+}
+
+function scene3d(base, json, glb) {
+  const MZ = zombiesMixamo(THREE), MS = survivantsMixamo(THREE, MZ), PK = packMixamo(THREE, MZ, MS);
+  const CLIPS = {};
+  for (const nom in json) { CLIPS[nom] = THREE.AnimationClip.parse(json[nom]); CLIPS[nom].uuid = THREE.MathUtils.generateUUID(); }
+  const corpsFBX = new THREE.FBXLoader().parse(base, '');
+
+  // ---------- Scène ----------
+  const toile = document.getElementById('vue');
+  const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true });
+  rendu.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+  rendu.shadowMap.enabled = !/rapide/.test(location.search); // ?rapide : sans ombres (captures de test) rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2c3022);
+  const ciel = new THREE.HemisphereLight(0xdfe6ff, 0x4a3a28, .55); scene.add(ciel);
+  const soleil = new THREE.DirectionalLight(0xffe4b8, 1); soleil.position.set(-6, 6, 4); soleil.castShadow = true;
+  soleil.shadow.mapSize.set(2048, 2048); Object.assign(soleil.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12 }); scene.add(soleil);
+  const contre = new THREE.DirectionalLight(0xbfd4ff, .35); contre.position.set(3, 4, -6); scene.add(contre);
+  const O = MZ.outils;
+  const solTex = O.texture((g, S) => { O.fond(g, S, '#3b4630'); O.taches(g, S, 160, '#2c3524', 10, 40, .5); O.taches(g, S, 160, '#56653f', 8, 30, .35); }, 512);
+  solTex.repeat.set(10, 10);
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshLambertMaterial({ map: solTex }));
+  sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+  const fx = PK.effets(scene);
+  // cases du plateau : en jeu, une case (64 px) fait 1,2 m ; chaque carte doit tenir dans la sienne
+  const CASE = 1.2;
+  const lignes = [];
+  for (let i = -25; i <= 25; i++) {
+    const k = (i + 0.5) * CASE;
+    lignes.push(-30, 0.004, k, 30, 0.004, k, k, 0.004, -30, k, 0.004, 30);
+  }
+  const geoLignes = new THREE.BufferGeometry();
+  geoLignes.setAttribute('position', new THREE.Float32BufferAttribute(lignes, 3));
+  const grilleSol = new THREE.LineSegments(geoLignes, new THREE.LineBasicMaterial({ color: 0xe8dcc0, transparent: true, opacity: 0.35 }));
+  scene.add(grilleSol);
+  const cadreCase = () => {
+    const c = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => new THREE.Vector3(x * CASE / 2, 0.01, z * CASE / 2))), new THREE.LineBasicMaterial({ color: 0xd8662c }));
+    c.name = 'case';
+    return c;
+  };
+
+  // ---------- Humains : X Bot habillé, mis en cache par tenue ----------
+  const MODELES = {};
+  let persos = [];
+  function modele(Z) {
+    if (MODELES[Z.id]) return THREE.SkeletonUtils.clone(MODELES[Z.id]);
+    const m = THREE.SkeletonUtils.clone(corpsFBX);
+    m.traverse(o => { if (o.isSkinnedMesh) o.geometry = o.geometry.clone(); });
+    MS.habiller(m, Z);
+    if (Z.apres) Z.apres(m);
+    m.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    MS.fusionner(m);
+    PK.fusionnerPieces(m);
+    MODELES[Z.id] = m;
+    return THREE.SkeletonUtils.clone(m);
+  }
+  const gesteDe = (Z, action) => (Z.gestes && (Z.gestes[action] || Z.gestes[action.replace(/2$/, '')])) || MS.geste(Z, action);
+  function jouer(p, action) {
+    const [nom, vitesse] = gesteDe(p.Z, action), clip = CLIPS[nom] || CLIPS.attente;
+    const a = p.mixer.clipAction(clip);
+    const unique = action === 'mourir';
+    a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = unique; a.timeScale = vitesse;
+    if (p.action === a) return;
+    a.reset().play();
+    if (p.action) p.action.crossFadeTo(a, .3, false);
+    p.action = a;
+  }
+  const ctxPour = () => ({
+    fx,
+    glb,
+    humain(Z) {
+      const obj = modele(Z);
+      obj.scale.setScalar(.01 * (Z.taille || 1));
+      const p = { obj, Z, mixer: new THREE.AnimationMixer(obj), action: null };
+      jouer(p, 'attendre');
+      persos.push(p);
+      return obj;
+    },
+  });
+
+  const animerPerso = (p, dt) => p.mixer.update(dt);
+
+  // ---------- Entrées affichées ----------
+  let items = [], file = [], grille = null, cadrage = 1, serre = false, dernierGroupe = null;
+  function vider() { items.forEach(it => { scene.remove(it.racine); scene.remove(it.cadre); }); items = []; persos = []; file = []; fx.vider(); }
+  function poser(E, x, z) {
+    const it = E.faire(ctxPour());
+    it.racine.position.set(x, 0, z);
+    const c = cadreCase(); c.position.set(x, 0, z); c.visible = grilleSol.visible; scene.add(c); it.cadre = c;
+    it.racine.traverse(o => { if (o.isMesh) o.castShadow = !o.material.isShaderMaterial; });
+    PK.fusionnerPieces(it.racine);
+    scene.add(it.racine);
+    it.E = E;
+    items.push(it);
+  }
+
+  // ---------- Choix ----------
+  const boutons = [];
+  const zone = document.getElementById('lots');
+  const toutB = document.createElement('div'); toutB.className = 'barre';
+  const bTout = document.createElement('button'); bTout.className = 'groupe'; bTout.textContent = 'Tout le pack (18)';
+  bTout.onclick = () => choisirGroupe(PK.LISTE, bTout, 'Tout le pack'); toutB.appendChild(bTout); boutons.push(bTout); zone.appendChild(toutB);
+  PK.LOTS.forEach((lot, n) => {
+    const membres = PK.LISTE.filter(E => E.lot === lot);
+    const d = document.createElement('details'); d.className = 'lot'; d.open = innerWidth > 760;
+    d.innerHTML = '<summary>Lot ' + (n + 1) + ' : ' + lot + ' (' + membres.length + ')</summary>';
+    const barre = document.createElement('div'); barre.className = 'barre';
+    const bg = document.createElement('button'); bg.className = 'groupe'; bg.textContent = 'Tout le lot';
+    bg.onclick = () => choisirGroupe(membres, bg, 'Lot ' + (n + 1) + ' : ' + lot); barre.appendChild(bg); boutons.push(bg);
+    membres.forEach(E => { const b = document.createElement('button'); b.textContent = E.nom; b.onclick = () => choisir(E, b); b.dataset.id = E.id; barre.appendChild(b); boutons.push(b); });
+    d.appendChild(barre); zone.appendChild(d);
+  });
+  const carte = document.getElementById('carte');
+  function marquer(b) { boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
+  function fiche(cat, nom, texte) { document.getElementById('ficheCat').textContent = cat; document.getElementById('ficheNom').textContent = nom; document.getElementById('ficheTexte').textContent = texte; }
+  function choisir(E, b) {
+    marquer(b); vider(); grille = null; cadrage = E.cadre || 1;
+    etat.textContent = 'Construction…';
+    setTimeout(() => { poser(E, 0, 0); chrono = 0; etape = 0; etat.textContent = ''; }, 20);
+    carte.src = E.id === 'zdog' ? BASE + 'assets/art/sprites/z_zdog.webp' : BASE + 'assets/art_min/cards/' + E.id + '.webp';
+    carte.hidden = false; carte.alt = 'Carte : ' + E.nom;
+    fiche(E.lot, E.nom, E.texte);
+    history.replaceState(null, '', '#' + E.id);
+  }
+  // un lot entier en rangées, construit un par un pour ne pas figer la page
+  function choisirGroupe(membres, b, titre) {
+    marquer(b); vider(); carte.hidden = true; dernierGroupe = [membres, b, titre];
+    const portrait = toile.clientWidth < toile.clientHeight, col = Math.min(membres.length, portrait ? 2 : (membres.length > 6 ? 6 : membres.length)), rangs = Math.ceil(membres.length / col);
+    const PAS_X = CASE * (serre ? 1 : 2), PAS_Z = CASE * (serre ? 1 : 3);
+    // centre de la grille de cartes (décalé d'une demi-case quand le nombre de colonnes ou de rangs est pair)
+    grille = { col, rangs, PAS_X, PAS_Z, cx: ((col - 1) / 2 - Math.floor(col / 2)) * PAS_X, cz: ((rangs - 1) / 2 - Math.floor(rangs / 2)) * PAS_Z };
+    // centres sur les cases du plateau (multiples de 1,2 m), alignés sur la grille dessinée
+    membres.forEach((E, i) => file.push([E, ((i % col) - Math.floor(col / 2)) * PAS_X, (Math.floor(i / col) - Math.floor(rangs / 2)) * PAS_Z]));
+    fiche(titre, titre + ' : ' + membres.length + (membres.length > 1 ? ' cartes' : ' carte'), 'Chacun enchaîne ses gestes en même temps. Choisis une carte pour la voir de près avec son illustration.');
+    chrono = 0; etape = 0;
+  }
+
+  // ---------- Gestes ----------
+  const PROGRAMME = [['attendre', 4], ['viser', 3], ['agir', 4], ['toucher', 1.2], ['agir2', 3], ['mourir', 3.5]];
+  let actionChoisie = 'auto', chrono = 0, etape = 0, actionCourante = 'attendre', depuis = 0;
+  function appliquer(action) {
+    actionCourante = action; depuis = 0;
+    persos.forEach(p => jouer(p, action));
+  }
+  document.querySelectorAll('#actions button').forEach(b => (b.onclick = () => {
+    actionChoisie = b.dataset.act;
+    document.querySelectorAll('#actions button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    chrono = 0; etape = 0;
+    appliquer(actionChoisie === 'auto' ? PROGRAMME[0][0] : actionChoisie);
+  }));
+
+  // ---------- Mesure de l'emprise (vue du dessus), animations comprises, sauf la mort (corps couché) ----------
+  // os des personnages (+ 6 cm d'épaisseur) et pièces rigides ; les effets (balles, fumée, ondes) ne comptent pas
+  let mesure = false;
+  const v3 = new THREE.Vector3(), boite = new THREE.Box3();
+  // membres : bras, mains, jambes et ce qu'ils tiennent (ils peuvent frapper la case voisine pendant un coup)
+  const MEMBRE = /(Arm|Hand|UpLeg|Leg|Foot|Toe)/;
+  const membreDe = o => { for (let x = o; x; x = x.parent) if (x.isBone) return MEMBRE.test(x.name.replace('mixamorig', '')); return false; };
+  const vide = () => ({ x0: 0, x1: 0, z0: 0, z1: 0 });
+  function mesurer(it, repos) {
+    const c = it.racine.position;
+    const e = it.emprise || (it.emprise = { repos: vide(), corps: vide(), tout: vide() });
+    const etendre = (b, x, z, m, o) => {
+      const d = Math.max(Math.abs(x - c.x), Math.abs(z - c.z)) + m;
+      if (d > (b.d || 0)) { b.d = d; b.qui = (o.name || (o.parent && o.parent.name) || '?') + ' (' + actionCourante + ')'; }
+      b.x0 = Math.min(b.x0, x - c.x - m); b.x1 = Math.max(b.x1, x - c.x + m); b.z0 = Math.min(b.z0, z - c.z - m); b.z1 = Math.max(b.z1, z - c.z + m);
+    };
+    const noter = (o, x, z, m) => {
+      if (repos) etendre(e.repos, x, z, m, o);
+      else { etendre(e.tout, x, z, m, o); if (!membreDe(o)) etendre(e.corps, x, z, m, o); }
+    };
+    it.racine.updateMatrixWorld(true);
+    it.racine.traverse(o => {
+      if (!o.visible) return;
+      if (o.isBone) { o.getWorldPosition(v3); noter(o, v3.x, v3.z, 0.06); }
+      else if (o.isMesh && !o.isSkinnedMesh && o.material.isMeshToonMaterial) {
+        // sommets réels (une boîte englobante tournée gonfle la mesure), au plus ~150 par pièce
+        const pos = o.geometry.attributes.position, pas = Math.max(1, Math.floor(pos.count / 150));
+        for (let i = 0; i < pos.count; i += pas) { v3.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); noter(o, v3.x, v3.z, 0); }
+      }
+    });
+  }
+  const largeur = b => [+(b.x1 - b.x0).toFixed(2), +(b.z1 - b.z0).toFixed(2), +Math.max(-b.x0, b.x1, -b.z0, b.z1).toFixed(2), b.qui || ''];
+
+  // ---------- Caméra ----------
+  const cam = new THREE.OrthographicCamera(-3, 3, 3, -3, .1, 100);
+  let mode = 'trois', angle = .55, glisse = null, vitesse = 1;
+  toile.addEventListener('pointerdown', e => { glisse = e.clientX; toile.setPointerCapture(e.pointerId); });
+  toile.addEventListener('pointermove', e => { if (glisse !== null) { angle -= (e.clientX - glisse) * .01; glisse = e.clientX; } });
+  toile.addEventListener('pointerup', () => (glisse = null));
+  function placer() {
+    const w = toile.clientWidth, h = toile.clientHeight, r = w / h;
+    rendu.setSize(w, h, false);
+    let H = 2.6 * cadrage, hy = .85 * Math.sqrt(cadrage);
+    if (grille) { H = Math.max(grille.rangs * grille.PAS_Z + .6, (grille.col * grille.PAS_X + .9) / r); hy = .5; }
+    if (mode === 'dessus') H *= grille ? .92 : .85;
+    if (mode === 'gros' && !grille) { H = 1.1; hy = 1.45; }
+    Object.assign(cam, { left: -H / 2 * r, right: H / 2 * r, top: H / 2, bottom: -H / 2 });
+    cam.updateProjectionMatrix();
+    const cx = grille ? grille.cx : 0, cz = grille ? grille.cz : 0;
+    if (mode === 'dessus') { cam.position.set(cx, 20, cz + .001); cam.up.set(0, 0, -1); cam.lookAt(cx, 0, cz); return; }
+    const a = mode === 'face' ? 0 : mode === 'gros' ? angle * .4 : angle, haut = mode === 'face' ? .8 : mode === 'gros' ? 1.5 : 7;
+    cam.position.set(cx + Math.sin(a) * 12, haut + hy, cz + Math.cos(a) * 12); cam.up.set(0, 1, 0); cam.lookAt(cx, hy, cz);
+  }
+  let prec = performance.now(), images = 0, tempsMesure = 0, temps = 0;
+  function boucle(ms) {
+    const brut = (ms - prec) / 1000, dt = Math.min(.1, brut) * vitesse; prec = ms;
+    images++; tempsMesure += brut; temps += dt;
+    try {
+      if (file.length) {
+        const [E, x, z] = file.shift(); poser(E, x, z);
+        persos.forEach(p => jouer(p, actionCourante));
+        etat.textContent = 'Construction : ' + items.length + ' / ' + (items.length + file.length);
+      } else if (tempsMesure > .5) {
+        etat.textContent = Math.round(images / tempsMesure) + ' images/s · ' + ({ attendre: 'repos', viser: 'en garde', agir: 'agir', agir2: 'agir', toucher: 'touché', mourir: 'détruit / mort' }[actionCourante]);
+        images = 0; tempsMesure = 0;
+      }
+      if (actionChoisie === 'auto') {
+        chrono += dt;
+        if (chrono > PROGRAMME[etape][1]) { chrono = 0; etape = (etape + 1) % PROGRAMME.length; appliquer(PROGRAMME[etape][0]); }
+      }
+      depuis += dt;
+      for (const p of persos) animerPerso(p, dt);
+      const act = actionCourante === 'agir2' ? 'agir' : actionCourante;
+      for (const it of items) { try { it.maj(dt, temps, act, depuis); } catch (e) { console.warn(it.E.id, e); } }
+      if (mesure && act !== 'mourir') items.forEach(it => mesurer(it, (act === 'attendre' || act === 'viser') && depuis > 0.6));
+      fx.maj(dt);
+      placer(); rendu.render(scene, cam);
+    } catch (e) { etat.textContent = 'Erreur : ' + e.message; console.warn(e); }
+    requestAnimationFrame(boucle);
+  }
+  const vues = { bDessus: 'dessus', bTrois: 'trois', bFace: 'face', bGros: 'gros' };
+  for (const id in vues) document.getElementById(id).onclick = () => { mode = vues[id]; for (const j in vues) document.getElementById(j).setAttribute('aria-pressed', String(j === id)); };
+  const bN = document.getElementById('bNuit');
+  bN.onclick = () => {
+    const nuit = bN.getAttribute('aria-pressed') !== 'true'; bN.setAttribute('aria-pressed', String(nuit));
+    ciel.intensity = nuit ? .2 : .55; soleil.intensity = nuit ? .15 : 1; contre.intensity = nuit ? .3 : .35;
+    scene.background.set(nuit ? 0x0e1018 : 0x2c3022);
+  };
+  const bC = document.getElementById('bCases');
+  bC.onclick = () => { const on = bC.getAttribute('aria-pressed') !== 'true'; bC.setAttribute('aria-pressed', String(on)); grilleSol.visible = on; items.forEach(it => (it.cadre.visible = on)); };
+  const bS = document.getElementById('bSerre');
+  bS.onclick = () => { const on = bS.getAttribute('aria-pressed') !== 'true'; bS.setAttribute('aria-pressed', String(on)); window.MAQ.serre(on); };
+  const bL = document.getElementById('bLent');
+  bL.onclick = () => { const on = bL.getAttribute('aria-pressed') !== 'true'; bL.setAttribute('aria-pressed', String(on)); vitesse = on ? .25 : 1; };
+  // au départ : la carte demandée dans l'adresse (#mg), sinon tout le pack
+  const depart = PK.LISTE.find(E => E.id === location.hash.slice(1));
+  if (depart) choisir(depart, boutons.find(b => b.dataset.id === depart.id)); else bTout.click();
+  window.MAQ = {
+    choisir: id => boutons.find(b => b.dataset.id === id).click(),
+    tout: () => bTout.click(),
+    lot: n => boutons.filter(b => b.className === 'groupe')[n + 1].click(),
+    action: a => document.querySelector('[data-act="' + a + '"]').click(),
+    vue: v => document.getElementById(v).click(),
+    pret: () => !file.length && items.length > 0,
+    appels: () => rendu.info.render.calls,
+    mesurer: () => { items.forEach(it => (it.emprise = null)); mesure = true; },
+    emprises: () => items.map(it => ({ id: it.E.id, repos: largeur(it.emprise.repos), corps: largeur(it.emprise.corps), tout: largeur(it.emprise.tout) })),
+    // simule t secondes de gestes sans dessiner, en mesurant l'emprise de chaque carte (toutes les actions sauf la mort)
+    simuler: (t, seules) => {
+      items.forEach(it => (it.emprise = null));
+      const dt = 1 / 30, prog = PROGRAMME.filter(([a]) => a !== 'mourir' && (!seules || seules.includes(a)));
+      let e = 0, c = 0;
+      appliquer(prog[0][0]);
+      for (let s = 0; s < t; s += dt) {
+        c += dt;
+        if (c > prog[e][1]) { c = 0; e = (e + 1) % prog.length; appliquer(prog[e][0]); }
+        depuis += dt; temps += dt;
+        for (const p of persos) animerPerso(p, dt);
+        const act = actionCourante === 'agir2' ? 'agir' : actionCourante;
+        items.forEach(it => it.maj(dt, temps, act, depuis));
+        fx.maj(dt);
+        items.forEach(it => mesurer(it, (act === 'attendre' || act === 'viser') && depuis > 0.6));
+      }
+      return window.MAQ.emprises();
+    },
+    // emprise d'un personnage seul pour chaque animation (repère : le centre du personnage)
+    clips: noms => noms.map(nom => {
+      const p = persos[0], it = items[0], dt = 1 / 30;
+      p.mixer.stopAllAction();
+      const a = p.mixer.clipAction(CLIPS[nom]); a.reset().setLoop(THREE.LoopRepeat).play(); p.action = a;
+      it.emprise = null;
+      const sauve = it.racine.position.clone();
+      it.racine.position.copy(p.obj.getWorldPosition(new THREE.Vector3()));
+      for (let s = 0; s < CLIPS[nom].duration; s += dt) { p.mixer.update(dt); mesurer(it, false); }
+      it.racine.position.copy(sauve);
+      return nom + ' ' + largeur(it.emprise.corps)[2] + ' / ' + largeur(it.emprise.tout)[2];
+    }),
+    // fige toutes les cartes à l'instant t de l'action donnée (captures)
+    figer: (action, t) => {
+      actionChoisie = action; appliquer(action);
+      const dt = 1 / 30;
+      for (let s = 0; s < t; s += dt) {
+        depuis += dt; temps += dt;
+        for (const p of persos) animerPerso(p, dt);
+        const act = actionCourante === 'agir2' ? 'agir' : actionCourante;
+        items.forEach(it => it.maj(dt, temps, act, depuis));
+      }
+      vitesse = 0;
+    },
+    serre: v => { serre = v; if (dernierGroupe) choisirGroupe(...dernierGroupe); },
+    stats: () => items.map(it => { const n = { id: it.E.id, peau: 0, toon: 0, contour: 0, autre: 0 }; it.racine.traverse(o => { if (!o.isMesh) return; if (o.isSkinnedMesh) n.peau++; else if (o.material.isMeshToonMaterial) n.toon++; else if (o.material.side === THREE.BackSide) n.contour++; else n.autre++; }); return JSON.stringify(n); }).join('\n'),
+  };
+  requestAnimationFrame(boucle);
+}
+</script>
+</body>
+</html>
