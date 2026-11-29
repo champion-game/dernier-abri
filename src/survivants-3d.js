@@ -2205,8 +2205,9 @@ window.survivantsMixamo = function (THREE, M) {
     doc: { attendre: ['assis2', 1] }, // dans son fauteuil roulant
     ranger: { attendre: ['assis2', 1] }, // sur sa chaise pliante
     sauteur: { agir2: ['hacheCoupPied', 1] },
-    snp: { viser: ['couche', 0.6], agir: ['couche', 1] }, // la Biathlète tire allongée, comme sur sa carte
-    v_sniper: { agir2: ['couche', 1] },
+    // v330 (Amine) : les tireurs d'élite tirent à genou plutôt qu'allongés (jambes : fin de « Rifle Aim To Kneel » ; buste et bras : garde et tir au fusil, tools/3d/pose-finale.js)
+    snp: { viser: ['fusilGenou', 1], agir: ['fusilGenouTir', 0.6] },
+    v_sniper: { agir2: ['fusilGenouTir', 0.6] },
     marabout: { agir: ['soinMagique', 1] }, // grigris : soin « magique » debout
     priest: { agir: ['soinMagique', 1] },
   };
@@ -2225,6 +2226,7 @@ window.survivantsMixamo = function (THREE, M) {
   const PAUSES = {
     pistolet: [
       ['pistoletRecharge', 1, true],
+      ['pistoletGenouRepos', 1, true], // à genou, arme prête (Pistol Kneeling Idle) : aussi la nuit
       ['menacer', 1.2, false],
       ['crier', 1.2, false],
     ],
