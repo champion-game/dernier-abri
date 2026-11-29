@@ -2928,6 +2928,166 @@ function socle(x, y, R, face, rim, kind) {
 }
 const pieceKind = (t, D) =>
   Z.isUnit(t) ? 'round' : D.cat === 'post' || (D.cat === 'wall' && D.block && !PLAIN.has(t)) ? 'square' : null;
+
+/* v333 (Amine) : socle métal des survivants et des postes, comme une figurine posée sur la table. Liseré de la couleur de la
+   catégorie ; il montre l'état de la pièce : fusion (liseré or et plaque dorée), évolution (liseré violet et reflet qui
+   tourne), blessée (socle fissuré, liseré pâli). Chaque socle est dessiné une fois dans une petite image puis recopié. */
+const SOCLE_METAL = new Map(),
+  SOCLE_FINESSE = 3, // pixels de l'image gardée par pixel du plateau (net même en grand sur PC)
+  SOCLE_EPAISSEUR = 7,
+  SOCLE_MARGE = 14; // place autour du socle pour l'ombre et la plaque
+function etatDuSocle(u, D) {
+  if (u.gold) return 'fusion';
+  if (D.evo) return 'evo';
+  if (Z.isUnit(u.t) && !D.block && u.hp / Math.max(1, Z.maxHp(G, u)) < 0.35) return 'blesse';
+  return '';
+}
+function cheminSocle(c, x, y, R, rond) {
+  c.beginPath();
+  if (rond) return c.arc(x, y, R, 0, Math.PI * 2);
+  const r = R * 0.28;
+  c.moveTo(x - R + r, y - R);
+  c.arcTo(x + R, y - R, x + R, y + R, r);
+  c.arcTo(x + R, y + R, x - R, y + R, r);
+  c.arcTo(x - R, y + R, x - R, y - R, r);
+  c.arcTo(x - R, y - R, x + R, y - R, r);
+  c.closePath();
+}
+// fissures du socle blessé : toujours les mêmes pour une graine donnée
+function fissuresSocle(c, x, y, R, graine) {
+  let s = graine * 9301 + 49297;
+  const hasard = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  c.lineCap = 'round';
+  for (let f = 0; f < 3; f++) {
+    let a = hasard() * Math.PI * 2,
+      px = x + Math.cos(a) * R,
+      py = y + Math.sin(a) * R;
+    c.beginPath();
+    c.moveTo(px, py);
+    for (let k = 0; k < 4; k++) {
+      a += (hasard() - 0.5) * 1.2;
+      px -= Math.cos(a) * R * 0.18;
+      py -= Math.sin(a) * R * 0.18;
+      c.lineTo(px, py);
+    }
+    // fente sombre bordée d'un éclat clair : lisible sur le métal sombre
+    c.strokeStyle = 'rgba(205,210,215,.6)';
+    c.lineWidth = 2.4;
+    c.stroke();
+    c.strokeStyle = 'rgba(8,8,10,.95)';
+    c.lineWidth = 1.2;
+    c.stroke();
+  }
+}
+// dessine le socle (centre en x, y, rayon R) dans le contexte c
+function peindreSocleMetal(c, x, y, R, liseré, rond, etat, graine) {
+  const ep = SOCLE_EPAISSEUR;
+  // ombre au sol
+  const om = c.createRadialGradient(x + 3, y + ep + 4, R * 0.5, x + 3, y + ep + 4, R + 6);
+  om.addColorStop(0, 'rgba(0,0,0,.55)');
+  om.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = om;
+  c.beginPath();
+  c.arc(x + 3, y + ep + 4, R + 6, 0, Math.PI * 2);
+  c.fill();
+  // tranche, vue un peu de face
+  const flanc = c.createLinearGradient(x - R, 0, x + R, 0);
+  flanc.addColorStop(0, '#121417');
+  flanc.addColorStop(0.45, '#3c4046');
+  flanc.addColorStop(1, '#0e1013');
+  c.fillStyle = flanc;
+  if (rond) {
+    c.beginPath();
+    c.arc(x, y + ep, R, 0, Math.PI);
+    c.lineTo(x - R, y);
+    c.arc(x, y, R, Math.PI, 0, true);
+    c.closePath();
+  } else cheminSocle(c, x, y + ep, R, false);
+  c.fill();
+  // dessus
+  const dessus = c.createLinearGradient(x - R * 0.4, y - R, x + R * 0.4, y + R);
+  dessus.addColorStop(0, etat === 'blesse' ? '#4a4c50' : '#5c6168');
+  dessus.addColorStop(1, '#23262b');
+  c.fillStyle = dessus;
+  cheminSocle(c, x, y, R, rond);
+  c.fill();
+  // liseré
+  c.save();
+  c.globalAlpha = etat === 'blesse' ? 0.38 : 1;
+  c.lineWidth = etat === 'fusion' ? 3 : 2.2;
+  c.strokeStyle = etat === 'fusion' ? '#ffd65a' : etat === 'evo' ? '#c58cff' : liseré;
+  cheminSocle(c, x, y, R - 3.2, rond);
+  c.stroke();
+  // fusion : un second filet or clair sur le bord, pour ne pas confondre avec le jaune des tireurs
+  if (etat === 'fusion') {
+    c.lineWidth = 1.2;
+    c.strokeStyle = '#fff0b0';
+    cheminSocle(c, x, y, R - 0.8, rond);
+    c.stroke();
+  }
+  c.restore();
+  // reflet sur le bord haut
+  c.lineWidth = 1;
+  c.strokeStyle = 'rgba(255,255,255,.28)';
+  c.beginPath();
+  if (rond) c.arc(x, y, R - 0.6, Math.PI * 1.08, Math.PI * 1.85);
+  else {
+    c.moveTo(x - R * 0.6, y - R + 0.6);
+    c.lineTo(x + R * 0.6, y - R + 0.6);
+  }
+  c.stroke();
+  // fusion : plaque dorée à l'avant, sur la tranche
+  if (etat === 'fusion') {
+    const w = R * 0.72,
+      h = 9,
+      py = y + R - 4;
+    const g = c.createLinearGradient(0, py, 0, py + h);
+    g.addColorStop(0, '#ffe08a');
+    g.addColorStop(1, '#b07d14');
+    c.fillStyle = g;
+    c.strokeStyle = '#5a3d06';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.rect(x - w / 2, py, w, h);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#5a3d06';
+    c.font = `600 8px ${FONT_CHIFFRE}`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('★', x, py + h / 2 + 0.5);
+  }
+  if (etat === 'blesse') fissuresSocle(c, x, y, R, graine);
+}
+// recopie le socle depuis son image gardée (créée au premier usage)
+function socleMetal(x, y, R, liseré, kind, etat, graine) {
+  const rond = kind === 'round',
+    g = etat === 'blesse' ? graine % 4 : 0,
+    cle = `${R}|${rond}|${liseré}|${etat}|${g}`;
+  let im = SOCLE_METAL.get(cle);
+  const cote = (R + SOCLE_MARGE) * 2;
+  if (!im) {
+    im = document.createElement('canvas');
+    im.width = im.height = Math.ceil(cote * SOCLE_FINESSE);
+    const c = im.getContext('2d');
+    c.scale(SOCLE_FINESSE, SOCLE_FINESSE);
+    peindreSocleMetal(c, cote / 2, cote / 2 - SOCLE_EPAISSEUR / 2, R, liseré, rond, etat, g + 1);
+    SOCLE_METAL.set(cle, im);
+  }
+  ctx.drawImage(im, x - cote / 2, y - cote / 2 + SOCLE_EPAISSEUR / 2, cote, cote);
+}
+// évolution : un reflet violet qui fait le tour du liseré (seule partie animée, dessinée à chaque image)
+function refletEvolution(x, y, R, now, i) {
+  const a = (now / 900 + i) % (Math.PI * 2);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.strokeStyle = 'rgba(214,170,255,.9)';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.arc(x, y, R - 3.2, a, a + 0.7);
+  ctx.stroke();
+  ctx.restore();
+}
 // animation des pièces (sur l’image fixe) : respiration, recul au tir, secousse quand elles sont mordues
 // v161 : animations du plateau. On compare le plateau d’une image à l’autre :
 // pièce posée (elle tombe et soulève de la poussière), déplacée (elle glisse), fusionnée (les pièces s’attirent),
@@ -3221,16 +3381,21 @@ function drawUnit(i, u, now) {
   // jeu de plateau : socle commun (rond, carré ou plat selon la nature de la pièce)
   {
     const kd = pieceKind(u.t, D0);
-    if (kd) socle(p0.x, p0.y, kd === 'round' ? 25 : 24, '#d8c7a0', cc, kd);
-    else if (D0.cat !== 'trap') {
+    if (kd) {
+      const R = kd === 'round' ? 25 : 24,
+        etat = etatDuSocle(u, D0);
+      socleMetal(p0.x, p0.y, R, cc, kd, etat, i);
+      if (etat === 'evo' && kd === 'round') refletEvolution(p0.x, p0.y, R, now, i);
+    } else if (D0.cat !== 'trap') {
       ctx.save();
       ctx.globalAlpha = D0.block ? 0.16 : 0.1;
       circ(p0.x, p0.y, 26, cc);
       ctx.restore();
     }
   }
-  // version dorée (fusion) ou évolution : un anneau qui pulse
-  if (u.gold || D0.evo) {
+  // version dorée (fusion) ou évolution : un anneau qui pulse (v333 : seulement pour les pièces sans socle, le socle
+  // métal montre lui-même ces états)
+  if ((u.gold || D0.evo) && !pieceKind(u.t, D0)) {
     ctx.save();
     ctx.strokeStyle = u.gold ? '#f2c23d' : '#c58cff';
     ctx.lineWidth = 3;
@@ -3260,7 +3425,8 @@ function drawUnit(i, u, now) {
   if (u.ed === 'fan') ctx.globalAlpha *= 0.62 + 0.08 * Math.sin(now / 700 + i);
   drawUnitInner(i, u, now);
   ctx.restore();
-  if (Z.isUnit(u.t) && !D0.block && u.hp / mx0 < 0.35) {
+  // blessé : tache rouge seulement pour une unité sans socle (v333 : le socle métal se fissure à la place)
+  if (Z.isUnit(u.t) && !D0.block && u.hp / mx0 < 0.35 && !pieceKind(u.t, D0)) {
     ctx.save();
     ctx.globalAlpha = 0.16 + 0.1 * Math.sin((now / 1150) * 2 + i);
     ctx.globalCompositeOperation = 'multiply';
