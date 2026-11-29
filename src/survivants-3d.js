@@ -3582,8 +3582,7 @@ window.survivantsMixamo = function (THREE, M) {
     marabout: { h: '#b07a2a' }, // boubou ocre
     v_medic: { h: '#6a8a5a' }, // médecin militaire olive
     rocket: { h: '#5a6a3a', coif: '#c8a050' }, // treillis olive, brosse blonde
-    xbow: { h: '#3e6a3a', coif: '#8a3a1a' }, // archère vert forêt, cheveux auburn
-    hirond: { h: '#3a5a5a', coif: '#6a4426' }, // bleu ardoise
+    xbow: { h: '#3e6a3a', coif: '#8a3a1a', chap: '#7a4a2a' }, // archère vert forêt, cheveux auburn, chapeau brun
     ranger: { h: '#6a5a3a' }, // veste de chasse en tweed
     chief_tech: { h: '#5a4a3a' }, // bleu de travail graisseux
     genmech: { h: '#c8b030', coif: '#c87a30' }, // blouse jaune « volts », cheveux roux
@@ -3594,6 +3593,13 @@ window.survivantsMixamo = function (THREE, M) {
     chief_comm: { coif: '#6a3a20' },
     fieldnurse: { coif: '#8a5a30' },
     rempart: { chap: '#c89a30' }, // casquette moutarde
+    mech: { coif: '#c8a050' }, // vert des pieds à la tête : cheveux blonds
+    // trois sœurs en cornette noire identiques vues du dessus : habits de couleurs d'ordres différents
+    amb: { h: '#2e3550', chap: '#2e3550' }, // Sœur Mêlée en bleu nuit
+    med: { h: '#5a5a62', chap: '#5a5a62' }, // Sœur Bicyclette en gris
+    ruban: { chap: '#d8b030' }, // casque jaune sur tenue verte
+    pitch: { chap: '#e0c27a' }, // chapeau de paille du clown, sur haut rouge
+    hirond: { h: '#3a5a5a', coif: '#6a4426', chap: '#b8342a' }, // casquette rouge
   };
   ROSTER.forEach(Z => {
     const t = TEINTES[Z.id];
