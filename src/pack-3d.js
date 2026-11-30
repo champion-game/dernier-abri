@@ -62,6 +62,11 @@ function packMixamo(THREE, MZ, MS) {
     m.add(coeur);
     m.visible = false;
     parent.add(m);
+    // v336 : repère de la bouche du canon pour le jeu (les tirs 2D en partent)
+    const bout = new THREE.Object3D();
+    bout.name = 'bout';
+    bout.position.set(...pos);
+    parent.add(bout);
     return m;
   }
   const monde = (o, x = 0, y = 0, z = 0) => o.localToWorld(new THREE.Vector3(x, y, z));

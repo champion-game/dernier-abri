@@ -181,6 +181,19 @@
   // au rythme du jeu). La 3D ne se coupe que si l'appareil ne suit toujours pas au plus bas.
   const TELEPHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches; // sans lissage des contours : plus léger
   const CADENCES = [30, 15, 8];
+  // v336 : netteté. Une case des grilles 3D est rendue à la taille où elle s'affiche en vrais pixels d'écran (et un peu
+  // plus sur téléphone, sans lissage des contours : l'image réduite à l'affichage a des bords plus doux).
+  // pxPlateau : taille de la case une fois posée sur le plateau (unités du jeu) ; base et max : bornes en pixels.
+  function caseNette(base, pxPlateau, max) {
+    let ech = 1.3;
+    try {
+      const dpr = Math.min(2, devicePixelRatio || 1),
+        large = cv.clientWidth || Math.min(innerWidth, innerHeight);
+      ech = (dpr * large) / (L + 2 * PADU);
+    } catch (e) {}
+    const voulu = pxPlateau * ech * (TELEPHONE ? 1.2 : 1.05);
+    return Math.round(Math.max(base, Math.min(max, voulu)) / 4) * 4;
+  }
   let niveau3D = 0;
   const coupures = []; // une fonction par grille 3D, appelée si l'appareil ne suit vraiment pas
   // un écran ouvert par-dessus le plateau (choix de carte, aube, menus, mode test) ou l'onglet caché : le téléphone
@@ -305,7 +318,7 @@
       CLIPS[nom].uuid = THREE.MathUtils.generateUUID(); // sans identifiant, le moteur confond tous les clips
     }
     // la grille : une case de 1,24 m (le zombie et ses bras tendus) par zombie, vue du dessus
-    const CASE = 112,
+    const CASE = caseNette(112, 34 * 1.3 * 1.5, 168),
       GRILLE = 8,
       MONDE = 1.24,
       DEMI = (MONDE * GRILLE) / 2;
@@ -561,6 +574,7 @@
         ctx.save();
         ctx.translate(x, y);
         if (m === 'rot') ctx.rotate(a - (inst.mod.sansBase ? 0 : b));
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(
           toile,
           (inst.case % GRILLE) * CASE,
@@ -593,8 +607,7 @@
     }
     // une case de 1,8 m (le survivant, ses bras et son arme : bâtons et bazooka débordent), vue du dessus
     // une case de 2,2 m : le survivant, ses bras et son arme (bâtons, bazooka, tir allongé débordent d'une case du plateau)
-    const CASE = 140,
-      GRILLE = 6,
+    const GRILLE = 6,
       MONDE = 2.2,
       DEMI = (MONDE * GRILLE) / 2,
       // échelle commune au plateau : une case (T = 64 px) fait 1,2 m, soit 53 px par mètre — celle des zombies 3D.
@@ -605,6 +618,7 @@
       GROSSIR_SURVIVANTS = 1.3,
       PX_M = (T / M_PAR_CASE) * GROSSIR_SURVIVANTS,
       ZOOM_PIECES = 1.45; // drawUnit grossit toutes les pièces de 1,45 : on l'annule pour rester à l'échelle du plateau // pixels du plateau par mètre (avant le grossissement des pièces), réglé sur la taille des sprites
+    const CASE = caseNette(140, MONDE * PX_M, 256); // une case fait MONDE × PX_M unités du plateau une fois affichée
     const toile = document.createElement('canvas');
     const rendu = new THREE.WebGLRenderer({
       canvas: toile,
@@ -1019,7 +1033,10 @@
         if (fxPack) fxPack.maj(dt);
         if (instances.size) {
           rendu.render(scene, cam);
-          instances.forEach(inst => (inst.pret = true));
+          instances.forEach(inst => {
+            inst.pret = true;
+            reperesBout(inst);
+          });
         }
       } catch (e) {
         console.warn(e);
@@ -1028,6 +1045,16 @@
     }
     requestAnimationFrame(image);
 
+    // v336 : bout du canon dans la case, en pixels depuis son centre (repère « bout » posé au bout de l'arme)
+    const pointBout = new THREE.Vector3();
+    function reperesBout(inst) {
+      if (inst.repereBout === undefined) inst.repereBout = inst.obj.getObjectByName('bout') || null;
+      if (!inst.repereBout) return;
+      inst.repereBout.getWorldPosition(pointBout).project(cam);
+      const px = ((pointBout.x + 1) / 2) * CASE * GRILLE,
+        py = ((1 - pointBout.y) / 2) * CASE * GRILLE;
+      inst.bout = [px - ((inst.case % GRILLE) + 0.5) * CASE, py - (Math.floor(inst.case / GRILLE) + 0.5) * CASE];
+    }
     // v328 : ombre douce sous la figurine, décalée à l'opposé du soleil : les tenues claires se détachent du jeton crème
     let ombreCache = null;
     function ombrePortee(sz) {
@@ -1074,6 +1101,7 @@
         ctx.translate(x, y);
         ombrePortee(sz);
         ctx.rotate(a - Math.PI / 2); // le modèle regarde vers le bas de sa case
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(
           toile,
           (inst.case % GRILLE) * CASE,
@@ -1085,6 +1113,9 @@
           sz,
           sz,
         );
+        // v336 : bout du canon du modèle animé, pour que les tirs en partent
+        if (inst.bout && typeof noterBouche === 'function')
+          noterBouche((inst.bout[0] * sz) / CASE, (inst.bout[1] * sz) / CASE);
         ctx.restore();
         return true;
       },
@@ -1098,8 +1129,7 @@
     const OB = window.objets3D(THREE, MZ, PK),
       DEF = {};
     OB.LISTE.forEach(E => (DEF[E.id] = E));
-    const CASE = 160, // pixels d'une case de la grille 3D
-      GRILLE = 4,
+    const GRILLE = 4,
       MONDE = 2.2, // mètres d'une case : l'objet (1,2 m), sa hauteur, ses halos et ses débris
       // vue inclinée : vu pile du dessus, un mur n'est qu'un trait. Le sol reste à plat (raccords calés sur la grille du
       // plateau) et la hauteur monte vers le haut de l'écran (HAUTEUR m d'écran par mètre). L'objet est posé plus bas
@@ -1109,6 +1139,7 @@
       DEMI = (MONDE * GRILLE) / 2,
       PX_M = T / 1.2, // une case du plateau (T px) fait 1,2 m
       ZOOM_PIECES = 1.45, // drawUnit grossit les pièces : annulé pour rester à l'échelle du plateau
+      CASE = caseNette(160, MONDE * PX_M, 256), // pixels d'une case de la grille 3D
       DUREES = { agir: 1500, toucher: 650 },
       TOUJOURS = { brasero: true }; // objets animés en permanence
     const toile = document.createElement('canvas');

@@ -3414,6 +3414,7 @@ function drawUnit(i, u, now) {
   const ht = now - (UHIT[i] || -1e9),
     hit = ht < 240,
     mx0 = Math.max(1, Z.maxHp(G, u));
+  debutBouche(i, u); // repère du plateau (tireur perché compris) : la bouche de l'arme y sera ramenée
   ctx.save();
   ctx.translate(p0.x + (hit ? Math.sin(ht * 0.12) * 3 * (1 - ht / 240) : 0), p0.y);
   const sc = (1.45 + 0.12 * Math.min(3, u.gold || 0)) * sk;
@@ -3423,7 +3424,11 @@ function drawUnit(i, u, now) {
   } catch (e) {}
   ctx.translate(-p0.x, -p0.y);
   if (u.ed === 'fan') ctx.globalAlpha *= 0.62 + 0.08 * Math.sin(now / 700 + i);
-  drawUnitInner(i, u, now);
+  try {
+    drawUnitInner(i, u, now);
+  } finally {
+    boucheRef = null;
+  }
   ctx.restore();
   // blessé : tache rouge seulement pour une unité sans socle (v333 : le socle métal se fissure à la place)
   if (Z.isUnit(u.t) && !D0.block && u.hp / mx0 < 0.35 && !pieceKind(u.t, D0)) {
@@ -5639,6 +5644,171 @@ function addFX(f) {
   f.t0 = performance.now();
   FX.push(f);
 }
+
+/* ---------- v336 : les tirs partent de la bouche de l'arme ----------
+   Pendant le dessin d'une unité qui tire, on note où se trouve le bout de son arme (pointe de l'image, ou repère du
+   modèle 3D), en coordonnées du plateau. Les traînées et les éclairs de bouche suivent ce point à chaque image. */
+const BOUCHE = {}; // case → { x, y, t } : bout de l'arme vu au dernier dessin
+let boucheRef = null; // { i, m } : unité en cours de dessin et repère du plateau à son début
+const TIREURS = new Set(
+  (
+    'gun snp mg kid swat vigile sentry turret bunker chief_police chief_mil hunter nightsnp autogun gang fortin doc ' +
+    'nailer ranger chief_comm chief_tech rosa hirond chief_rail sht rocket xbow tracker v_hmg v_sniper twocolts ' +
+    'sauteur veuve convoi flame heavyflame mortar'
+  ).split(' '),
+);
+function debutBouche(i, u) {
+  boucheRef = null;
+  if (!u || !TIREURS.has(u.t) || !ctx.getTransform) return;
+  try {
+    boucheRef = { i, m: ctx.getTransform() };
+  } catch (e) {}
+}
+// (lx, ly) : point dans le repère courant du canvas (celui où l'arme vient d'être dessinée)
+function noterBouche(lx, ly) {
+  if (!boucheRef) return;
+  try {
+    const p = boucheRef.m.inverse().multiply(ctx.getTransform()).transformPoint({ x: lx, y: ly });
+    BOUCHE[boucheRef.i] = { x: p.x, y: p.y, t: performance.now() };
+  } catch (e) {}
+}
+// pointe d'une image : le pixel opaque le plus avancé dans la direction regardée (angle dir dans l'image), en
+// fraction de la largeur et de la hauteur depuis le centre. Calculé une fois par image.
+const POINTES = new WeakMap();
+function pointeImage(im, dir) {
+  if (POINTES.has(im)) return POINTES.get(im);
+  let res = null;
+  try {
+    const n = 96,
+      k = n / Math.max(im.width, im.height),
+      w = Math.max(1, Math.round(im.width * k)),
+      h = Math.max(1, Math.round(im.height * k)),
+      c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+    g.drawImage(im, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data,
+      ux = Math.cos(dir),
+      uy = Math.sin(dir);
+    let best = -1e9;
+    const pts = [];
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        if (d[(y * w + x) * 4 + 3] > 110) {
+          const s = (x - w / 2) * ux + (y - h / 2) * uy;
+          pts.push(x, y, s);
+          if (s > best) best = s;
+        }
+    // moyenne des pixels les plus avancés : le bout du canon plutôt qu'un pixel isolé
+    let sx = 0,
+      sy = 0,
+      nb = 0;
+    for (let j = 0; j < pts.length; j += 3)
+      if (pts[j + 2] >= best - 1.5) {
+        sx += pts[j];
+        sy += pts[j + 1];
+        nb++;
+      }
+    if (nb) res = { u: (sx / nb + 0.5) / w - 0.5, v: (sy / nb + 0.5) / h - 0.5 };
+  } catch (e) {} // image d'une autre origine (fichier local) : pas de lecture, on garde l'estimation
+  POINTES.set(im, res);
+  return res;
+}
+// appelé par drawSpr juste après avoir dessiné l'image d'une unité qui tire
+function noterBoucheImage(im, m, w, h, b, a) {
+  if (!boucheRef) return;
+  const p = pointeImage(im, m === 'rot' ? b : 0);
+  if (!p) return;
+  // vu de 3/4 (tourelles, personnages debout) : le canon est sur le côté, ramené vers le centre quand on tire en haut ou en bas
+  const kx = m === 'rot' ? 1 : Math.min(1, Math.abs(Math.cos(a)) * 1.4);
+  noterBouche(p.u * w * kx, p.v * h);
+}
+// bout de l'arme de l'unité i : point noté au dernier dessin, sinon un peu devant elle (seulNote : rien d'estimé)
+function boucheArme(i, seulNote) {
+  const n = BOUCHE[i];
+  if (n && performance.now() - n.t < 400) return n;
+  if (seulNote) return null;
+  const p = tc(i),
+    t = (G.grid[i] || {}).t,
+    a = facing[i] ?? Math.atan2(p.y - CEN.y, p.x - CEN.x),
+    d = t === 'snp' || t === 'nightsnp' || t === 'v_sniper' ? 30 : 22;
+  return { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d };
+}
+// traînée d'une balle : une tête lumineuse qui file vers la cible, suivie d'une queue qui s'efface
+function drawTir(f, p) {
+  const dx = f.x2 - f.x1,
+    dy = f.y2 - f.y1,
+    len = Math.hypot(dx, dy) || 1,
+    v = p * (f.vit || 2.4),
+    tete = Math.min(1, v),
+    queue = Math.min(1, Math.max(0, v - (f.queue || 46) / len));
+  if (queue >= 1) return;
+  const x1 = f.x1 + dx * queue,
+    y1 = f.y1 + dy * queue,
+    x2 = f.x1 + dx * tete,
+    y2 = f.y1 + dy * tete;
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  const gr = ctx.createLinearGradient(x1, y1, x2, y2);
+  gr.addColorStop(0, 'rgba(255,200,120,0)');
+  gr.addColorStop(1, f.c);
+  if (!OPT.eco) {
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = gr;
+    ctx.lineWidth = f.w * 3.2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = gr;
+  ctx.lineWidth = f.w;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  if (tete < 1) circ(x2, y2, f.w * 0.9, '#fffbe8');
+  ctx.restore();
+  // fumée légère le long du trajet (gros calibres)
+  if (f.fumee && !OPT.eco) {
+    ctx.save();
+    ctx.globalAlpha = 0.18 * (1 - p);
+    line(f.x1, f.y1, x2, y2, 'rgba(230,225,215,1)', f.w * 2.5 * (1 + p));
+    ctx.restore();
+  }
+}
+// éclair de bouche orienté : une flamme vers l'avant et deux pointes sur les côtés
+function drawEclairBouche(f, p) {
+  const a = f.src != null && facing[f.src] != null ? facing[f.src] : f.a,
+    r = f.r * (1 - p * 0.4);
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.rotate(a);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 1 - p;
+  ctx.fillStyle = f.c;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.3, 0);
+  ctx.lineTo(r * 0.2, -r * 0.55);
+  ctx.lineTo(r * 2.2, 0);
+  ctx.lineTo(r * 0.2, r * 0.55);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 0.2);
+  ctx.lineTo(r * 0.5, -r * 1.2);
+  ctx.lineTo(r * 0.6, 0);
+  ctx.lineTo(r * 0.5, r * 1.2);
+  ctx.lineTo(0, r * 0.2);
+  ctx.closePath();
+  ctx.fill();
+  circ(r * 0.3, 0, r * 0.45, '#fffbe8');
+  ctx.restore();
+}
 // v272 : brin d'herbe arraché : il saute, tourne sur lui-même et retombe
 function drawGrassBlade(q, dt) {
   ctx.save();
@@ -5903,9 +6073,17 @@ function drawFX(now) {
       continue;
     }
     ctx.globalAlpha = 1 - p;
-    if (f.type === 'tracer')
+    // tir d'une arme : le départ suit la bouche de l'arme (l'unité bouge, le modèle 3D s'anime)
+    if (f.src != null) {
+      const b = boucheArme(f.src, true);
+      if (b && f.type === 'tracer') (f.x1 = b.x), (f.y1 = b.y);
+      else if (b) (f.x = b.x), (f.y = b.y);
+    }
+    if (f.type === 'tracer' && f.src != null) drawTir(f, p);
+    else if (f.type === 'tracer')
       line(f.x1, f.y1, f.x1 + (f.x2 - f.x1) * Math.min(1, p * 3), f.y1 + (f.y2 - f.y1) * Math.min(1, p * 3), f.c, f.w);
-    if (f.type === 'flash') circ(f.x, f.y, f.r * (1 - p * 0.5), f.c);
+    if (f.type === 'flash' && f.a != null) drawEclairBouche(f, p);
+    else if (f.type === 'flash') circ(f.x, f.y, f.r * (1 - p * 0.5), f.c);
     if (f.type === 'healbolt') drawHealBolt(f, p);
     if (f.type === 'healglow') drawHealGlow(f.x, f.y, p, f.c, 1);
     if (f.type === 'swing') {

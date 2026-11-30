@@ -1111,6 +1111,18 @@ window.survivantsMixamo = function (THREE, M) {
     [-0.07, -0.06],
     [-0.03, -0.12],
   ];
+  // bout du canon de chaque arme à distance, dans le repère du poing (relevé sur les pièces ci-dessous)
+  const BOUTS = {
+    pistolet: [0.026, 0.21, 0],
+    fusil: [0.048, 0.64, 0],
+    sniper: [0.048, 0.77, 0],
+    pompe: [0.055, 0.59, 0],
+    arbalete: [0.05, 0.46, 0],
+    lanceFlammes: [0.05, 0.6, 0],
+    torche: [0.26, 0, 0],
+    bazooka: [0.1, 0.7, 0],
+    cloueur: [0.05, 0.26, 0],
+  };
   const ARMES = {
     pistolet: m => revolver(m),
     fusil(m) {
@@ -4222,6 +4234,13 @@ ${fonctions}
       const main = tenu(accroche(obj, 'RightHand', POING), Z.arme);
       if (VISE_AVANT[Z.arme]) main.userData.viseAvant = main.userData.ancre = true;
       ARMES[Z.arme](main);
+      // v336 : repère au bout du canon (pas une pièce : il survit à la fusion) ; le jeu y fait partir les tirs
+      if (BOUTS[Z.arme]) {
+        const bout = new THREE.Object3D();
+        bout.name = 'bout';
+        bout.position.set(...BOUTS[Z.arme]);
+        main.add(bout);
+      }
     }
     if (Z.gauche) GAUCHE[Z.gauche](tenu(accroche(obj, 'LeftHand', POING), Z.gauche));
     if (Z.bouclier) BOUCLIERS[Z.bouclier](obj);

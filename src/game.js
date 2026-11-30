@@ -247,6 +247,7 @@ function drawSpr(k, x, y, a, out, mul) {
   else if (m === 'wallh') ctx.rotate(out + Math.PI / 2);
   else if ((m === 'up' || m === 'flip') && Math.cos(a) < -0.1) ctx.scale(-1, 1);
   ctx.drawImage(im, -w / 2, -h / 2, w, h);
+  if (boucheRef) noterBoucheImage(im, m, w, h, b, a); // v336 : bout de l'arme d'une unité qui tire
   ctx.restore();
   return true;
 }
@@ -651,7 +652,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v335 · 30 nov.';
+const VERSION = 'v336 · 30 nov.';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo

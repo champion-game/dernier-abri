@@ -219,52 +219,94 @@ function playEvents(ev, types, now) {
           'rosa',
           'hirond',
           'chief_rail',
+          'v_hmg',
+          'v_sniper',
+          'twocolts',
+          'sauteur',
+          'convoi',
         ].includes(t)
       ) {
-        const big = t === 'snp' || t === 'nightsnp',
+        // v336 : la balle part de la bouche de l'arme (point suivi pendant le dessin de l'unité)
+        const big = t === 'snp' || t === 'nightsnp' || t === 'v_sniper',
           a = facing[e.src],
-          mx = sp.x + Math.cos(a) * (big ? 26 : 18),
-          my = sp.y + Math.sin(a) * (big ? 26 : 18);
+          m = boucheArme(e.src);
         addFX({
           type: 'tracer',
-          x1: mx,
-          y1: my,
+          src: e.src,
+          x1: m.x,
+          y1: m.y,
           x2: tp.x,
           y2: tp.y,
           c: big ? '#fff4c8' : '#ffd27a',
-          w: big ? 1.6 : 1.2,
-          dur: big ? 260 : 160,
+          w: big ? 2 : 1.5,
+          dur: big ? 300 : 200,
+          vit: big ? 3.2 : 2.6,
+          queue: big ? 90 : 40,
+          fumee: big,
         });
-        addFX({ type: 'flash', x: mx, y: my, r: big ? 7 : 5, c: '#ffe08a', dur: 90, light: T * 0.9 });
+        addFX({ type: 'flash', src: e.src, a, x: m.x, y: m.y, r: big ? 7 : 5, c: '#ffd27a', dur: 90, light: T * 0.9 });
       } else if (t === 'sht') {
+        const a = facing[e.src],
+          m = boucheArme(e.src);
         if (!shots.has(e.src)) {
           shots.add(e.src);
-          const a = facing[e.src],
-            mx = sp.x + Math.cos(a) * 15,
-            my = sp.y + Math.sin(a) * 15;
-          addFX({ type: 'flash', x: mx, y: my, r: 8, c: '#ffd27a', dur: 110, light: T });
+          addFX({ type: 'flash', src: e.src, a, x: m.x, y: m.y, r: 8, c: '#ffd27a', dur: 110, light: T });
         }
+        // plombs : plusieurs petites traînées qui s'écartent
+        for (let k = 0; k < 3; k++)
+          addFX({
+            type: 'tracer',
+            src: e.src,
+            x1: m.x,
+            y1: m.y,
+            x2: tp.x + (Math.random() - 0.5) * 14,
+            y2: tp.y + (Math.random() - 0.5) * 14,
+            c: '#ffcf70',
+            w: 1.1,
+            dur: 170,
+            vit: 2.8,
+            queue: 22,
+          });
+      } else if (t === 'rocket') {
+        const m = boucheArme(e.src);
+        addFX({ type: 'flash', src: e.src, a: facing[e.src], x: m.x, y: m.y, r: 9, c: '#ffb35c', dur: 140, light: T });
         addFX({
           type: 'tracer',
-          x1: sp.x,
-          y1: sp.y,
-          x2: tp.x + (Math.random() - 0.5) * 10,
-          y2: tp.y + (Math.random() - 0.5) * 10,
-          c: '#ffcf70',
-          w: 1,
-          dur: 140,
+          src: e.src,
+          x1: m.x,
+          y1: m.y,
+          x2: tp.x,
+          y2: tp.y,
+          c: '#ffb35c',
+          w: 3.2,
+          dur: 280,
+          vit: 2,
+          queue: 60,
+          fumee: true,
         });
-      } else if (t === 'rocket') {
-        addFX({ type: 'tracer', x1: sp.x, y1: sp.y, x2: tp.x, y2: tp.y, c: '#ffb35c', w: 3, dur: 240 });
         addFX({ type: 'flash', x: tp.x, y: tp.y, r: 20, c: 'rgba(255,160,60,.85)', dur: 300, light: T * 1.4 });
         burst(tp.x, tp.y, '#ff9a2e', 10, 0.12, 2.5);
-      } else if (t === 'xbow' || t === 'tracker') {
-        addFX({ type: 'tracer', x1: sp.x, y1: sp.y, x2: tp.x, y2: tp.y, c: '#d8c49a', w: 1.8, dur: 200 });
+      } else if (t === 'xbow' || t === 'tracker' || t === 'veuve') {
+        const m = boucheArme(e.src);
+        addFX({
+          type: 'tracer',
+          src: e.src,
+          x1: m.x,
+          y1: m.y,
+          x2: tp.x,
+          y2: tp.y,
+          c: '#e8d8b0',
+          w: 1.8,
+          dur: 240,
+          vit: 2.2,
+          queue: 26,
+        });
       } else if (t === 'flame' || t === 'heavyflame') {
+        const m = boucheArme(e.src); // le jet part de la lance
         for (let k = 0; k < 6; k++)
           PT.push({
-            x: sp.x + ((tp.x - sp.x) * k) / 6,
-            y: sp.y + ((tp.y - sp.y) * k) / 6,
+            x: m.x + ((tp.x - m.x) * k) / 6,
+            y: m.y + ((tp.y - m.y) * k) / 6,
             vx: (Math.random() - 0.5) * 0.02,
             vy: -0.02,
             t0: now,
