@@ -1,5 +1,5 @@
 // Sons du jeu : générés en code avec Web Audio, plus des grognements de zombies enregistrés (assets/sounds, licence CC0, voir CREDITS.md).
-// Expose l'objet global SFX : SFX.play('shot'), SFX.night(0..1) (ambiance de nuit), SFX.music('day') (musique en boucle), SFX.sting('dawn'), SFX.toggle().
+// Expose l'objet global SFX : SFX.play('shot', écart mini, pan -1..1), SFX.night(0..1) (ambiance de nuit), SFX.music('day') (musique en boucle), SFX.sting('dawn'), SFX.toggle().
 // Tout est protégé : si l'audio n'est pas disponible, le jeu continue sans son.
 const SFX = (() => {
   let ac = null,
@@ -27,7 +27,20 @@ const SFX = (() => {
       // deux bus : effets sonores et musique/ambiance, réglables séparément dans les options
       sfxG = ac.createGain();
       sfxG.gain.value = VOL.sfx;
-      sfxG.connect(master);
+      // v-son : compresseur sur les effets, pour que les grosses nuits (dizaines de tirs) ne saturent pas
+      // et que les petits sons restent audibles à côté des explosions
+      try {
+        const comp = ac.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.knee.value = 12;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.004;
+        comp.release.value = 0.22;
+        sfxG.connect(comp);
+        comp.connect(master);
+      } catch (e) {
+        sfxG.connect(master);
+      }
       musG = ac.createGain();
       musG.gain.value = VOL.mus;
       musG.connect(master);
@@ -90,6 +103,8 @@ const SFX = (() => {
     bite: [['fx-bite000', 'fx-bite001', 'fx-bite002'], 0.42, 0.1],
     shelter: [['fx-shelter000', 'fx-shelter001', 'fx-shelter002'], 0.6, 0.06],
     lost: [['fx-lost000', 'fx-lost001', 'fx-lost002'], 0.55, 0.06],
+    // un zombie dévore un appât : morsure plus grave et plus discrète
+    eat: [['fx-bite000', 'fx-bite001', 'fx-bite002'], 0.24, 0.1, 0.72],
   };
   const BUF = {},
     EL = {};
@@ -275,8 +290,109 @@ const SFX = (() => {
     lvl: t => {
       [523, 659, 784, 1047].forEach((f, k) => tone(t + k * 0.09, 0.4, { f, vol: 0.13, type: 'square' }));
     },
+    // mort d’un survivant nommé : chute sourde puis trois notes graves qui s’éteignent
     death: t => {
-      [330, 262, 196].forEach((f, k) => tone(t + k * 0.25, 0.5, { f, vol: 0.12, type: 'triangle' }));
+      tone(t, 0.4, { f: 90, f2: 34, vol: 0.45, type: 'triangle' });
+      noise(t, 0.25, { f: 380, type: 'lowpass', vol: 0.3 });
+      [330, 277, 220].forEach((f, k) => {
+        tone(t + 0.15 + k * 0.28, 0.9, { f, vol: 0.09, type: 'triangle', attack: 0.02 });
+        tone(t + 0.15 + k * 0.28, 0.9, { f: f / 2, vol: 0.05, type: 'sine', attack: 0.02 });
+      });
+    },
+    // v-son : nouveaux sons de combat (armes qui n’avaient que le son générique, événements muets)
+    // ruée de l’aube : la horde hurle (rugissement aigu + grognements)
+    howl: t => {
+      sample('roar', 0.5, 1.28 + Math.random() * 0.08);
+      setTimeout(() => zombie(0.3, 0.8), 180);
+      setTimeout(() => zombie(0.25, 1.05), 420);
+      if (!BUF['fx-roar1'] && !BUF['fx-roar2'])
+        [0, 0.15].forEach(d => tone(t + d, 1.1, { f: 180, f2: 90, type: 'sawtooth', vol: 0.08, attack: 0.12 }));
+    },
+    // décharge électrique (Tour à éclairs, Survolté)
+    zap: t => {
+      for (let k = 0; k < 4; k++) noise(t + k * 0.022, 0.03, { f: 3000 + Math.random() * 3000, q: 5, vol: 0.2 });
+      tone(t, 0.16, { f: 1200, f2: 140, type: 'sawtooth', vol: 0.06 });
+    },
+    // lame qui tranche (Samouraï)
+    slash: t => {
+      noise(t, 0.12, { f: 3200, f2: 900, q: 2.5, vol: 0.3, attack: 0.01 });
+      tone(t + 0.05, 0.2, { f: 2600, f2: 2400, vol: 0.025, type: 'sine' });
+      sample('hit', 0.18);
+    },
+    // coup de fouet ou de lasso (Dompteuse, Reine du rodéo)
+    whip: t => {
+      noise(t, 0.07, { f: 700, f2: 4500, q: 1.5, vol: 0.16, attack: 0.03 });
+      noise(t + 0.07, 0.025, { f: 5200, q: 2, vol: 0.38 });
+    },
+    // mâchoire de piège qui se referme (Croc-de-loup, Croc-d’ours, filet)
+    snap: t => {
+      noise(t, 0.04, { f: 2600, q: 3, vol: 0.32 });
+      tone(t, 0.18, { f: 1450, vol: 0.05, type: 'triangle' });
+      tone(t, 0.14, { f: 1930, vol: 0.035, type: 'triangle' });
+      tone(t, 0.1, { f: 130, f2: 60, vol: 0.3 });
+    },
+    // pieux, ronces, tessons : on s’empale
+    spike: t => {
+      noise(t, 0.09, { f: 650, type: 'lowpass', vol: 0.35 });
+      tone(t, 0.1, { f: 170, f2: 60, vol: 0.25, type: 'triangle' });
+      noise(t + 0.02, 0.05, { f: 1800, q: 2, vol: 0.12 });
+    },
+    // soin : petit carillon doux (joué souvent, donc discret)
+    heal: t => {
+      tone(t, 0.3, { f: 988, vol: 0.035, type: 'sine', attack: 0.02 });
+      tone(t + 0.07, 0.4, { f: 1319, vol: 0.03, type: 'sine', attack: 0.02 });
+    },
+    // fumigène qui se libère
+    smoke: t => {
+      noise(t, 1.1, { f: 3500, type: 'highpass', vol: 0.16, attack: 0.06 });
+      noise(t, 0.5, { f: 600, type: 'lowpass', vol: 0.12, attack: 0.03 });
+    },
+    // un mur en bois s’embrase
+    ignite: t => {
+      noise(t, 0.5, { f: 220, f2: 1800, q: 0.8, vol: 0.3, attack: 0.08 });
+      sample('flame', 0.3, 0.8);
+    },
+    // le bois brûle : crépitements
+    burn: t => {
+      for (let k = 0; k < 6; k++)
+        noise(t + Math.random() * 0.45, 0.015 + Math.random() * 0.02, {
+          f: 1800 + Math.random() * 2500,
+          q: 3,
+          vol: 0.07 + Math.random() * 0.05,
+        });
+    },
+    // brèche : le bois cède, la maison encaisse
+    breach: t => {
+      noise(t, 0.08, { f: 2000, q: 2.5, vol: 0.35 });
+      noise(t + 0.06, 0.3, { f: 700, q: 1, vol: 0.3 });
+      tone(t, 0.5, { f: 75, f2: 32, vol: 0.5, type: 'triangle' });
+      sample('shelter', 0.55, 0.82);
+    },
+    // « Increvable ! » : un survivant échappe à la mort
+    saved: t => {
+      [392, 523, 784].forEach((f, k) => tone(t + k * 0.07, 0.35, { f, vol: 0.07, type: 'square' }));
+      tone(t + 0.21, 0.8, { f: 1568, vol: 0.04, type: 'sine' });
+    },
+    // pose d’un mur : deux coups de marteau
+    hammer: t => {
+      [0, 0.12].forEach((d, k) => {
+        noise(t + d, 0.07, { f: 900 - k * 200, type: 'lowpass', vol: 0.35 });
+        tone(t + d, 0.09, { f: 150 - k * 20, f2: 70, vol: 0.3, type: 'triangle' });
+        noise(t + d, 0.02, { f: 3000, q: 3, vol: 0.12 });
+      });
+    },
+    // pose d’un piège : cliquetis métallique qu’on arme
+    clank: t => {
+      noise(t, 0.03, { f: 3200, q: 4, vol: 0.2 });
+      tone(t, 0.12, { f: 1100, vol: 0.05, type: 'triangle' });
+      noise(t + 0.09, 0.03, { f: 2600, q: 4, vol: 0.22 });
+      tone(t + 0.09, 0.2, { f: 1650, vol: 0.04, type: 'triangle' });
+    },
+    // pose d’un combattant de mêlée : arme qu’on dégaine
+    unsheathe: t => {
+      noise(t, 0.28, { f: 2400, f2: 6500, q: 2.5, vol: 0.14, attack: 0.04 });
+      tone(t + 0.22, 0.45, { f: 3100, vol: 0.022, type: 'sine' });
+      tone(t + 0.22, 0.35, { f: 4650, vol: 0.012, type: 'sine' });
     },
     // v170 : sons des animations de cartes
     no: t => {
@@ -348,17 +464,44 @@ const SFX = (() => {
       Math.min(3000, Math.max(80, d * 1000)),
     );
   };
-  function play(name, gap = 0.06) {
+  // v-son : les sons importants (explosion, mort, maison touchée…) passent même quand le plafond est atteint par les tirs
+  const PRIO = new Set([
+    'boom',
+    'death',
+    'lost',
+    'shelter',
+    'roar',
+    'horn',
+    'howl',
+    'breach',
+    'saved',
+    'heli',
+    'mutate',
+  ]);
+  // son placé à gauche ou à droite selon l’endroit de la carte (pan de -1 à 1)
+  function panBus(pan) {
+    if (!pan || !ac.createStereoPanner) return null;
+    const n = ac.createStereoPanner();
+    n.pan.value = Math.max(-1, Math.min(1, pan));
+    n.connect(sfxG);
+    return n;
+  }
+  function play(name, gap = 0.06, pan) {
     if (muted || !init() || !(S[name] || SAMP[name])) return;
-    if (voices >= maxVoices) return;
+    if (voices >= maxVoices && !(PRIO.has(name) && voices < maxVoices + 4)) return;
+    const prevBus = BUS;
     try {
       const t = ac.currentTime;
       if (last[name] && t - last[name] < gap) return;
       last[name] = t;
+      BUS = panBus(pan) || prevBus;
       if (sample(name)) return;
       voice(0.3);
       S[name](t + 0.01);
-    } catch (e) {}
+    } catch (e) {
+    } finally {
+      BUS = prevBus;
+    }
   }
   // ambiance de nuit : vent filtré + grondement sourd + nappe musicale sombre, dont le volume suit l'obscurité ;
   // par-dessus, des bruits lointains au hasard : hiboux, loups, grognements de zombies, et quelques notes de musique.

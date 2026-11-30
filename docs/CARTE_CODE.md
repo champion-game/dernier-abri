@@ -8,11 +8,11 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 1. `src/i18n.js` (57 lignes)
 2. `src/lang-en.js` (2371 lignes)
 3. `src/engine.js` (6024 lignes)
-4. `src/audio.js` (826 lignes)
+4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
 6. `src/game.js` (1729 lignes)
 7. `src/game-draw.js` (7380 lignes)
-8. `src/game-ui.js` (2128 lignes)
+8. `src/game-ui.js` (2180 lignes)
 9. `src/game-screens.js` (1681 lignes)
 10. `src/game-menu.js` (861 lignes)
 11. `src/game-anim.js` (1328 lignes)
@@ -34,14 +34,14 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 
 | Fonction | Définie dans | Enveloppée ensuite par (ordre de chargement) |
 |---|---|---|
-| `render` | game-ui.js:670 | game-fx2.js:261, game-artx.js:101, game-artx.js:177, game-artx.js:396, game-artx.js:503, game-artx.js:997, game-artx.js:1060 |
+| `render` | game-ui.js:722 | game-fx2.js:261, game-artx.js:101, game-artx.js:177, game-artx.js:396, game-artx.js:503, game-artx.js:997, game-artx.js:1060 |
 | `applyArt` | game.js:315 | game-artx.js:84, game-artx.js:387, game-artx.js:1004, game-artx.js:1360 |
 | `frameInner` | game-draw.js:6772 | game-artx.js:696, game-artx.js:735, game-fx3.js:480, game-fx5.js:155 |
 | `playEvents` | game-ui.js:4 | game-anim.js:1018, game-fx2.js:329, game-fx3.js:78, game-fx5.js:106 |
 | `buildGround` | game-draw.js:1303 | game-artx.js:38, game-artx.js:751 |
 | `collectionScreen` | game-screens.js:932 | game-anim.js:438, game-coll.js:1243 |
 | `deckEditor` | game-screens.js:900 | game-anim.js:446, game-coll.js:1253 |
-| `feltLayout` | game-ui.js:1960 | game-artx.js:985, game-artx.js:1128 |
+| `feltLayout` | game-ui.js:2012 | game-artx.js:985, game-artx.js:1128 |
 | `show` | game-screens.js:601 | game-anim.js:1305, game-menufx.js:276 |
 | `showAch` | game.js:903 | game-anim.js:1255, game-menufx.js:247 |
 | `syncZ` | game-draw.js:2366 | game-fx2.js:201, game-artx.js:1170 |
@@ -66,16 +66,16 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `hide` | game-screens.js:654 | game-menufx.js:29 |
 | `keepEnd` | game-menu.js:582 | game-fiche.js:206 |
 | `lights` | game-draw.js:6369 | game-fx3.js:378 |
-| `mergeFx` | game-ui.js:1535 | game-anim.js:854 |
+| `mergeFx` | game-ui.js:1587 | game-anim.js:854 |
 | `nightBanner` | game-menu.js:249 | game-fx2.js:286 |
 | `optionsScreen` | game-screens.js:515 | game-artx.js:1344 |
 | `pilesHtml` | game.js:1570 | game-artx.js:1041 |
 | `placeHints` | game-draw.js:7371 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2824 | game-3d.js:125 |
-| `resumeWave` | game-ui.js:1815 | game-anim.js:1008 |
+| `resumeWave` | game-ui.js:1867 | game-anim.js:1008 |
 | `ringFog` | game-draw.js:2096 | game-artx.js:557 |
-| `shelHit` | game-ui.js:651 | game-fx2.js:353 |
-| `tapCell` | game-ui.js:1666 | game-ui.js:2116 |
+| `shelHit` | game-ui.js:703 | game-fx2.js:353 |
+| `tapCell` | game-ui.js:1718 | game-ui.js:2168 |
 | `title` | game-menu.js:452 | game-artx.js:354 |
 | `zoomCf` | game-menu.js:268 | game-anim.js:349 |
 
@@ -156,8 +156,8 @@ _t:19 _tPage:41
 
 > Dernier Abri : interface du jour et de la nuit (fiche, main, plateau, déroulé de la nuit).
 
-- **3** combat events → visuals : playEvents:4 showHeal:543
-- **574** UI : ficheHtml:576 trackHtml:607 tagsHtml:624 shelHit:651 render:670 fireAmmo:921 updatePreview:945 curAt:1145 useBuild:1166 spentTrace:1174 countPlay:1182 placeLineUI:1193 dmgInfo:1243 dmgSnap:1257 bonusMsg:1265 unitLine:1307 hint:1474 showHint:1483 checkHints:1511 mergeFx:1535 playReact:1574 snapUndo:1612 doUndo:1627 squadFx:1654 tapCell:1666 peekScreen:1791 wavePause:1804 resumeWave:1815 countBosses:1830 slowOnBoss:1833 night:1838 feltLayout:1960 ftPioche:2003 ftHorde:2027 ftJournal:2043 feltTabs:2071
+- **3** combat events → visuals : playEvents:4 weaponSoundByKind:580 sndPan:587 showHeal:595
+- **626** UI : ficheHtml:628 trackHtml:659 tagsHtml:676 shelHit:703 render:722 fireAmmo:973 updatePreview:997 curAt:1197 useBuild:1218 spentTrace:1226 countPlay:1234 placeLineUI:1245 dmgInfo:1295 dmgSnap:1309 bonusMsg:1317 unitLine:1359 hint:1526 showHint:1535 checkHints:1563 mergeFx:1587 playReact:1626 snapUndo:1664 doUndo:1679 squadFx:1706 tapCell:1718 peekScreen:1843 wavePause:1856 resumeWave:1867 countBosses:1882 slowOnBoss:1885 night:1890 feltLayout:2012 ftPioche:2055 ftHorde:2079 ftJournal:2095 feltTabs:2123
 
 ### src/game-screens.js
 

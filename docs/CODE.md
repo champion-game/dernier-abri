@@ -40,7 +40,7 @@ Le code est formaté par Prettier (`.prettierrc.json`), mais les fichiers sont l
 | `V`, `FX`, `PT` | game-draw.js | état visuel de la nuit (positions animées, effets, particules) |
 | `cv`, `ctx` | game-draw.js | le canvas de la carte et son contexte 2D |
 | `DE` | game-menu.js | `document.documentElement` (classes `artx`, `felton`…) |
-| `SFX` | audio.js | les sons : `SFX.play('shot')` |
+| `SFX` | audio.js | les sons : `SFX.play('shot', écart, pan)` (pan -1..1 : gauche/droite, voir `sndPan(i)`) ; son d’arme d’une unité : table `SND` dans `game-ui.js`, sinon `weaponSoundByKind` (piège, puis catégorie) ; son de pose : `PLACE_SOUND` |
 | `_t` | i18n.js | traduction : `_t('texte')` ou `` _t`… ${x} …` `` |
 | `$` | game.js | `document.querySelector` |
 | `ii('nom')`, `ink('nom')` | game.js | icônes dessinées (à la place des emojis, interdits) |

@@ -125,7 +125,7 @@ function playEvents(ev, types, now) {
     sentry: 'mg',
     turret: 'mg',
     mortar: 'cannon',
-    tesla: 'hit',
+    tesla: 'zap',
     bunker: 'shot',
     riot: 'melee',
     k9: 'bark',
@@ -143,6 +143,17 @@ function playEvents(ev, types, now) {
     cop: 'melee',
     butch: 'melee',
     monk: 'melee',
+    // v-son : cartes récentes qui n’avaient que le son générique
+    molo: 'flame',
+    survolte: 'zap',
+    assassin: 'slash',
+    chief_police: 'whip',
+    chief_farm: 'whip',
+    handler: 'bark',
+    laughdog: 'bark',
+    farceurs: 'bark',
+    veuve: 'snp',
+    express: 'thud',
   };
   for (const e of ev) {
     try {
@@ -153,15 +164,26 @@ function playEvents(ev, types, now) {
       }
     } catch (x) {}
     try {
+      const pan = sndPan(e.i);
       if (e.k === 'hit') {
-        const sd = SND[types[e.src]] || 'hit';
-        SFX.play(sd, sd === 'bark' ? 0.7 : undefined);
-      } else if (e.k === 'bite' || e.k === 'spit') SFX.play(e.i === Z.C ? 'shelter' : 'bite');
-      else if (e.k === 'boom') SFX.play('boom');
-      else if (e.k === 'lost') SFX.play(e.name ? 'death' : 'lost', 0.3);
-      else if (e.k === 'ko') SFX.play('lost', 0.3);
-      else if (e.k === 'molo') SFX.play('flame');
-      else if (e.k === 'howl') SFX.play('groan', 0.2);
+        const sd = SND[types[e.src]] || weaponSoundByKind(types[e.src]);
+        SFX.play(sd, sd === 'bark' ? 0.7 : undefined, sndPan(e.src));
+      } else if (e.k === 'bite' || e.k === 'spit') SFX.play(e.i === Z.C ? 'shelter' : 'bite', undefined, pan);
+      else if (e.k === 'boom') SFX.play('boom', undefined, pan);
+      else if (e.k === 'lost') SFX.play(e.name ? 'death' : 'lost', 0.3, pan);
+      else if (e.k === 'ko') SFX.play('lost', 0.3, pan);
+      else if (e.k === 'molo') SFX.play('flame', undefined, pan);
+      else if (e.k === 'howl') SFX.play('groan', 0.2, pan);
+      // v-son : événements qui étaient muets
+      else if (e.k === 'heal') SFX.play('heal', 0.3, pan);
+      else if (e.k === 'smoke') SFX.play('smoke', 0.6, pan);
+      else if (e.k === 'horn') SFX.play('horn', 1.5);
+      else if (e.k === 'shot') SFX.play('shot', 0.08);
+      else if (e.k === 'saved') SFX.play('saved', 0.5, pan);
+      else if (e.k === 'eat') SFX.play('eat', 0.35, pan);
+      else if (e.k === 'wallfire') SFX.play('ignite', 0.3, pan);
+      else if (e.k === 'wallburn') SFX.play('burn', 0.9, pan);
+      else if (e.k === 'breach') SFX.play('breach', 1);
     } catch (x) {}
     if (e.k === 'hit') {
       const v = V.get(e.zid);
@@ -540,6 +562,36 @@ function playEvents(ev, types, now) {
 }
 
 // v271 : animation du soin (vert) ou de la réparation (doré) : le soigneur fait un geste et envoie une lueur au blessé
+// v-son : son d’une unité sans son attitré, selon son type (piège) ou sa catégorie
+const TRAP_SOUND = {
+  trap: 'snap',
+  bear: 'snap',
+  net: 'snap',
+  spike: 'spike',
+  pit: 'spike',
+  wire: 'spike',
+  glass: 'spike',
+  log: 'thud',
+  rocks: 'thud',
+  fire: 'flame',
+  firetrap: 'flame',
+};
+const CAT_SOUND = { melee: 'melee', shoot: 'shot', trap: 'spike' };
+function weaponSoundByKind(t) {
+  const D = Z.U[t];
+  return TRAP_SOUND[t] || (D && CAT_SOUND[D.cat]) || 'hit';
+}
+// son de pose d’une carte selon sa catégorie
+const PLACE_SOUND = { shoot: 'cock', melee: 'unsheathe', wall: 'hammer', trap: 'clank' };
+// position gauche/droite du son d’après la case (sur la carte entière, atténuée pour rester agréable au casque)
+function sndPan(i) {
+  if (i == null || i < 0) return 0;
+  try {
+    return ((tc(i).x - CEN.x) / CEN.x) * 0.6;
+  } catch (e) {
+    return 0;
+  }
+}
 function showHeal(e, now) {
   const c = e.rep ? '#f2c23d' : '#7ee08a',
     to = tc(e.i);
@@ -1759,7 +1811,7 @@ function tapCell(i) {
   }
   const p = D.instant && !D.onUnit ? CEN : tc(i);
   addFX({ type: 'ring', x: p.x, y: p.y, r: 34, c: '#f2b33d', dur: 350 });
-  SFX.play(D.cat === 'shoot' ? 'cock' : 'place');
+  SFX.play(PLACE_SOUND[D.cat] || 'place');
   const St = Z.stat(G, t);
   if (t === 'food') floatTxt(CEN.x, CEN.y, _t`+${St.gain} PV`, '#9fd86b');
   if (t === 'rep')
