@@ -2208,7 +2208,7 @@ window.survivantsMixamo = function (THREE, M) {
     },
     // arme à deux mains (bâton, fourche, masse, sabre…)
     melee: {
-      attendre: ['epeeRepos', 1],
+      attendre: ['boxeGarde', 1], // v335 (Amine) : même garde au repos pour tout le corps à corps
       viser: ['epeeRepos', 1],
       agir: ['epeeFrappe', 1],
       agir2: ['epeeFrappe2', 1],
@@ -2217,7 +2217,7 @@ window.survivantsMixamo = function (THREE, M) {
     },
     // arme à une main (hache, couperet, matraque, clé, glaive, fouet, lasso) : pack Mixamo « Pro Melee Axe »
     uneMain: {
-      attendre: ['hacheRepos', 1],
+      attendre: ['boxeGarde', 1], // v335 (Amine) : même garde au repos pour tout le corps à corps
       viser: ['hacheGarde', 1],
       agir: ['hacheCoup', 1],
       agir2: ['hacheCoup2', 1],
@@ -2234,9 +2234,8 @@ window.survivantsMixamo = function (THREE, M) {
       mourir: ['mort', 1],
     },
     // bouclier : garde, coup d'épaule, parade
-    // repos calme comme les armes à une main (Amine : la garde au bouclier était trop agitée au repos)
     bouclier: {
-      attendre: ['hacheRepos', 1],
+      attendre: ['boxeGarde', 1], // v335 (Amine) : même garde au repos pour tout le corps à corps
       viser: ['bouclierGarde', 1],
       agir: ['bouclierCoup', 1],
       agir2: ['bouclierParade', 1],

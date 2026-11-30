@@ -957,6 +957,8 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 
 **v333** : les survivants, les postes et les murs isolés passent sur un **socle métal** (gris sombre biseauté, tranche visible, ombre, liseré fin de la couleur du type), décidé par Amine pour renforcer l’effet figurine, surtout avec la 3D. Le socle montre l’état de la pièce : fusion = liseré or doublé et plaque dorée à l’avant (remplace l’anneau qui pulse), évolution = liseré violet avec un reflet qui tourne, blessé (moins de 35 % de PV) = socle fissuré et liseré pâli (remplace la tache rouge). Les zombies gardent leur socle rouge et l’abri sa tuile. À venir : animations du pion (soulevé au toucher, pose avec rebond, bascule à la mort).
 
+**v335** : en 3D, tous les survivants de corps à corps (armes à une main, à deux mains, bouclier, poings) prennent la **garde de boxe** au repos (`boxeGarde`), choisie par Amine sur la maquette `tools/3d/maquette-repos.html`. Leur garde « en garde » et leurs coups ne changent pas.
+
 **v99** : nouveau gabarit de carte fourni par Amine (`assets/ui/cadre.webp`), plus cartoon et jeu de société : cadre d’ardoise à liseré doré, rivets, fenêtre d’illustration à coins coupés et cartouche de parchemin. Le cadre est posé par-dessus l’illustration (fenêtre transparente) ; nom, texte et stats sont recalés sur le parchemin. L’ancien cadre en métal rouillé est archivé (`archive/cadre_ancien.webp`).
 
 **v100** : dos des cartes fourni par Amine (`assets/ui/dos.webp` : parchemin et bleu nuit, rose des vents dorée) pour la pioche (avec l’épaisseur du paquet) et les cartes qui volent de la pioche vers la main. Il remplace le dos rouge rayé.
