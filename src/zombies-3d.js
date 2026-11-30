@@ -324,7 +324,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
     g.setAttribute('motif', new THREE.BufferAttribute(motifs, 1));
     mesh.material = materiauPeint(Z.propre);
     mesh.castShadow = true;
-    const bord = new THREE.SkinnedMesh(g, contourSouple(1.9)); // trait plus épais, comme l'encre des dessins
+    const bord = new THREE.SkinnedMesh(g, contourSouple((Z && Z.contour) || 1.9)); // trait plus épais, comme l'encre des dessins (v341 : réglable, plus épais chez les survivants)
     bord.bind(mesh.skeleton, mesh.bindMatrix);
     mesh.parent.add(bord);
   }

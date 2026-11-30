@@ -3803,6 +3803,25 @@ window.survivantsMixamo = function (THREE, M) {
   // motifs ; corps { nom: couleur } (recolore un accessoire existant) ; sans [noms] (retire des accessoires).
   const pc = 'peau';
   const D_APRES_SPRITES = {
+    // sans sprite (v341) : la sœur de Miss One-Colt reprend sa tenue, chapeau clair pour les distinguer d'en haut
+    twocolts: {
+      h: '#e6dac4',
+      b: '#e6dac4',
+      ab: '#7a533c',
+      c: '#5a4232',
+      coif: ['tresse', '#8a3a2a'],
+      chap: ['cowboy', '#d8c8a4'],
+      corps: { basque: '#e6dac4', foulard: '#2e2622', ceinture: '#5e4030' },
+    },
+    // sans sprite (v341) : treillis kaki tacheté, casque olive, foulard rouille (d'après la carte)
+    sauteur: {
+      h: '#6a6448',
+      c: '#6a6448',
+      motifs: [['camo', '#3e3a2a', ['haut', 'bras', 'avantBras', 'bassin', 'cuisses', 'jambes']]],
+      chap: ['casque', '#5a5a44'],
+      coif: ['queue', '#2a2420'],
+      corps: { foulard: '#b8582e', harnais: '#5a4030' },
+    },
     gun: {
       h: '#e6dac4',
       b: '#e6dac4',
@@ -4619,7 +4638,7 @@ ${fonctions}
     return best;
   }
   function peindre(mesh, Z) {
-    O.peindreCorps(mesh, couleursDe(Z), 0.05, 0, Object.assign({}, Z, { cuir: ['pieds'], propre: true }));
+    O.peindreCorps(mesh, couleursDe(Z), 0.05, 0, Object.assign({}, Z, { cuir: ['pieds'], propre: true, contour: 2.5 }));
     if (Z.motifs) {
       const g = mesh.geometry,
         motifs = g.attributes.motif,
