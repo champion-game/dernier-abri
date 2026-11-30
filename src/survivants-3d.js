@@ -2234,8 +2234,9 @@ window.survivantsMixamo = function (THREE, M) {
       mourir: ['mort', 1],
     },
     // bouclier : garde, coup d'épaule, parade
+    // repos calme comme les armes à une main (Amine : la garde au bouclier était trop agitée au repos)
     bouclier: {
-      attendre: ['bouclierGarde', 1],
+      attendre: ['hacheRepos', 1],
       viser: ['bouclierGarde', 1],
       agir: ['bouclierCoup', 1],
       agir2: ['bouclierParade', 1],
