@@ -630,8 +630,10 @@
     rendu.setSize(CASE * GRILLE, CASE * GRILLE, false);
     rendu.setClearColor(0x000000, 0);
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.7));
-    const soleil = new THREE.DirectionalLight(0xfff0d8, 1);
+    // v338 : lumière baissée (0,7 → 0,55 et 1 → 0,8) : vus du dessus, les habits clairs (crème, rose) brûlaient en blanc
+    // et perdaient leurs ombres, quand les sprites dessinés gardent leur modelé
+    scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.55));
+    const soleil = new THREE.DirectionalLight(0xfff0d8, 0.8);
     soleil.position.set(-6, 6, 4); // v328 : soleil plus rasant, épaules et chapeaux prennent du volume vu du dessus
     scene.add(soleil);
     // contre-jour froid (v324) : détache la silhouette du plateau (bord des épaules et de la tête éclairé)

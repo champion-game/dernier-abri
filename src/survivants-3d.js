@@ -91,6 +91,7 @@ window.survivantsMixamo = function (THREE, M) {
   // le contour noir les détache de l'herbe
   const ACIER = metal('#848a92'),
     ACIER_SOMBRE = metal('#545a63'),
+    TRANCHANT = metal('#dfe4ea'), // v338 : fil clair des lames, comme le biseau éclairé des sprites
     LAITON = metal('#c8a040'),
     NOIR = cr('#26221e'),
     BLANC = tx('#efe6d2'),
@@ -1181,6 +1182,12 @@ window.survivantsMixamo = function (THREE, M) {
     bazooka: [0.1, 0.7, 0],
     cloueur: [0.05, 0.26, 0],
   };
+  // v338 : biseau clair le long du tranchant d'une lame (un peu plus épais que la lame, pour se voir des deux faces)
+  const biseau = (m, pts, ep) => piece(profil(pts, ep), TRANCHANT, m);
+  // éclaboussures de sang séché sur les deux faces d'une lame (gouttes aplaties), comme sur les sprites
+  function sang(m, pts, z) {
+    pts.forEach(([x, y, r]) => [-1, 1].forEach(s => piece(SPH, uni('#6e1c18'), m, [x, y, s * z], [r, r * 0.8, 0.002])));
+  }
   const ARMES = {
     pistolet: m => revolver(m),
     fusil(m) {
@@ -1540,6 +1547,16 @@ window.survivantsMixamo = function (THREE, M) {
         ACIER,
         m,
       );
+      biseau(
+        m,
+        [
+          [0.562, 0.148],
+          [0.574, 0.163],
+          [0.462, 0.206],
+          [0.456, 0.19],
+        ],
+        0.034,
+      );
       piece(
         profil(
           [
@@ -1581,6 +1598,26 @@ window.survivantsMixamo = function (THREE, M) {
         ),
         ACIER,
         m,
+      );
+      biseau(
+        m,
+        [
+          [0.092, 0.122],
+          [0.328, 0.112],
+          [0.33, 0.128],
+          [0.09, 0.14],
+        ],
+        0.011,
+      );
+      sang(
+        m,
+        [
+          [0.2, 0.08, 0.018],
+          [0.24, 0.05, 0.011],
+          [0.15, 0.1, 0.009],
+          [0.27, 0.09, 0.007],
+        ],
+        0.0055,
       );
     },
     // bâton tenu en travers (le long de Z), comme sur les sprites
@@ -4675,11 +4712,22 @@ ${fonctions}
     // du crâne : sans correction, la calotte des gabarits costauds laissait voir le crâne sur les côtés
     const sc = (GABARITS[Z.gabarit] || GABARITS.normal).sculpt || {},
       corrige = (1 / (Z.tete || 1)) * (1 + (sc.cou || 0) * 0.008);
-    t.scale.set(100 * k.x * corrige, 100 * k.y, 100 * k.z * corrige);
+    t.scale.set(100 * k.x * corrige, 100 * k.y * corrige, 100 * k.z * corrige);
     const y = O.placeYeux(obj),
       Y = { x: y.x / 100 / k.x, y: (y.y - p[1]) / 100 / k.y, z: (y.z - p[2]) / 100 / k.z };
     visage(t, Y, Z);
-    if (Z.coif) COIFFURES[Z.coif[0]](t, Z.coif[1]);
+    if (Z.coif) {
+      const avant = t.children.length;
+      COIFFURES[Z.coif[0]](t, Z.coif[1]);
+      // v338 : sous un couvre-chef, les touffes et boucles du dessus du crâne perçaient le chapeau (taches blanches vues
+      // d'en haut) : on ne garde que ce qui dépasse dessous (calotte, nuque, tresses, queues)
+      if (Z.chap)
+        t.children.slice(avant).forEach(o => {
+          if (o.position.y > C[1] + R * 0.45) t.remove(o);
+          // la calotte (centrée sur la tête) se resserre sur le crâne : son sommet dépassait des casquettes et képis
+          else if (o.position.distanceTo(new THREE.Vector3(...C)) < 1e-6) o.scale.multiplyScalar(0.92);
+        });
+    }
     if (Z.chap) CHAPEAUX[Z.chap[0]](t, Z.chap[1], Z.chap[2]);
     (Z.vis || []).forEach(([n, c]) => VISAGE[n](t, Y, c));
     (Z.corps || []).forEach(([n, c]) => CORPS[n](obj, c));
