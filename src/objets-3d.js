@@ -4470,7 +4470,12 @@ window.objets3D = function (THREE, MZ, PK) {
   // liens d'un plan de cases (règle du jeu) : { cle: [dx, dz]… } pour les objets raccordables
   function liensDuPlan(cases) {
     const ici = new Map(cases.map(c => [c.col + ',' + c.lig, c]));
-    const fam = c => (c && FAMILLE[c.id]) || null;
+    // v343 : tous les murs se raccordent entre eux, quelle que soit leur matière (chaque moitié garde la sienne)
+    const MURS = { bois: 1, metal: 1, pierre: 1 };
+    const fam = c => {
+      const f = (c && FAMILLE[c.id]) || null;
+      return MURS[f] ? 'mur' : f;
+    };
     const out = new Map();
     cases.forEach(c => {
       const f = fam(c);

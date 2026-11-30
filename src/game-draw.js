@@ -4926,9 +4926,9 @@ function drawRamparts(ramp) {
   const seen = new Set();
   // v276 : le mur sous un tireur perché fait partie du rempart (W = le mur de la case)
   const W = k => Z.wallAt(G, k);
-  // v278 : un mur ne se raccorde qu'aux murs de la même matière (bois, métal, pierre) ;
-  // les objets (épave, porte blindée, bunker, conteneurs, véhicules, brasero) restent toujours seuls
-  const fam = k => (W(k) && !WALL_SOLO.has(W(k).t) && Z.matOf(W(k).t)) || null;
+  // v343 : tous les murs se raccordent, quelle que soit leur matière (chaque moitié garde la sienne,
+  // un poteau marque la jonction) ; les objets (épave, porte blindée, bunker, conteneurs, véhicules, brasero) restent seuls
+  const fam = k => (W(k) && !WALL_SOLO.has(W(k).t) && Z.matOf(W(k).t) ? 'mur' : null);
   const groupOf = n => {
     const out = new Set([n]),
       q = [n],
@@ -5029,10 +5029,18 @@ function drawRamparts(ramp) {
         else {
           wallSect(mat(a), 0, d / 2, H, r);
           wallSect(mat(b), d / 2, d, H, r);
-          ctx.fillStyle = INK;
-          ctx.fillRect(d / 2 - 1.5, -H - 2, 3, 2 * H + 4);
         }
         wear(d, r, Math.min(fw(a), fw(b)));
+        ctx.restore();
+      });
+      // jonction entre deux matières : un poteau au milieu de la section
+      links.forEach(([a, b]) => {
+        if (mat(a) === mat(b)) return;
+        const p = tc(a),
+          q = tc(b);
+        ctx.save();
+        tapZoom(tapScale(a, performance.now()) !== 1 ? a : b, performance.now());
+        wallPost(mat(a), (p.x + q.x) / 2, (p.y + q.y) / 2);
         ctx.restore();
       });
       // poteaux aux extrémités et aux angles
