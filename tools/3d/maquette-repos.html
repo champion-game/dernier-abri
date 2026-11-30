@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barricard poses de repos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Oswald:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Mise en page : le choix du survivant par famille, la scène 3D (avec la carte du jeu en coin), puis sa fiche. */
+:root {
+  --fond: #16140f;
+  --carton: #24201a;
+  --encre: #ece3cf;
+  --pale: #a99d84;
+  --rouille: #c8562f;
+  --vert: #3a7a4a;
+  --rouge: #a8322a;
+  --trait: #3a3328;
+  --titre: 'Special Elite', 'Courier New', monospace;
+  --chiffre: 'Oswald', 'Arial Narrow', sans-serif;
+  --texte: 'Atkinson Hyperlegible', Verdana, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--fond); color: var(--encre); font-family: var(--texte);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.page { max-width: 1100px; margin: 0 auto; display: grid; gap: 10px; }
+h1 { font-family: var(--titre); font-weight: 400; font-size: 1.8rem; margin: 0; text-wrap: balance; }
+.intro { color: var(--pale); margin: 0; max-width: 64ch; line-height: 1.5; }
+.famille { display: grid; gap: 6px; }
+.famille summary { font-family: var(--chiffre); text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; color: var(--pale); cursor: pointer; padding: 4px 0; }
+.barre { display: flex; gap: 6px; flex-wrap: wrap; }
+.barre button {
+  font-family: var(--chiffre); font-size: .9rem; letter-spacing: .03em; text-transform: uppercase;
+  background: var(--carton); color: var(--encre); border: 1px solid var(--trait);
+  padding: 6px 10px; border-radius: 4px; cursor: pointer;
+}
+.barre button.groupe { border-color: var(--pale); }
+.barre button[aria-pressed="true"] { background: var(--rouille); border-color: var(--rouille); }
+.barre button:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+.legende { font-family: var(--chiffre); text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; color: var(--pale); margin: 0; }
+.cadre { position: relative; }
+#vue { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; background: #2d3324; touch-action: none; }
+@media (max-width: 760px) { #vue { aspect-ratio: 4 / 5; } h1 { font-size: 1.45rem; } }
+#carte.sprite { background: rgba(22,20,15,.55); border-color: var(--trait); }
+#carte { position: absolute; right: 8px; top: 8px; width: 22%; max-width: 150px; border: 2px solid var(--encre); border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+#fiche { background: var(--carton); border: 1px solid var(--trait); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
+#fiche h2 { font-family: var(--titre); font-weight: 400; font-size: 1.3rem; margin: 0; }
+#fiche p { margin: 0; color: var(--pale); line-height: 1.45; max-width: 70ch; }
+#ficheCat { font-family: var(--chiffre); text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
+#etat { color: var(--pale); font-family: var(--chiffre); letter-spacing: .05em; text-transform: uppercase; font-size: .8rem; margin: 0; min-height: 1.2em; }
+.groupe-anim { display: grid; gap: 6px; }
+.groupe-anim h2 { font-family: var(--chiffre); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; color: var(--pale); margin: 6px 0 0; }
+.barre button.actuel { border-color: var(--rouille); }
+.barre button small { color: var(--pale); font-size: .75rem; margin-left: 4px; }
+.barre button[aria-pressed="true"] small { color: var(--encre); }
+.colonnes { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .colonnes { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } .colonnes .cadre { position: sticky; top: 10px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Pose au repos : Fend-la-Bûche</h1>
+  <p class="intro">Toutes les animations 3D du jeu sur un seul combattant de mêlée, le bûcheron à la hache. Touche une animation pour la voir en boucle, règle sa vitesse, puis dis-moi son nom : elle deviendra sa pose au repos. La bordure rouille marque la pose actuelle du jeu.</p>
+  <div class="barre">
+    <button id="bTrois" aria-pressed="true">Vue de 3/4</button>
+    <button id="bFace" aria-pressed="false">De face</button>
+    <button id="bDessus" aria-pressed="false">Vue du jeu (dessus)</button>
+    <button id="bVisage" aria-pressed="false">Visage</button>
+    <button id="bNuit" aria-pressed="false">Nuit</button>
+  </div>
+  <div class="barre" id="vitesses">
+    <button data-v="0.35" aria-pressed="false">Vitesse ×0,35</button>
+    <button data-v="0.5" aria-pressed="false">×0,5</button>
+    <button data-v="0.75" aria-pressed="false">×0,75</button>
+    <button data-v="1" aria-pressed="true">×1</button>
+  </div>
+  <p id="etat">Chargement…</p>
+  <div class="colonnes">
+    <div class="cadre"><canvas id="vue"></canvas><img id="carte" alt="Carte : Fend-la-Bûche" hidden></div>
+    <div id="groupes" class="groupe-anim"></div>
+  </div>
+  <div id="fiche"><span id="ficheCat">Animation choisie</span><h2 id="ficheNom">…</h2><p id="ficheTexte"></p></div>
+</div>
+<script>
+const BASE = /\/tools\/3d\//.test(location.pathname) ? '../../' : '';
+const etat = document.getElementById('etat');
+const LIBS = ['assets/lib/three.min.js', 'assets/lib/fflate.min.js', 'assets/lib/FBXLoader.js', 'assets/lib/SkeletonUtils.js', 'assets/lib/BufferGeometryUtils.js', 'src/zombies-3d.js', 'src/survivants-3d.js'];
+(function charger(k) {
+  if (k >= LIBS.length) return demarrer();
+  const s = document.createElement('script');
+  s.src = BASE + LIBS[k];
+  s.onload = () => charger(k + 1);
+  s.onerror = () => (etat.textContent = 'Fichier introuvable : ' + LIBS[k]);
+  document.head.appendChild(s);
+})(0);
+function demarrer() {
+  Promise.all([
+    fetch(BASE + 'assets/3d/xbot.fbx')
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .catch(() => fetch(BASE + 'assets/3d/xbot-fbx.txt').then(r => r.text()).then(t => Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0)).buffer)),
+    fetch(BASE + 'assets/3d/survivants-clips.json').then(r => r.json()),
+    fetch(BASE + 'assets/3d/zombies-clips.json').then(r => r.json()),
+  ]).then(([base, js, jz]) => scene3d(base, js, jz)).catch(e => { etat.textContent = 'Erreur de chargement : ' + e.message; console.error(e); });
+}
+
+// les animations classées : poses tenables en boucle d'abord, puis gestes ponctuels, combat, réactions, zombies
+const GROUPES = [
+  ['Poses au repos (en boucle)', ['hacheRepos', 'hacheGarde', 'epeeRepos', 'repos', 'attente', 'boxeGarde', 'bouclierGarde', 'fusilRepos', 'pistoletRepos', 'pistoletGenouRepos', 'fusilGenou', 'assis', 'assis2']],
+  ['Gestes de repos (ponctuels)', ['regarderAutour', 'etirer', 'torse', 'provoquer', 'menacer', 'salut', 'pouce', 'applaudir', 'deception', 'crier', 'cri', 'victoire', 'fusilRecharge', 'pistoletJongle']],
+  ['Combat', ['hacheCoup', 'hacheCoup2', 'hacheRevers', 'hacheCombo', 'hacheDescendant', 'hache360', 'hacheCoupPied', 'hacheParade', 'epeeFrappe', 'epeeFrappe2', 'boxeCoup', 'boxeCoup2', 'coupPied', 'tourbillon', 'bouclierCoup', 'bouclierParade', 'lancer', 'arc', 'pistoletTir', 'pistoletJeu', 'pistoletGenou', 'pistoletVersGenou', 'fusilTir', 'fusilGenouTir', 'fusilVersGenou']],
+  ['Soins', ['soin', 'soin2', 'soinMagique']],
+  ['Réactions et mort', ['touche', 'touche2', 'toucheVentre', 'epeeImpact', 'peur', 'couche', 'mort', 'epeeMort', 'fusilMort']],
+];
+const NOTES = {
+  hacheRepos: 'Pose actuelle du jeu pour les armes à une main.', hacheGarde: 'Garde hache levée (actuellement : « en garde »).', epeeRepos: 'Garde à deux mains.',
+  repos: 'Debout, bras le long du corps (retirée en v319 : « bras ballants »).', attente: 'Attente debout, légère.', boxeGarde: 'Garde de boxe, sautillante.',
+  bouclierGarde: 'Garde au bouclier.', regarderAutour: 'Regarde à gauche et à droite.', etirer: 'S’étire.', assis: 'Assis (sans siège, il flotte).', assis2: 'Assis, autre pose.',
+};
+
+function scene3d(base, js, jz) {
+  const MZ = zombiesMixamo(THREE), MS = survivantsMixamo(THREE, MZ);
+  const CLIPS = {}, DUREES = {};
+  for (const nom in js) { CLIPS[nom] = THREE.AnimationClip.parse(js[nom]); CLIPS[nom].uuid = THREE.MathUtils.generateUUID(); }
+  for (const nom in jz) { const c = THREE.AnimationClip.parse(jz[nom]); c.uuid = THREE.MathUtils.generateUUID(); CLIPS['z:' + nom] = c; }
+  const corps = new THREE.FBXLoader().parse(base, '');
+  const toile = document.getElementById('vue');
+  const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true });
+  rendu.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+  rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2c3022);
+  const ciel = new THREE.HemisphereLight(0xdfe6ff, 0x4a3a28, .55); scene.add(ciel);
+  const soleil = new THREE.DirectionalLight(0xffe4b8, 1); soleil.position.set(-6, 6, 4); soleil.castShadow = true;
+  soleil.shadow.mapSize.set(1024, 1024); Object.assign(soleil.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); scene.add(soleil);
+  const contre = new THREE.DirectionalLight(0xbfd4ff, .35); contre.position.set(3, 4, -6); scene.add(contre);
+  const O = MZ.outils;
+  const solTex = O.texture((g, S) => { O.fond(g, S, '#3b4630'); O.taches(g, S, 160, '#2c3524', 10, 40, .5); O.taches(g, S, 160, '#56653f', 8, 30, .35); }, 512);
+  solTex.repeat.set(6, 6);
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshLambertMaterial({ map: solTex }));
+  sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+
+  // le personnage : Fend-la-Bûche (ou celui demandé dans l'adresse, ex. #pitch)
+  const Z = MS.ROSTER.find(z => z.id === location.hash.slice(1) && z.cat === 'Mêlée') || MS.ROSTER.find(z => z.id === 'axe');
+  document.querySelector('h1').textContent = 'Pose au repos : ' + Z.nom;
+  const obj = THREE.SkeletonUtils.clone(corps);
+  obj.traverse(o => { if (o.isSkinnedMesh) o.geometry = o.geometry.clone(); });
+  MS.habiller(obj, Z); MS.fusionner(obj);
+  obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  obj.scale.setScalar(.01 * (Z.taille || 1));
+  scene.add(obj);
+  const siege = obj.getObjectByName('siege');
+  const mixer = new THREE.AnimationMixer(obj);
+  const carte = document.getElementById('carte');
+  carte.src = BASE + 'assets/art_min/cards/' + Z.id + '.webp'; carte.hidden = false;
+  const actuel = MS.geste(Z, 'attendre')[0];
+
+  let action = null, vitesse = 1, choisi = null;
+  const boutons = [];
+  function jouer(nom, b) {
+    const clip = CLIPS[nom], a = mixer.clipAction(clip);
+    a.setLoop(THREE.LoopRepeat); a.timeScale = vitesse;
+    a.reset().play();
+    if (action && action !== a) action.crossFadeTo(a, .3, false);
+    action = a; choisi = nom;
+    if (siege) siege.visible = /^assis/.test(nom);
+    boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.getElementById('ficheNom').textContent = nom;
+    document.getElementById('ficheTexte').textContent = (NOTES[nom] || (nom.startsWith('z:') ? 'Animation de zombie sur le même corps.' : '')) + (nom === actuel ? ' C’est la pose au repos actuelle.' : '') + ' Durée : ' + clip.duration.toFixed(1) + ' s.';
+    history.replaceState(null, '', '#' + Z.id);
+  }
+  const zone = document.getElementById('groupes');
+  const dejaVus = new Set();
+  const autres = Object.keys(CLIPS).filter(n => !n.startsWith('z:'));
+  const groupes = GROUPES.map(([t, l]) => [t, l.filter(n => CLIPS[n])]);
+  groupes.forEach(([, l]) => l.forEach(n => dejaVus.add(n)));
+  const restants = autres.filter(n => !dejaVus.has(n));
+  if (restants.length) groupes.push(['Autres', restants]);
+  groupes.push(['Animations des zombies', Object.keys(CLIPS).filter(n => n.startsWith('z:'))]);
+  groupes.forEach(([titre, liste]) => {
+    const d = document.createElement('div'); d.className = 'groupe-anim';
+    d.innerHTML = '<h2>' + titre + ' (' + liste.length + ')</h2>';
+    const barre = document.createElement('div'); barre.className = 'barre';
+    liste.forEach(nom => {
+      const b = document.createElement('button');
+      b.textContent = nom.replace(/^z:/, '');
+      if (nom === actuel) { b.className = 'actuel'; b.insertAdjacentHTML('beforeend', '<small>actuel</small>'); }
+      b.onclick = () => jouer(nom, b);
+      barre.appendChild(b); boutons.push(b);
+    });
+    d.appendChild(barre); zone.appendChild(d);
+  });
+  document.querySelectorAll('#vitesses button').forEach(b => (b.onclick = () => {
+    vitesse = +b.dataset.v; if (action) action.timeScale = vitesse;
+    document.querySelectorAll('#vitesses button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+
+  const cam = new THREE.OrthographicCamera(-3, 3, 3, -3, .1, 100);
+  let mode = 'trois', angle = .45, glisse = null;
+  toile.addEventListener('pointerdown', e => { glisse = e.clientX; toile.setPointerCapture(e.pointerId); });
+  toile.addEventListener('pointermove', e => { if (glisse !== null) { angle -= (e.clientX - glisse) * .01; glisse = e.clientX; } });
+  toile.addEventListener('pointerup', () => (glisse = null));
+  let tete = null;
+  obj.traverse(o => { if (!tete && o.isBone && /Head$/.test(o.name)) tete = o; });
+  function placer() {
+    const w = toile.clientWidth, h = toile.clientHeight, r = w / h;
+    rendu.setSize(w, h, false);
+    let H = 2.4, hy = 0.92;
+    if (mode === 'dessus') H = 1.4;
+    if (mode === 'visage') H = 0.55;
+    Object.assign(cam, { left: -H / 2 * r, right: H / 2 * r, top: H / 2, bottom: -H / 2 });
+    cam.updateProjectionMatrix();
+    if (mode === 'dessus') { cam.position.set(0, 20, .001); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); return; }
+    if (mode === 'visage' && tete) {
+      const t = tete.getWorldPosition(new THREE.Vector3()); t.y += 0.06;
+      cam.position.set(t.x + Math.sin(angle * .4) * 12, t.y + 1.2, t.z + Math.cos(angle * .4) * 12); cam.up.set(0, 1, 0); cam.lookAt(t); return;
+    }
+    const a = mode === 'face' ? 0 : angle, haut = mode === 'face' ? 0.6 : 6;
+    cam.position.set(Math.sin(a) * 12, haut + hy, Math.cos(a) * 12); cam.up.set(0, 1, 0); cam.lookAt(0, hy, 0);
+  }
+  let prec = performance.now(), images = 0, tempsMesure = 0;
+  function boucle(ms) {
+    const dt = Math.min(.25, (ms - prec) / 1000); prec = ms; images++; tempsMesure += dt;
+    try {
+      mixer.update(dt); MS.animerFlammes(obj, ms / 1000); MS.animerArmes(obj, 0);
+      if (tempsMesure > .5) { etat.textContent = Math.round(images / tempsMesure) + ' images/s · ' + (choisi || '').replace(/^z:/, 'zombie : '); images = 0; tempsMesure = 0; }
+      placer(); rendu.render(scene, cam);
+    } catch (e) { etat.textContent = 'Erreur : ' + e.message; console.warn(e); }
+    requestAnimationFrame(boucle);
+  }
+  const vues = { bDessus: 'dessus', bTrois: 'trois', bFace: 'face', bVisage: 'visage' };
+  for (const id in vues) document.getElementById(id).onclick = () => { mode = vues[id]; for (const j in vues) document.getElementById(j).setAttribute('aria-pressed', String(j === id)); };
+  const bN = document.getElementById('bNuit');
+  bN.onclick = () => {
+    const nuit = bN.getAttribute('aria-pressed') !== 'true'; bN.setAttribute('aria-pressed', String(nuit));
+    ciel.intensity = nuit ? .2 : .55; soleil.intensity = nuit ? .15 : 1; contre.intensity = nuit ? .3 : .35;
+    scene.background.set(nuit ? 0x0e1018 : 0x2c3022);
+  };
+  jouer(actuel, boutons.find(b => b.classList.contains('actuel')));
+  window.MAQ = { jouer: n => boutons.find(b => b.textContent.replace('actuel', '') === n).click() };
+  requestAnimationFrame(boucle);
+}
+</script>
+</body>
+</html>
