@@ -559,7 +559,8 @@ window.survivantsMixamo = function (THREE, M) {
         [0, y0, C[2]],
         [1, 1, 1.08],
       );
-      piece(anneau(0.097, 0.008), cr(eclaircir(c, -0.45)), t, [0, y0 + 0.018, C[2]], [1, 1, 1.08], [PI / 2, 0, 0]);
+      // v339 : ruban plus large, visible d'en haut tout autour de la calotte comme sur les sprites
+      piece(anneau(0.098, 0.013), cr(eclaircir(c, -0.5)), t, [0, y0 + 0.022, C[2]], [1, 1, 1.08], [PI / 2, 0, 0]);
     },
     scout(t, c) {
       const y0 = C[1] + 0.05;
@@ -580,7 +581,7 @@ window.survivantsMixamo = function (THREE, M) {
         t,
         [0, y0, C[2]],
       );
-      piece(anneau(0.096, 0.009), cr('#5a3a22'), t, [0, y0 + 0.015, C[2]], [1, 1, 1], [PI / 2, 0, 0]);
+      piece(anneau(0.096, 0.013), cr(eclaircir(c, -0.5)), t, [0, y0 + 0.02, C[2]], [1, 1, 1], [PI / 2, 0, 0]);
     },
     paille(t) {
       const y0 = C[1] + 0.05;
@@ -4628,7 +4629,42 @@ ${fonctions}
         Z.motifs.forEach((m, k) => m[2].includes(z) && motifs.setX(i, 3 + k));
       }
     }
+    ombreSousLaTete(mesh);
     mesh.material = materiauSurvivant(Z);
+  }
+  // v339 : ombre peinte autour du cou, sur le haut du dos et des épaules, comme l'ombre douce que la tête jette sur le
+  // corps dans les sprites dessinés (vue du dessus, la 3D en aplats paraissait plate). Calculée une fois sur les couleurs
+  // des sommets (corps au repos, en cm) : aucun coût au rendu.
+  function ombreSousLaTete(mesh) {
+    const g = mesh.geometry,
+      p = g.attributes.position,
+      col = g.attributes.color,
+      it = mesh.skeleton.bones.findIndex(b => b.name.replace(':', '') === 'mixamorigHead');
+    if (!col || it < 0) return;
+    let basTete = 1e9,
+      zTete = 0,
+      n = 0;
+    for (let i = 0; i < p.count; i++)
+      if (osPrincipal(g, i) === it) {
+        basTete = Math.min(basTete, p.getY(i));
+        zTete += p.getZ(i);
+        n++;
+      }
+    if (!n) return;
+    zTete /= n;
+    const lisse = (a, b, x) => {
+      const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    };
+    for (let i = 0; i < p.count; i++) {
+      if (osPrincipal(g, i) === it) continue;
+      const sous = basTete - p.getY(i);
+      if (sous < -4 || sous > 30) continue;
+      const d = Math.hypot(p.getX(i), p.getZ(i) - zTete),
+        f = 1 - 0.38 * (1 - lisse(7, 24, d)) * (1 - lisse(2, 30, sous));
+      col.setXYZ(i, col.getX(i) * f, col.getY(i) * f, col.getZ(i) * f);
+    }
+    col.needsUpdate = true;
   }
 
   // Visage (v325) : le mannequin n'en a pas. Yeux avec blanc et pupille, sourcils épais de la couleur des cheveux
