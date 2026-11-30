@@ -15,14 +15,53 @@ window.survivantsMixamo = function (THREE, M) {
     '#' + new THREE.Color(c).lerp(new THREE.Color(k > 0 ? '#ffffff' : '#000000'), Math.abs(k)).getHexString();
   const tx = c => memo('t' + c, () => O.tissu(c)); // tissu
   const cr = c => memo('c' + c, () => O.cuir(c)); // cuir
-  const hc = c => memo('h' + c, () => O.cheveux(c, eclaircir(c, 0.45), eclaircir(c, -0.5))); // cheveux (mèches verticales, v329 : plus contrastées pour se lire vu du dessus)
+  const hc = c => memo('h' + c, () => cheveuxPeints(c)); // cheveux peints en mèches (v338)
+  // v338 : cheveux comme ceux des sprites dessinés — des mèches groupées (sillon sombre entre deux mèches, reflet clair
+  // sur leur dos), de la racine (haut de la texture = sommet du crâne) vers les pointes. Raccord sans couture : chaque
+  // mèche qui sort d'un bord est redessinée de l'autre côté (l'ancienne texture laissait une raie sombre).
+  function cheveuxPeints(c) {
+    return O.texture((g, S) => {
+      O.fond(g, S, c);
+      let graine = 7;
+      const hasard = (a, b) => a + (b - a) * ((graine = (graine * 16807) % 2147483647) / 2147483647);
+      const meche = (x, larg, coul, alpha) => {
+        g.strokeStyle = coul;
+        g.globalAlpha = alpha;
+        g.lineWidth = larg;
+        g.lineCap = 'round';
+        const ondule = hasard(-6, 6);
+        for (const dx of [-S, 0, S]) {
+          g.beginPath();
+          g.moveTo(x + dx, -4);
+          g.bezierCurveTo(x + dx + ondule, S * 0.35, x + dx - ondule, S * 0.7, x + dx + ondule * 0.5, S + 4);
+          g.stroke();
+        }
+      };
+      const sombre = eclaircir(c, -0.45),
+        clair = eclaircir(c, 0.32),
+        n = 22;
+      for (let i = 0; i < n; i++) {
+        const x = (i / n) * S + hasard(-3, 3);
+        meche(x, hasard(2.5, 4), sombre, 0.55); // sillon entre deux mèches
+        meche(x + S / n / 2, hasard(4, 7), clair, 0.35); // dos de la mèche
+        meche(x + S / n / 2 + hasard(-2, 2), 1.5, eclaircir(c, 0.5), 0.3); // reflet fin
+      }
+      g.globalAlpha = 1;
+      // racines plus sombres au sommet du crâne, comme l'ombre des dessins
+      const ombre = g.createLinearGradient(0, 0, 0, S * 0.25);
+      ombre.addColorStop(0, 'rgba(0,0,0,.28)');
+      ombre.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = ombre;
+      g.fillRect(0, 0, S, S * 0.25);
+    }, 256);
+  }
   const uni = c => memo('u' + c, () => O.texture((g, S) => O.fond(g, S, c), 16)); // aplat (peinture, plastique)
   const metal = c =>
     memo('m' + c, () =>
       O.texture((g, S) => {
         const d = g.createLinearGradient(0, 0, S, S);
         d.addColorStop(0, eclaircir(c, -0.25));
-        d.addColorStop(0.5, eclaircir(c, 0.35));
+        d.addColorStop(0.5, eclaircir(c, 0.22));
         d.addColorStop(1, eclaircir(c, -0.3));
         g.fillStyle = d;
         g.fillRect(0, 0, S, S);
@@ -40,16 +79,18 @@ window.survivantsMixamo = function (THREE, M) {
     );
   const paille = memo('paille', () =>
     O.texture((g, S) => {
-      O.fond(g, S, '#d8b878');
+      O.fond(g, S, '#c8a060');
       for (let y = 0; y < S; y += 10) {
-        g.fillStyle = y % 20 ? 'rgba(120,80,30,.35)' : 'rgba(255,240,200,.35)';
+        g.fillStyle = y % 20 ? 'rgba(110,70,25,.4)' : 'rgba(240,215,160,.22)';
         g.fillRect(0, y, S, 5);
       }
       O.fibres(g, S, 300, '#8a6430', 0.4, 12);
     }),
   );
-  const ACIER = metal('#9aa0a8'),
-    ACIER_SOMBRE = metal('#6a707a'), // v328 : plus clair, se détache de l'herbe vue du dessus
+  // v338 : aciers plus sombres, comme le métal bleuté des sprites (vus du dessus sous le soleil, ils viraient au blanc) ;
+  // le contour noir les détache de l'herbe
+  const ACIER = metal('#848a92'),
+    ACIER_SOMBRE = metal('#545a63'),
     LAITON = metal('#c8a040'),
     NOIR = cr('#26221e'),
     BLANC = tx('#efe6d2'),
@@ -291,7 +332,23 @@ window.survivantsMixamo = function (THREE, M) {
 
   // ---------- Coiffures ----------
   const COIFFURES = {
-    court: (t, c) => calotte(t, c, { bas: 0.52 }),
+    // v338 : quelques touffes aplaties sur le dessus, pour casser l'effet de casque lisse vu d'en haut
+    court(t, c) {
+      calotte(t, c, { bas: 0.52 });
+      for (let i = 0; i < 12; i++) {
+        const a = i * 2.39996,
+          y = 0.35 + (i / 12) * 0.6,
+          r = Math.sqrt(1 - y * y);
+        surCrane(
+          SPH,
+          hc(i % 3 ? c : eclaircir(c, -0.18)),
+          t,
+          [Math.cos(a) * r, y, Math.sin(a) * r - 0.2],
+          [0.034, 0.016, 0.03],
+          1.12,
+        );
+      }
+    },
     // carré : descend jusqu'au menton sur les côtés
     carre: (t, c) => calotte(t, c, { bas: 0.7, front: 0.35, marge: 1.12 }),
     long(t, c) {
@@ -732,8 +789,9 @@ window.survivantsMixamo = function (THREE, M) {
             }
         }),
       );
-      piece(calotteGeo(0.5, 0.5, 0), tex, t, C, [R * 1.1, R * 1.1, R * 1.12]);
-      const n = pos(0, 0.25, -1, R * 1.1);
+      // v338 : par-dessus les cheveux (calotte à 1,13 R), sinon il disparaissait sous la coiffure
+      piece(calotteGeo(0.5, 0.5, 0), tex, t, C, [R * 1.18, R * 1.18, R * 1.2]);
+      const n = pos(0, 0.25, -1, R * 1.18);
       piece(SPH, tex, t, n, [0.025, 0.022, 0.02]);
       [-1, 1].forEach(s =>
         piece(BOITE, tex, t, [n[0] + s * 0.025, n[1] - 0.035, n[2] - 0.01], [0.03, 0.07, 0.006], [0.2, 0, s * 0.4]),
@@ -1742,7 +1800,7 @@ window.survivantsMixamo = function (THREE, M) {
           0.018,
           20,
         ),
-        uni('#b8402a'),
+        ACIER_SOMBRE /* v338 : pied-de-biche gris acier comme le sprite */,
         m,
       );
       piece(
@@ -3699,6 +3757,397 @@ window.survivantsMixamo = function (THREE, M) {
     if (t.coif && Z.coif) Z.coif = [Z.coif[0], t.coif, ...Z.coif.slice(2)];
     if (t.chap && Z.chap) Z.chap = [Z.chap[0], t.chap, ...Z.chap.slice(2)];
   });
+
+  // ---------- Couleurs des sprites dessinés (v338) ----------
+  // Les sprites de l'artiste (assets/art/sprites, vus du dessus comme la 3D) sont la référence en jeu : chaque survivant
+  // qui en a un reprend ses couleurs relevées sur l'image (haut, manches, cheveux, couvre-chef, motif). Remplace TEINTES.
+  // Champs : h b ab bs c j p ; coif [style, couleur] ; chap [type, couleur, options] ou null (sans couvre-chef) ;
+  // motifs ; corps { nom: couleur } (recolore un accessoire existant) ; sans [noms] (retire des accessoires).
+  const pc = 'peau';
+  const D_APRES_SPRITES = {
+    gun: {
+      h: '#e6dac4',
+      b: '#e6dac4',
+      ab: '#7a533c',
+      c: '#5a4232',
+      coif: ['tresse', '#8a3a2a'],
+      chap: ['cowboy', '#7a533c'],
+      corps: { basque: '#e6dac4', foulard: '#8a3a2a', ceinture: '#5e4030' },
+    },
+    snp: {
+      h: '#b03a32',
+      b: '#b03a32',
+      ab: '#b03a32',
+      c: '#4a4036',
+      motifs: [['rayures', '#e8dcc0', ['bras', 'avantBras']]],
+      coif: ['queue', '#e4c46e'],
+      chap: null,
+      corps: { brassard: '#e8dcc0' },
+    },
+    sht: {
+      h: '#6a3a30',
+      b: '#6a3a30',
+      ab: '#6a3a30',
+      c: '#3a3230',
+      coif: ['court', '#2e2622'],
+      corps: { gilet: '#4a2c26', brassard: '#8a5a3a' },
+    },
+    xbow: {
+      h: '#5e6a3a',
+      b: '#5e6a3a',
+      ab: '#5e6a3a',
+      c: '#463a2a',
+      j: '#463a2a',
+      coif: ['tresse', '#b85a28'],
+      chap: null,
+      corps: { foulard: '#463a2a' },
+    },
+    flame: {
+      h: '#e8d8c4',
+      c: '#3a302a',
+      motifs: [
+        ['rayures', '#a8382c', ['haut']],
+        ['tatouages', '#8a3a2e', ['bras', 'avantBras']],
+      ],
+    },
+    molo: {
+      h: '#d4868e',
+      b: '#d4868e',
+      ab: pc,
+      c: '#4a3a34',
+      coif: ['boucles', '#b8505e'],
+      motifs: null,
+      corps: { brassards: '#c89a50' },
+    },
+    swat: {
+      h: '#a83a30',
+      b: '#a83a30',
+      coif: ['ebouriffe', '#2e2a28'],
+      corps: { foulard: '#c8a040', basque: '#a83a30' },
+    },
+    hunter: {
+      h: '#7a7a42',
+      b: '#7a7a42',
+      ab: '#7a7a42',
+      c: '#5a4a32',
+      coif: ['court', '#8a4a2a'],
+      chap: ['scout', '#6e6e44'],
+      corps: { foulard: '#e0b030' },
+    },
+    doc: { h: '#2e2a28', c: '#2e2a28', coif: ['chignon', '#a8a4a0'] },
+    nailer: {
+      h: '#e8d8b0',
+      b: '#e8d8b0',
+      ab: '#e8d8b0',
+      c: '#5a4a3a',
+      j: '#5a4a3a',
+      coif: ['tresse', '#5a3a28'],
+      chap: ['chantier', '#e0b020'],
+      corps: { gants: '#3a302a' },
+    },
+    ranger: {
+      h: '#a03c32',
+      b: '#a03c32',
+      ab: '#a03c32',
+      motifs: [['carreaux', '#3a2420', ['haut', 'bras', 'avantBras']]],
+      coif: ['court', '#e6e0d6'],
+      chap: ['plate', '#8a6a4e'],
+      corps: { chaisePliante: '#7a5a3a' },
+    },
+    chief_police: {
+      h: '#a83a2c',
+      b: '#a83a2c',
+      ab: '#a83a2c',
+      bs: '#2e2a28',
+      c: '#2e2a28',
+      coif: ['boucles', '#e6dccb'],
+      corps: { poignets: '#c8a040' },
+    },
+    chief_trap: {
+      h: '#6a6a3a',
+      b: '#6a6a3a',
+      ab: '#6a6a3a',
+      c: '#5a4a32',
+      coif: ['queue', '#e2c070'],
+      chap: null,
+      corps: { foulard: '#5a4a32' },
+    },
+    v_sniper: {
+      h: '#6a6a3e',
+      b: '#6a6a3e',
+      ab: '#6a6a3e',
+      c: '#5a5434',
+      coif: ['queue', '#7a5232'],
+      chap: ['casque', '#6e7040'],
+      corps: { bandes: '#8a7a50' },
+    },
+    heavyflame: {
+      h: '#e8d8c4',
+      motifs: [
+        ['rayures', '#a8382c', ['haut']],
+        ['tatouages', '#8a3a2e', ['bras', 'avantBras']],
+      ],
+      coif: ['crete', '#a83026'],
+      corps: { brassard: '#c8a040' },
+    },
+    chief_rail: {
+      h: '#2e3448',
+      b: '#2e3448',
+      ab: '#2e3448',
+      coif: ['court', '#e0dcd4'],
+      chap: ['kepi', '#34405e'],
+      corps: { manteau: '#2e3448', basque: '#2e3448' },
+    },
+    hirond: {
+      h: '#3a4058',
+      b: '#3a4058',
+      ab: '#3a4058',
+      c: '#4a4250',
+      coif: ['chignon', '#b8582e'],
+      chap: null,
+      corps: { foulard: '#5a3a2a' },
+    },
+    veuve: {
+      h: '#3a3858',
+      b: '#3a3858',
+      ab: '#3a3858',
+      c: '#2e2c3a',
+      coif: ['tresse', '#c8c4c0'],
+      chap: ['scout', '#3a3a48'],
+      corps: { foulard: '#c8a040' },
+    },
+    axe: {
+      h: '#a3493d',
+      b: '#a3493d',
+      ab: '#a3493d',
+      c: '#3a302a',
+      motifs: [['carreaux', '#3a2624', ['haut', 'bras', 'avantBras']]],
+      coif: ['court', '#3a3230'],
+      chap: null,
+      sans: ['tablier'],
+      ajout: [['bretelles', '#6a4a30']],
+    },
+    cop: { h: '#e8dcc8', c: '#e8dcc8', motifs: [['rayures', '#8a2e28', ['haut', 'bassin', 'cuisses']]] },
+    butch: {
+      h: '#e2d6c0',
+      b: '#e2d6c0',
+      ab: pc,
+      motifs: null,
+      chap: ['cowboy', '#6f513d'],
+      coif: ['court', '#3a2e26'],
+      sans: ['tablier'],
+      ajout: [['bretelles', '#5a3a26']],
+    },
+    monk: { h: '#d0a03a', b: '#d0a03a', ab: '#d0a03a', c: '#d0a03a', corps: { robe: '#d0a03a', ceinture: '#8a6a2a' } },
+    riot: { h: '#3a3c48', b: '#3a3c48', ab: '#3a3c48', c: '#2e2e38' },
+    pitch: {
+      h: '#a8422e',
+      b: '#a8422e',
+      ab: '#a8422e',
+      c: '#3e4a6a',
+      motifs: [['carreaux', '#3a2424', ['haut', 'bras', 'avantBras']]],
+      coif: ['boucles', '#d8702a'],
+      chap: null,
+      corps: { salopette: '#3e4a6a', foulard: '#a8422e' },
+    },
+    amb: { h: '#2e2a28', c: '#2e2a28' },
+    orderly: {
+      h: '#8b654a',
+      b: '#8b654a',
+      ab: '#8b654a',
+      c: '#8b654a',
+      coif: ['couronne', '#c86a30'],
+      chap: null,
+      corps: { robe: '#8b654a', ceinture: '#5a3a26' },
+    },
+    chief_farm: {
+      h: '#d8908a',
+      b: '#d8908a',
+      ab: '#d8908a',
+      c: '#e6d6c0',
+      motifs: null,
+      coif: ['tresse', '#e2c070'],
+      chap: ['cowboy', '#ecc4bc'],
+      corps: { foulard: '#e6d6c0' },
+    },
+    handler: {
+      h: '#7a2a2c',
+      b: '#7a2a2c',
+      ab: '#7a2a2c',
+      coif: ['boucles', '#b8b4b0'],
+      chap: ['plume', '#6a3a6a'],
+      corps: { basque: '#7a2a2c' },
+    },
+    assassin: {
+      h: '#c99a3a',
+      b: '#c99a3a',
+      ab: '#c99a3a',
+      c: '#3a3230',
+      coif: ['chignon', '#3a3230'],
+      corps: { foulard: '#e8dcc8' },
+    },
+    saint: {
+      h: '#dcae4a',
+      b: '#dcae4a',
+      ab: '#dcae4a',
+      c: '#dcae4a',
+      j: '#dcae4a',
+      motifs: null,
+      corps: { robe: '#dcae4a', etole: '#8a5a88' },
+    },
+    rempart: {
+      h: '#e8e0d0',
+      b: '#e8e0d0',
+      ab: pc,
+      c: '#3e4a6a',
+      chap: ['casquette', '#2e3858'],
+      corps: { salopette: '#3e4a6a', foulard: '#b03a2e' },
+    },
+    med: { h: '#2e2a28', c: '#2e2a28', coif: ['tresse', '#2a2624'], chap: null },
+    mech: {
+      h: '#3a3a48',
+      b: '#e6dccb',
+      ab: '#e6dccb',
+      c: '#3a3a48',
+      j: '#3a3a48',
+      motifs: [['damier', '#2e2a28', ['bras', 'avantBras']]],
+      coif: ['chignon', '#5a8a50'],
+    },
+    lead: {
+      h: '#4a6e44',
+      b: '#4a6e44',
+      ab: '#4a6e44',
+      c: '#4a6e44',
+      motifs: [['bandeBlanche', '#e8e2d0', ['haut', 'bras', 'avantBras', 'cuisses', 'jambes']]],
+      coif: ['court', '#e0dcd4'],
+      chap: ['casquette', '#4a6e44'],
+    },
+    pharma: {
+      h: '#45507a',
+      b: '#45507a',
+      ab: '#45507a',
+      c: '#45507a',
+      coif: ['tresse', '#e8dcc0'],
+      corps: { robe: '#45507a', tablier: '#e6dccb' },
+    },
+    priest: { coif: ['court', '#e0dcd4'], corps: { etole: '#8a5a88' } },
+    carp: {
+      h: '#d8d4cc',
+      b: '#d8d4cc',
+      ab: pc,
+      motifs: [['rayures', '#5a5450', ['haut', 'bras']]],
+      coif: ['chauve'],
+      arme: 'perceuse',
+      corps: { col: '#d8d4cc' },
+    },
+    chief_care: {
+      h: '#2e2a26',
+      b: '#2e2a26',
+      ab: '#2e2a26',
+      c: '#2e2a26',
+      coif: ['tresse', '#3a3230'],
+      chap: null,
+      corps: { robe: '#2e2a26', cape: '#2e2a26', gants: '#d8c8a8' },
+    },
+    chief_tech: {
+      h: '#5a4038',
+      b: '#5a4038',
+      ab: '#5a4038',
+      c: '#4a3a32',
+      coif: ['herisse', '#e0dcd4'],
+      corps: { salopette: '#4a3a32' },
+    },
+    chief_comm: {
+      h: '#a8455a',
+      b: '#a8455a',
+      ab: '#a8455a',
+      c: '#a8455a',
+      coif: ['boucles', '#b4aac4'],
+      corps: { basque: '#a8455a', col: '#e6dccb' },
+    },
+    welder: {
+      h: '#5c4c6c',
+      b: '#5c4c6c',
+      ab: '#5c4c6c',
+      c: '#4a4050',
+      coif: ['chignon', '#5a3a5a'],
+      motifs: null,
+      corps: { gants: '#d8b030' },
+    },
+    fieldnurse: {
+      h: '#e2d2b0',
+      b: '#e2d2b0',
+      ab: '#e2d2b0',
+      c: '#7a6a4a',
+      coif: ['tresse', '#7a5a3a'],
+      chap: ['paille', '#d8b070'],
+    },
+    genmech: {
+      h: '#e0d8c8',
+      b: '#e0d8c8',
+      ab: '#e0d8c8',
+      c: '#4a4036',
+      coif: ['chignon', '#e4e0d8'],
+      corps: { salopette: '#4a4036', gants: '#3a302a' },
+    },
+    v_medic: {
+      h: '#6a6a40',
+      b: '#6a6a40',
+      ab: '#6a6a40',
+      c: '#5a5434',
+      coif: ['court', '#7a5232'],
+      chap: ['casque', '#6e7040', { croix: true }],
+      corps: { basque: '#6a6a40', croix: '#b03a2e', poignets: '#e8e0d0' },
+    },
+    bielle: {
+      h: '#4e5c80',
+      b: '#4e5c80',
+      ab: '#4e5c80',
+      c: '#3e4a6a',
+      coif: ['chignon', '#a8a4a0'],
+      chap: ['bandana', '#a8302a'],
+      corps: { foulard: '#a8302a', gants: '#7a5a3a' },
+    },
+    aiguille: {
+      h: '#e8dcc8',
+      b: '#e8dcc8',
+      ab: pc,
+      c: '#3a302a',
+      coif: ['court', '#3a3028'],
+      chap: ['bandana', '#b03a2e'],
+      corps: { foulard: '#b03a2e' },
+      ajout: [['bretelles', '#2e2a28']],
+    },
+  };
+  // couleurs des personnages sans sprite : la palette des cartes adoucie (moins saturée, un peu plus sombre),
+  // pour rester dans la gamme peinte des sprites
+  function patiner(c) {
+    if (typeof c !== 'string' || c[0] !== '#') return c;
+    const col = new THREE.Color(c),
+      hsl = {};
+    col.getHSL(hsl);
+    col.setHSL(hsl.h, hsl.s * 0.72, hsl.l * 0.94 + 0.02);
+    return '#' + col.getHexString();
+  }
+  ROSTER.forEach(Z => {
+    const d = D_APRES_SPRITES[Z.id];
+    if (!d) {
+      'h b ab bs c j p'.split(' ').forEach(k => (Z[k] = patiner(Z[k])));
+      if (Z.coif) Z.coif = [Z.coif[0], patiner(Z.coif[1]), ...Z.coif.slice(2)];
+      if (Z.chap) Z.chap = [Z.chap[0], patiner(Z.chap[1]), ...Z.chap.slice(2)];
+      (Z.corps || []).forEach(e => (e[1] = patiner(e[1])));
+      return;
+    }
+    // une zone non relevée suit sa voisine (manches → haut, jambes → cuisses), sauf si elle montre la peau
+    const suit = { b: 'h', ab: 'b', bs: 'c', j: 'c' };
+    'h b ab c bs j p coif chap motifs arme'.split(' ').forEach(k => {
+      if (k in d) Z[k] = d[k];
+      else if (suit[k] && Z[k] && Z[k] !== 'peau' && (d[suit[k]] || Z[suit[k]])) Z[k] = Z[suit[k]];
+    });
+    if (d.corps) (Z.corps || []).forEach(e => e[0] in d.corps && (e[1] = d.corps[e[0]]));
+    if (d.sans) Z.corps = (Z.corps || []).filter(e => !d.sans.includes(e[0]));
+    if (d.ajout) Z.corps = (Z.corps || []).concat(d.ajout);
+  });
   // petits ajouts propres à un seul survivant
 
   // ---------- Gabarits : taille, carrure et musculature, d'après les illustrations ----------
@@ -4222,7 +4671,11 @@ ${fonctions}
       k = forme.demi.clone().multiplyScalar(1 / (R * 100)),
       p = [forme.centre.x - C[0] * 100 * k.x, forme.centre.y - C[1] * 100 * k.y, forme.centre.z - C[2] * 100 * k.z],
       t = accroche(obj, 'Head', p);
-    t.scale.set(100 * k.x, 100 * k.y, 100 * k.z);
+    // v338 : le crâne ne suit qu'en partie l'os de la tête grossi ou rapetissé (Z.tete), et le cou sculpté gonfle le bas
+    // du crâne : sans correction, la calotte des gabarits costauds laissait voir le crâne sur les côtés
+    const sc = (GABARITS[Z.gabarit] || GABARITS.normal).sculpt || {},
+      corrige = (1 / (Z.tete || 1)) * (1 + (sc.cou || 0) * 0.008);
+    t.scale.set(100 * k.x * corrige, 100 * k.y, 100 * k.z * corrige);
     const y = O.placeYeux(obj),
       Y = { x: y.x / 100 / k.x, y: (y.y - p[1]) / 100 / k.y, z: (y.z - p[2]) / 100 / k.z };
     visage(t, Y, Z);
