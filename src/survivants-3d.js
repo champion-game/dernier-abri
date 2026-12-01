@@ -2398,6 +2398,8 @@ window.survivantsMixamo = function (THREE, M) {
     v_sniper: { agir2: ['fusilGenouTir', 0.6] },
     marabout: { agir: ['soinMagique', 1] }, // grigris : soin « magique » debout
     priest: { agir: ['soinMagique', 1] },
+    // v346 (Amine) : la Mère Abbesse soigne à une main, comme le Prêtre (ses cisailles lui donnaient des coups de hache)
+    chief_care: { agir: ['soinMagique', 1], agir2: ['soinMagique', 1] },
   };
   // ---------- Gestes de repos (v324) : un survivant à la fois, de temps en temps, pour rendre le camp vivant ----------
   // [animation, vitesse, permis la nuit]. Une animation absente de survivants-clips-jeu.json est ignorée : les
