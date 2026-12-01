@@ -1465,15 +1465,14 @@ check('éditions : Dorée +1 dégât, Blindée +50 % PV, la carte revient avec s
   a.trait = null;
   eq(Z.maxHp(st, a), Math.ceil(Z.U.axe.hp * 1.5));
 });
-check('éditions : 2 Fantômes hors limite, pas 3', () => {
+check('éditions : 1 Fantôme hors limite, pas 2 (v354)', () => {
   const st = fresh();
   for (let k = 0; k < Z.unitCap(st); k++)
     Z.place(st, ['gun', 'axe', 'med', 'snp', 'pharma', 'monk', 'hunter'][k], 2 * Z.N + 1 + k, rng(1));
   ok(!Z.canPlace(st, 'dog', 6 * Z.N + 4), 'limite non atteinte');
   ok(Z.canPlace(st, 'dog~fan', 6 * Z.N + 4), 'Fantôme refusé');
   Z.place(st, 'dog~fan', 6 * Z.N + 4, rng(1));
-  Z.place(st, 'cop~fan', 6 * Z.N + 2, rng(1));
-  ok(!Z.canPlace(st, 'xbow~fan', 6 * Z.N + 6), '3ᵉ Fantôme accepté');
+  ok(!Z.canPlace(st, 'cop~fan', 6 * Z.N + 2), '2ᵉ Fantôme accepté');
 });
 check('éditions : fusion garde l’édition et rend la carte spéciale', () => {
   const st = fresh();

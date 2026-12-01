@@ -42,7 +42,7 @@ I18N.en = {
   Blindée: 'Armored',
   '+50 % de PV': '+50% HP',
   Fantôme: 'Ghost',
-  'Ne compte pas dans la limite d’unités (2 au plus)': "Doesn't count toward the unit limit (2 at most)",
+  'Ne compte pas dans la limite d’unités (1 au plus)': "Doesn't count toward the unit limit (1 at most)",
   Holographique: 'Holographic',
   '+1 ferraille par zombie tué': '+1 scrap per zombie killed',
   Ensanglantée: 'Bloodied',

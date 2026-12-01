@@ -1980,13 +1980,13 @@ const Z = (() => {
   const EDS = {
     dor: { n: _t('Dorée'), d: _t('+1 dégât'), att: 1 },
     arm: { n: _t('Blindée'), d: _t('+50 % de PV') },
-    fan: { n: _t('Fantôme'), d: _t('Ne compte pas dans la limite d’unités (2 au plus)') },
+    fan: { n: _t('Fantôme'), d: _t('Ne compte pas dans la limite d’unités (1 au plus)') },
     holo: { n: _t('Holographique'), d: _t('+1 ferraille par zombie tué'), att: 1 },
     sang: { n: _t('Ensanglantée'), d: _t('Récupère 1 PV par zombie tué'), att: 1 },
   };
   const ED_IDS = Object.keys(EDS),
     ED_MAX = 5,
-    FAN_MAX = 2,
+    FAN_MAX = 1,
     ED_GOAL = { dor: 500, arm: 20, sang: 20 };
   function baseOf(t) {
     return (U[t] && U[t].base) || t;
@@ -4128,7 +4128,7 @@ const Z = (() => {
     ((st && st.capB) || 0) +
     ((st && st.capD) || 0) +
     (hasR(st, 'insigne') ? 1 : 0);
-  // v181 : jusqu'à 2 unités Fantôme ne comptent pas dans la limite
+  // v181 : une unité Fantôme ne compte pas dans la limite (2 jusqu'à la v353, 1 depuis la v354)
   const fanN = st => st.grid.filter(u => u && u.ed === 'fan' && isUnit(u.t)).length;
   const unitCount = st =>
     Math.max(

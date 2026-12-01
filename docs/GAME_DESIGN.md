@@ -767,7 +767,7 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 | Dorée | +1 dégât | unités qui attaquent | 500 zombies tués par ce type de carte, toutes parties confondues |
 | Blindée | +50 % de PV | toutes les unités | une unité de ce type survit 20 nuits d’affilée sur le terrain (une blessure remet le compte à zéro) |
 | Ensanglantée | récupère 1 PV par zombie tué (2 pour le Boucher, qui s’ajoute à son effet) | unités qui attaquent | 20 passages en convalescence, toutes parties confondues (la nuit de la défaite ne compte pas) |
-| Fantôme | ne compte pas dans la limite d’unités (2 au plus) | toutes les unités | tirage en fin de partie |
+| Fantôme | ne compte pas dans la limite d’unités (1 au plus depuis la v354, 2 avant : jugée trop forte) | toutes les unités | tirage en fin de partie |
 | Holographique | +1 ferraille par zombie tué | unités qui attaquent | tirage en fin de partie |
 
 - **Tirage en fin de partie** : 1 % de chance par nuit survécue (30 % pour une victoire), sur une unité jouée pendant la partie, Fantôme ou Holographique au hasard. Garantie après 10 parties sans tirage gagnant. La carte tirée prend la place d’une des 3 cartes de l’écran de récompense (v183) : elle fait partie du choix.
@@ -1118,6 +1118,8 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 **v183** : écran de récompense : la carte spéciale tirée fait partie des 3 cartes ; toucher une carte retournée la valide (tampon vert), la toucher encore annule, plus de fenêtre de confirmation ; les cartes validées sont ajoutées en touchant Continuer.
 
 **v182** : la Fantôme ou l’Holographique tirée en fin de partie s’affiche sur l’écran de récompense, avec les 3 cartes offertes.
+
+**v354** (choix d’Amine) : une seule unité Fantôme hors limite au lieu de 2 (+2 unités sur 5 en début de partie, c’était l’édition de loin la plus forte).
 
 **v181** : cartes spéciales (éditions Dorée, Blindée, Ensanglantée, Fantôme, Holographique), à collectionner ; voir « Les cartes spéciales ».
 
