@@ -155,6 +155,8 @@
     const tf = tapScale(i, now);
     if (tf !== 1) ctx.scale(tf, tf);
   };
+  // pour les autres fichiers : cette case est-elle dessinée par un survivant 3D en direct ?
+  window.unite3DEnDirect = i => !!(SURV && SURV.gere(i));
   const drawUnitInnerDessin = drawUnitInner;
   drawUnitInner = function (i, u, now) {
     if (SURV && SURV.dessiner(i, u, now)) return;
@@ -694,7 +696,9 @@
       enFabrication = {};
     if (PK) PK.LISTE.forEach(E => E.id !== 'zdog' && (PACK[E.id] = E));
     const fxPack = PK ? PK.effets(scene) : null;
-    if (fxPack) ['balle', 'obus', 'eclair', 'onde', 'boum'].forEach(n => (fxPack[n] = () => {})); // ils déborderaient sur les cases voisines de la grille
+    // balles, obus, éclairs, ondes et explosions déborderaient sur les cases voisines de la grille ; plus d'étincelles
+    // sur les personnages 3D (Amine)
+    if (fxPack) ['balle', 'obus', 'eclair', 'onde', 'boum', 'etincelles'].forEach(n => (fxPack[n] = () => {}));
     if (PK && window.objets3D)
       try {
         objetsEnDirect(THREE, MZ, PK);

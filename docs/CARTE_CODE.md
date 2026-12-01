@@ -25,7 +25,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 18. `src/game-load.js` (195 lignes)
 19. `src/game-accueil.js` (272 lignes)
 20. `src/game-menufx.js` (308 lignes)
-21. `src/game-3d.js` (1447 lignes)
+21. `src/game-3d.js` (1451 lignes)
 
 ## Fonctions enveloppées
 
@@ -53,13 +53,13 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `drawFog` | game-draw.js:6474 | game-artx.js:570 |
 | `drawFX` | game-draw.js:6070 | game-fx5.js:636 |
 | `drawPlace` | game-draw.js:6668 | game-fx3.js:315 |
-| `drawRamparts` | game-draw.js:4925 | game-3d.js:169 |
+| `drawRamparts` | game-draw.js:4925 | game-3d.js:171 |
 | `drawShelter` | game-draw.js:5366 | game-fx5.js:506 |
 | `drawSky` | game-draw.js:6266 | game-artx.js:689 |
 | `drawSpr` | game.js:235 | game-3d.js:96 |
 | `drawUnit` | game-draw.js:3369 | game-3d.js:130 |
-| `drawUnitInner` | game-draw.js:3486 | game-3d.js:159 |
-| `drawWires` | game-draw.js:5109 | game-3d.js:174 |
+| `drawUnitInner` | game-draw.js:3486 | game-3d.js:161 |
+| `drawWires` | game-draw.js:5109 | game-3d.js:176 |
 | `drawZombie` | game-draw.js:5498 | game-3d.js:115 |
 | `giftScreen` | game-screens.js:309 | game-anim.js:771 |
 | `hglowFit` | game-menu.js:829 | game-artx.js:345 |
@@ -266,11 +266,11 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 > v304 : aperçu des personnages en 3D dans le vrai jeu (essai, pas encore validé par Amine).
 
-- **260** Zombies en 3D en direct
-- **595** Survivants en 3D en direct (v316)
-- **687** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
-- **1126** v331 : défenses, postes et pièges en 3D (src/objets-3d.js)
-- **1290** rendu : les animations d'abord, puis les images à refaire
+- **262** Zombies en 3D en direct
+- **597** Survivants en 3D en direct (v316)
+- **689** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
+- **1130** v331 : défenses, postes et pièges en 3D (src/objets-3d.js)
+- **1294** rendu : les animations d'abord, puis les images à refaire
 
 ## src/style.css
 

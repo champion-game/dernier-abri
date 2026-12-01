@@ -404,8 +404,8 @@ function fx5Chores(now) {
         ctx.stroke();
       }
     } else if (FX5_MECH.has(u.t) || FX3_BLADE.has(u.t)) {
-      // on bricole ou on aiguise sa lame : quelques étincelles
-      if (Math.random() < (OPT.eco ? 0.04 : 0.1)) {
+      // on bricole ou on aiguise sa lame : quelques étincelles (pas sur un personnage 3D, demande d'Amine)
+      if (!(window.unite3DEnDirect && window.unite3DEnDirect(i)) && Math.random() < (OPT.eco ? 0.04 : 0.1)) {
         const x = p.x + Math.cos(a) * 13,
           y = p.y + Math.sin(a) * 13;
         for (let n = 0; n < 3; n++) {
