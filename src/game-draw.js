@@ -2346,6 +2346,25 @@ function jit(id) {
   const r = rng(id * 977 + 13);
   return { x: (r() - 0.5) * 26, y: (r() - 0.5) * 26 };
 }
+// v350 (Amine) : le zombie regarde où il va (ou ce qu'il frappe), plus toujours l'abri ; il tourne en douceur
+// et garde son orientation à l'arrêt. Au départ, tourné vers l'abri.
+function zFacing(v, now, p) {
+  let voulu = null;
+  if (v.lunge && now - v.lunge < 400) voulu = Math.atan2(v.ly - p.y, v.lx - p.x);
+  else if (now - v.t0 < v.dur) {
+    const dx = v.to.x - v.from.x,
+      dy = v.to.y - v.from.y;
+    if (dx * dx + dy * dy > 4) voulu = Math.atan2(dy, dx);
+  }
+  if (v.face == null) v.face = voulu ?? Math.atan2(CEN.y - p.y, CEN.x - p.x);
+  if (voulu != null) {
+    const dt = Math.min(100, Math.max(0, now - (v.faceT || now))),
+      ecart = Math.atan2(Math.sin(voulu - v.face), Math.cos(voulu - v.face));
+    v.face += ecart * Math.min(1, dt / 120);
+  }
+  v.faceT = now;
+  return v.face;
+}
 function zpos(v, now) {
   const p = clamp((now - v.t0) / v.dur, 0, 1);
   let x = v.from.x + (v.to.x - v.from.x) * p,
@@ -5504,7 +5523,7 @@ function drawZombie(v, now) {
     if (alpha <= 0) return false;
   }
   const Lk = ZL[k] || ZL.walk,
-    a = Math.atan2(CEN.y - p.y, CEN.x - p.x),
+    a = zFacing(v, now, p),
     moving = now - v.t0 < v.dur,
     wob = Math.sin(now / (Z.ZT[k].spd === 1 ? 90 : 200) + v.id) * (moving ? 0.22 : 0.06);
   const sz = Lk.sz * 1.5,
