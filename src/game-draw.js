@@ -2351,7 +2351,7 @@ function jit(id) {
 function zFacing(v, now, p) {
   let voulu = null;
   if (v.lunge && now - v.lunge < 400) voulu = Math.atan2(v.ly - p.y, v.lx - p.x);
-  else if (now - v.t0 < v.dur) {
+  else if (now - v.t0 < v.dur && !v.recul) {
     const dx = v.to.x - v.from.x,
       dy = v.to.y - v.from.y;
     if (dx * dx + dy * dy > 4) voulu = Math.atan2(dy, dx);
@@ -2411,6 +2411,8 @@ function syncZ(now) {
     } else if (v.pos !== z.pos) {
       v.from = zpos(v, now);
       v.to = to;
+      // v351 : repoussé (le moteur le renvoie toujours vers l'extérieur) : il recule sans se retourner
+      v.recul = Math.hypot(to.x - CEN.x, to.y - CEN.y) > Math.hypot(v.from.x - CEN.x, v.from.y - CEN.y) + T * 0.4;
       v.t0 = now;
       v.dur = Z.zspd(G, z.k) * tickMs();
       v.pos = z.pos;
