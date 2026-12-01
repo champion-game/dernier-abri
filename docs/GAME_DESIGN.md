@@ -125,6 +125,25 @@ Règles détaillées :
 - **Leurre au toucher** : gratuit, **une fois par nuit**. Bouton porte-voix en bas à gauche du plateau (touche L sur ordinateur), puis toucher une case : la horde y marche pendant 3 tours. Les boss ne se laissent pas attirer. Sert à regrouper la horde sur ses pièges et ses nappes de feu avant de lancer une Grenade.
 - Écartés pour l’instant : détonateur manuel des pièges et compteur de combo (proposés, non retenus par Amine).
 
+**v352 : une habileté unique par tank (demande d’Amine : construire son deck autour de combos)**
+Chaque tank a un rôle de combo différent (en plus de l’attirance commune des tanks) :
+- **L’Hercule** — Projection : repousse de 2 cases ; un piège sur la case d’arrivée se déclenche.
+- **Le Moine voisin** — Méditation : +1 dégât par tour de combat (un zombie au contact) sans être touché ; tout est perdu dès qu’il prend un coup. Combo : le Videur à côté le protège.
+- **Videur du chapiteau** — Garde du corps : prend à leur place les coups portés à ses voisins (unités, pas les murs).
+- **Clown de rodéo** — Provocation : le zombie touché ne vise plus que lui 2 tours (sauf boss ; le leurre du joueur reste prioritaire) et les tireurs lui font +2 dégâts.
+- **Sœur Mêlée** — soins reçus doublés, soignée même en pleine forme ; le surplus devient un **bouclier** (PV temporaires, sans plafond, perdus à l’aube, pris avant les PV).
+- **La Reine du rodéo** — Fer rouge : chaque coup marque le zombie ; toutes tes unités lui font +1 dégât par marque (5 marques au plus sur un boss).
+- **Madame Pompon** — chaque chien voisin lui donne +3 PV max et mord le zombie qui la frappe.
+- **Le Mastodonte** — Blindage : le zombie qui le frappe prend 1 dégât, +1 par tranche de 10 PV qui lui restent.
+- **Le Rempart du 7 h 12** — Contre-choc : un zombie repoussé contre un mur ou un autre zombie prend 3 dégâts, l’autre zombie aussi.
+- **Skateur à clé** — ce qu’il répare gagne des piquants (1 dégât à qui le frappe) ; la réparation en trop donne des PV max (+5 au plus par défense).
+- **L’Illuminé** — chaque sauvetage d’un voisin libère une onde : +3 PV aux unités et 3 dégâts aux zombies autour de lui.
+- **Le Géant du ring** — Bowling : les zombies derrière le zombie repoussé prennent 3 dégâts et perdent 1 tour.
+- **Le Gladiateur punk** — L’arène : chaque zombie tué près de lui donne +1 dégât à lui et à ses voisins jusqu’à l’aube, sans plafond.
+- **Le Bal des épouvantails** — les zombies qui dansent vers lui (3 cases) prennent feu tous les 2 tours (pas sous la Pluie).
+- **Le Convoi des secours** — Brancard blindé : un voisin qui tombe sous 3 PV reçoit 5 PV de bouclier, une fois par nuit (l’Évacuation a été jugée trop forte).
+- **Les Chiens farceurs** — Esquive : leur blocage (1 coup sur 3) devient une esquive, et le zombie se blesse (3 dégâts).
+
 ## Les factions et leurs chefs
 
 Chaque unité appartient au plus à une faction. Plus il y a d'unités d'une même faction sur la carte, plus la faction est forte (2 paliers). Le **Chef** de la faction (carte légendaire : 1 exemplaire, 3 énergie, 100 points de survie, jamais proposé à l'aube ni au troc) lui fait gagner **un palier** tant qu'il est en vie. Les badges sous la horde montrent le nombre d'unités et les paliers atteints (★).

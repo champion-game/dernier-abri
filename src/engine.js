@@ -193,9 +193,10 @@ const Z = (() => {
       rng: 1,
       dmg: 1,
       every: 1,
-      push: 1,
-      v: _t('1 · Recul'),
-      d: _t('1 dégât au contact et repousse le zombie d’une case, 9 PV'),
+      push: 2,
+      toss: 1,
+      v: _t('1 · Projette'),
+      d: _t('1 dégât et projette le zombie à 2 cases ; s’il atterrit sur un piège, le piège se déclenche. 9 PV'),
     },
     butch: {
       n: _t('Gros Couperet'),
@@ -218,8 +219,11 @@ const Z = (() => {
       dmg: 1,
       every: 1,
       aoe: 1,
-      v: _t('1 zone'),
-      d: _t('1 dégât à tous les zombies autour de lui, 11 PV'),
+      zen: 1,
+      v: _t('1 zone · Méditation'),
+      d: _t(
+        '1 dégât à tous les zombies autour. Méditation : +1 dégât par tour de combat sans être touché, tout est perdu s’il est touché. 11 PV',
+      ),
     },
     // soutien
     med: {
@@ -409,8 +413,11 @@ const Z = (() => {
       every: 1,
       push: 1,
       cap: 2,
-      v: _t('1 · Bouclier'),
-      d: _t('Bouclier : 14 PV, ne perd jamais plus de 2 PV par coup, 1 dégât et repousse'),
+      guard: 1,
+      v: _t('1 · Garde du corps'),
+      d: _t(
+        'Garde du corps : prend à leur place les coups portés à ses voisins. 14 PV, ne perd jamais plus de 2 PV par coup, 1 dégât et repousse',
+      ),
     },
     k9: {
       n: _t('Caniche savant'),
@@ -584,8 +591,11 @@ const Z = (() => {
       dmg: 2,
       every: 1,
       push: 1,
-      v: _t('2 · Recul'),
-      d: _t('2 dégâts au contact et repousse le zombie d’une case, 10 PV'),
+      taunt: 2,
+      v: _t('2 · Provocation'),
+      d: _t(
+        '2 dégâts et repousse. Provocation : le zombie touché ne vise plus que lui pendant 2 tours et tes tireurs lui font +2 dégâts. 10 PV',
+      ),
     },
     scare: {
       n: _t('Monsieur Paille'),
@@ -681,8 +691,11 @@ const Z = (() => {
       dmg: 1,
       every: 1,
       push: 1,
-      v: _t('1 · Recul'),
-      d: _t('Bloque avec son brancard : 11 PV, 1 dégât au contact et repousse le zombie'),
+      overheal: 1,
+      v: _t('1 · Soins ×2'),
+      d: _t(
+        'Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier jusqu’à l’aube. 11 PV, 1 dégât et repousse',
+      ),
     },
     doc: {
       n: _t('Sœur Pistole'),
@@ -783,8 +796,11 @@ const Z = (() => {
       every: 1,
       hits: 2,
       chief: 'farm',
-      v: '1 ×2',
-      d: _t('Cheffe des Fermiers : 2 coups de 1 dégât par tour, 14 PV. Compte pour 2 Fermiers'),
+      brand: 1,
+      v: _t('1 ×2 · Fer rouge'),
+      d: _t(
+        'Cheffe des Fermiers (compte pour 2), 2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque',
+      ),
     },
     chief_tech: {
       n: _t('Le Roi de la casse'),
@@ -892,8 +908,11 @@ const Z = (() => {
       dmg: 1,
       every: 1,
       dogBoost: 1,
+      dogGuard: 3,
       v: _t('1 · Chiens +1'),
-      d: _t('Tank : 12 PV, 1 dégât au contact. Les chiens voisins font +1 dégât'),
+      d: _t(
+        'Tank : 12 PV, 1 dégât. Chaque chien voisin fait +1 dégât, lui donne +3 PV max et mord le zombie qui la frappe',
+      ),
     },
     welder: {
       n: _t('Soudeuse masquée'),
@@ -1024,8 +1043,11 @@ const Z = (() => {
       every: 1,
       push: 1,
       vic: 9,
-      v: _t('30 PV · 1'),
-      d: _t('Tank : 30 PV, 1 dégât et repousse ; attire les zombies proches'),
+      ram: 1,
+      v: _t('30 PV · Blindage'),
+      d: _t(
+        'Tank : 30 PV, 1 dégât et repousse. Blindage : le zombie qui le frappe prend 1 dégât, +1 par tranche de 10 PV qu’il lui reste',
+      ),
     },
     // --- v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et réactions) ---
     // équipements : se posent sur une de tes unités et y restent (même rappelée). Une unité ne porte qu'un exemplaire de chaque équipement.
@@ -1349,9 +1371,12 @@ const Z = (() => {
       every: 1,
       aoe: 1,
       bless: 1,
+      blessWave: 3,
       evo: 1,
       v: _t('1 zone · Protège'),
-      d: _t('1 dégât à tous les zombies autour, et ses voisins survivent une fois à un coup fatal'),
+      d: _t(
+        '1 dégât à tous les zombies autour ; ses voisins survivent une fois à un coup fatal, et chaque sauvetage libère une onde : +3 PV aux unités et 3 dégâts aux zombies autour de lui',
+      ),
     },
     // v234 : les Cheminots (9ᵉ faction, illustrations bonus de l'artiste). Plus forts sur les routes (la croix de terre au milieu du plateau).
     rempart: {
@@ -1363,8 +1388,11 @@ const Z = (() => {
       dmg: 1,
       every: 1,
       push: 2,
-      v: _t('1 · Recul ×2'),
-      d: _t('Bloque, 12 PV. 1 dégât au contact et repousse le zombie de 2 cases'),
+      shock: 3,
+      v: _t('1 · Contre-choc'),
+      d: _t(
+        '12 PV, 1 dégât et repousse de 2 cases. Contre-choc : le zombie repoussé contre un mur ou un autre zombie prend 3 dégâts, et l’autre zombie aussi',
+      ),
     },
     bielle: {
       n: _t('Mamie Bielle'),
@@ -1502,8 +1530,11 @@ const Z = (() => {
       dmg: 1,
       every: 1,
       mech: 1,
+      spikeRep: 5,
       v: _t('Tank · Répare'),
-      d: _t('Tank : 12 PV, 1 dégât au contact, et répare 1 PV à une défense ou un poste voisin à chaque tour'),
+      d: _t(
+        'Tank : 12 PV, 1 dégât, répare 1 PV par tour à une défense ou un poste voisin. Ce qu’il répare gagne des piquants (1 dégât à qui le frappe) ; la réparation en trop donne des PV max (+5 au plus)',
+      ),
     },
     ruban: {
       n: _t('La Rubanière'),
@@ -1605,9 +1636,12 @@ const Z = (() => {
       dmg: 3,
       every: 1,
       push: 2,
+      bowl: 3,
       evo: 1,
-      v: _t('22 PV · 3 · Recul 2'),
-      d: _t('L’Hercule et le Videur : Tank, 22 PV, 3 dégâts au contact, chaque coup repousse de 2 cases'),
+      v: _t('22 PV · 3 · Bowling'),
+      d: _t(
+        'L’Hercule et le Videur : Tank, 22 PV, 3 dégâts, repousse de 2 cases. Bowling : les zombies derrière tombent, prennent 3 dégâts et perdent 1 tour',
+      ),
     },
     gladiator: {
       n: _t('Le Gladiateur punk'),
@@ -1619,9 +1653,12 @@ const Z = (() => {
       every: 1,
       push: 1,
       cap: 3,
+      arena: 1,
       evo: 1,
-      v: _t('16 PV · 3 · Bouclier'),
-      d: _t('Le Videur et le Clown : Tank, 16 PV, ne perd jamais plus de 3 PV par coup, 3 dégâts et repousse'),
+      v: _t('16 PV · 3 · Arène'),
+      d: _t(
+        'Le Videur et le Clown : Tank, 16 PV, ne perd jamais plus de 3 PV par coup, 3 dégâts et repousse. L’arène : chaque zombie tué près de lui donne +1 dégât à lui et ses voisins jusqu’à l’aube',
+      ),
     },
     survolte: {
       n: _t('Le Survolté'),
@@ -1649,10 +1686,11 @@ const Z = (() => {
       every: 1,
       push: 1,
       lure: 3,
+      dance: 2,
       evo: 1,
       v: _t('16 PV · 3 · Attire'),
       d: _t(
-        'Monsieur Paille et le Clown : les zombies à 3 cases viennent danser vers lui ; 3 dégâts et repousse, 16 PV',
+        'Monsieur Paille et le Clown : les zombies à 3 cases viennent danser vers lui et prennent feu après 2 tours de danse ; 3 dégâts et repousse, 16 PV',
       ),
     },
     grandfinal: {
@@ -1676,10 +1714,11 @@ const Z = (() => {
       dmg: 2,
       every: 1,
       hits: 3,
+      stretcher: 5,
       evo: 1,
       v: _t('30 PV · 2 ×3'),
       d: _t(
-        'Le Mastodonte et le Calibre 50 : Tank, 30 PV, attire les zombies proches, 3 tirs de 2 dégâts par tour, portée 2',
+        'Le Mastodonte et le Calibre 50 : Tank, 30 PV, 3 tirs de 2 dégâts par tour, portée 2. Brancard blindé : un voisin qui tombe sous 3 PV reçoit 5 PV de bouclier (une fois par nuit)',
       ),
     },
     pogo: {
@@ -1758,10 +1797,11 @@ const Z = (() => {
       every: 1,
       hits: 2,
       lure: 3,
+      dodge: 3,
       evo: 1,
-      v: _t('3 ×2 · Attire'),
+      v: _t('3 ×2 · Esquive'),
       d: _t(
-        'Chien moqueur et Chien rieur : Tank, 12 PV, attirent les zombies à 3 cases, 2 morsures de 3 dégâts par tour',
+        'Chien moqueur et Chien rieur : Tank, 12 PV, attirent les zombies à 3 cases, 2 morsures de 3 dégâts. Esquive : 1 coup sur 3 les rate et le zombie se blesse (3 dégâts)',
       ),
     },
   };
@@ -1913,8 +1953,15 @@ const Z = (() => {
         (u.lvD || 0) * 3 +
         (u.leg ? 2 : 0) +
         (st && st.grid && famW(u.t) && famLevel(st, famOf(u.t)) >= 2 ? 2 : 0) +
-        (hasEq(u, 'gear') ? 4 : 0),
+        (hasEq(u, 'gear') ? 4 : 0) +
+        (u.mhB || 0) +
+        (st && st.grid && U[u.t] && U[u.t].dogGuard ? dogsAround(st, u) * U[u.t].dogGuard : 0),
     );
+  // v352 : Madame Pompon gagne des PV max pour chaque chien collé à elle
+  function dogsAround(st, u) {
+    const j = st.grid.indexOf(u);
+    return j < 0 ? 0 : around(j).filter(k => st.grid[k] && DOGS.includes(st.grid[k].t)).length;
+  }
   const unitDmg = u => {
     const T = TRAITS[u.trait] || {};
     return (
@@ -4409,6 +4456,12 @@ const Z = (() => {
   // soin compté : renvoie les PV réellement rendus
   function cure(st, v, a, by) {
     if (!v || !(a > 0)) return 0;
+    // v352 : Sœur Mêlée reçoit des soins doublés ; le soin en trop devient un bouclier (jusqu'à l'aube)
+    if (U[v.t] && U[v.t].overheal) {
+      a *= 2;
+      const room = Math.max(0, maxHp(st, v) - v.hp);
+      if (a > room) v.sh = (v.sh || 0) + a - room;
+    }
     const b = v.hp;
     v.hp = Math.min(maxHp(st, v), v.hp + a);
     const g = v.hp - b;
@@ -4417,6 +4470,18 @@ const Z = (() => {
       mtr(st, by || v, 'hg', g);
     }
     return g;
+  }
+  // v352 : l'Illuminé sauve un voisin et libère une onde : soin des unités et dégâts aux zombies autour de lui
+  function blessWave(st, k, ev) {
+    const s = st.grid[k],
+      W = s && U[s.t].blessWave;
+    if (!W) return;
+    [k, ...around(k)].forEach(m => {
+      const v = st.grid[m];
+      if (v && isUnit(v.t) && v.hp > 0 && cure(st, v, W, s)) ev.push({ i: m, k: 'heal', src: k });
+    });
+    (st.z || []).filter(o => o.hp > 0 && cheb(o.pos, k) <= 1).forEach(o => hit(st, o, W, ev, k, 1));
+    ev.push({ i: k, k: 'skill', txt: _t('Onde de lumière'), c: '#f2d36b' });
   }
   const ouch = (st, u, d, hp0) => mtr(st, u, 'tak', Math.max(0, Math.min(d, hp0)));
   // une unité tombe : un survivant nommé rejoint le mémorial (sauf s'il est Increvable et n'a pas encore utilisé sa chance)
@@ -4441,6 +4506,11 @@ const Z = (() => {
       u.hp = 1;
       u.blessed = 1;
       ev.push({ i: j, k: 'saved', name: u.name || U[u.t].n });
+      blessWave(
+        st,
+        around(j).find(k => st.grid[k] && U[st.grid[k].t].bless),
+        ev,
+      );
       return false;
     }
     // convalescence : une unité qui tombe pour la 1ʳᵉ fois part blessée en réserve (elle garde tout) et se repose 3 nuits.
@@ -4618,6 +4688,12 @@ const Z = (() => {
     st.wtick = 0;
     st.freeMove = 0;
   }
+  // v352 : ce que les habiletés des tanks accumulent pendant une nuit (bouclier, Méditation, Arène)
+  function resetTankNight(u) {
+    u.sh = 0;
+    u.zen = 0;
+    u.arena = 0;
+  }
   function startNight(st, rnd) {
     st.k0 = st.kills || 0;
     st.mtN = {};
@@ -4632,6 +4708,7 @@ const Z = (() => {
       if (u) {
         u.nk = 0;
         u.lu = 0;
+        resetTankNight(u);
       }
     });
     st.noise = null;
@@ -4693,6 +4770,14 @@ const Z = (() => {
       }
     }
     if (d > 0 && st._flood && st._flood.some(j => cheb(j, z.pos) <= 2)) d++;
+    // v352 : Fer rouge (marques de la Reine du rodéo) et Provocation du Clown (tireurs +2)
+    if (d > 0 && (z.brand || z.provT >= st.tick)) {
+      const a = st._su || (src >= 0 ? st.grid[src] : null);
+      if (a && U[a.t] && isUnit(a.t)) {
+        d += z.brand || 0;
+        if (z.provT >= st.tick && U[a.t].cat === 'shoot') d += 2;
+      }
+    }
     if (d > 0 && st.bossX2 && ZT[z.k].boss) d *= 2; // v284 : Obus anti-Colosse V2
     if (d > 0) {
       const m = st._su || (src >= 0 ? st.grid[src] : null);
@@ -4789,6 +4874,7 @@ const Z = (() => {
   function lureTarget(st, p, z) {
     if (st.rush) return C;
     if (st.noise && st.noise.until >= st.tick && !(st.noise.lure && z && ZT[z.k].boss)) return st.noise.i;
+    if (z && z.provT >= st.tick && st.grid[z.provI] && U[st.grid[z.provI].t].taunt) return z.provI;
     if (z && z.lk != null && lureRange(st.grid[z.lk])) return z.lk;
     const best = nearestLure(st, p);
     if (z) z.lk = best === C ? null : best;
@@ -4894,7 +4980,49 @@ const Z = (() => {
       if (H.length) add('dog', 1, U[st.grid[H[0]].t].n, H);
     }
     if (D.cat === 'shoot' && st.alarmT >= st.tick) add('alarm', 1, _t('Alerte'));
+    add('trait', u.zen || 0, _t('Méditation'));
+    {
+      const Ar = [i, ...around(i)].filter(j => st.grid[j] && U[st.grid[j].t].arena && st.grid[j].arena);
+      add(
+        'squad',
+        Ar.reduce((a, j) => a + st.grid[j].arena, 0),
+        _t('L’arène'),
+        Ar.filter(j => j !== i),
+      );
+    }
     return P;
+  }
+  const BRAND_BOSS = 5; // marques du Fer rouge au plus sur un boss
+  // v352 : un zombie repoussé par une unité. Hercule (toss) : un piège sur la case d'arrivée se déclenche.
+  // Rempart (shock) : heurter un mur ou un zombie fait 3 dégâts aux deux. Géant du ring (bowl) : les zombies derrière tombent.
+  function pushZombie(st, z, i, D, ev) {
+    for (let k = 0; k < (D.push > 1 ? D.push : 1) && z.hp > 0; k++) {
+      const b = back(z.pos),
+        bu = st.grid[b],
+        wall = b === z.pos || !!(bu && U[bu.t].block),
+        behind = wall ? [] : st.z.filter(o => o !== z && o.hp > 0 && o.pos === b);
+      if (D.bowl && behind.length) {
+        behind.forEach(o => {
+          hit(st, o, D.bowl, ev, i);
+          if (!ZT[o.k].boss) o.cd += 1;
+        });
+        ev.push({ i: b, k: 'skill', txt: _t('Strike !'), c: '#ffcf5c' });
+      }
+      if (D.shock && (wall || behind.length)) {
+        hit(st, z, D.shock, ev, i);
+        if (behind.length) hit(st, behind[0], D.shock, ev, i);
+        ev.push({ i: z.pos, k: 'skill', txt: _t('Contre-choc'), c: '#ffb35c' });
+        return;
+      }
+      if (wall) continue;
+      z.pos = b;
+      if (D.toss && bu) {
+        const s = st._su;
+        st._su = st.grid[i];
+        enter(st, z, b, bu, ev);
+        st._su = s;
+      }
+    }
   }
   function attack(st, i, u, D, rng, dmg, ev) {
     const inR = () => st.z.filter(z => z.hp > 0 && !isEdge(z.pos) && inRange(z.pos, i, rng));
@@ -4969,6 +5097,11 @@ const Z = (() => {
       ev.push({ i, k: 'fire' });
       got(killed);
       if (D.mark && z.hp > 0) z.markT = Math.max(z.markT || 0, D.mark + 1);
+      if (D.taunt && z.hp > 0 && !ZT[z.k].boss) {
+        z.provI = i;
+        z.provT = st.tick + D.taunt;
+      }
+      if (D.brand && z.hp > 0) z.brand = Math.min(ZT[z.k].boss ? BRAND_BOSS : 99, (z.brand || 0) + 1);
       if ((D.ignite || (u.t === 'tesla' && ally(st, 'short'))) && z.hp > 0)
         z.burnT = Math.max(z.burnT || 0, D.ignite || 3);
       if (D.stun && z.hp > 0 && (u.t !== 'k9' || u.stunT !== st.tick)) {
@@ -4976,14 +5109,12 @@ const Z = (() => {
         u.stunT = st.tick;
       }
       if ((D.push || (D.cat === 'melee' && ally(st, 'patrol'))) && z.hp > 0 && !ZT[z.k].boss)
-        for (let k = 0; k < (D.push > 1 ? D.push : 1); k++) {
-          const b = back(z.pos),
-            bu = st.grid[b];
-          if (!(bu && U[bu.t].block)) z.pos = b;
-        }
+        pushZombie(st, z, i, D, ev);
       if ((D.feed || (D.cat === 'melee' && (st._fl || {}).farm >= 2)) && killed) cure(st, u, 1, u);
     }
   }
+  // v352 : un soigneur soigne un blessé, ou Sœur Mêlée même en pleine forme (le surplus devient un bouclier)
+  const wantsHeal = (st, v) => v.hp < maxHp(st, v) || !!U[v.t].overheal;
   // réparateurs (Mécanicien, Atelier, Charpentier, L'Ingénieur) : ils réparent les murs et les postes de soutien ; les soigneurs, eux, soignent les unités
   const repairable = t => !!(U[t] && U[t].block && (U[t].cat === 'wall' || U[t].cat === 'post'));
   // v276 : ce qu'un réparateur répare sur une case : la défense ou le poste, ou le mur sous un tireur perché
@@ -5007,6 +5138,15 @@ const Z = (() => {
     }
     // v276 : un tireur perché est protégé par son mur au contact (les crachats le visent, lui)
     if (u.perch && !ranged) u = u.perch;
+    // v352 : Garde du corps (Videur) : il prend le coup à la place de son voisin
+    if (isUnit(u.t) && !U[u.t].guard) {
+      const g = around(n).find(j => st.grid[j] && st.grid[j].hp > 0 && U[st.grid[j].t].guard);
+      if (g != null) {
+        n = g;
+        u = st.grid[g];
+        ev.push({ i: g, k: 'skill', txt: _t('Je te couvre !'), c: '#7cc7ff' });
+      }
+    }
     const T = ZT[z.k],
       D = stat(st, u.t);
     if (T.sap) {
@@ -5040,7 +5180,11 @@ const Z = (() => {
     if (roleOf(u.t) === 'tank') {
       u.blk = (u.blk || 0) + 1;
       if (u.blk % (hasEq(u, 'gear') || hasR(st, 'gilet') ? 2 : 3) === 0) {
-        ev.push({ i: n, txt: _t('bloqué'), k: 'block', zid: z.id });
+        // v352 : les Chiens farceurs esquivent au lieu de bloquer, et le zombie se blesse
+        if (D.dodge) {
+          hit(st, z, D.dodge, ev, n);
+          ev.push({ i: n, k: 'skill', txt: _t('Esquive !'), c: '#9be37a' });
+        } else ev.push({ i: n, txt: _t('bloqué'), k: 'block', zid: z.id });
         return;
       }
     }
@@ -5062,9 +5206,17 @@ const Z = (() => {
     if (D.cap && !T.boss) d = Math.min(d, D.cap);
     const tn = n,
       tu = u;
+    if (d > 0) tu.hitT = st.tick; // v352 : Méditation du Moine
+    // v352 : le bouclier (Sœur Mêlée, Brancard blindé) prend les coups en premier
+    if (tu.sh > 0 && d > 0) {
+      const a = Math.min(tu.sh, d);
+      tu.sh -= a;
+      d -= a;
+    }
     ouch(st, tu, d, tu.hp);
     tu.hp -= d;
     ev.push({ i: tn, txt: '−' + d, k: ranged ? 'spit' : 'bite', zid: z.id, from: z.pos });
+    tankRetort(st, z, tn, tu, D, ev, ranged);
     // v276 : matières. Un mur en feu enflamme le zombie qui le frappe ; un zombie en feu enflamme le bois ;
     // un mur de métal relié à un Grillage électrifié alimenté électrocute.
     if (!ranged && D.cat === 'wall') {
@@ -5115,6 +5267,25 @@ const Z = (() => {
     }
     if (tu.hp <= 0 && breakWall(st, tn, tu, ev) && stat(st, tu.t).tire && !st.grid[tn])
       st.grid[tn] = { t: 'fire', hp: 1, gen: 1 };
+  }
+  // v352 : ripostes des tanks après un coup reçu (chiens de Madame Pompon, Blindage du Mastodonte, piquants du Skateur)
+  // et Brancard blindé du Convoi des secours
+  function tankRetort(st, z, n, u, D, ev, ranged) {
+    if (!ranged && D.dogGuard)
+      around(n).forEach(j => {
+        const v = st.grid[j];
+        if (v && DOGS.includes(v.t) && z.hp > 0) hit(st, z, stat(st, v.t).dmg || 1, ev, j);
+      });
+    if (!ranged && D.ram && z.hp > 0) hit(st, z, 1 + Math.floor(Math.max(0, u.hp) / 10), ev, n);
+    if (!ranged && u.spk && z.hp > 0) hit(st, z, 1, ev, n);
+    if (u.hp > 0 && u.hp < 3 && isUnit(u.t) && u.cvN !== st.night) {
+      const c = around(n).find(j => st.grid[j] && st.grid[j].hp > 0 && U[st.grid[j].t].stretcher);
+      if (c != null) {
+        u.cvN = st.night;
+        u.sh = (u.sh || 0) + U[st.grid[c].t].stretcher;
+        ev.push({ i: n, k: 'skill', txt: _t('Bouclier') + ' +' + U[st.grid[c].t].stretcher, c: '#7cc7ff' });
+      }
+    }
   }
   // un zombie entre sur une case sans obstacle
   function enter(st, z, n, u, ev) {
@@ -5255,6 +5426,22 @@ const Z = (() => {
       const u = st.grid[i];
       if (!u) continue;
       const D = stat(st, u.t);
+      // v352 : Méditation, +1 dégât par tour de combat (un zombie au contact) sans avoir été touché
+      if (D.zen) {
+        if (u.hitT === st.tick - 1) u.zen = 0;
+        else if (alive().some(z => !isEdge(z.pos) && cheb(z.pos, i) <= 1)) u.zen = (u.zen || 0) + 1;
+      }
+      // v352 : le Bal des épouvantails enflamme les zombies qui dansent vers lui depuis 2 tours
+      if (D.dance && e !== 'pluie')
+        alive()
+          .filter(z => !isEdge(z.pos) && cheb(z.pos, i) <= (D.lure || 3))
+          .forEach(z => {
+            z.dnc = (z.dnc || 0) + 1;
+            if (z.dnc % D.dance === 0) {
+              z.burnT = Math.max(z.burnT || 0, 3);
+              ev.push({ i: z.pos, k: 'catch', zid: z.id, from: i });
+            }
+          });
       if (D.rng && st.tick % D.every === 0 && !(D.jam && st.tick % D.jam === 0) && !(D.needPow && !pow)) {
         const reps =
           1 +
@@ -5291,7 +5478,7 @@ const Z = (() => {
         // les cases des blessés (pas les unités) : l'affichage relie le soigneur à sa cible
         const ns = (
           D.hrng > 1 ? st.grid.map((v, j) => j).filter(j => j !== i && inRange(j, i, D.hrng)) : around(i)
-        ).filter(j => st.grid[j] && isUnit(st.grid[j].t) && st.grid[j].hp < maxHp(st, st.grid[j]));
+        ).filter(j => st.grid[j] && isUnit(st.grid[j].t) && wantsHeal(st, st.grid[j]));
         if (ns.length) {
           const lack = j => st.grid[j].hp - maxHp(st, st.grid[j]);
           ns.sort((a, b) => lack(a) - lack(b));
@@ -5311,18 +5498,20 @@ const Z = (() => {
         });
         if (ns.length) {
           repDone(st, ns[0]);
-          const w = repTarget(st, ns[0]);
-          cure(
-            st,
-            w,
-            (D.mech > 1 ? D.mech : 1) +
+          const w = repTarget(st, ns[0]),
+            amt =
+              (D.mech > 1 ? D.mech : 1) +
               (fl.tech >= 2 ? 1 : 0) +
               (u.gold || 0) +
               (sol(st, i, u) ? 1 : 0) +
               (D.mechRail && RAILW.includes(w.t) ? 1 : 0) +
-              woodRep(w),
-            u,
-          );
+              woodRep(w);
+          const got = cure(st, w, amt, u);
+          // v352 : le Skateur à clé pose des piquants, et sa réparation en trop donne des PV max
+          if (D.spikeRep) {
+            w.spk = 1;
+            if (amt > got) w.mhB = Math.min(D.spikeRep, (w.mhB || 0) + amt - got);
+          }
           ev.push({ i: ns[0], k: 'heal', src: i, rep: 1 });
         }
       }
@@ -5348,7 +5537,7 @@ const Z = (() => {
       if (D.healAll && st.tick % 2 === 0)
         around(i).forEach(j => {
           const v = st.grid[j];
-          if (v && isUnit(v.t) && v.hp < maxHp(st, v)) {
+          if (v && isUnit(v.t) && wantsHeal(st, v)) {
             cure(st, v, 1 + (fl.care ? 1 : 0) + (hasR(st, 'chirurgien') ? 1 : 0), u);
             ev.push({ i: j, k: 'heal', src: i });
           }
@@ -5517,6 +5706,10 @@ const Z = (() => {
           st.kills++;
           st.scrap += killScrap(st, T.boss);
           ev.push({ i: z.pos, k: 'die', zid: z.id, boss: !!T.boss });
+          // v352 : L'arène du Gladiateur punk, chaque zombie tué près de lui renforce ses voisins jusqu'à l'aube
+          st.grid.forEach((v, j) => {
+            if (v && U[v.t].arena && v.hp > 0 && cheb(j, z.pos) <= 1) v.arena = (v.arena || 0) + 1;
+          });
           if (fl.pyro >= 2 && (z.burnT > 0 || z.inFire)) {
             st._su = { t: 'x_burn' };
             st.z.filter(o => o.hp > 0 && o !== z && cheb(o.pos, z.pos) <= 1).forEach(o => hit(st, o, 2, ev, -1, 1));
@@ -5590,6 +5783,7 @@ const Z = (() => {
       (st.hist = st.hist || [])[st.night - 1] = { k: Math.max(0, (st.kills || 0) - (st.k0 || 0)), d: Math.round(d) };
     } catch (e) {}
     st.grid.forEach((u, i) => {
+      if (u) resetTankNight(u);
       if (u && u.t === 'fire') st.grid[i] = null;
       else if (u && u.trait === 'coriace' && u.hp > 0) u.hp = Math.min(maxHp(st, u), u.hp + 1);
       const w = wallAt(st, i);

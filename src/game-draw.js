@@ -2881,12 +2881,16 @@ function hpBar(x, y, f, c) {
   if (f >= 1) return;
   BARS.push([x, y, f, c]);
 }
+// v352 : bouclier d'une unité (Sœur Mêlée, Brancard blindé), en bleu au-dessus de la barre de vie
+function shieldBar(x, y, sh) {
+  if (sh > 0) BARS.push([x, y, Math.min(1, sh / 10), '#7cc7ff', 1]);
+}
 function drawBars() {
-  for (const [x, y, f, c] of BARS) {
+  for (const [x, y, f, c, thin] of BARS) {
     ctx.fillStyle = 'rgba(0,0,0,.75)';
-    ctx.fillRect(x - 18, y - 1, 36, 7);
+    ctx.fillRect(x - 18, y - 1, 36, thin ? 5 : 7);
     ctx.fillStyle = c;
-    ctx.fillRect(x - 17, y, 34 * clamp(f, 0, 1), 5);
+    ctx.fillRect(x - 17, y, 34 * clamp(f, 0, 1), thin ? 3 : 5);
   }
 }
 const EQIC = {
@@ -3501,6 +3505,7 @@ function drawUnit(i, u, now) {
   } catch (e) {}
   const mx = Z.maxHp(G, u);
   if (D0.block) hpBar(p0.x, p0.y - 31, u.hp / mx, u.hp / mx > 0.4 ? HPC().ok : HPC().low);
+  if (D0.block && u.sh > 0) shieldBar(p0.x, p0.y - 37, u.sh);
   if (u.name && nightAmt < 0.5)
     LABELS.push([p0.x, p0.y + 33, u.name.replace(/^(Le |La |L’)/, '') + (u.gold ? ' ' + stars(u) : '')]);
 }

@@ -549,6 +549,12 @@ function playEvents(ev, types, now) {
         SFX.play('hit');
       } catch (x) {}
     }
+    // v352 : habileté d'un tank (texte du moteur, couleur propre à l'habileté)
+    if (e.k === 'skill') {
+      const p = tc(e.i);
+      floatTxt(p.x, p.y - 14, e.txt, e.c || '#f2d36b', 16);
+      addFX({ type: 'ring', x: p.x, y: p.y, r: 34, c: e.c || '#f2d36b', dur: 320 });
+    }
     if (e.k === 'saved') {
       const p = tc(e.i);
       floatTxt(p.x, p.y - 10, _t('Increvable !'), '#f2b33d');

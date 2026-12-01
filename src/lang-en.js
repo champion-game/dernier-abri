@@ -105,15 +105,10 @@ I18N.en = {
   Chien: 'Dog',
   'Mord 2 fois par tour (2 dégâts) au corps à corps, 5 PV': 'Bites twice per turn (2 damage) in melee, 5 HP',
   Policier: 'Cop',
-  '1 · Recul': '1 · Knockback',
-  '1 dégât au contact et repousse le zombie d’une case, 9 PV':
-    '1 damage on contact and pushes the zombie back one tile, 9 HP',
   Boucher: 'Butcher',
   '5 · Soin': '5 · Heal',
   '5 dégâts au contact, récupère 1 PV à chaque zombie tué': '5 damage on contact, recovers 1 HP for each zombie killed',
   Moine: 'Monk',
-  '1 zone': '1 area',
-  '1 dégât à tous les zombies autour de lui, 11 PV': '1 damage to every zombie around him, 11 HP',
   Infirmière: 'Nurse',
   'Soin · P2': 'Heal · R2',
   'Soin à distance : 1 PV tous les 2 tours à l’unité la plus blessée à 2 cases ou moins':
@@ -190,9 +185,6 @@ I18N.en = {
   'Utilise-la sur l’abri : regarde les 3 prochaines cartes de ta pioche et prends-en une':
     'Use it on the shelter: look at the next 3 cards of your draw pile and take one',
   'Agent anti-émeute': 'Riot officer',
-  '1 · Bouclier': '1 · Shield',
-  'Bouclier : 14 PV, ne perd jamais plus de 2 PV par coup, 1 dégât et repousse':
-    'Shield: 14 HP, never loses more than 2 HP per hit, 1 damage and knockback',
   'Chien policier': 'Police dog',
   '1 ×2 · Étourdit': '1 ×2 · Stuns',
   'Mord 2 fois par tour (1 dégât) ; la 1ʳᵉ morsure du tour étourdit le zombie 1 tour':
@@ -246,9 +238,6 @@ I18N.en = {
   'Meute de chiens': 'Dog pack',
   '4 morsures de 1 dégât par tour au corps à corps': '4 bites of 1 damage per turn in melee',
   'Fermier à la fourche': 'Pitchfork farmer',
-  '2 · Recul': '2 · Knockback',
-  '2 dégâts au contact et repousse le zombie d’une case, 10 PV':
-    '2 damage on contact and pushes the zombie back one tile, 10 HP',
   Épouvantail: 'Scarecrow',
   'Les zombies à 2 cases ou moins marchent vers lui au lieu de l’abri, 6 PV':
     'Zombies within 2 tiles walk toward it instead of the shelter, 6 HP',
@@ -287,8 +276,6 @@ I18N.en = {
   'Pendant la nuit : 10 dégâts à tous les zombies à 2 cases ou moins de la case visée':
     'During the night: 10 damage to all zombies within 2 tiles of the target tile',
   Ambulancier: 'Paramedic',
-  'Bloque avec son brancard : 11 PV, 1 dégât au contact et repousse le zombie':
-    'Blocks with his stretcher: 11 HP, 1 damage on contact and pushes the zombie back',
   'Médecin de garde': 'On-call doctor',
   '1 · P1 · Soin': '1 · R1 · Heal',
   'Pistolet : 1 dégât par tour, portée 1, et récupère 1 PV tous les 2 tours':
@@ -321,8 +308,6 @@ I18N.en = {
   'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 3. Compte pour 2 Trappeurs':
     'Trappers chief: 3 damage every 2 turns, range 3. Counts as 2 Trappers',
   'La Fermière': 'The Farmer',
-  'Cheffe des Fermiers : 2 coups de 1 dégât par tour, 14 PV. Compte pour 2 Fermiers':
-    'Farmers chief: 2 strikes of 1 damage per turn, 14 HP. Counts as 2 Farmers',
   'L’Ingénieur': 'The Engineer',
   'Répare 2 · 1 ×2': 'Repairs 2 · 1 ×2',
   'Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Compte pour 2 Bricoleurs':
@@ -359,8 +344,6 @@ I18N.en = {
     'Use it on the shelter: next night, the horde comes from a single side only',
   'Maître-chien': 'Dog handler',
   '1 · Chiens +1': '1 · Dogs +1',
-  'Tank : 12 PV, 1 dégât au contact. Les chiens voisins font +1 dégât':
-    'Tank: 12 HP, 1 damage on contact. Adjacent dogs deal +1 damage',
   Soudeuse: 'Welder',
   'Répare 2': 'Repairs 2',
   'Répare 2 PV par tour à une défense ou un poste voisin': 'Repairs 2 HP per turn on an adjacent defense or post',
@@ -411,9 +394,6 @@ I18N.en = {
   'Pendant la nuit : 4 dégâts sur la case visée et autour, qui s’embrasent ensuite':
     'During the night: 4 damage on the target tile and around it, which then go up in flames',
   'Blindé des secours': 'Rescue APC',
-  '30 PV · 1': '30 HP · 1',
-  'Tank : 30 PV, 1 dégât et repousse ; attire les zombies proches':
-    'Tank: 30 HP, 1 damage and knockback; draws nearby zombies',
   'Matériel lourd': 'Heavy gear',
   '+4 PV': '+4 HP',
   'Équipement : l’unité gagne 4 PV max. Un Tank équipé bloque 1 coup sur 2':
@@ -557,8 +537,6 @@ I18N.en = {
     'The whole class with slingshots: 4 shots of 1 damage per turn, range 2',
   'Le Saint': 'The Saint',
   '1 zone · Protège': '1 area · Protects',
-  '1 dégât à tous les zombies autour, et ses voisins survivent une fois à un coup fatal':
-    '1 damage to all zombies around, and his neighbors survive a fatal blow once',
   Traqueur: 'Tracker',
   '2 ×2 · P3': '2 ×2 · R3',
   'À chaque tour, 2 dégâts à 2 zombies différents, portée 3': 'Each turn, 2 damage to 2 different zombies, range 3',
@@ -2075,9 +2053,6 @@ I18N.en = {
   'Rosa du Quai 9': 'Rosa of Platform 9',
   '2 dégâts par tour, portée 2. Sur une route : portée 3': '2 damage per turn, range 2. On a road: range 3',
   'Le Rempart du 7 h 12': 'The 7:12 Bulwark',
-  '1 · Recul ×2': '1 · Push ×2',
-  'Bloque, 12 PV. 1 dégât au contact et repousse le zombie de 2 cases':
-    'Blocks, 12 HP. 1 melee damage and pushes the zombie back 2 squares',
   'Mamie Bielle': 'Granny Piston',
   'Répare 1 PV par tour à une défense ou un poste voisin, 2 PV aux défenses du rail':
     'Repairs 1 HP per turn on an adjacent defense or post, 2 HP on rail defenses',
@@ -2273,8 +2248,6 @@ I18N.en = {
     '3 damage on contact and pushes the zombie back one tile, 6 HP',
   'Skateur à clé': 'Wrench Skater',
   'Tank · Répare': 'Tank · Repairs',
-  'Tank : 12 PV, 1 dégât au contact, et répare 1 PV à une défense ou un poste voisin à chaque tour':
-    'Tank: 12 HP, 1 damage on contact, and repairs 1 HP to an adjacent defense or post each turn',
   'La Rubanière': 'The Bandager',
   'Soin 2': 'Heal 2',
   'Tous les 2 tours, bande l’unité voisine la plus blessée : +2 PV':
@@ -2303,28 +2276,18 @@ I18N.en = {
   'La Dompteuse et Madame Pompon : le tigre frappe 6 dégâts au contact et étourdit 1 tour, 14 PV':
     'The Tamer and Madame Pompon: the tiger strikes for 6 damage on contact and stuns for 1 turn, 14 HP',
   'Le Géant du ring': 'The Ring Giant',
-  '22 PV · 3 · Recul 2': '22 HP · 3 · Push 2',
-  'L’Hercule et le Videur : Tank, 22 PV, 3 dégâts au contact, chaque coup repousse de 2 cases':
-    'The Strongman and the Bouncer: Tank, 22 HP, 3 damage on contact, each hit pushes back 2 tiles',
   'Le Gladiateur punk': 'The Punk Gladiator',
-  '16 PV · 3 · Bouclier': '16 HP · 3 · Shield',
-  'Le Videur et le Clown : Tank, 16 PV, ne perd jamais plus de 3 PV par coup, 3 dégâts et repousse':
-    'The Bouncer and the Clown: Tank, 16 HP, never loses more than 3 HP per hit, 3 damage and pushes back',
   'Le Survolté': 'The Supercharged',
   'Professeur Volts et le Grillage : un arc frappe 3 zombies à 2 cases (2 dégâts) à chaque tour, même sans courant':
     'Professor Volts and the Fence: an arc hits 3 zombies within 2 tiles (2 damage) every turn, even without power',
   'Le Bal des épouvantails': 'The Scarecrow Ball',
   '16 PV · 3 · Attire': '16 HP · 3 · Lures',
-  'Monsieur Paille et le Clown : les zombies à 3 cases viennent danser vers lui ; 3 dégâts et repousse, 16 PV':
-    'Mister Straw and the Clown: zombies within 3 tiles come dance toward him; 3 damage and pushes back, 16 HP',
   'Le Grand Final forain': 'The Fairground Finale',
   '12 PV · Brûle 2': '12 HP · Burns 2',
   'Baril surprise et Brasero : bloque, 12 PV, à chaque tour 2 dégâts et feu aux zombies collés à lui':
     'Surprise Barrel and Brazier: blocks, 12 HP, every turn 2 damage and fire to zombies next to it',
   'Le Convoi des secours': 'The Rescue Convoy',
   '30 PV · 2 ×3': '30 HP · 2 ×3',
-  'Le Mastodonte et le Calibre 50 : Tank, 30 PV, attire les zombies proches, 3 tirs de 2 dégâts par tour, portée 2':
-    'The Mastodon and the .50 Cal: Tank, 30 HP, lures nearby zombies, 3 shots of 2 damage per turn, range 2',
   'Le Roi du pogo': 'The Mosh Pit King',
   '4 zone · Recul': '4 area · Push',
   'Les Rangers et le Clown : 4 dégâts à tous les zombies autour et les repousse, 14 PV':
@@ -2354,9 +2317,6 @@ I18N.en = {
   'Sur une unité : jusqu’à l’aube, elle ne peut pas tomber et fait le double de dégâts. Elle est détruite à la fin de la nuit':
     'On a unit: until dawn, it cannot fall and deals double damage. It is destroyed at the end of the night',
   'Les Chiens farceurs': 'The Prankster Dogs',
-  '3 ×2 · Attire': '3 ×2 · Lures',
-  'Chien moqueur et Chien rieur : Tank, 12 PV, attirent les zombies à 3 cases, 2 morsures de 3 dégâts par tour':
-    'Mocking Dog and Laughing Dog: Tank, 12 HP, lure zombies within 3 tiles, 2 bites of 3 damage per turn',
   // v318 : 3D coupée par le garde-fou
   'Zombies 3D coupés : l’appareil ne suit pas.': '3D zombies turned off: this device can’t keep up.',
   'Survivants 3D coupés : l’appareil ne suit pas.': '3D survivors turned off: this device can’t keep up.',
@@ -2377,4 +2337,56 @@ I18N.en = {
     'Lure: the horde walks to the tapped tile (once per night)',
   'Leurre déjà utilisé cette nuit': 'Lure already used tonight',
   'Leurre (la nuit)': 'Lure (at night)',
+  // v352 : habiletés des tanks
+  '1 · Projette': '1 · Throw',
+  '1 dégât et projette le zombie à 2 cases ; s’il atterrit sur un piège, le piège se déclenche. 9 PV':
+    '1 damage and throws the zombie 2 tiles; if it lands on a trap, the trap goes off. 9 HP',
+  '1 zone · Méditation': '1 area · Meditation',
+  '1 dégât à tous les zombies autour. Méditation : +1 dégât par tour de combat sans être touché, tout est perdu s’il est touché. 11 PV':
+    '1 damage to all zombies around. Meditation: +1 damage per combat turn without being hit, all lost when hit. 11 HP',
+  '1 · Garde du corps': '1 · Bodyguard',
+  'Garde du corps : prend à leur place les coups portés à ses voisins. 14 PV, ne perd jamais plus de 2 PV par coup, 1 dégât et repousse':
+    'Bodyguard: takes the hits aimed at his neighbours. 14 HP, never loses more than 2 HP per hit, 1 damage and knockback',
+  '2 · Provocation': '2 · Taunt',
+  '2 dégâts et repousse. Provocation : le zombie touché ne vise plus que lui pendant 2 tours et tes tireurs lui font +2 dégâts. 10 PV':
+    '2 damage and knockback. Taunt: the zombie hit targets only him for 2 turns and your shooters deal it +2 damage. 10 HP',
+  '1 · Soins ×2': '1 · Healing ×2',
+  'Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier jusqu’à l’aube. 11 PV, 1 dégât et repousse':
+    'Receives double healing, even at full health: extra healing becomes a shield until dawn. 11 HP, 1 damage and knockback',
+  '1 ×2 · Fer rouge': '1 ×2 · Branding',
+  'Cheffe des Fermiers (compte pour 2), 2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque':
+    'Farmers leader (counts as 2), 2 hits per turn, 14 HP. Branding: each hit brands the zombie, your units deal it +1 damage per brand',
+  'Tank : 12 PV, 1 dégât. Chaque chien voisin fait +1 dégât, lui donne +3 PV max et mord le zombie qui la frappe':
+    'Tank: 12 HP, 1 damage. Each adjacent dog deals +1 damage, gives her +3 max HP and bites the zombie that hits her',
+  '30 PV · Blindage': '30 HP · Armour',
+  'Tank : 30 PV, 1 dégât et repousse. Blindage : le zombie qui le frappe prend 1 dégât, +1 par tranche de 10 PV qu’il lui reste':
+    'Tank: 30 HP, 1 damage and knockback. Armour: a zombie that hits it takes 1 damage, +1 per 10 HP it has left',
+  '1 dégât à tous les zombies autour ; ses voisins survivent une fois à un coup fatal, et chaque sauvetage libère une onde : +3 PV aux unités et 3 dégâts aux zombies autour de lui':
+    '1 damage to all zombies around; his neighbours survive one fatal blow, and each rescue releases a wave: +3 HP to units and 3 damage to zombies around him',
+  '1 · Contre-choc': '1 · Backlash',
+  '12 PV, 1 dégât et repousse de 2 cases. Contre-choc : le zombie repoussé contre un mur ou un autre zombie prend 3 dégâts, et l’autre zombie aussi':
+    '12 HP, 1 damage and knocks back 2 tiles. Backlash: a zombie knocked into a wall or another zombie takes 3 damage, and so does the other zombie',
+  'Tank : 12 PV, 1 dégât, répare 1 PV par tour à une défense ou un poste voisin. Ce qu’il répare gagne des piquants (1 dégât à qui le frappe) ; la réparation en trop donne des PV max (+5 au plus)':
+    'Tank: 12 HP, 1 damage, repairs 1 HP per turn on an adjacent defence or post. What he repairs gains spikes (1 damage to attackers); extra repair gives max HP (+5 at most)',
+  '22 PV · 3 · Bowling': '22 HP · 3 · Bowling',
+  'L’Hercule et le Videur : Tank, 22 PV, 3 dégâts, repousse de 2 cases. Bowling : les zombies derrière tombent, prennent 3 dégâts et perdent 1 tour':
+    'The Strongman and the Bouncer: Tank, 22 HP, 3 damage, knocks back 2 tiles. Bowling: zombies behind fall over, take 3 damage and lose 1 turn',
+  '16 PV · 3 · Arène': '16 HP · 3 · Arena',
+  'Le Videur et le Clown : Tank, 16 PV, ne perd jamais plus de 3 PV par coup, 3 dégâts et repousse. L’arène : chaque zombie tué près de lui donne +1 dégât à lui et ses voisins jusqu’à l’aube':
+    'The Bouncer and the Clown: Tank, 16 HP, never loses more than 3 HP per hit, 3 damage and knockback. Arena: each zombie killed near him gives him and his neighbours +1 damage until dawn',
+  'Monsieur Paille et le Clown : les zombies à 3 cases viennent danser vers lui et prennent feu après 2 tours de danse ; 3 dégâts et repousse, 16 PV':
+    'Mister Straw and the Clown: zombies within 3 tiles come dancing to him and catch fire after 2 turns of dancing; 3 damage and knockback, 16 HP',
+  'Le Mastodonte et le Calibre 50 : Tank, 30 PV, 3 tirs de 2 dégâts par tour, portée 2. Brancard blindé : un voisin qui tombe sous 3 PV reçoit 5 PV de bouclier (une fois par nuit)':
+    'The Mastodon and the .50 Cal: Tank, 30 HP, 3 shots of 2 damage per turn, range 2. Armoured stretcher: a neighbour that drops below 3 HP gets a 5 HP shield (once per night)',
+  '3 ×2 · Esquive': '3 ×2 · Dodge',
+  'Chien moqueur et Chien rieur : Tank, 12 PV, attirent les zombies à 3 cases, 2 morsures de 3 dégâts. Esquive : 1 coup sur 3 les rate et le zombie se blesse (3 dégâts)':
+    'Mocking Dog and Laughing Dog: Tank, 12 HP, lure zombies within 3 tiles, 2 bites of 3 damage. Dodge: 1 hit in 3 misses them and the zombie hurts itself (3 damage)',
+  'Onde de lumière': 'Wave of light',
+  Méditation: 'Meditation',
+  'L’arène': 'Arena',
+  'Strike !': 'Strike!',
+  'Contre-choc': 'Backlash',
+  'Je te couvre !': 'I got you!',
+  'Esquive !': 'Dodge!',
+  Bouclier: 'Shield',
 };

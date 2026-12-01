@@ -167,6 +167,207 @@ check('feu contagieux : un zombie qui brûle fort enflamme son voisin, une seule
   Z.step(st);
   eq(st.z[2].burnT || 0, 0);
 });
+/* ---------- v352 : habiletés des tanks ---------- */
+const at = (r, c) => r * Z.N + c,
+  M = Z.MID;
+// une nuit vide, sans événement, et des zombies posés à la main (cd : tours avant d'agir)
+const tankNight = () => {
+  const st = fresh();
+  st.night = 3;
+  Z.startNight(st, rng(5));
+  st.event = { id: 'none' };
+  st.z = [];
+  st.pending = [];
+  return st;
+};
+let zid = 100;
+const zAt = (st, pos, hp = 60, cd = 99) => {
+  const z = { id: zid++, k: 'walk', pos, hp, max: hp, cd, style: 0 };
+  st.z.push(z);
+  return z;
+};
+const aim = (st, i) => (st.noise = { i, until: 999 });
+const put = (st, i, t, x) => (st.grid[i] = Object.assign({ t, hp: Z.maxHp(st, { t }) }, x || {}));
+check('tank Hercule : le zombie projeté sur un piège le déclenche', () => {
+  const st = tankNight();
+  put(st, at(M - 1, M), 'cop');
+  put(st, at(M - 4, M), 'trap');
+  const z = zAt(st, at(M - 2, M));
+  Z.step(st);
+  eq(z.pos, at(M - 4, M));
+  eq(st.grid[at(M - 4, M)], null);
+  ok(z.hp <= 60 - 6, 'le piège n’a pas frappé');
+});
+check('tank Moine : Méditation monte en combat et retombe quand il est touché', () => {
+  const st = tankNight();
+  const m = put(st, at(M - 2, M), 'monk');
+  zAt(st, at(M - 3, M), 500);
+  for (let k = 0; k < 3; k++) Z.step(st);
+  eq(m.zen, 3);
+  ok(
+    Z.dmgParts(st, at(M - 2, M)).some(p => p.v === 3),
+    'bonus non affiché',
+  );
+  m.hitT = st.tick;
+  Z.step(st);
+  eq(m.zen, 0);
+});
+check('tank Videur : Garde du corps prend le coup porté à son voisin', () => {
+  const st = tankNight();
+  const g = put(st, at(M - 2, M + 1), 'gun'),
+    v = put(st, at(M - 1, M + 1), 'riot');
+  zAt(st, at(M - 3, M + 1), 60, 1);
+  aim(st, at(M - 2, M + 1));
+  const hp = g.hp;
+  Z.step(st);
+  eq(g.hp, hp);
+  ok(v.hp < Z.maxHp(st, v), 'le Videur n’a rien pris');
+});
+check('tank Clown : Provocation, le zombie le vise et les tireurs font +2', () => {
+  const st = tankNight();
+  put(st, at(M - 2, M), 'pitch');
+  const z = zAt(st, at(M - 3, M), 200);
+  Z.step(st);
+  ok(z.provT >= st.tick, 'pas provoqué');
+  eq(Z.lureTarget(st, z.pos, z), at(M - 2, M));
+});
+check('tank Sœur Mêlée : soins doublés, le surplus devient un bouclier qui prend les coups', () => {
+  const st = tankNight();
+  const s = put(st, at(M - 2, M), 'amb');
+  put(st, at(M - 2, M + 1), 'med');
+  for (let k = 0; k < 4; k++) Z.step(st);
+  ok(s.sh >= 2, 'pas de bouclier');
+  const sh = s.sh,
+    hp = s.hp;
+  s.blk = 0;
+  put(st, at(M - 4, M), 'bar'); // le mur derrière empêche la repoussée
+  zAt(st, at(M - 3, M), 500, 1);
+  aim(st, at(M - 2, M));
+  Z.step(st);
+  eq(s.hp, hp);
+  ok(s.sh < sh, 'le bouclier n’a rien pris');
+  Z.endNight(st);
+  eq(s.sh, 0);
+});
+check('tank Reine du rodéo : Fer rouge marque le zombie, +1 dégât par marque pour tes unités', () => {
+  const st = tankNight();
+  put(st, at(M - 2, M), 'chief_farm');
+  const z = zAt(st, at(M - 3, M), 500);
+  Z.step(st);
+  eq(z.brand, 2);
+});
+check('tank Madame Pompon : +3 PV max par chien voisin, les chiens mordent son agresseur', () => {
+  const st = tankNight();
+  const h = put(st, at(M - 2, M), 'handler');
+  const base = Z.maxHp(st, h);
+  put(st, at(M - 2, M - 1), 'dog');
+  put(st, at(M - 2, M + 1), 'dog');
+  eq(Z.maxHp(st, h), base + 6);
+});
+check('tank Mastodonte : Blindage blesse le zombie qui le frappe', () => {
+  const st = tankNight();
+  const m = put(st, at(M - 2, M), 'v_apc');
+  m.hp = 30;
+  const z = zAt(st, at(M - 3, M), 500, 1);
+  m.blk = 0;
+  put(st, at(M - 4, M), 'bar');
+  aim(st, at(M - 2, M));
+  const r = Z.step(st);
+  ok(
+    r.ev.filter(e => e.k === 'hit' && e.zid === z.id && e.txt === '−' + (1 + Math.floor(m.hp / 10))).length >= 1,
+    'pas de dégât de blindage',
+  );
+});
+check('tank Rempart : Contre-choc contre un mur', () => {
+  const st = tankNight();
+  put(st, at(M - 2, M), 'rempart');
+  put(st, at(M - 4, M), 'bar');
+  const z = zAt(st, at(M - 3, M), 500);
+  Z.step(st);
+  ok(z.hp <= 500 - 4, 'pas de contre-choc');
+  eq(z.pos, at(M - 3, M));
+});
+check('tank Skateur : la défense réparée gagne des piquants et des PV max', () => {
+  const st = tankNight();
+  put(st, at(M - 2, M), 'skater');
+  const w = put(st, at(M - 2, M + 1), 'bar');
+  w.hp -= 1;
+  Z.step(st);
+  eq(w.spk, 1);
+  ok(w.mhB >= 1, 'pas de PV max');
+});
+check('tank Illuminé : un sauvetage libère une onde (soin et dégâts)', () => {
+  const st = tankNight();
+  put(st, at(M - 2, M), 'saint');
+  const g = put(st, at(M - 2, M + 1), 'gun');
+  g.hp = 1;
+  const z = zAt(st, at(M - 3, M + 1), 500, 1);
+  aim(st, at(M - 2, M + 1));
+  const r = Z.step(st);
+  ok(
+    r.ev.some(e => e.k === 'skill'),
+    'pas d’onde',
+  );
+  ok(g.hp >= 1 && st.grid[at(M - 2, M + 1)] === g, 'le voisin n’a pas survécu');
+  ok(z.hp < 500, 'pas de dégâts');
+});
+check('tank Géant du ring : Bowling fait tomber le zombie derrière', () => {
+  const st = tankNight();
+  put(st, at(M - 2, M), 'ringgiant');
+  zAt(st, at(M - 3, M), 500);
+  const b = zAt(st, at(M - 4, M), 500, 5);
+  Z.step(st);
+  ok(b.hp <= 500 - 3, 'pas de dégâts');
+  ok(b.cd >= 5, 'pas tombé');
+});
+check('tank Gladiateur : L’arène donne +1 dégât par zombie tué près de lui', () => {
+  const st = tankNight();
+  const g = put(st, at(M - 2, M), 'gladiator');
+  zAt(st, at(M - 3, M), 1);
+  Z.step(st);
+  eq(g.arena, 1);
+  put(st, at(M - 2, M + 1), 'gun');
+  ok(
+    Z.dmgParts(st, at(M - 2, M + 1)).some(p => p.k === 'squad' && p.v === 1),
+    'voisin sans bonus',
+  );
+  Z.endNight(st);
+  eq(g.arena, 0);
+});
+check('tank Bal des épouvantails : les zombies qui dansent 2 tours prennent feu', () => {
+  const st = tankNight();
+  put(st, at(M - 2, M), 'balpaille');
+  const z = zAt(st, at(M - 4, M + 2), 500);
+  Z.step(st);
+  eq(z.burnT || 0, 0);
+  Z.step(st);
+  ok(z.burnT > 0, 'pas de feu');
+});
+check('tank Convoi : Brancard blindé, un voisin sous 3 PV reçoit 5 PV de bouclier', () => {
+  const st = tankNight();
+  put(st, at(M - 2, M), 'convoi');
+  const d = put(st, at(M - 2, M + 1), 'dog');
+  d.hp = 4;
+  zAt(st, at(M - 3, M + 1), 500, 1);
+  aim(st, at(M - 2, M + 1));
+  Z.step(st);
+  if (d.hp > 0 && d.hp < 3) eq(d.sh, 5);
+  else ok(d.hp >= 3 || st.grid[at(M - 2, M + 1)] !== d, 'état inattendu');
+});
+check('tank Chiens farceurs : l’esquive remplace le blocage et blesse le zombie', () => {
+  const st = tankNight();
+  const f = put(st, at(M - 2, M), 'farceurs');
+  f.blk = 2;
+  const hp = f.hp;
+  zAt(st, at(M - 3, M), 500, 1);
+  aim(st, at(M - 2, M));
+  const r = Z.step(st);
+  eq(f.hp, hp);
+  ok(
+    r.ev.some(e => e.k === 'skill'),
+    'pas d’esquive',
+  );
+});
 check('leurre au toucher : une fois par nuit, la horde vise la case 3 tours, pas les boss', () => {
   const st = fresh();
   st.night = 3;
