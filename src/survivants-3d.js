@@ -2358,11 +2358,11 @@ window.survivantsMixamo = function (THREE, M) {
       toucher: ['touche', 1.2],
       mourir: ['mort', 1],
     },
-    // soutiens : soigner ou réparer à genoux
+    // soutiens : soigner les mains levées (v345, choix d'Amine), en alternance avec le soin à genoux
     soin: {
       attendre: ['soin2', 0.8],
       viser: ['soin2', 1],
-      agir: ['soin', 1],
+      agir: ['victoire', 1.2],
       agir2: ['soin2', 1],
       toucher: ['touche', 1.2],
       mourir: ['mort', 1],
