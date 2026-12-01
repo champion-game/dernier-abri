@@ -4111,8 +4111,8 @@ window.objets3D = function (THREE, MZ, PK) {
   );
 
   // ======================================================================
-  // Raccords (règle du jeu, v278) : des murs voisins de la même matière (bois, métal, pierre) forment un seul
-  // ouvrage continu, en ligne droite, en angle ou en diagonale ; les objets (épave, porte forte, bunker,
+  // Raccords (règle du jeu, v343) : des murs voisins, quelle que soit leur matière, forment un seul
+  // ouvrage continu (pilier de jonction entre deux murs différents, socle de terre commun), en ligne droite, en angle ou en diagonale ; les objets (épave, porte forte, bunker,
   // véhicules, brasero, wagonnet, Grand Final) restent seuls. Les barbelés voisins se raccordent en une ligne de
   // rouleaux, les Nappes de feu voisines (haut, bas, gauche, droite) en un seul brasier.
   // it.raccorder(liens) : liens = directions des voisins raccordés, [dx, dz] en cases (diagonales comprises).
@@ -4141,6 +4141,29 @@ window.objets3D = function (THREE, MZ, PK) {
     if (demi) for (let i = 0; i < n; i++) f(e * (i + 0.5), i);
     else for (let i = 1; i <= n; i++) if (i < n || possede) f(e * i, i);
   };
+  // cage à cailloux pleine : pierres rangées en couches serrées (on voit un mur de pierre derrière le grillage)
+  function remplirCage(cage, l) {
+    const nx = Math.max(2, Math.round(l / 0.1)),
+      pas = l / nx,
+      cols = [C.pierre, '#a49a8a', '#7a766e'];
+    for (let y = 0; y < 5; y++)
+      for (let x = 0; x < nx; x++)
+        [-0.11, 0.11].forEach((z, k) => {
+          const i = y * 31 + x * 7 + k * 3;
+          P(
+            CAILLOU,
+            roche(cols[i % 3]),
+            cage,
+            [
+              -l / 2 + pas * (x + 0.5) + (((i * 37) % 10) - 5) * 0.004,
+              0.07 + y * 0.12,
+              z + (((i * 53) % 10) - 5) * 0.006,
+            ],
+            [pas * 0.62, 0.065, 0.1],
+            [i, i * 2, i * 3],
+          );
+        });
+  }
   const RACCORDS = {
     bar: {
       section(g, L, possede) {
@@ -4203,25 +4226,30 @@ window.objets3D = function (THREE, MZ, PK) {
       },
     },
     tire: {
-      section(g, L, possede) {
-        leLong(L, 0.3, possede, (x, i) =>
-          [0.06, 0.17].forEach((y, j) => {
+      // pneus debout, à demi enterrés, côte à côte (espacement régulier d'une case à l'autre : demi-pas aux bouts)
+      section(g, L) {
+        leLong(
+          L,
+          0.3,
+          true,
+          (x, i) => {
             const p = G();
-            p.position.set(x, y, 0);
+            p.position.set(x, 0.16, (i % 2) * 0.03 - 0.015);
+            p.rotation.z = (i % 3) * 0.6;
             g.add(p);
-            P(TORE(0.55), C.pneu, p, [0, 0, 0], [0.16, 0.16, 0.09], [Math.PI / 2, 0, 0]);
-            P(
-              TORE(0.2),
-              [C.jaune, C.rouge, '#5a8ad0', C.orange][(i * 2 + j) % 4],
-              p,
-              [0, 0.04, 0],
-              [0.16, 0.16, 0.05],
-              [Math.PI / 2, 0, 0],
-            );
-          }),
+            P(TORE(0.55), C.pneu, p, [0, 0, 0], [0.15, 0.15, 0.12]);
+            // bande peinte sur les deux flancs (le mur peut être vu de chaque côté)
+            const peinture = [C.jaune, C.rouge, '#5a8ad0', C.orange][(i + Math.round(L * 10)) % 4];
+            [-1, 1].forEach(f => P(TORE(0.22), peinture, p, [0, 0, f * 0.062], [0.15, 0.15, 0.03]));
+          },
+          true,
         );
+        // terre tassée au pied : les pneus sont plantés, pas posés
+        P(BOITE, uni('#5a4630'), g, [L / 2, 0.035, 0], [L, 0.07, 0.2]);
       },
-      centre(g) {
+      // aux angles et aux bouts : une pile de pneus couchés sert de poteau
+      centre(g, n, coin) {
+        if (!coin && n !== 1) return;
         [0.06, 0.17, 0.28].forEach((y, j) => {
           P(TORE(0.55), C.pneu, g, [0, y, 0], [0.18, 0.18, 0.1], [Math.PI / 2, 0, 0]);
           P(TORE(0.2), [C.creme, C.jaune, C.rouge][j], g, [0, y + 0.045, 0], [0.18, 0.18, 0.06], [Math.PI / 2, 0, 0]);
@@ -4261,38 +4289,14 @@ window.objets3D = function (THREE, MZ, PK) {
         const cage = G();
         cage.position.x = 0.22 + l / 2;
         g.add(cage);
-        for (let i = 0; i < Math.round(l * 30); i++)
-          P(
-            CAILLOU,
-            roche(i % 3 ? C.pierre : '#a49a8a'),
-            cage,
-            [
-              (((i * 37) % 100) / 100) * l - l / 2,
-              0.06 + (((i * 53) % 100) / 100) * 0.52,
-              (((i * 71) % 100) / 100) * 0.34 - 0.17,
-            ],
-            [0.075, 0.065, 0.075],
-            [i, i * 2, i * 3],
-          );
+        remplirCage(cage, l);
         ajoure(BOITE, texGrille('#c8ccd0', 6, 4), cage, [0, 0.33, 0], [l, 0.64, 0.44]);
         [0.01, 0.65].forEach(y =>
           [-1, 1].forEach(s => P(BOITE, metal(C.acier), cage, [0, y, s * 0.22], [l, 0.015, 0.015])),
         );
       },
       centre(g) {
-        for (let i = 0; i < 12; i++)
-          P(
-            CAILLOU,
-            roche(i % 3 ? C.pierre : '#a49a8a'),
-            g,
-            [
-              (((i * 37) % 100) / 100) * 0.36 - 0.18,
-              0.06 + (((i * 53) % 100) / 100) * 0.52,
-              (((i * 71) % 100) / 100) * 0.34 - 0.17,
-            ],
-            [0.075, 0.065, 0.075],
-            [i, i * 2, i * 3],
-          );
+        remplirCage(g, 0.44);
         ajoure(BOITE, texGrille('#c8ccd0', 6, 4), g, [0, 0.33, 0], [0.44, 0.64, 0.44]);
         [-1, 1].forEach(a =>
           [-1, 1].forEach(b => P(BOITE, metal(C.acier), g, [a * 0.22, 0.33, b * 0.22], [0.015, 0.66, 0.015])),
@@ -4395,8 +4399,94 @@ window.objets3D = function (THREE, MZ, PK) {
     },
   };
 
+  // hauteur de chaque mur (pour le pilier qui fait la jonction entre deux murs différents) et matière de ce pilier
+  const HAUT_MUR = {
+    bar: 0.8,
+    palis: 0.86,
+    barrier: 0.64,
+    tire: 0.36,
+    sand: 0.42,
+    gabion: 0.68,
+    modwall: 0.72,
+    gate: 0.94,
+    fen: 0.86,
+  };
+  const MUR = id => HAUT_MUR[id] !== undefined;
+  // pilier de jonction entre deux murs différents, posé sur la frontière des cases : il prend la matière
+  // du mur le plus haut (le mur bas vient s'appuyer contre lui) et cache le changement de profil
+  function pilierJonction(g, x, a, b) {
+    const haut = HAUT_MUR[a] >= HAUT_MUR[b] ? a : b,
+      h = HAUT_MUR[haut] + 0.04,
+      fam = FAMILLE[haut];
+    const p = G();
+    p.position.x = x;
+    g.add(p);
+    // semelle commune : un bloc de béton à demi enterré
+    P(BOITE, roche('#6e6a62'), p, [0, 0.04, 0], [0.22, 0.08, 0.3]);
+    if (fam === 'bois') {
+      P(BOITE, bois(C.boisF), p, [0, h / 2, 0], [0.13, h, 0.13]);
+      P(CONE4, bois(C.boisF), p, [0, h + 0.05, 0], [0.095, 0.1, 0.095], [0, Math.PI / 4, 0]);
+      [0.2, h - 0.12].forEach(y => P(BOITE, metal(C.acier, 0.6), p, [0, y, 0], [0.142, 0.035, 0.142]));
+    } else if (fam === 'metal') {
+      P(BOITE, metal('#4a4e54', 0.5), p, [0, h / 2, 0], [0.1, h, 0.1]);
+      P(BOITE, metal('#4a4e54', 0.5), p, [0, h + 0.015, 0], [0.13, 0.03, 0.13]);
+      [0.25, h * 0.7].forEach(y => P(BOITE, metal(C.acierC, 0.3), p, [0, y, 0], [0.12, 0.05, 0.12]));
+    } else {
+      P(BOITE, roche(C.pierre), p, [0, h / 2, 0], [0.16, h, 0.16]);
+      P(BOITE, roche(C.beton), p, [0, h + 0.02, 0], [0.19, 0.04, 0.19]);
+    }
+  }
+  // socle de terre tassée sous l'ouvrage, continu d'une case à l'autre : tous les murs posent sur le même sol
+  const TERRE = '#4e3d2a';
+  const socleSection = (g, L) => {
+    P(BOITE, uni(TERRE), g, [L / 2, 0.012, 0], [L, 0.024, 0.32]);
+    herbeAuPied(g, L);
+  };
+  // quelques touffes d'herbe le long du socle, des deux côtés (une forme par couleur, sans contour)
+  function herbeAuPied(g, L) {
+    const parCouleur = {},
+      herbes = ['#6a8a3a', '#8aa04a', '#a8a858'];
+    const n = Math.max(1, Math.round(L * 3));
+    for (let t = 0; t < n; t++) {
+      const x = R(0.08, L - 0.04),
+        z = (R(0, 1) < 0.5 ? -1 : 1) * R(0.15, 0.2);
+      for (let i = 0; i < 5; i++) {
+        const h = R(0.06, 0.12);
+        const m = new THREE.Matrix4().compose(
+          new THREE.Vector3(x + R(-0.03, 0.03), h / 2, z + R(-0.02, 0.02)),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(R(-0.35, 0.35), 0, R(-0.35, 0.35))),
+          new THREE.Vector3(0.011, h, 0.011),
+        );
+        const geo = CONE.toNonIndexed().applyMatrix4(m);
+        ['uv', 'uv2'].forEach(a => geo.deleteAttribute(a));
+        (parCouleur[herbes[i % 3]] = parCouleur[herbes[i % 3]] || []).push(geo);
+      }
+    }
+    for (const coul in parCouleur) {
+      const geo = THREE.BufferGeometryUtils.mergeBufferGeometries(parCouleur[coul]);
+      if (!geo) continue;
+      geo.computeVertexNormals();
+      g.add(new THREE.Mesh(geo, matSol[coul] || (matSol[coul] = new THREE.MeshLambertMaterial({ color: coul }))));
+    }
+  }
+  const socleCentre = g => P(CYL6, uni(TERRE), g, [0, 0.012, 0], [0.17, 0.024, 0.17]);
+  // contour ouvert à la frontière des cases : sans ça, chaque demi-section ferme son bout d'un trait sombre
+  // et le mur paraît coupé en deux (surtout en jeu, où chaque case est une image à part)
+  function ouvrirContour(section, L) {
+    section.traverse(m => {
+      if (!m.isMesh || !m.material.isShaderMaterial) return;
+      const geo = m.geometry.clone(),
+        pos = geo.attributes.position,
+        nor = geo.attributes.normal;
+      for (let i = 0; i < pos.count; i++)
+        if (pos.getX(i) > L - 0.004 && nor.getX(i) > 0.7) nor.setXYZ(i, 0, nor.getY(i), nor.getZ(i));
+      nor.needsUpdate = true;
+      m.geometry = geo;
+    });
+  }
+
   // installe it.raccorder(liens) sur un objet raccordable
-  function raccordable(it, R0) {
+  function raccordable(it, R0, id) {
     const corps = it.racine.children[0];
     let solo = null,
       ouvrage = null,
@@ -4436,23 +4526,40 @@ window.objets3D = function (THREE, MZ, PK) {
       if (!liens.length) return;
       ouvrage = G();
       corps.add(ouvrage);
-      const sections = liens.map(([dx, dz]) => {
-        const g = G();
+      const mur = MUR(id),
+        bouts = [];
+      const sections = liens.map(([dx, dz, voisin]) => {
+        const g = G(),
+          L = Math.hypot(dx, dz) * 0.6,
+          possede = dx > 0 || (dx === 0 && dz > 0);
         g.rotation.y = -Math.atan2(dz, dx);
         ouvrage.add(g);
-        R0.section(g, Math.hypot(dx, dz) * 0.6, dx > 0 || (dx === 0 && dz > 0));
+        R0.section(g, L, possede);
+        if (mur) socleSection(g, L);
+        bouts.push(L);
+        // jonction avec un mur différent : une seule des deux cases pose le pilier (dans son propre groupe)
+        if (mur && voisin && voisin !== id && MUR(voisin) && possede) {
+          const j = G();
+          j.rotation.y = g.rotation.y;
+          ouvrage.add(j);
+          pilierJonction(j, L, id, voisin);
+        }
         return g;
       });
       const parties = sections.slice();
       if (R0.centre) {
         const droit = liens.length === 2 && liens[0][0] === -liens[1][0] && liens[0][1] === -liens[1][1];
         const c = G();
+        // le poteau central suit l'axe du premier tronçon (chevalet de la barrière, pieux penchés vers l'extérieur…)
+        c.rotation.y = -Math.atan2(liens[0][1], liens[0][0]);
         ouvrage.add(c);
         R0.centre(c, liens.length, !droit);
+        if (mur) socleCentre(c);
         parties.push(c);
       }
       ouvrage.userData = { sections, parties };
       PK.fusionnerPieces(ouvrage);
+      sections.forEach((g, i) => ouvrirContour(g, bouts[i]));
       userOuvrage();
     };
   }
@@ -4463,7 +4570,7 @@ window.objets3D = function (THREE, MZ, PK) {
     E.famille = FAMILLE[E.id];
     E.faire = ctx => {
       const it = faire(ctx);
-      raccordable(it, R0);
+      raccordable(it, R0, E.id);
       return it;
     };
   });
@@ -4497,7 +4604,7 @@ window.objets3D = function (THREE, MZ, PK) {
               (fam(ici.get(c.col + dx + ',' + c.lig)) === f || fam(ici.get(c.col + ',' + (c.lig + dz))) === f)
             )
               continue;
-            liens.push([dx, dz]);
+            liens.push([dx, dz, ici.get(c.col + dx + ',' + (c.lig + dz)).id]);
           }
       out.set(c, liens);
     });

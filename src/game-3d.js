@@ -1265,7 +1265,7 @@
         dehors = Math.atan2(y - CEN.y, x - CEN.x) - Math.PI / 2;
       return Math.round(dehors / (Math.PI / 4)) * (Math.PI / 4);
     }
-    // liens des murs et des barbelés raccordables (règle de src/objets-3d.js : 8 voisins de la même famille)
+    // liens des murs et des barbelés raccordables (règle de src/objets-3d.js : 8 voisins de la même famille, tous les murs ensemble)
     let cleLiens = '',
       liensCases = new Map();
     function liensDuPlateau() {

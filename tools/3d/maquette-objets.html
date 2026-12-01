@@ -209,7 +209,7 @@ function scene3d() {
     'S..GGG......F',
     'SSG......XX.F',
     '.........XXX.',
-    '.BPDT........',
+    '.BPDTMRFSG...',
   ];
   const LETTRES = { B: 'bar', P: 'palis', D: 'barrier', T: 'tire', M: 'modwall', R: 'gate', F: 'fen', S: 'sand', G: 'gabion', W: 'wire', X: 'fire', C: 'car' };
   function choisirRaccords(b) {
@@ -219,7 +219,7 @@ function scene3d() {
     const liens = PK.liensDuPlan(cases), cols = PLAN[0].length, rangs = PLAN.length;
     grille = { col: cols, rangs, PAS_X: CASE, PAS_Z: CASE, cx: ((cols - 1) / 2 - Math.floor(cols / 2)) * CASE, cz: ((rangs - 1) / 2 - Math.floor(rangs / 2)) * CASE };
     cases.forEach(c => file.push([PK.LISTE.find(E => E.id === c.id), (c.col - Math.floor(cols / 2)) * CASE, (c.lig - Math.floor(rangs / 2)) * CASE, liens.get(c)]));
-    fiche('Murs raccordés', 'Murs raccordés', 'Comme dans le jeu : des murs voisins de la même matière (bois, métal, pierre) forment un seul ouvrage, en ligne, en angle ou en diagonale, avec un poteau aux angles. Les objets comme l’épave restent seuls. Les barbelés voisins forment une ligne de rouleaux, les Nappes de feu voisines un seul brasier.');
+    fiche('Murs raccordés', 'Murs raccordés', 'Comme dans le jeu : des murs voisins forment un seul ouvrage, en ligne, en angle ou en diagonale, avec un poteau aux angles, un pilier entre deux murs différents et un socle de terre commun. Les objets comme l’épave restent seuls. Les barbelés voisins forment une ligne de rouleaux, les Nappes de feu voisines un seul brasier.');
     history.replaceState(null, '', '#raccords');
     chrono = 0; etape = 0;
   }
