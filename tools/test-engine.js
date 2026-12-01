@@ -120,6 +120,70 @@ check('ruée de l’aube : temps écoulé, les zombies foncent sur l’abri puis
   Z.endNight(st);
   eq(st.rush, 0);
 });
+check('réaction en chaîne : une explosion fait sauter les pièges explosifs voisins, en cascade', () => {
+  const st = fresh();
+  st.night = 3;
+  Z.startNight(st, rng(3));
+  st.z = [];
+  st.pending = [];
+  const a = 3 * Z.N + 3;
+  st.grid[a + 1] = { t: 'mine', hp: 1 };
+  st.grid[a + 2] = { t: 'gas', hp: 1 };
+  st.z.push({ id: 1, k: 'walk', pos: a + 3, hp: 50, max: 50, cd: 9, style: 0 });
+  const ev = Z.react(st, 'grenade', a);
+  ok(ev, 'grenade refusée');
+  eq(st.grid[a + 1], null);
+  eq(st.grid[a + 2], null);
+  ok(st.z[0].hp < 50, 'le zombie au bout de la chaîne n’a rien pris');
+  ok(ev.filter(e => e.k === 'chain').length === 2, 'il faut 2 maillons');
+  eq(st.chainN, 2);
+});
+check('réaction en chaîne : une explosion sur une Nappe de feu enflamme les zombies soufflés', () => {
+  const st = fresh();
+  st.night = 3;
+  Z.startNight(st, rng(3));
+  st.event = { id: 'none' };
+  st.z = [];
+  const a = 4 * Z.N + 3;
+  st.grid[a + 1] = { t: 'fire', hp: 1 };
+  st.z.push({ id: 1, k: 'walk', pos: a, hp: 50, max: 50, cd: 9, style: 0 });
+  Z.react(st, 'grenade', a);
+  ok(st.z[0].burnT >= 3, 'pas de feu');
+});
+check('feu contagieux : un zombie qui brûle fort enflamme son voisin, une seule génération', () => {
+  const st = fresh();
+  st.night = 3;
+  Z.startNight(st, rng(3));
+  st.event = { id: 'none' };
+  st.z = [];
+  st.pending = [];
+  const a = 4 * Z.N + 3;
+  st.z.push({ id: 1, k: 'walk', pos: a, hp: 50, max: 50, cd: 99, style: 0, burnT: 4 });
+  st.z.push({ id: 2, k: 'walk', pos: a + 1, hp: 50, max: 50, cd: 99, style: 0 });
+  st.z.push({ id: 3, k: 'walk', pos: a + 2, hp: 50, max: 50, cd: 99, style: 0 });
+  Z.step(st);
+  eq(st.z[1].burnT, 2);
+  eq(st.z[2].burnT || 0, 0);
+  Z.step(st);
+  eq(st.z[2].burnT || 0, 0);
+});
+check('leurre au toucher : une fois par nuit, la horde vise la case 3 tours, pas les boss', () => {
+  const st = fresh();
+  st.night = 3;
+  Z.startNight(st, rng(3));
+  const a = 2 * Z.N + 2;
+  ok(Z.lure(st, a), 'leurre refusé');
+  eq(Z.lure(st, a + 1), null);
+  const z = { id: 1, k: 'walk', pos: 0, hp: 5, max: 5, cd: 0, style: 0 };
+  eq(Z.lureTarget(st, 0, z), a);
+  eq(Z.lureTarget(st, 0, { id: 2, k: 'boss', pos: 0, hp: 5, max: 5, cd: 0, style: 0 }), Z.C);
+  st.tick += Z.LURE_TICKS + 1;
+  eq(Z.lureTarget(st, 0, z), Z.C);
+  Z.endNight(st);
+  st.night++;
+  Z.startNight(st, rng(4));
+  ok(Z.canLure(st, a), 'le leurre ne revient pas la nuit suivante');
+});
 check('provocation : un zombie garde le tank qu’il vise même s’il sort de portée (pas d’allers-retours)', () => {
   const st = fresh(),
     tank = Z.C - 2;

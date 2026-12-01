@@ -953,7 +953,7 @@ function ax3Put() {
     ax3Put1(e.querySelector('.ax3-l'), ['#axSky', '#horde', '#fams', '.axpiles', '#ftabs']);
     ax3Put1($('#axDk'), ['#pDraw']);
     ax3Put1($('#axRd'), ['#pRes', '#pDisc']);
-    ax3Put1($('#axBoard'), ['#map', '#axBord']);
+    ax3Put1($('#axBoard'), ['#map', '#axBord', '#lure']); // v347 : leurre posé sur le plateau
     ax3Put1($('#axBac'), [$('#axBac .axbac-f'), '#hand', $('#axBac .axbac-a')]);
     ax3Put1($('#axTop'), ['.top .brand', '#axIcons']);
     ax3Put1($('#axIcons'), ['#pz', '#mute', '#fs', '#mtb', '#holes']);

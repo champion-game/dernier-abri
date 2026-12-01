@@ -2367,4 +2367,14 @@ I18N.en = {
   'Personnages 3D : fichier introuvable': '3D characters: file not found',
   'Mode économie : personnages 3D coupés': 'Power saving mode: 3D characters off',
   'Personnages 3D : chargement…': '3D characters: loading…',
+  'Chaîne ×{0}': 'Chain ×{0}',
+  'Réaction en chaîne !': 'Chain reaction!',
+  'Embrasé !': 'Ablaze!',
+  'Par ici !': 'Over here!',
+  '<b>Leurre</b> : touche une case, la horde y marche pendant {0} tours. Une fois par nuit.':
+    '<b>Lure</b>: tap a tile, the horde walks to it for {0} turns. Once per night.',
+  'Leurre : la horde marche vers la case touchée (une fois par nuit)':
+    'Lure: the horde walks to the tapped tile (once per night)',
+  'Leurre déjà utilisé cette nuit': 'Lure already used tonight',
+  'Leurre (la nuit)': 'Lure (at night)',
 };

@@ -169,7 +169,11 @@ function playEvents(ev, types, now) {
         const sd = SND[types[e.src]] || weaponSoundByKind(types[e.src]);
         SFX.play(sd, sd === 'bark' ? 0.7 : undefined, sndPan(e.src));
       } else if (e.k === 'bite' || e.k === 'spit') SFX.play(e.i === Z.C ? 'shelter' : 'bite', undefined, pan);
-      else if (e.k === 'boom') SFX.play('boom', undefined, pan);
+      else if (e.k === 'boom') {
+        // v347 : les maillons d'une réaction en chaîne sautent l'un après l'autre
+        if (e.dp) setTimeout(() => SFX.play('boom', 0.15 * e.dp, pan), CHAIN_GAP * e.dp);
+        else SFX.play('boom', undefined, pan);
+      } else if (e.k === 'lure') SFX.play('horn', 0.6, pan);
       else if (e.k === 'lost') SFX.play(e.name ? 'death' : 'lost', 0.3, pan);
       else if (e.k === 'ko') SFX.play('lost', 0.3, pan);
       else if (e.k === 'molo') SFX.play('flame', undefined, pan);
@@ -380,13 +384,34 @@ function playEvents(ev, types, now) {
     }
     if (e.k === 'boom') {
       const p = tc(e.i);
-      addFX({ type: 'flash', x: p.x, y: p.y, r: 46, c: 'rgba(255,160,60,.9)', dur: 380, light: T * 2.2 });
-      addFX({ type: 'ring', x: p.x, y: p.y, r: 70, c: '#ffb35c', dur: 420 });
-      burst(p.x, p.y, '#ff9a2e', 22, 0.2, 3);
-      burst(p.x, p.y, '#3a3a3a', 14, 0.12, 4);
-      shake(now, 8);
-      crater(p.x, p.y, 20);
+      const boomFx = () => {
+        addFX({ type: 'flash', x: p.x, y: p.y, r: 46, c: 'rgba(255,160,60,.9)', dur: 380, light: T * 2.2 });
+        addFX({ type: 'ring', x: p.x, y: p.y, r: 70, c: '#ffb35c', dur: 420 });
+        burst(p.x, p.y, '#ff9a2e', 22, 0.2, 3);
+        burst(p.x, p.y, '#3a3a3a', 14, 0.12, 4);
+        shake(performance.now(), 8 + Math.min(6, 2 * (e.dp || 0)));
+        crater(p.x, p.y, 20);
+      };
+      if (e.dp) setTimeout(boomFx, CHAIN_GAP * e.dp);
+      else boomFx();
     }
+    if (e.k === 'chain') chainFx(e);
+    if (e.k === 'chainfire') {
+      const p = tc(e.i);
+      setTimeout(
+        () => {
+          addFX({ type: 'ring', x: p.x, y: p.y, r: 80, c: '#ff6a1e', dur: 520 });
+          burst(p.x, p.y, '#ff6a1e', 18, 0.16, 3);
+          floatTxt(p.x, p.y - 26, _t('Embrasé !'), '#ff8a3a', 17);
+        },
+        CHAIN_GAP * (e.dp || 0),
+      );
+    }
+    if (e.k === 'catch') {
+      const p = tc(e.i);
+      burst(p.x, p.y, '#ff9a2e', 8, 0.08, 2);
+    }
+    if (e.k === 'lure') lureFx(e.i);
     if (e.k === 'bite') {
       const v = V.get(e.zid),
         p = tc(e.i);
@@ -786,7 +811,10 @@ function render() {
     tagsHtml();
   const info = $('#info');
   info.className = 'info';
-  if (S.busy && S.sel !== null && S.sel >= 0) {
+  lureBtn();
+  if (S.busy && S.lure)
+    info.innerHTML = _t`<b>Leurre</b> : touche une case, la horde y marche pendant ${Z.LURE_TICKS} tours. Une fois par nuit.`;
+  else if (S.busy && S.sel !== null && S.sel >= 0) {
     const t = S.hand[S.sel];
     info.innerHTML =
       `<b>${cardName(t)}</b> : ${Z.U[t].d}. ` +
@@ -1622,6 +1650,66 @@ function mergeFx(m) {
   shake(now, 4);
   achCheck();
 }
+// v347 : réactions en chaîne. Écart entre deux maillons, et compteur affiché au plus long de la chaîne.
+const CHAIN_GAP = 140;
+function chainFx(e) {
+  const p = tc(e.i),
+    n = (G && G.chainN) || 1;
+  setTimeout(() => {
+    floatTxt(p.x, p.y - 34, _t`Chaîne ×${e.dp + 1}`, '#ffd25a', 16 + Math.min(10, 2 * e.dp));
+    if (e.dp >= 2) vib(40);
+  }, CHAIN_GAP * e.dp);
+  if (n >= 3 && e.dp >= 2 && !(G.chainAch >= G.night)) {
+    G.chainAch = G.night;
+    setTimeout(() => floatTxt(CEN.x, CEN.y - 60, _t('Réaction en chaîne !'), '#ffd25a', 24), CHAIN_GAP * (e.dp + 1));
+  }
+}
+// leurre au toucher : anneaux qui pulsent sur la case pendant la durée du leurre
+function lureFx(i) {
+  const p = tc(i),
+    tour = Math.max(300, tickMs());
+  floatTxt(p.x, p.y - 20, _t('Par ici !'), '#f2b33d', 18);
+  for (let k = 0; k < Z.LURE_TICKS * 2; k++)
+    setTimeout(() => addFX({ type: 'ring', x: p.x, y: p.y, r: 54, c: '#f2b33d', dur: 520 }), (k * tour) / 2);
+}
+// le leurre : armé par le bouton (S.lure), lancé sur la case touchée
+function lureReady() {
+  return !!(G && S.busy && !S.pause && !S.dawnWait && G.lureN !== G.night);
+}
+// bouton du leurre (barre du haut) : visible la nuit, grisé une fois utilisé
+function lureBtn() {
+  const b = $('#lure');
+  if (!b) return;
+  const night = !!(G && S.busy && !S.pause && !S.dawnWait),
+    ready = lureReady();
+  if (!ready) S.lure = false;
+  b.hidden = !night;
+  b.disabled = !ready;
+  b.classList.toggle('on', !!S.lure);
+  b.setAttribute('aria-pressed', S.lure ? 'true' : 'false');
+  b.title = ready
+    ? _t('Leurre : la horde marche vers la case touchée (une fois par nuit)')
+    : _t('Leurre déjà utilisé cette nuit');
+}
+function toggleLure() {
+  if (!lureReady()) return;
+  S.lure = !S.lure;
+  if (S.lure) S.sel = null;
+  SFX.play('ui');
+  render();
+}
+function playLure(i) {
+  const ev = Z.lure(G, i);
+  S.lure = false;
+  if (!ev) return render();
+  playEvents(
+    ev,
+    G.grid.map(u => u && u.t),
+    performance.now(),
+  );
+  render();
+}
+$('#lure').addEventListener('click', toggleLure);
 // jouer une réaction pendant la nuit
 function playReact(k, i) {
   const t = S.hand[k];
@@ -1720,6 +1808,7 @@ function tapCell(i) {
   const gd = guideStep();
   if (gd && !guideOk(gd, i)) return;
   if (S.busy && !(S.pause && S.sel === null)) {
+    if (S.lure && !S.pause) return playLure(i);
     if (S.sel !== null && S.sel >= 0 && Z.U[S.hand[S.sel]].react) playReact(S.sel, i);
     return;
   }

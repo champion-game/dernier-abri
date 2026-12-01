@@ -6,15 +6,15 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2371 lignes)
-3. `src/engine.js` (6024 lignes)
+2. `src/lang-en.js` (2381 lignes)
+3. `src/engine.js` (6105 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
 6. `src/game.js` (1729 lignes)
 7. `src/game-draw.js` (7388 lignes)
-8. `src/game-ui.js` (2180 lignes)
+8. `src/game-ui.js` (2269 lignes)
 9. `src/game-screens.js` (1681 lignes)
-10. `src/game-menu.js` (861 lignes)
+10. `src/game-menu.js` (867 lignes)
 11. `src/game-anim.js` (1328 lignes)
 12. `src/game-fiche.js` (695 lignes)
 13. `src/game-fx2.js` (363 lignes)
@@ -34,14 +34,14 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 
 | Fonction | Définie dans | Enveloppée ensuite par (ordre de chargement) |
 |---|---|---|
-| `render` | game-ui.js:722 | game-fx2.js:261, game-artx.js:101, game-artx.js:177, game-artx.js:396, game-artx.js:503, game-artx.js:997, game-artx.js:1060 |
+| `render` | game-ui.js:747 | game-fx2.js:261, game-artx.js:101, game-artx.js:177, game-artx.js:396, game-artx.js:503, game-artx.js:997, game-artx.js:1060 |
 | `applyArt` | game.js:315 | game-artx.js:84, game-artx.js:387, game-artx.js:1004, game-artx.js:1360 |
 | `frameInner` | game-draw.js:6780 | game-artx.js:696, game-artx.js:735, game-fx3.js:480, game-fx5.js:155 |
 | `playEvents` | game-ui.js:4 | game-anim.js:1018, game-fx2.js:329, game-fx3.js:78, game-fx5.js:106 |
 | `buildGround` | game-draw.js:1303 | game-artx.js:38, game-artx.js:751 |
 | `collectionScreen` | game-screens.js:932 | game-anim.js:438, game-coll.js:1243 |
 | `deckEditor` | game-screens.js:900 | game-anim.js:446, game-coll.js:1253 |
-| `feltLayout` | game-ui.js:2012 | game-artx.js:985, game-artx.js:1128 |
+| `feltLayout` | game-ui.js:2101 | game-artx.js:985, game-artx.js:1128 |
 | `show` | game-screens.js:601 | game-anim.js:1305, game-menufx.js:276 |
 | `showAch` | game.js:903 | game-anim.js:1255, game-menufx.js:247 |
 | `syncZ` | game-draw.js:2366 | game-fx2.js:201, game-artx.js:1170 |
@@ -62,21 +62,21 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `drawWires` | game-draw.js:5109 | game-3d.js:174 |
 | `drawZombie` | game-draw.js:5498 | game-3d.js:115 |
 | `giftScreen` | game-screens.js:309 | game-anim.js:771 |
-| `hglowFit` | game-menu.js:823 | game-artx.js:345 |
+| `hglowFit` | game-menu.js:829 | game-artx.js:345 |
 | `hide` | game-screens.js:654 | game-menufx.js:29 |
-| `keepEnd` | game-menu.js:582 | game-fiche.js:206 |
+| `keepEnd` | game-menu.js:588 | game-fiche.js:206 |
 | `lights` | game-draw.js:6377 | game-fx3.js:378 |
-| `mergeFx` | game-ui.js:1587 | game-anim.js:854 |
+| `mergeFx` | game-ui.js:1615 | game-anim.js:854 |
 | `nightBanner` | game-menu.js:249 | game-fx2.js:286 |
 | `optionsScreen` | game-screens.js:515 | game-artx.js:1344 |
 | `pilesHtml` | game.js:1570 | game-artx.js:1041 |
 | `placeHints` | game-draw.js:7379 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2824 | game-3d.js:125 |
-| `resumeWave` | game-ui.js:1867 | game-anim.js:1008 |
+| `resumeWave` | game-ui.js:1956 | game-anim.js:1008 |
 | `ringFog` | game-draw.js:2096 | game-artx.js:557 |
-| `shelHit` | game-ui.js:703 | game-fx2.js:353 |
-| `tapCell` | game-ui.js:1718 | game-ui.js:2168 |
-| `title` | game-menu.js:452 | game-artx.js:354 |
+| `shelHit` | game-ui.js:728 | game-fx2.js:353 |
+| `tapCell` | game-ui.js:1806 | game-ui.js:2257 |
+| `title` | game-menu.js:458 | game-artx.js:354 |
 | `zoomCf` | game-menu.js:268 | game-anim.js:349 |
 
 ## Actions des boutons
@@ -117,7 +117,7 @@ _t:19 _tPage:41
 - **3862** améliorations et reliques : statistiques réelles d'une carte : upgDesc:3864 stat:3881 upgrade:3931 addRelic:3935 relicChoices:3945 draftChoices:3951 dailyPlan:3973 dailyState:4004 storeOffer:4025 buyStore:4038 pay:4044 fireAmmo:4056
 - **4076** pose des cartes : frees:4092 canMove:4105 move:4109 wallLinks:4121 fixLinks:4128 recall:4136 placeBench:4147 useCharges:4169 lineCells:4181 placeLine:4197 canPlace:4210 place:4235
 - **4307** fusion et évolutions : absorb:4323 merge:4338 mkey:4391 mtr:4397 cure:4410 lose:4423 applyItem:4490
-- **4522** la nuit : waveList:4533 broodDeath:4581 zMaxHp:4587 newcomers:4597 spawn:4602 bigNight:4612 nextWave:4616 startNight:4621 hit:4678 explode:4714 lureTarget:4722 nearestLure:4730 squad:4754 dmgParts:4766 attack:4832 strike:4935 enter:5053 step:5143 endNight:5518 canReact:5595 react:5609 runNight:5767
+- **4522** la nuit : waveList:4533 broodDeath:4581 zMaxHp:4587 newcomers:4597 spawn:4602 bigNight:4612 nextWave:4616 startNight:4621 hit:4679 explode:4718 blastTrap:4741 spreadFire:4768 lureTarget:4789 nearestLure:4797 squad:4821 dmgParts:4833 attack:4899 strike:5002 enter:5120 step:5210 endNight:5586 canReact:5663 lure:5681 react:5687 runNight:5845
 
 ### src/audio.js
 
@@ -156,8 +156,8 @@ _t:19 _tPage:41
 
 > Dernier Abri : interface du jour et de la nuit (fiche, main, plateau, déroulé de la nuit).
 
-- **3** combat events → visuals : playEvents:4 weaponSoundByKind:580 sndPan:587 showHeal:595
-- **626** UI : ficheHtml:628 trackHtml:659 tagsHtml:676 shelHit:703 render:722 fireAmmo:973 updatePreview:997 curAt:1197 useBuild:1218 spentTrace:1226 countPlay:1234 placeLineUI:1245 dmgInfo:1295 dmgSnap:1309 bonusMsg:1317 unitLine:1359 hint:1526 showHint:1535 checkHints:1563 mergeFx:1587 playReact:1626 snapUndo:1664 doUndo:1679 squadFx:1706 tapCell:1718 peekScreen:1843 wavePause:1856 resumeWave:1867 countBosses:1882 slowOnBoss:1885 night:1890 feltLayout:2012 ftPioche:2055 ftHorde:2079 ftJournal:2095 feltTabs:2123
+- **3** combat events → visuals : playEvents:4 weaponSoundByKind:605 sndPan:612 showHeal:620
+- **651** UI : ficheHtml:653 trackHtml:684 tagsHtml:701 shelHit:728 render:747 fireAmmo:1001 updatePreview:1025 curAt:1225 useBuild:1246 spentTrace:1254 countPlay:1262 placeLineUI:1273 dmgInfo:1323 dmgSnap:1337 bonusMsg:1345 unitLine:1387 hint:1554 showHint:1563 checkHints:1591 mergeFx:1615 chainFx:1655 lureFx:1668 lureReady:1676 lureBtn:1680 toggleLure:1694 playLure:1701 playReact:1714 snapUndo:1752 doUndo:1767 squadFx:1794 tapCell:1806 peekScreen:1932 wavePause:1945 resumeWave:1956 countBosses:1971 slowOnBoss:1974 night:1979 feltLayout:2101 ftPioche:2144 ftHorde:2168 ftJournal:2184 feltTabs:2212
 
 ### src/game-screens.js
 
@@ -170,7 +170,7 @@ _t:19 _tPage:41
 
 > Dernier Abri : défi quotidien, tableau des combats, menu pause, raccourcis, accueil et dém
 
-- **3** défi du jour (v151) : une seule nuit contre la horde du jour, 8 cartes tirées « 1 parmi 3  : dailyEnd:9 dailyBest:13 dailyScreen:34 dailyDraft:44 dailyStart:54 dailyOver:63 pauseMenu:214 abortNight:224 nightBanner:249 zoomCf:268 zoomClose:283 title:452 meterHead:502 meterBody:507 meterSync:538 keepEnd:582 detScreen:585 detSync:592 muteIcon:611 iosHint:620 hglowFit:823
+- **3** défi du jour (v151) : une seule nuit contre la horde du jour, 8 cartes tirées « 1 parmi 3  : dailyEnd:9 dailyBest:13 dailyScreen:34 dailyDraft:44 dailyStart:54 dailyOver:63 pauseMenu:214 abortNight:224 nightBanner:249 zoomCf:268 zoomClose:283 title:458 meterHead:508 meterBody:513 meterSync:544 keepEnd:588 detScreen:591 detSync:598 muteIcon:617 iosHint:626 hglowFit:829
 
 ### src/game-anim.js
 
@@ -274,7 +274,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-17112 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1326 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+17165 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1329 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -606,3 +606,5 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17029 7 : médaille du succès (reflet, éclats) et cadenas qui secoue
 - 17074 8 : reflet sur les barres une fois remplies
 - 17087 9 : trop cher, le prix secoue en rouge
+- 17113 v347 : bouton du leurre (la nuit) : lueur ambrée tant qu'il est disponible, allumé quand i
+- 17144 v347 : en style artiste, le leurre est posé sur le coin bas gauche du plateau, en gros pou

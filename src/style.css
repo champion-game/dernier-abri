@@ -17109,3 +17109,56 @@ html:not(.eco) #ov.mfx-pause.oin {
     animation: none;
   }
 }
+
+/* v347 : bouton du leurre (la nuit) : lueur ambrée tant qu'il est disponible, allumé quand il est armé */
+.mute.lure:not(:disabled) {
+  color: #f2b33d;
+  animation: lurepulse 1.8s ease-in-out infinite;
+}
+.mute.lure.on {
+  color: #1a1408;
+  background: #f2b33d;
+  border-color: #f2b33d;
+  animation: none;
+}
+.mute.lure:disabled {
+  opacity: 0.4;
+}
+@keyframes lurepulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(242, 179, 61, 0);
+  }
+  50% {
+    box-shadow: 0 0 10px 2px rgba(242, 179, 61, 0.55);
+  }
+}
+html.eco .mute.lure {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mute.lure {
+    animation: none;
+  }
+}
+/* v347 : en style artiste, le leurre est posé sur le coin bas gauche du plateau, en gros pour le pouce */
+html.artx.ax3 .axboard > #lure {
+  position: absolute;
+  left: calc(var(--axB) * 0.015);
+  bottom: calc(var(--axB) * 0.035);
+  z-index: 6;
+  width: 46px;
+  height: 46px;
+  padding: 9px;
+  border-radius: 50%;
+  border: 2px solid #f2b33d;
+  background: rgba(14, 12, 9, 0.88);
+}
+html.artx.ax3 .axboard > #lure svg {
+  width: 100%;
+  height: 100%;
+}
+html.artx.ax3 .axboard > #lure.on {
+  background: #f2b33d;
+  color: #1a1408;
+}

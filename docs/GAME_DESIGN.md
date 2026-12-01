@@ -117,6 +117,14 @@ Règles détaillées :
 - Grenade (1, commune) : 5 dégâts sur la case visée et autour. Tir de l'abri (1, commune) : 6 dégâts au zombie le plus proche de l'abri. Réparation express (1, commune) : une unité récupère 5 PV. Molotov (2, rare) : 2 dégâts en zone et les zombies brûlent 4 tours. Klaxon (2, rare) : tous les zombies (sauf le Colosse) reculent d'une case. Adrénaline (2, épique) : les unités attaquent deux fois pendant 3 tours.
 - Chaque personnage commence avec une Grenade.
 
+**v347 : combos de nuit (demande d’Amine : de l’interaction pour créer des combos satisfaisants)**
+- **Réactions en chaîne** (automatiques, dans le moteur) :
+  - une explosion (Grenade, Galette d’acier, Butane, Réveil-matin, Claymore, piège incendiaire, éboulis) fait sauter les **pièges explosifs voisins**, qui sautent à leur tour avec leurs propres dégâts : cascade, maillon après maillon à l’écran (« Chaîne ×N ») ;
+  - une explosion qui touche du **feu** (Nappe de feu ou mur en feu, sur sa case ou autour) **enflamme les zombies soufflés** 3 tours (« Embrasé ! ») ;
+  - **feu contagieux** : un zombie qui brûle encore au moins 2 tours enflamme pour 2 tours les zombies de sa case et des 4 cases voisines ; une seule génération (les nouveaux brûlés ne propagent pas), pour ne pas embraser toute la horde. Rien de tout ça sous la Pluie.
+- **Leurre au toucher** : gratuit, **une fois par nuit**. Bouton porte-voix en bas à gauche du plateau (touche L sur ordinateur), puis toucher une case : la horde y marche pendant 3 tours. Les boss ne se laissent pas attirer. Sert à regrouper la horde sur ses pièges et ses nappes de feu avant de lancer une Grenade.
+- Écartés pour l’instant : détonateur manuel des pièges et compteur de combo (proposés, non retenus par Amine).
+
 ## Les factions et leurs chefs
 
 Chaque unité appartient au plus à une faction. Plus il y a d'unités d'une même faction sur la carte, plus la faction est forte (2 paliers). Le **Chef** de la faction (carte légendaire : 1 exemplaire, 3 énergie, 100 points de survie, jamais proposé à l'aube ni au troc) lui fait gagner **un palier** tant qu'il est en vie. Les badges sous la horde montrent le nombre d'unités et les paliers atteints (★).

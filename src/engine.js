@@ -4635,6 +4635,7 @@ const Z = (() => {
       }
     });
     st.noise = null;
+    st.chainN = 0;
     st.alarmT = 0;
     for (const k of ZK) if (!ZT[k].boss) for (let j = 0; j < w[k]; j++) list.push(k);
     shuffle(list, rnd);
@@ -4711,9 +4712,75 @@ const Z = (() => {
     }
     return was > 0 && z.hp <= 0;
   }
-  function explode(st, i, d, ev) {
-    st.z.filter(o => o.hp > 0 && cheb(o.pos, i) <= 1).forEach(o => hit(st, o, d, ev, i, 1));
-    ev.push({ i, k: 'boom' });
+  // v347 : réactions en chaîne. Une explosion fait sauter les pièges explosifs voisins (cascade, `dp` = rang dans
+  // la chaîne pour l'affichage) et, si elle touche du feu (Nappe de feu, mur en feu), enflamme les zombies soufflés.
+  const CHAIN_BURN = 3;
+  function explode(st, i, d, ev, dp = 0) {
+    const cells = [i, ...around(i)];
+    const fiery = cells.some(j => {
+      const u = st.grid[j],
+        w = wallAt(st, j);
+      return (u && stat(st, u.t).burn) || (w && w.fireT > 0);
+    });
+    st.z
+      .filter(o => o.hp > 0 && cheb(o.pos, i) <= 1)
+      .forEach(o => {
+        hit(st, o, d, ev, i, 1);
+        if (fiery && st.event.id !== 'pluie') o.burnT = Math.max(o.burnT || 0, CHAIN_BURN);
+      });
+    ev.push({ i, k: 'boom', dp });
+    if (fiery && st.event.id !== 'pluie') ev.push({ i, k: 'chainfire', dp });
+    for (const j of around(i)) if (isBlastTrap(st, st.grid[j])) blastTrap(st, j, ev, dp + 1);
+  }
+  const isBlastTrap = (st, u) => {
+    if (!u) return false;
+    const D = stat(st, u.t);
+    return !!(D.mine || D.gas || D.dyn || D.clay || D.rocks || D.firetrap);
+  };
+  // un piège explosif soufflé par une explosion voisine saute à son tour, avec ses propres dégâts
+  function blastTrap(st, j, ev, dp) {
+    const u = st.grid[j],
+      D = stat(st, u.t),
+      fl = st._fl || {},
+      tb = [0, 2, 4][fl.trap || 0],
+      mil = fl.mil >= 2 ? 3 : 0,
+      su = st._su;
+    st.grid[j] = null;
+    st._su = u;
+    st.chainN = (st.chainN || 0) + 1;
+    ev.push({ i: j, k: 'chain', dp });
+    if (D.clay || D.firetrap) {
+      const r = D.clay ? 2 : 1;
+      st.z
+        .filter(o => o.hp > 0 && cheb(o.pos, j) <= r)
+        .forEach(o => {
+          hit(st, o, (D.clay || D.firetrap) + tb + (D.clay ? mil : 0), ev, j, 1);
+          if (D.firetrap) o.burnT = Math.max(o.burnT || 0, 3);
+        });
+      ev.push({ i: j, k: 'boom', dp });
+      for (const k of around(j)) if (isBlastTrap(st, st.grid[k])) blastTrap(st, k, ev, dp + 1);
+    } else explode(st, j, D.mine ? D.mine + tb + mil : D.gas ? D.gas : D.dyn ? D.dyn + mil : D.rocks + tb, ev, dp);
+    st._su = su;
+  }
+  // v347 : un zombie qui brûle fort (au moins 2 tours de feu restants) enflamme les zombies de sa case et des cases
+  // voisines en croix, pour 2 tours : le feu se propage d'une génération, sans embraser toute la horde.
+  const SPREAD_BURN = 2;
+  function spreadFire(st, ev) {
+    if (st.event.id === 'pluie') return;
+    const src = st.z.filter(z => z.hp > 0 && z.burnT >= SPREAD_BURN);
+    if (!src.length) return;
+    for (const z of st.z) {
+      if (z.hp <= 0 || z.burnT > 0 || isEdge(z.pos)) continue;
+      const [r, c] = rc(z.pos);
+      const s = src.find(o => {
+        const [R, K] = rc(o.pos);
+        return Math.abs(R - r) + Math.abs(K - c) <= 1;
+      });
+      if (s) {
+        z.burnT = SPREAD_BURN;
+        ev.push({ i: z.pos, k: 'catch', zid: z.id, from: s.pos });
+      }
+    }
   }
   // la cible d'un zombie : le leurre (Sirène, Épouvantail) ou le Tank le plus proche à portée de provocation, sinon l'abri
   // v280 : un zombie provoqué garde sa cible (z.lk) tant qu'elle attire encore : sans ce verrou, un détour autour d'un mur
@@ -4721,7 +4788,7 @@ const Z = (() => {
   const lureRange = u => (u ? U[u.t].lure || (roleOf(u.t) === 'tank' ? TAUNT : 0) : 0);
   function lureTarget(st, p, z) {
     if (st.rush) return C;
-    if (st.noise && st.noise.until >= st.tick) return st.noise.i;
+    if (st.noise && st.noise.until >= st.tick && !(st.noise.lure && z && ZT[z.k].boss)) return st.noise.i;
     if (z && z.lk != null && lureRange(st.grid[z.lk])) return z.lk;
     const best = nearestLure(st, p);
     if (z) z.lk = best === C ? null : best;
@@ -5173,6 +5240,7 @@ const Z = (() => {
         z.burnT--;
         hit(st, z, 1 + (fl.pyro ? 1 : 0), ev, -1, 1);
       }
+    spreadFire(st, ev);
     st._su = { t: 'x_bleed' };
     for (const z of alive())
       if (z.bleedT > 0) {
@@ -5606,6 +5674,16 @@ const Z = (() => {
     if (D.react === 'unit') return !!(st.grid[i] && U[st.grid[i].t].block && st.grid[i].hp < maxHp(st, st.grid[i]));
     return D.react === 'any' || (i >= 0 && i < N * N);
   }
+  // v347 : leurre au toucher, gratuit, une fois par nuit : la horde marche vers la case touchée pendant 3 tours.
+  // Pour regrouper les zombies sur ses pièges et ses zones de feu. Les boss ne se laissent pas attirer (voir lureTarget).
+  const LURE_TICKS = 3;
+  const canLure = (st, i) => st.lureN !== st.night && i >= 0 && i < N * N && i !== C;
+  function lure(st, i) {
+    if (!canLure(st, i)) return null;
+    st.lureN = st.night;
+    st.noise = { i, until: st.tick + LURE_TICKS, lure: 1 };
+    return [{ i, k: 'lure' }];
+  }
   function react(st, t, i) {
     if (!canReact(st, t, i)) return null;
     const ev = [];
@@ -5959,6 +6037,9 @@ const Z = (() => {
     nightChoice,
     canReact,
     react,
+    canLure,
+    lure,
+    LURE_TICKS,
     TRAITS,
     named,
     maxHp,

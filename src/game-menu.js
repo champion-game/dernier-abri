@@ -374,6 +374,7 @@ const KEYS_HELP = [
   ['M', _t('Couper ou remettre le son')],
   ['F', _t('Plein écran')],
   ['D', _t('Tableau des combats')],
+  ['L', _t('Leurre (la nuit)')],
   [_t('Clic droit'), _t('Grande carte (sur n’importe quelle carte) · annuler la sélection (plateau)')],
 ];
 addEventListener('keydown', e => {
@@ -406,7 +407,8 @@ addEventListener('keydown', e => {
       if (b) b.click();
       return;
     }
-    if (S.sel !== null || S.bsel != null || S.moveFrom !== null || S.inspect !== null) {
+    if (S.lure || S.sel !== null || S.bsel != null || S.moveFrom !== null || S.inspect !== null) {
+      S.lure = false;
       S.sel = null;
       S.bsel = null;
       S.moveFrom = null;
@@ -440,6 +442,10 @@ addEventListener('keydown', e => {
   }
   if (k === 'd' || k === 'D') {
     $('#mtb').click();
+    return;
+  }
+  if (k === 'l' || k === 'L') {
+    toggleLure();
     return;
   }
   if (/^[1-9]$/.test(k)) {
