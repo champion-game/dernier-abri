@@ -696,9 +696,7 @@
       enFabrication = {};
     if (PK) PK.LISTE.forEach(E => E.id !== 'zdog' && (PACK[E.id] = E));
     const fxPack = PK ? PK.effets(scene) : null;
-    // balles, obus, éclairs, ondes et explosions déborderaient sur les cases voisines de la grille ; plus d'étincelles
-    // sur les personnages 3D (Amine)
-    if (fxPack) ['balle', 'obus', 'eclair', 'onde', 'boum', 'etincelles'].forEach(n => (fxPack[n] = () => {}));
+    if (fxPack) ['balle', 'obus', 'eclair', 'onde', 'boum'].forEach(n => (fxPack[n] = () => {})); // ils déborderaient sur les cases voisines de la grille
     if (PK && window.objets3D)
       try {
         objetsEnDirect(THREE, MZ, PK);
