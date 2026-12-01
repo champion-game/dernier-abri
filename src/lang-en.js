@@ -2345,14 +2345,14 @@ I18N.en = {
   '1 dégât à tous les zombies autour. Méditation : +1 dégât par tour de combat sans être touché, tout est perdu s’il est touché. 11 PV':
     '1 damage to all zombies around. Meditation: +1 damage per combat turn without being hit, all lost when hit. 11 HP',
   '1 · Garde du corps': '1 · Bodyguard',
-  'Garde du corps : prend à leur place les coups portés à ses voisins. 14 PV, ne perd jamais plus de 2 PV par coup, 1 dégât et repousse':
-    'Bodyguard: takes the hits aimed at his neighbours. 14 HP, never loses more than 2 HP per hit, 1 damage and knockback',
+  'Garde du corps : prend à leur place un coup sur deux porté à ses voisins. 14 PV, ne perd jamais plus de 2 PV par coup, 1 dégât et repousse':
+    'Bodyguard: takes every other hit aimed at his neighbours. 14 HP, never loses more than 2 HP per hit, 1 damage and knockback',
   '2 · Provocation': '2 · Taunt',
   '2 dégâts et repousse. Provocation : le zombie touché ne vise plus que lui pendant 2 tours et tes tireurs lui font +2 dégâts. 10 PV':
     '2 damage and knockback. Taunt: the zombie hit targets only him for 2 turns and your shooters deal it +2 damage. 10 HP',
   '1 · Soins ×2': '1 · Healing ×2',
-  'Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier jusqu’à l’aube. 11 PV, 1 dégât et repousse':
-    'Receives double healing, even at full health: extra healing becomes a shield until dawn. 11 HP, 1 damage and knockback',
+  'Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier (jusqu’à ses PV max, perdu à l’aube). 11 PV, 1 dégât et repousse':
+    'Receives double healing, even at full health: extra healing becomes a shield (up to her max HP, lost at dawn). 11 HP, 1 damage and knockback',
   '1 ×2 · Fer rouge': '1 ×2 · Branding',
   'Cheffe des Fermiers (compte pour 2), 2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque':
     'Farmers leader (counts as 2), 2 hits per turn, 14 HP. Branding: each hit brands the zombie, your units deal it +1 damage per brand',
@@ -2372,8 +2372,8 @@ I18N.en = {
   'L’Hercule et le Videur : Tank, 22 PV, 3 dégâts, repousse de 2 cases. Bowling : les zombies derrière tombent, prennent 3 dégâts et perdent 1 tour':
     'The Strongman and the Bouncer: Tank, 22 HP, 3 damage, knocks back 2 tiles. Bowling: zombies behind fall over, take 3 damage and lose 1 turn',
   '16 PV · 3 · Arène': '16 HP · 3 · Arena',
-  'Le Videur et le Clown : Tank, 16 PV, ne perd jamais plus de 3 PV par coup, 3 dégâts et repousse. L’arène : chaque zombie tué près de lui donne +1 dégât à lui et ses voisins jusqu’à l’aube':
-    'The Bouncer and the Clown: Tank, 16 HP, never loses more than 3 HP per hit, 3 damage and knockback. Arena: each zombie killed near him gives him and his neighbours +1 damage until dawn',
+  'Le Videur et le Clown : Tank, 16 PV, ne perd jamais plus de 3 PV par coup, 3 dégâts et repousse. L’arène : chaque zombie tué près de lui donne +1 dégât à lui et ses voisins jusqu’à l’aube (+5 au plus)':
+    'The Bouncer and the Clown: Tank, 16 HP, never loses more than 3 HP per hit, 3 damage and knockback. Arena: each zombie killed near him gives him and his neighbours +1 damage until dawn (+5 at most)',
   'Monsieur Paille et le Clown : les zombies à 3 cases viennent danser vers lui et prennent feu après 2 tours de danse ; 3 dégâts et repousse, 16 PV':
     'Mister Straw and the Clown: zombies within 3 tiles come dancing to him and catch fire after 2 turns of dancing; 3 damage and knockback, 16 HP',
   'Le Mastodonte et le Calibre 50 : Tank, 30 PV, 3 tirs de 2 dégâts par tour, portée 2. Brancard blindé : un voisin qui tombe sous 3 PV reçoit 5 PV de bouclier (une fois par nuit)':

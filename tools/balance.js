@@ -157,7 +157,7 @@ const ROADS = [
 ];
 // un bon deck de 26 cartes, équilibré entre murs, tireurs, corps à corps, soins et objets
 const DECK =
-  'bar bar bar sand sand car gun gun gun snp mg hunter xbow axe cop riot dog med med pharma mech lamp food food rep trap'.split(
+  'bar bar bar sand sand car gun gun gun snp mg hunter xbow axe cop riot dog med med pharma mech flood food food rep trap'.split(
     ' ',
   );
 function freeIn(st, cells) {

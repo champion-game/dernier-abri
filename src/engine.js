@@ -416,7 +416,7 @@ const Z = (() => {
       guard: 1,
       v: _t('1 · Garde du corps'),
       d: _t(
-        'Garde du corps : prend à leur place les coups portés à ses voisins. 14 PV, ne perd jamais plus de 2 PV par coup, 1 dégât et repousse',
+        'Garde du corps : prend à leur place un coup sur deux porté à ses voisins. 14 PV, ne perd jamais plus de 2 PV par coup, 1 dégât et repousse',
       ),
     },
     k9: {
@@ -694,7 +694,7 @@ const Z = (() => {
       overheal: 1,
       v: _t('1 · Soins ×2'),
       d: _t(
-        'Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier jusqu’à l’aube. 11 PV, 1 dégât et repousse',
+        'Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier (jusqu’à ses PV max, perdu à l’aube). 11 PV, 1 dégât et repousse',
       ),
     },
     doc: {
@@ -1653,11 +1653,11 @@ const Z = (() => {
       every: 1,
       push: 1,
       cap: 3,
-      arena: 1,
+      arena: 5,
       evo: 1,
       v: _t('16 PV · 3 · Arène'),
       d: _t(
-        'Le Videur et le Clown : Tank, 16 PV, ne perd jamais plus de 3 PV par coup, 3 dégâts et repousse. L’arène : chaque zombie tué près de lui donne +1 dégât à lui et ses voisins jusqu’à l’aube',
+        'Le Videur et le Clown : Tank, 16 PV, ne perd jamais plus de 3 PV par coup, 3 dégâts et repousse. L’arène : chaque zombie tué près de lui donne +1 dégât à lui et ses voisins jusqu’à l’aube (+5 au plus)',
       ),
     },
     survolte: {
@@ -4460,7 +4460,8 @@ const Z = (() => {
     if (U[v.t] && U[v.t].overheal) {
       a *= 2;
       const room = Math.max(0, maxHp(st, v) - v.hp);
-      if (a > room) v.sh = (v.sh || 0) + a - room;
+      // v353 : bouclier limité à ses PV max
+      if (a > room) v.sh = Math.min(maxHp(st, v), (v.sh || 0) + a - room);
     }
     const b = v.hp;
     v.hp = Math.min(maxHp(st, v), v.hp + a);
@@ -5141,7 +5142,8 @@ const Z = (() => {
     // v352 : Garde du corps (Videur) : il prend le coup à la place de son voisin
     if (isUnit(u.t) && !U[u.t].guard) {
       const g = around(n).find(j => st.grid[j] && st.grid[j].hp > 0 && U[st.grid[j].t].guard);
-      if (g != null) {
+      // v353 : il couvre un coup sur deux
+      if (g != null && (st.grid[g].gN = (st.grid[g].gN || 0) + 1) % 2 === 1) {
         n = g;
         u = st.grid[g];
         ev.push({ i: g, k: 'skill', txt: _t('Je te couvre !'), c: '#7cc7ff' });
@@ -5708,7 +5710,8 @@ const Z = (() => {
           ev.push({ i: z.pos, k: 'die', zid: z.id, boss: !!T.boss });
           // v352 : L'arène du Gladiateur punk, chaque zombie tué près de lui renforce ses voisins jusqu'à l'aube
           st.grid.forEach((v, j) => {
-            if (v && U[v.t].arena && v.hp > 0 && cheb(j, z.pos) <= 1) v.arena = (v.arena || 0) + 1;
+            if (v && U[v.t].arena && v.hp > 0 && cheb(j, z.pos) <= 1)
+              v.arena = Math.min(U[v.t].arena, (v.arena || 0) + 1); // v353 : +5 au plus
           });
           if (fl.pyro >= 2 && (z.burnT > 0 || z.inFire)) {
             st._su = { t: 'x_burn' };

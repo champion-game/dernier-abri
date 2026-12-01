@@ -222,6 +222,7 @@ check('tank Videur : Garde du corps prend le coup porté à son voisin', () => {
   Z.step(st);
   eq(g.hp, hp);
   ok(v.hp < Z.maxHp(st, v), 'le Videur n’a rien pris');
+  eq(v.gN, 1); // le coup suivant n'est pas couvert (un sur deux)
 });
 check('tank Clown : Provocation, le zombie le vise et les tireurs font +2', () => {
   const st = tankNight();
@@ -237,6 +238,8 @@ check('tank Sœur Mêlée : soins doublés, le surplus devient un bouclier qui p
   put(st, at(M - 2, M + 1), 'med');
   for (let k = 0; k < 4; k++) Z.step(st);
   ok(s.sh >= 2, 'pas de bouclier');
+  for (let k = 0; k < 30; k++) Z.step(st);
+  ok(s.sh <= Z.maxHp(st, s), 'bouclier au-delà des PV max');
   const sh = s.sh,
     hp = s.hp;
   s.blk = 0;
@@ -331,6 +334,11 @@ check('tank Gladiateur : L’arène donne +1 dégât par zombie tué près de lu
     Z.dmgParts(st, at(M - 2, M + 1)).some(p => p.k === 'squad' && p.v === 1),
     'voisin sans bonus',
   );
+  for (let k = 0; k < 8; k++) {
+    zAt(st, at(M - 3, M), 1);
+    Z.step(st);
+  }
+  eq(g.arena, 5);
   Z.endNight(st);
   eq(g.arena, 0);
 });

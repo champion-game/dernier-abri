@@ -7,7 +7,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 
 1. `src/i18n.js` (57 lignes)
 2. `src/lang-en.js` (2393 lignes)
-3. `src/engine.js` (6299 lignes)
+3. `src/engine.js` (6302 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
 6. `src/game.js` (1729 lignes)
@@ -116,8 +116,8 @@ _t:19 _tPage:41
 - **3749** collection et deck (entre les parties) : giftOffer:3759 edKill:3795 killScrap:3801 applyMenace:3840 deckError:3850 newDay:3871
 - **3909** améliorations et reliques : statistiques réelles d'une carte : upgDesc:3911 stat:3928 upgrade:3978 addRelic:3982 relicChoices:3992 draftChoices:3998 dailyPlan:4020 dailyState:4051 storeOffer:4072 buyStore:4085 pay:4091 fireAmmo:4103
 - **4123** pose des cartes : frees:4139 canMove:4152 move:4156 wallLinks:4168 fixLinks:4175 recall:4183 placeBench:4194 useCharges:4216 lineCells:4228 placeLine:4244 canPlace:4257 place:4282
-- **4354** fusion et évolutions : absorb:4370 merge:4385 mkey:4438 mtr:4444 cure:4457 blessWave:4475 lose:4488 applyItem:4560
-- **4592** la nuit : waveList:4603 broodDeath:4651 zMaxHp:4657 newcomers:4667 spawn:4672 bigNight:4682 nextWave:4686 resetTankNight:4692 startNight:4697 hit:4756 explode:4803 blastTrap:4826 spreadFire:4853 lureTarget:4874 nearestLure:4883 squad:4907 dmgParts:4919 pushZombie:4998 attack:5027 strike:5133 tankRetort:5273 enter:5291 step:5381 endNight:5779 canReact:5857 lure:5875 react:5881 runNight:6039
+- **4354** fusion et évolutions : absorb:4370 merge:4385 mkey:4438 mtr:4444 cure:4457 blessWave:4476 lose:4489 applyItem:4561
+- **4593** la nuit : waveList:4604 broodDeath:4652 zMaxHp:4658 newcomers:4668 spawn:4673 bigNight:4683 nextWave:4687 resetTankNight:4693 startNight:4698 hit:4757 explode:4804 blastTrap:4827 spreadFire:4854 lureTarget:4875 nearestLure:4884 squad:4908 dmgParts:4920 pushZombie:4999 attack:5028 strike:5134 tankRetort:5275 enter:5293 step:5383 endNight:5782 canReact:5860 lure:5878 react:5884 runNight:6042
 
 ### src/audio.js
 
