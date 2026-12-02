@@ -17178,23 +17178,34 @@ html.artx.ax3:not(.felton) #axAct:not([hidden]) {
   pointer-events: none;
 }
 html.artx.ax3:not(.felton) #axAct .recall {
+  /* v361 : panneau noir du jeu (comme « Passer »), au lieu du bouton vert qui détonnait */
   pointer-events: auto;
   margin: 0;
-  min-height: 34px;
-  padding: 4px 14px;
-  font-size: 14px;
-  background: linear-gradient(#26302a, #171d19);
-  border: 1.5px solid #5f8a5a;
-  color: #e6efd9;
-  border-radius: 6px;
-  box-shadow:
-    0 2px 0 #000,
-    0 0 10px rgba(0, 0, 0, 0.7);
-  font-weight: 700;
-  font-family: var(--ax-head);
+  min-height: 36px;
+  padding: 4px 16px;
+  background: none;
+  border: 0;
+  border-image: var(--ui-panneau-noir) 36 fill / 9px stretch !important;
+  border-radius: 0;
+  box-shadow: none;
+  filter: var(--axsh2);
+  color: var(--axcr);
+  font: 700 14px/1 var(--ax-head);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 #000;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+}
+html.artx.ax3:not(.felton) #axAct .recall:active {
+  transform: translateY(2px);
+  filter: drop-shadow(1px 1px 0 #000);
+}
+html.artx.ax3:not(.felton) #axAct .recall .ink {
+  width: 15px;
+  height: 15px;
+  color: #d9a032;
 }
 /* v360 : téléphone : la fiche d'une unité touchée (PV, dégâts, bonus) ne passe plus sous « Affronter la nuit ».
    La jauge d'énergie reste à gauche du texte (au lieu d'être empilée dessus) et la grille ne peut plus écraser la bande d'info. */
