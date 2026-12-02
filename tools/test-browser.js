@@ -277,7 +277,7 @@ async function run(vp, label, lang = 'fr') {
     });
     if (!t) return;
     await p.evaluate(() => document.querySelectorAll('.hint').forEach(e => e.remove()));
-    // clic déclenché directement : sur téléphone (style artiste), la main recouvre en partie « Annuler » (à corriger)
+    // v359 : sur téléphone, « Annuler » est posé en bas du plateau (#axAct)
     const undo = await p.$eval('[data-a=undo]', e => (e.click(), true)).catch(() => false);
     await p.waitForTimeout(150);
     if (!undo) problems.push(`${label} : pas de bouton Annuler après une pose`);
@@ -344,8 +344,7 @@ async function run(vp, label, lang = 'fr') {
           const c2 = b2.w / GN;
           await p.mouse.click(b2.x + ((u % GN) + 0.5) * c2, b2.y + (Math.floor(u / GN) + 0.5) * c2);
           await p.waitForTimeout(200);
-          // clic déclenché directement : sur téléphone (style artiste), « Affronter la nuit » et la main recouvrent le bouton (à corriger)
-          await p.$eval('#info [data-a=recall]', e => e.click()).catch(() => {});
+          await p.$eval('[data-a=recall]', e => e.click()).catch(() => {});
           await p.waitForTimeout(150);
           if ((await p.evaluate(() => G.bench.length)) !== 1)
             problems.push(`${label} : le rappel d’une unité ne marche pas`);

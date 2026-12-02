@@ -17162,3 +17162,37 @@ html.artx.ax3 .axboard > #lure.on {
   background: #f2b33d;
   color: #1a1408;
 }
+/* v359 : « Rappeler » et « Annuler » sur téléphone, posés sur le mur du bas du plateau (toujours visibles) */
+#axAct {
+  display: none;
+}
+html.artx.ax3:not(.felton) #axAct:not([hidden]) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+html.artx.ax3:not(.felton) #axAct .recall {
+  pointer-events: auto;
+  margin: 0;
+  min-height: 34px;
+  padding: 4px 14px;
+  font-size: 14px;
+  background: linear-gradient(#26302a, #171d19);
+  border: 1.5px solid #5f8a5a;
+  color: #e6efd9;
+  border-radius: 6px;
+  box-shadow:
+    0 2px 0 #000,
+    0 0 10px rgba(0, 0, 0, 0.7);
+  font-weight: 700;
+  font-family: var(--ax-head);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

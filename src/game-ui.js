@@ -750,6 +750,26 @@ function shelHit() {
     shelHit.t = setTimeout(() => hv.classList.remove('on'), 90);
   } catch (e) {}
 }
+// v359 : sur téléphone (style artiste sans .felton), la bande d'info grandit quand on touche une unité
+// et « Affronter la nuit » et la main recouvraient « Rappeler » et « Annuler » : on les pose en bas du plateau.
+function placerActionsTelephone(info) {
+  const plateau = $('#axBoard');
+  if (!plateau) return;
+  let barre = $('#axAct');
+  if (!barre) {
+    barre = document.createElement('div');
+    barre.id = 'axAct';
+    plateau.appendChild(barre);
+    // le plateau n'est pas dans le panneau qui écoute les clics : la barre relaie elle-même ses boutons
+    barre.addEventListener('click', clicBoutonsAction);
+  }
+  barre.textContent = '';
+  const html = document.documentElement,
+    telephone = html.classList.contains('ax3') && !html.classList.contains('felton');
+  if (!telephone) return (barre.hidden = true);
+  info.querySelectorAll('.recall').forEach(b => barre.appendChild(b));
+  barre.hidden = !barre.children.length;
+}
 function render() {
   try {
     meterSync();
@@ -905,6 +925,7 @@ function render() {
     info.innerHTML = `<span class="ctg${l ? '' : ' zero'}" title="${_t('Énergie')}"><span class="ctg-rang">${cartouches}</span><span class="ctg-n">${l}</span></span><span class="itx">${info.innerHTML}</span>`;
     info.classList.add('wn');
   } else info.classList.remove('wn');
+  placerActionsTelephone(info);
   // bouton de tir : un seul élément, mis à jour sans être recréé (sinon le toucher peut se perdre pendant la nuit)
   updatePreview();
   checkHints();
@@ -973,7 +994,8 @@ $('#hand').addEventListener('click', e => {
   render();
 });
 // rappeler une unité dans la réserve (le jour) : elle garde tout et se repose gratuitement
-$('#info').addEventListener('click', e => {
+// boutons Annuler, Rappeler (et carte de test) : dans la bande d'info, ou en bas du plateau sur téléphone (#axAct)
+function clicBoutonsAction(e) {
   if (e.target.closest('[data-a=undo]')) {
     doUndo();
     return;
@@ -1002,7 +1024,8 @@ $('#info').addEventListener('click', e => {
   syncBoard();
   save();
   render();
-});
+}
+$('#info').addEventListener('click', clicBoutonsAction);
 // munition anti-Colosse : 30 dégâts, ignore l'armure
 function fireAmmo() {
   const ev = Z.fireAmmo(G);
