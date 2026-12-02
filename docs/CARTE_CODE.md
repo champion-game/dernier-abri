@@ -6,8 +6,8 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2393 lignes)
-3. `src/engine.js` (6304 lignes)
+2. `src/lang-en.js` (2465 lignes)
+3. `src/engine.js` (6318 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
 6. `src/game.js` (1729 lignes)
@@ -111,13 +111,13 @@ _t:19 _tPage:41
 - **901** v89 : 6 nouveaux survivants
 - **963** v120 : cartes de victoire (vic = niveau de Mutation à vaincre pour la débloquer ; jamais e
 - **1052** v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et ré : roleOf:1825 vacate:1942 dogsAround:1963 baseOf:1993 edOf:1996 ck:2000 levelUp:2019 waveCount:2270 famCounts:2471 famLevel:2480 famLevels:2487 allies:2501 wallGroup:2506 enclosed:2526 electrified:2545 igniteWall:2570 breakWall:2577 burnWalls:2588 sol:2608 nightOffers:2622 hurt:2640 recruit:2651 dawnEvent:3231 resolveDawn:3243 testProgress:3280 mutate:3295 zhit:3323 moves:3457
-- **3476** chemins des zombies : blockCosts:3482 field:3514 sapBlast:3546 pathStep:3565 killZones:3583 back:3624 shuffle:3633
-- **3641** état d'une partie : newState:3655 unlocks:3741
-- **3751** collection et deck (entre les parties) : giftOffer:3761 edKill:3797 killScrap:3803 applyMenace:3842 deckError:3852 newDay:3873
-- **3911** améliorations et reliques : statistiques réelles d'une carte : upgDesc:3913 stat:3930 upgrade:3980 addRelic:3984 relicChoices:3994 draftChoices:4000 dailyPlan:4022 dailyState:4053 storeOffer:4074 buyStore:4087 pay:4093 fireAmmo:4105
-- **4125** pose des cartes : frees:4141 canMove:4154 move:4158 wallLinks:4170 fixLinks:4177 recall:4185 placeBench:4196 useCharges:4218 lineCells:4230 placeLine:4246 canPlace:4259 place:4284
-- **4356** fusion et évolutions : absorb:4372 merge:4387 mkey:4440 mtr:4446 cure:4459 blessWave:4478 lose:4491 applyItem:4563
-- **4595** la nuit : waveList:4606 broodDeath:4654 zMaxHp:4660 newcomers:4670 spawn:4675 bigNight:4685 nextWave:4689 resetTankNight:4695 startNight:4700 hit:4759 explode:4806 blastTrap:4829 spreadFire:4856 lureTarget:4877 nearestLure:4886 squad:4910 dmgParts:4922 pushZombie:5001 attack:5030 strike:5136 tankRetort:5277 enter:5295 step:5385 endNight:5784 canReact:5862 lure:5880 react:5886 runNight:6044
+- **3476** chemins des zombies : blockCosts:3482 field:3514 abriteParUnMur:3548 sapBlast:3556 pathStep:3575 killZones:3593 back:3634 shuffle:3643
+- **3651** état d'une partie : newState:3665 unlocks:3751
+- **3761** collection et deck (entre les parties) : giftOffer:3771 edKill:3807 killScrap:3813 applyMenace:3852 deckError:3862 newDay:3883
+- **3921** améliorations et reliques : statistiques réelles d'une carte : upgDesc:3923 stat:3940 upgrade:3990 addRelic:3994 relicChoices:4004 draftChoices:4010 dailyPlan:4032 dailyState:4063 storeOffer:4084 buyStore:4097 pay:4103 fireAmmo:4115
+- **4135** pose des cartes : frees:4151 canMove:4164 move:4168 wallLinks:4180 fixLinks:4187 recall:4195 placeBench:4206 useCharges:4228 lineCells:4240 placeLine:4256 canPlace:4269 place:4294
+- **4366** fusion et évolutions : absorb:4382 merge:4397 mkey:4450 mtr:4456 cure:4469 blessWave:4488 lose:4501 applyItem:4573
+- **4605** la nuit : waveList:4616 broodDeath:4664 zMaxHp:4670 newcomers:4680 spawn:4685 bigNight:4695 nextWave:4699 resetTankNight:4705 startNight:4710 hit:4769 explode:4816 blastTrap:4839 spreadFire:4866 lureTarget:4887 nearestLure:4896 squad:4920 dmgParts:4932 pushZombie:5011 attack:5040 strike:5146 tankRetort:5290 enter:5308 step:5398 endNight:5798 canReact:5876 lure:5894 react:5900 runNight:6058
 
 ### src/audio.js
 

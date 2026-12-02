@@ -443,7 +443,7 @@ Leurs PV restent stables jusqu'à la nuit 10, puis augmentent de 12 % par nuit (
 **v300 (demande d’Amine)** : dès qu’un boss (Colosse, Mère, Patient Zéro) entre sur le plateau, la vitesse de la nuit repasse à ×1 pour qu’on le voie arriver ; le bouton de vitesse permet de réaccélérer aussitôt.
 Les zombies apparaissent de façon échelonnée pendant la nuit, à une position aléatoire de la forêt (d'un seul côté après une Fusée de détresse). Les Colosses arrivent à partir du 10ᵉ tour des nuits 10, 20, 30…
 
-**Sapeur** (dès la nuit 4, 1 à 2 par nuit puis de plus en plus) : 12 PV, lent. Bardé d'explosifs, il ne contourne pas les murs : il fonce dedans et se fait sauter. 15 dégâts au rempart (le mur frappé, puis les plus solides du rempart), 6 à une unité, 3 aux unités et aux zombies autour. À l'abri : 3 dégâts. Tué avant, il explose quand même (3 autour, abri −1 s'il est collé). Contre lui : le tuer à distance, ou des murs isolés en avant comme leurres.
+**Sapeur** (dès la nuit 4, 1 à 2 par nuit puis de plus en plus) : 12 PV, lent. Bardé d'explosifs, il ne contourne pas les murs : il fonce dedans et se fait sauter. 15 dégâts au rempart (le mur frappé, puis les plus solides du rempart), 6 à une unité, 3 aux unités et aux zombies autour. À l'abri : 3 dégâts. Depuis la v358 : 8 dégâts au rempart (au lieu de 15), et le souffle ne touche pas une unité en diagonale abritée par un mur. Tué avant, il explose quand même (3 autour, abri −1 s'il est collé). Contre lui : le tuer à distance, ou des murs isolés en avant comme leurres.
 
 ## Les vagues
 
@@ -1003,6 +1003,14 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 **v106** : la fiche de nuit n’écrit plus l’effet de la nuit. Chaque type de nuit a une phrase courte et poétique (champ `p` de `EVENTS` : « Le vent retient son souffle. », « La brume avale les silhouettes. », « La lune pleine les appelle tous. », « L’eau noie les flammes et les pas. », « Plus une lueur. Rien que leurs râles. », « Ils ont faim. Ils courent. »). Toucher la fiche ouvre le détail : la phrase, l’effet de la nuit, la nuit rouge, le répit, le Colosse, la frénésie et chaque type de zombie. Quand une fusée annonce la direction de la horde, la fiche l’indique à la place de la phrase.
 
 **v107** : sur la fiche de nuit, la phrase poétique remplace le nom de la nuit (« La brume avale les silhouettes. » au lieu de « Brouillard ») ; le nom et l’effet restent dans le détail. La fusée s’affiche en petit à droite quand elle annonce la direction de la horde.
+
+**v358** (équilibrage validé par Amine, d’après le rapport v357 : tireurs trop faibles face au corps à corps, murs presque inutiles) :
+- Tous les tireurs gagnent **+1 portée** (plafond 5) : les portées n’avaient pas été revues au passage à la grande carte.
+- **Souffle arrêté par les murs** : une unité en diagonale d’une explosion de Sapeur ne prend rien si l’une des deux cases entre elles porte un mur. Le **Sapeur** ne fait plus que **8 dégâts** au rempart (15 avant ; pierre toujours 5).
+- Les crachats ne passaient déjà jamais par-dessus un mur (le Cracheur frappe le mur au contact).
+- Corps à corps : **une seule riposte par tour** ; Méditation du Moine plafonnée à **+3**.
+- Cartes : Lanceuse de couteaux coûte 2 (3 avant) ; Sœur Pistole portée 3 (1 avant la v358) ; Monsieur Terminus 2 dégâts ; Ronces de fer coûtent 2 ; pièges à 2 d’énergie +1 dégât (Galette d’acier 7, Éboulement 7, Gueule de pieux 4, Bélier pendu 6, Croc-d’ours 11, Éventail d’acier 5).
+- Écartés par Amine : tir à couvert, zombie bloqué, murs à 1, blindage de l’abri, murs qui durcissent. Le Calibre 50 reste puissant (récompense rare : une carte forte doit être rare ou difficile à poser).
 
 **v357** : Le Grand Numéro (Hercule + Chien moqueur) devient Tank et passe de 8 à 14 PV, comme la Reine des fauves et le Roi du pogo (v356) : une évolution née d’un Tank reste un Tank.
 

@@ -81,85 +81,85 @@ const Z = (() => {
       cat: 'shoot',
       hp: 3,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 1,
-      v: _t('2 · P2'),
-      d: _t('2 dégâts par tour, portée 2'),
+      v: _t('2 · P3'),
+      d: _t('2 dégâts par tour, portée 3'),
     },
     snp: {
       n: _t('La Biathlète'),
       cat: 'shoot',
       hp: 2,
       block: 1,
-      rng: 4,
+      rng: 5,
       dmg: 5,
       every: 2,
-      v: _t('5 · P4'),
-      d: _t('5 dégâts tous les 2 tours, portée 4'),
+      v: _t('5 · P5'),
+      d: _t('5 dégâts tous les 2 tours, portée 5'),
     },
     sht: {
       n: _t('Calibre 12'),
       cat: 'shoot',
       hp: 4,
       block: 1,
-      rng: 1,
+      rng: 2,
       dmg: 2,
       every: 1,
       aoe: 1,
       aoeMax: 4,
       v: '2 ×4',
-      d: _t('2 dégâts aux 4 zombies les plus proches à 1 case'),
+      d: _t('2 dégâts aux 4 zombies les plus proches à 2 cases'),
     },
     xbow: {
       n: _t('Arbalète de camp'),
       cat: 'shoot',
       hp: 3,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 1,
       hits: 2,
       distinct: 1,
-      v: _t('2 ×2 · P2'),
-      d: _t('À chaque tour, 2 dégâts à 2 zombies différents, portée 2'),
+      v: _t('2 ×2 · P3'),
+      d: _t('À chaque tour, 2 dégâts à 2 zombies différents, portée 3'),
     },
     flame: {
       n: _t('Cracheur de feu'),
       cat: 'shoot',
       hp: 5,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 1,
       every: 1,
       ignite: 3,
-      v: _t('Feu · P2'),
-      d: _t('1 dégât à 2 cases et enflamme le zombie : 1 dégât par tour pendant 3 tours, 5 PV'),
+      v: _t('Feu · P3'),
+      d: _t('1 dégât à 3 cases et enflamme le zombie : 1 dégât par tour pendant 3 tours, 5 PV'),
     },
     mg: {
       n: _t('Tondeuse de guerre'),
       cat: 'shoot',
       hp: 3,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 1,
       hits: 3,
       jam: 3,
-      v: _t('2 ×3 · P2'),
-      d: _t('3 tirs de 2 dégâts par tour, portée 2, s’enraye 1 tour sur 3'),
+      v: _t('2 ×3 · P3'),
+      d: _t('3 tirs de 2 dégâts par tour, portée 3, s’enraye 1 tour sur 3'),
     },
     molo: {
       n: _t('La Barmaid'),
       cat: 'shoot',
       hp: 2,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 3,
       molo: 1,
-      v: _t('Zone · P2'),
-      d: _t('Tous les 3 tours, un cocktail sur le groupe le plus serré : 2 dégâts et feu, portée 2'),
+      v: _t('Zone · P3'),
+      d: _t('Tous les 3 tours, un cocktail sur le groupe le plus serré : 2 dégâts et feu, portée 3'),
     },
     // corps à corps
     axe: {
@@ -222,7 +222,7 @@ const Z = (() => {
       zen: 1,
       v: _t('1 zone · Méditation'),
       d: _t(
-        '1 dégât à tous les zombies autour. Méditation : +1 dégât par tour de combat sans être touché, tout est perdu s’il est touché. 11 PV',
+        '1 dégât à tous les zombies autour. Méditation : +1 dégât par tour de combat sans être touché (+3 au plus), tout est perdu s’il est touché. 11 PV',
       ),
     },
     // soutien
@@ -304,9 +304,9 @@ const Z = (() => {
       cat: 'trap',
       hp: 1,
       block: 0,
-      mine: 6,
-      v: _t('6 zone'),
-      d: _t('Explose au passage : 6 dégâts sur la case et autour'),
+      mine: 7,
+      v: _t('7 zone'),
+      d: _t('Explose au passage : 7 dégâts sur la case et autour'),
     },
     wire: {
       n: _t('Ronces de fer'),
@@ -322,9 +322,9 @@ const Z = (() => {
       cat: 'trap',
       hp: 4,
       block: 0,
-      spike: 3,
-      v: '3 ×4',
-      d: _t('3 dégâts à chaque zombie qui tombe dedans, casse après 4 zombies'),
+      spike: 4,
+      v: '4 ×4',
+      d: _t('4 dégâts à chaque zombie qui tombe dedans, casse après 4 zombies'),
     },
     gas: {
       n: _t('Butane'),
@@ -445,22 +445,22 @@ const Z = (() => {
       cat: 'shoot',
       hp: 4,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 1,
-      v: _t('2 · P2'),
-      d: _t('2 dégâts par tour, portée 2'),
+      v: _t('2 · P3'),
+      d: _t('2 dégâts par tour, portée 3'),
     },
     mortar: {
       n: _t('Mortier potager'),
       cat: 'shoot',
       hp: 3,
       block: 1,
-      rng: 4,
+      rng: 5,
       dmg: 3,
       every: 3,
       blast: 1,
-      v: _t('3 zone · P4'),
+      v: _t('3 zone · P5'),
       d: _t('Tous les 3 tours, un obus sur le groupe le plus serré : 3 dégâts sur la case et autour'),
     },
     sentry: {
@@ -468,21 +468,21 @@ const Z = (() => {
       cat: 'shoot',
       hp: 6,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 1,
       every: 1,
       hits: 2,
-      v: _t('1 ×2 · P2'),
-      d: _t('Tourelle : 2 tirs de 1 dégât par tour, portée 2, 6 PV'),
+      v: _t('1 ×2 · P3'),
+      d: _t('Tourelle : 2 tirs de 1 dégât par tour, portée 3, 6 PV'),
     },
     clay: {
       n: _t("Éventail d'acier"),
       cat: 'trap',
       hp: 1,
       block: 0,
-      clay: 4,
-      v: _t('4 grande zone'),
-      d: _t('Explose au passage : 4 dégâts sur toutes les cases à 2 cases ou moins'),
+      clay: 5,
+      v: _t('5 grande zone'),
+      d: _t('Explose au passage : 5 dégâts sur toutes les cases à 2 cases ou moins'),
     },
     bunker: {
       n: _t('Bunker de jardin'),
@@ -555,20 +555,20 @@ const Z = (() => {
       cat: 'trap',
       hp: 1,
       block: 0,
-      trap: 10,
-      v: '10',
-      d: _t('Le premier zombie qui marche dessus subit 10 dégâts'),
+      trap: 11,
+      v: '11',
+      d: _t('Le premier zombie qui marche dessus subit 11 dégâts'),
     },
     hunter: {
       n: _t('Écureuil-Vif'),
       cat: 'shoot',
       hp: 3,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 1,
-      v: _t('2 · P2'),
-      d: _t('2 dégâts par tour, portée 2'),
+      v: _t('2 · P3'),
+      d: _t('2 dégâts par tour, portée 3'),
     },
     dogs: {
       n: _t('La Meute bleue'),
@@ -611,11 +611,11 @@ const Z = (() => {
       cat: 'shoot',
       hp: 4,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 1,
-      v: _t('2 · P2'),
-      d: _t('2 dégâts par tour, portée 2, 4 PV'),
+      v: _t('2 · P3'),
+      d: _t('2 dégâts par tour, portée 3, 4 PV'),
     },
     workshop: {
       n: _t("L'Établi"),
@@ -640,13 +640,13 @@ const Z = (() => {
       cat: 'shoot',
       hp: 4,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 2,
       hits: 3,
       distinct: 1,
       needPow: 1,
-      v: _t('2 ×3 · P2'),
+      v: _t('2 ×3 · P3'),
       d: _t('Tous les 2 tours, un arc frappe 3 zombies (2 dégâts). Inactive pendant une coupure'),
     },
     market: {
@@ -702,12 +702,12 @@ const Z = (() => {
       cat: 'shoot',
       hp: 4,
       block: 1,
-      rng: 1,
+      rng: 3,
       dmg: 1,
       every: 1,
       selfHeal: 1,
-      v: _t('1 · P1 · Soin'),
-      d: _t('Pistolet : 1 dégât par tour, portée 1, et récupère 1 PV tous les 2 tours'),
+      v: _t('1 · P3 · Soin'),
+      d: _t('Pistolet : 1 dégât par tour, portée 3, et récupère 1 PV tous les 2 tours'),
     },
     orderly: {
       n: _t('Frère Carillon'),
@@ -726,23 +726,23 @@ const Z = (() => {
       cat: 'shoot',
       hp: 4,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 1,
       every: 1,
       hits: 2,
-      v: _t('1 ×2 · P2'),
-      d: _t('Cloueuse pneumatique : 2 tirs de 1 dégât par tour, portée 2'),
+      v: _t('1 ×2 · P3'),
+      d: _t('Cloueuse pneumatique : 2 tirs de 1 dégât par tour, portée 3'),
     },
     ranger: {
       n: _t('Papy Ball-trap'),
       cat: 'shoot',
       hp: 4,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 1,
-      v: _t('2 · P2'),
-      d: _t('Fusil de chasse : 2 dégâts par tour, portée 2'),
+      v: _t('2 · P3'),
+      d: _t('Fusil de chasse : 2 dégâts par tour, portée 3'),
     },
     // chefs de faction (légendaires) : chacun compte pour 2 survivants de sa faction
     chief_police: {
@@ -750,12 +750,12 @@ const Z = (() => {
       cat: 'shoot',
       hp: 5,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 1,
       chief: 'police',
-      v: _t('2 · P2'),
-      d: _t('Chef de la Police : 2 dégâts par tour, portée 2. Compte pour 2 dans la faction Police'),
+      v: _t('2 · P3'),
+      d: _t('Chef de la Police : 2 dégâts par tour, portée 3. Compte pour 2 dans la faction Police'),
     },
     chief_care: {
       n: _t('La Mère Abbesse'),
@@ -779,12 +779,12 @@ const Z = (() => {
       cat: 'shoot',
       hp: 4,
       block: 1,
-      rng: 3,
+      rng: 4,
       dmg: 3,
       every: 2,
       chief: 'trap',
-      v: _t('3 · P3'),
-      d: _t('Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 3. Compte pour 2 Trappeurs'),
+      v: _t('3 · P4'),
+      d: _t('Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Compte pour 2 Trappeurs'),
     },
     chief_farm: {
       n: _t('La Reine du rodéo'),
@@ -881,13 +881,13 @@ const Z = (() => {
       cat: 'shoot',
       hp: 4,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 2,
       heavy: 5,
       v: _t('2 · ×5 gros'),
       d: _t(
-        'Tous les 2 tours, une roquette : 2 dégâts, et 5 fois plus (10) contre le Colosse et les Gonflés. Portée 2',
+        'Tous les 2 tours, une roquette : 2 dégâts, et 5 fois plus (10) contre le Colosse et les Gonflés. Portée 3',
       ),
     },
     flare: {
@@ -974,13 +974,13 @@ const Z = (() => {
       cat: 'shoot',
       hp: 6,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 1,
       hits: 3,
       vic: 1,
-      v: _t('2 ×3 · P2'),
-      d: _t('3 tirs de 2 dégâts par tour, portée 2, sans jamais s’enrayer'),
+      v: _t('2 ×3 · P3'),
+      d: _t('3 tirs de 2 dégâts par tour, portée 3, sans jamais s’enrayer'),
     },
     v_radio: {
       n: _t('Radio des secours'),
@@ -1007,12 +1007,12 @@ const Z = (() => {
       cat: 'shoot',
       hp: 4,
       block: 1,
-      rng: 4,
+      rng: 5,
       dmg: 6,
       every: 2,
       vic: 5,
-      v: _t('6 · P4'),
-      d: _t('6 dégâts tous les 2 tours, portée 4'),
+      v: _t('6 · P5'),
+      d: _t('6 dégâts tous les 2 tours, portée 5'),
     },
     v_mines: {
       n: _t('Champ de mines'),
@@ -1194,9 +1194,9 @@ const Z = (() => {
       cat: 'trap',
       hp: 1,
       block: 0,
-      log: 5,
-      v: _t('5 · recul ×3'),
-      d: _t('5 dégâts et repousse de 2 cases, 3 fois par nuit'),
+      log: 6,
+      v: _t('6 · recul ×3'),
+      d: _t('6 dégâts et repousse de 2 cases, 3 fois par nuit'),
     },
     pit: {
       n: _t('Trou de loup'),
@@ -1221,9 +1221,9 @@ const Z = (() => {
       cat: 'trap',
       hp: 1,
       block: 0,
-      rocks: 6,
-      v: _t('6 zone'),
-      d: _t('Des rochers tombent au passage : 6 dégâts sur la case et autour'),
+      rocks: 7,
+      v: _t('7 zone'),
+      d: _t('Des rochers tombent au passage : 7 dégâts sur la case et autour'),
     },
     // objets
     supply: {
@@ -1326,15 +1326,15 @@ const Z = (() => {
       cat: 'shoot',
       hp: 7,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 1,
       aoe: 1,
       aoeMax: 6,
       ignite: 3,
       evo: 1,
-      v: _t('Feu ×6 · P2'),
-      d: _t('2 dégâts à 6 zombies au plus à 2 cases, qui brûlent ensuite 3 tours'),
+      v: _t('Feu ×6 · P3'),
+      d: _t('2 dégâts à 6 zombies au plus à 3 cases, qui brûlent ensuite 3 tours'),
     },
     fortin: {
       n: _t('Voiture-fortin'),
@@ -1355,13 +1355,13 @@ const Z = (() => {
       cat: 'shoot',
       hp: 7,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 1,
       every: 1,
       hits: 3,
       evo: 1,
-      v: _t('1 ×3 · P2'),
-      d: _t('Montée par le Mécano stock-car : 3 tirs de 1 dégât par tour, portée 2'),
+      v: _t('1 ×3 · P3'),
+      d: _t('Montée par le Mécano stock-car : 3 tirs de 1 dégât par tour, portée 3'),
     },
     saint: {
       n: _t("L'Illuminé"),
@@ -1411,14 +1411,14 @@ const Z = (() => {
       cat: 'shoot',
       hp: 5,
       block: 1,
-      rng: 2,
-      dmg: 1,
+      rng: 3,
+      dmg: 2,
       every: 1,
       whistle: 4,
       chief: 'rail',
-      v: _t('1 · P2 · Sifflet'),
+      v: _t('2 · P3 · Sifflet'),
       d: _t(
-        'Chef des Cheminots : 1 dégât par tour, portée 2. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots',
+        'Chef des Cheminots : 2 dégâts par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots',
       ),
     },
     hirond: {
@@ -1426,25 +1426,25 @@ const Z = (() => {
       cat: 'shoot',
       hp: 3,
       block: 1,
-      rng: 3,
+      rng: 4,
       dmg: 1,
       every: 1,
       hits: 2,
-      v: _t('1 ×2 · P3'),
-      d: _t('2 tirs de 1 dégât par tour, portée 3, sur le zombie le plus proche de l’abri'),
+      v: _t('1 ×2 · P4'),
+      d: _t('2 tirs de 1 dégât par tour, portée 4, sur le zombie le plus proche de l’abri'),
     },
     veuve: {
       n: _t('La Veuve du Tunnel'),
       cat: 'shoot',
       hp: 3,
       block: 1,
-      rng: 3,
+      rng: 4,
       dmg: 3,
       every: 2,
       hits: 2,
       distinct: 1,
-      v: _t('3 ×2 · P3'),
-      d: _t('Tous les 2 tours, son carreau transperce : 3 dégâts à 2 zombies différents, portée 3'),
+      v: _t('3 ×2 · P4'),
+      d: _t('Tous les 2 tours, son carreau transperce : 3 dégâts à 2 zombies différents, portée 4'),
     },
     aiguille: {
       n: _t('Maître Aiguille'),
@@ -1574,11 +1574,11 @@ const Z = (() => {
       cat: 'shoot',
       hp: 3,
       block: 1,
-      rng: 3,
+      rng: 4,
       dmg: 2,
       every: 1,
-      v: _t('2 · P3'),
-      d: _t('2 dégâts par tour, portée 3'),
+      v: _t('2 · P4'),
+      d: _t('2 dégâts par tour, portée 4'),
     },
     blade: {
       n: _t('La Lame punk'),
@@ -1608,13 +1608,13 @@ const Z = (() => {
       cat: 'shoot',
       hp: 6,
       block: 1,
-      rng: 3,
+      rng: 4,
       dmg: 2,
       every: 1,
       hits: 2,
       evo: 1,
-      v: _t('2 ×2 · P3'),
-      d: _t('Miss One-Colt et La Barmaid : 2 tirs de 2 dégâts par tour, portée 3'),
+      v: _t('2 ×2 · P4'),
+      d: _t('Miss One-Colt et La Barmaid : 2 tirs de 2 dégâts par tour, portée 4'),
     },
     fauves: {
       n: _t('La Reine des fauves'),
@@ -1667,15 +1667,15 @@ const Z = (() => {
       cat: 'shoot',
       hp: 8,
       block: 1,
-      rng: 2,
+      rng: 3,
       dmg: 2,
       every: 1,
       hits: 3,
       distinct: 1,
       evo: 1,
-      v: _t('2 ×3 · P2'),
+      v: _t('2 ×3 · P3'),
       d: _t(
-        'Professeur Volts et Professeur Hertz : un arc frappe 3 zombies à 2 cases (2 dégâts) à chaque tour, même sans courant',
+        'Professeur Volts et Professeur Hertz : un arc frappe 3 zombies à 3 cases (2 dégâts) à chaque tour, même sans courant',
       ),
     },
     balpaille: {
@@ -2047,7 +2047,7 @@ const Z = (() => {
     riot: 2,
     k9: 1,
     barrier: 2,
-    swat: 3,
+    swat: 2,
     mortar: 3,
     sentry: 2,
     clay: 2,
@@ -2096,7 +2096,7 @@ const Z = (() => {
     horn: 2,
     rush: 2,
   };
-  'bar fen sand trap fire wire smoke bait food dog med roadmap kit flare'.split(' ').forEach(t => (COST[t] = 1));
+  'bar fen sand trap fire smoke bait food dog med roadmap kit flare'.split(' ').forEach(t => (COST[t] = 1));
   'gun axe cop tire spike mine radio mech butch monk flame xbow rep gas'.split(' ').forEach(t => (COST[t] = 2));
   'car door snp sht mg molo siren lead solar dyn'.split(' ').forEach(t => (COST[t] = 3));
   // équilibrage v63 : constructions à tracer plus chères, épave moins chère, chiens plus chers, arbalète plus chère
@@ -2176,7 +2176,7 @@ const Z = (() => {
       spd: 2,
       dmg: 3,
       sap: 1,
-      info: _t('fonce sur les murs et explose : 15 dégâts au rempart, 3 autour, même s’il est tué avant'),
+      info: _t('fonce sur les murs et explose : 8 dégâts au rempart, 3 autour, même s’il est tué avant'),
     },
     boss: {
       n: _t('Le Colosse'),
@@ -3541,14 +3541,24 @@ const Z = (() => {
   const zmode = T => (T.crawl ? 'crawl' : T.sap ? 'sap' : '');
   // explosion du sapeur : les unités (et les zombies) autour prennent des dégâts
   const STONE_SAP = 5; // v276 : un mur en pierre ne perd que 5 PV face à un Sapeur
-  const SAP_WALL = 15,
+  const MEDITATION_MAX = 3; // v358 : bonus de Méditation du Moine plafonné
+  const SAP_WALL = 8, // v358 : 15 avant, un mur ordinaire encaisse maintenant un Sapeur
     SAP_AROUND = 3;
+  // v358 : une unité en diagonale de l'explosion est à l'abri si l'une des deux cases entre elles porte un mur
+  function abriteParUnMur(st, pos, j) {
+    const r = Math.floor(pos / N),
+      c = pos % N,
+      rj = Math.floor(j / N),
+      cj = j % N;
+    if (r === rj || c === cj) return false;
+    return [r * N + cj, rj * N + c].some(k => wallAt(st, k));
+  }
   function sapBlast(st, pos, ev) {
     around(pos)
       .concat(pos)
       .forEach(j => {
         const u = st.grid[j];
-        if (u && U[u.t].block) {
+        if (u && U[u.t].block && (isWallU(u) || !abriteParUnMur(st, pos, j))) {
           ouch(st, u, SAP_AROUND, u.hp);
           u.hp -= SAP_AROUND;
           ev.push({ i: j, txt: '−' + SAP_AROUND, k: 'bite' });
@@ -5157,7 +5167,7 @@ const Z = (() => {
       z.hp = 0;
       z.bit = 1;
       let left = D.cat === 'wall' ? D.antiSap || (matOf(u.t) === 'pierre' ? STONE_SAP : SAP_WALL) : 6;
-      // 15 dégâts au mur frappé (le surplus passe aux murs reliés les plus proches), 6 à une unité, puis 3 autour
+      // 8 dégâts au mur frappé (le surplus passe aux murs reliés les plus proches), 6 à une unité, puis 3 autour
       const cells =
         D.cat === 'wall'
           ? [
@@ -5241,7 +5251,10 @@ const Z = (() => {
       ev.push({ i: n, k: 'smoke' });
     }
     // riposte : une unité de corps à corps frappée au contact rend le coup aussitôt
-    if (!ranged && D.cat === 'melee' && D.dmg && u.hp > 0 && z.hp > 0) {
+    // v358 : une seule riposte par tour, même frappée par plusieurs zombies (le corps à corps écrasait le reste)
+    const tourDeRiposte = st.night + ':' + (st.tick || 0);
+    if (!ranged && D.cat === 'melee' && D.dmg && u.hp > 0 && z.hp > 0 && u.ripT !== tourDeRiposte) {
+      u.ripT = tourDeRiposte;
       const fl = st._fl || {};
       if (
         hit(
@@ -5433,7 +5446,8 @@ const Z = (() => {
       // v352 : Méditation, +1 dégât par tour de combat (un zombie au contact) sans avoir été touché
       if (D.zen) {
         if (u.hitT === st.tick - 1) u.zen = 0;
-        else if (alive().some(z => !isEdge(z.pos) && cheb(z.pos, i) <= 1)) u.zen = (u.zen || 0) + 1;
+        else if (alive().some(z => !isEdge(z.pos) && cheb(z.pos, i) <= 1))
+          u.zen = Math.min(MEDITATION_MAX, (u.zen || 0) + 1);
       }
       // v352 : le Bal des épouvantails enflamme les zombies qui dansent vers lui depuis 2 tours
       if (D.dance && e !== 'pluie')

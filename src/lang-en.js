@@ -575,8 +575,8 @@ I18N.en = {
   Hurleur: 'Howler',
   'appelle 2 rôdeurs en mourant': 'calls 2 walkers when it dies',
   Sapeur: 'Sapper',
-  'fonce sur les murs et explose : 15 dégâts au rempart, 3 autour, même s’il est tué avant':
-    'charges walls and explodes: 15 damage to the wall, 3 around, even if killed first',
+  'fonce sur les murs et explose : 8 dégâts au rempart, 3 autour, même s’il est tué avant':
+    'charges walls and explodes: 8 damage to the wall, 3 around, even if killed first',
   'Le Colosse': 'The Colossus',
   'boss de la nuit 10, et renfort des nuits 20 et 30 : 10 dégâts par coup sur tes défenses et tes unités (+2 toutes les 10 nuits), fonce tout droit et frappe l’abri sans mourir':
     'night 10 boss, and reinforcement on nights 20 and 30: 10 damage per hit on your defenses and units (+2 every 10 nights), charges straight ahead and hits the shelter without dying',
@@ -2342,8 +2342,8 @@ I18N.en = {
   '1 dégât et projette le zombie à 2 cases ; s’il atterrit sur un piège, le piège se déclenche. 9 PV':
     '1 damage and throws the zombie 2 tiles; if it lands on a trap, the trap goes off. 9 HP',
   '1 zone · Méditation': '1 area · Meditation',
-  '1 dégât à tous les zombies autour. Méditation : +1 dégât par tour de combat sans être touché, tout est perdu s’il est touché. 11 PV':
-    '1 damage to all zombies around. Meditation: +1 damage per combat turn without being hit, all lost when hit. 11 HP',
+  '1 dégât à tous les zombies autour. Méditation : +1 dégât par tour de combat sans être touché (+3 au plus), tout est perdu s’il est touché. 11 PV':
+    '1 damage to all zombies around. Meditation: +1 damage per combat turn without being hit (+3 max), all lost when hit. 11 HP',
   '1 · Garde du corps': '1 · Bodyguard',
   'Garde du corps : prend à leur place un coup sur deux porté à ses voisins. 14 PV, ne perd jamais plus de 2 PV par coup, 1 dégât et repousse':
     'Bodyguard: takes every other hit aimed at his neighbours. 14 HP, never loses more than 2 HP per hit, 1 damage and knockback',
@@ -2389,4 +2389,76 @@ I18N.en = {
   'Je te couvre !': 'I got you!',
   'Esquive !': 'Dodge!',
   Bouclier: 'Shield',
+  // v358 : portée +1 des tireurs
+  '5 · P5': '5 · R5',
+  '5 dégâts tous les 2 tours, portée 5': '5 damage every 2 turns, range 5',
+  '2 dégâts aux 4 zombies les plus proches à 2 cases': '2 damage to the 4 closest zombies within 2 tiles',
+  'Feu · P3': 'Fire · R3',
+  '1 dégât à 3 cases et enflamme le zombie : 1 dégât par tour pendant 3 tours, 5 PV':
+    '1 damage within 3 tiles and sets the zombie on fire: 1 damage per turn for 3 turns, 5 HP',
+  '2 ×3 · P3': '2 ×3 · R3',
+  '3 tirs de 2 dégâts par tour, portée 3, s’enraye 1 tour sur 3':
+    '3 shots of 2 damage per turn, range 3, jams 1 turn out of 3',
+  'Zone · P3': 'Area · R3',
+  'Tous les 3 tours, un cocktail sur le groupe le plus serré : 2 dégâts et feu, portée 3':
+    'Every 3 turns, a molotov on the tightest group: 2 damage and fire, range 3',
+  '3 zone · P5': '3 area · R5',
+  'Tourelle : 2 tirs de 1 dégât par tour, portée 3, 6 PV': 'Turret: 2 shots of 1 damage per turn, range 3, 6 HP',
+  '2 dégâts par tour, portée 3, 4 PV': '2 damage per turn, range 3, 4 HP',
+  '1 · P2 · Soin': '1 · R2 · Heal',
+  'Pistolet : 1 dégât par tour, portée 2, et récupère 1 PV tous les 2 tours':
+    'Pistol: 1 damage per turn, range 2, and recovers 1 HP every 2 turns',
+  'Cloueuse pneumatique : 2 tirs de 1 dégât par tour, portée 3':
+    'Pneumatic nail gun: 2 shots of 1 damage per turn, range 3',
+  'Fusil de chasse : 2 dégâts par tour, portée 3': 'Hunting rifle: 2 damage per turn, range 3',
+  'Chef de la Police : 2 dégâts par tour, portée 3. Compte pour 2 dans la faction Police':
+    'Police chief: 2 damage per turn, range 3. Counts as 2 in the Police faction',
+  'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Compte pour 2 Trappeurs':
+    'Trappers chief: 3 damage every 2 turns, range 4. Counts as 2 Trappers',
+  '3 tirs de 2 dégâts par tour, portée 3, sans jamais s’enrayer': '3 shots of 2 damage per turn, range 3, never jams',
+  '6 · P5': '6 · R5',
+  '6 dégâts tous les 2 tours, portée 5': '6 damage every 2 turns, range 5',
+  'Feu ×6 · P3': 'Fire ×6 · R3',
+  '2 dégâts à 6 zombies au plus à 3 cases, qui brûlent ensuite 3 tours':
+    '2 damage to up to 6 zombies within 3 tiles, which then burn for 3 turns',
+  '1 ×3 · P3': '1 ×3 · R3',
+  'Montée par le Mécano stock-car : 3 tirs de 1 dégât par tour, portée 3':
+    'Built by the Stock-Car Mechanic: 3 shots of 1 damage per turn, range 3',
+  '1 · P3 · Sifflet': '1 · R3 · Whistle',
+  'Chef des Cheminots : 1 dégât par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots':
+    'Railway Workers leader: 1 damage per turn, range 3. Every 4 turns, his whistle stuns zombies on the roads for 1 turn. Counts as 2 Railway Workers',
+  '1 ×2 · P4': '1 ×2 · R4',
+  '2 tirs de 1 dégât par tour, portée 4, sur le zombie le plus proche de l’abri':
+    '2 shots of 1 damage per turn, range 4, at the zombie closest to the shelter',
+  '3 ×2 · P4': '3 ×2 · R4',
+  'Tous les 2 tours, son carreau transperce : 3 dégâts à 2 zombies différents, portée 4':
+    'Every 2 turns, her bolt pierces through: 3 damage to 2 different zombies, range 4',
+  '2 · P4': '2 · R4',
+  '2 dégâts par tour, portée 4': '2 damage per turn, range 4',
+  '2 ×2 · P4': '2 ×2 · R4',
+  'Miss One-Colt et La Barmaid : 2 tirs de 2 dégâts par tour, portée 4':
+    'Miss One-Colt and the Barmaid: 2 shots of 2 damage per turn, range 4',
+  'Professeur Volts et Professeur Hertz : un arc frappe 3 zombies à 3 cases (2 dégâts) à chaque tour, même sans courant':
+    'Professor Volts and Professor Hertz: an arc hits 3 zombies within 3 tiles (2 damage) every turn, even without power',
+  // v358 : ajustements de cartes
+  '1 · P3 · Soin': '1 · R3 · Heal',
+  'Pistolet : 1 dégât par tour, portée 3, et récupère 1 PV tous les 2 tours':
+    'Pistol: 1 damage per turn, range 3, and recovers 1 HP every 2 turns',
+  '2 · P3 · Sifflet': '2 · R3 · Whistle',
+  'Chef des Cheminots : 2 dégâts par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots':
+    'Railway Workers leader: 2 damage per turn, range 3. Every 4 turns, his whistle stuns zombies on the roads for 1 turn. Counts as 2 Railway Workers',
+  'Tous les 2 tours, une roquette : 2 dégâts, et 5 fois plus (10) contre le Colosse et les Gonflés. Portée 3':
+    'Every 2 turns, a rocket: 2 damage, and 5 times more (10) against the Colossus and Bloaters. Range 3',
+  '7 zone': '7 area',
+  'Explose au passage : 7 dégâts sur la case et autour': 'Explodes when crossed: 7 damage on the tile and around it',
+  'Des rochers tombent au passage : 7 dégâts sur la case et autour':
+    'Rocks fall as zombies pass: 7 damage on the tile and around it',
+  '4 dégâts à chaque zombie qui tombe dedans, casse après 4 zombies':
+    '4 damage to each zombie that falls in, breaks after 4 zombies',
+  '6 · recul ×3': '6 · knockback ×3',
+  '6 dégâts et repousse de 2 cases, 3 fois par nuit': '6 damage and pushes back 2 tiles, 3 times per night',
+  'Le premier zombie qui marche dessus subit 11 dégâts': 'The first zombie to step on it takes 11 damage',
+  '5 grande zone': '5 large area',
+  'Explose au passage : 5 dégâts sur toutes les cases à 2 cases ou moins':
+    'Explodes when crossed: 5 damage on every tile within 2 tiles',
 };

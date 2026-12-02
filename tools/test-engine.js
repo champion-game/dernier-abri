@@ -1851,7 +1851,7 @@ for (let d = 0; d < 40; d++) {
   check('traduction : moteur en anglais (noms de cartes et de zombies)', () => {
     eq(ZE.U.gun.n, 'Miss One-Colt');
     eq(ZE.ZT.walk.n, 'Walker');
-    eq(ZE.U.gun.v, '2 · R2');
+    eq(ZE.U.gun.v, '2 · R3');
   });
   const FR = /\b(le|la|les|des|une|tes|ton|abri|ferraille|dégâts?|nuit)\b|’/i;
   check('traduction : nuits et événements de l’aube en anglais', () => {
@@ -1951,12 +1951,12 @@ for (let d = 0; d < 40; d++) {
       const st = fresh();
       if (perch) Z.place(st, 'bar', I(2, 2), rng(1), true);
       Z.place(st, 'gun', I(2, 2), rng(1), true);
-      night(st, [{ pos: I(2, 5), cd: 99, hp: 1e6, max: 1e6 }]);
+      night(st, [{ pos: I(2, 6), cd: 99, hp: 1e6, max: 1e6 }]);
       Z.step(st);
       return 1e6 - st.z[0].hp;
     };
     eq(shots(false), 0);
-    ok(shots(true) > 0, 'le tireur perché doit atteindre 3 cases');
+    ok(shots(true) > 0, 'le tireur perché doit atteindre 4 cases');
   });
   check('enclos : une boucle de murs fermée protège les cases du milieu', () => {
     const st = fresh();
@@ -2008,6 +2008,52 @@ for (let d = 0; d < 40; d++) {
     };
     eq(loss('sand'), 5 + 3 * 3);
     ok(loss('car') > loss('sand'), 'le métal doit perdre plus');
+  });
+  // v358 : murs plus utiles, corps à corps un peu bridé
+  check('Sapeur : 8 dégâts à un mur ordinaire', () => {
+    const st = fresh();
+    RING.forEach(j => Z.place(st, 'car', j, rng(1), true));
+    const h0 = st.grid[I(6, 5)].hp;
+    night(st, [{ pos: I(7, 5), k: 'sap' }]);
+    Z.step(st);
+    eq(h0 - st.grid[I(6, 5)].hp, 8 + 3);
+  });
+  check('Sapeur : le souffle ne passe pas un mur (unité en diagonale à l’abri)', () => {
+    const blast = sideIsWall => {
+      const st = fresh();
+      Z.place(st, 'car', I(6, 4), rng(1), true);
+      Z.place(st, sideIsWall ? 'car' : 'gun', I(6, 5), rng(1), true);
+      Z.place(st, 'med', I(6, 6), rng(1), true);
+      Z.place(st, 'med', I(7, 6), rng(1), true);
+      st.grid[I(6, 6)].hp = st.grid[I(7, 6)].hp = 999;
+      night(st, [{ pos: I(7, 5), k: 'sap' }]);
+      Z.step(st);
+      return [999 - st.grid[I(6, 6)].hp, 999 - st.grid[I(7, 6)].hp];
+    };
+    eq(blast(true).join(), '0,3');
+    eq(blast(false).join(), '3,3');
+  });
+  check('riposte du corps à corps : une seule par tour', () => {
+    const dealt = nz => {
+      const st = fresh();
+      RING.filter(j => j !== I(6, 5)).forEach(j => Z.place(st, 'car', j, rng(1), true));
+      Z.place(st, 'axe', I(6, 5), rng(1), true);
+      const zs = [{ pos: I(7, 5) }, { pos: I(7, 4) }, { pos: I(7, 6) }].slice(0, nz);
+      night(
+        st,
+        zs.map(z => ({ ...z, hp: 1e5, max: 1e5 })),
+      );
+      Z.step(st);
+      return st.z.reduce((a, z) => a + 1e5 - z.hp, 0);
+    };
+    eq(dealt(2), dealt(1));
+  });
+  check('Méditation du Moine : +3 au plus', () => {
+    const st = fresh();
+    Z.place(st, 'monk', I(6, 5), rng(1), true);
+    night(st, [{ pos: I(7, 5), cd: 99, hp: 1e6, max: 1e6 }]);
+    for (let k = 0; k < 8; k++) Z.step(st);
+    eq(st.grid[I(6, 5)].zen, 3);
   });
 }
 
