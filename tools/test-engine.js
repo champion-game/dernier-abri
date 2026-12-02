@@ -188,10 +188,10 @@ const zAt = (st, pos, hp = 60, cd = 99) => {
 };
 const aim = (st, i) => (st.noise = { i, until: 999 });
 const put = (st, i, t, x) => (st.grid[i] = Object.assign({ t, hp: Z.maxHp(st, { t }) }, x || {}));
-// v356 : une évolution solide (12 PV ou plus) née d’un Tank reste un Tank
+// v356 : une évolution née d’un Tank reste un Tank (v357 : Grand Numéro compris)
 check('évolution d’un Tank solide : garde le rôle Tank', () => {
   for (const [k, recette] of Object.entries(Z.EVO)) {
-    if (!recette.some(t => Z.roleOf(t) === 'tank') || !Z.roleOf(k) || Z.U[k].hp < 12) continue;
+    if (!recette.some(t => Z.roleOf(t) === 'tank') || !Z.roleOf(k)) continue;
     if (Z.roleOf(k) !== 'tank') throw new Error(k + ' perd le rôle Tank');
   }
 });

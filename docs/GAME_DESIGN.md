@@ -1004,6 +1004,8 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 
 **v107** : sur la fiche de nuit, la phrase poétique remplace le nom de la nuit (« La brume avale les silhouettes. » au lieu de « Brouillard ») ; le nom et l’effet restent dans le détail. La fusée s’affiche en petit à droite quand elle annonce la direction de la horde.
 
+**v357** : Le Grand Numéro (Hercule + Chien moqueur) devient Tank et passe de 8 à 14 PV, comme la Reine des fauves et le Roi du pogo (v356) : une évolution née d’un Tank reste un Tank.
+
 **v108** : les 4 dernières évolutions (Lance-flammes lourd, Équarrisseur, Le Saint, Bande de gamins) ont enfin leur illustration cartoon, tirée de la planche « Cartes héros » d’Amine et agrandie ×4 (Real-ESRGAN) ; la Bande de gamins réunit les deux vignettes d’enfants. Les anciennes images réalistes sont archivées dans `archive/evolutions_realistes/`. Toutes les cartes sont désormais en style cartoon.
 
 **v109** : les 4 évolutions reçoivent les grandes illustrations cartoon générées par Amine (Lance-flammes lourd, Équarrisseur, Le Saint, Bande de gamins), à la place des vignettes agrandies de la v108. Correction : le Mur de pneus, le Fumigène, le Café et le Filet avaient leur illustration depuis la v89 mais elle n’était pas déclarée dans le jeu (pictogramme à la place) ; un test du moteur vérifie maintenant que chaque illustration de `assets/cards_cartoon/` est bien déclarée.

@@ -1307,7 +1307,7 @@ const Z = (() => {
     k9squad: {
       n: _t('Le Grand Numéro'),
       cat: 'melee',
-      hp: 8,
+      hp: 14,
       block: 1,
       rng: 1,
       dmg: 3,
@@ -1317,7 +1317,9 @@ const Z = (() => {
       push: 1,
       evo: 1,
       v: _t('3 ×2 · Étourdit'),
-      d: _t('L’Hercule et son Caniche savant : 2 morsures de 3 dégâts par tour, qui étourdissent et repoussent'),
+      d: _t(
+        'L’Hercule et son Caniche savant : Tank, 14 PV, 2 morsures de 3 dégâts par tour, qui étourdissent et repoussent',
+      ),
     },
     heavyflame: {
       n: _t('Le Géant de feu'),
@@ -1815,7 +1817,7 @@ const Z = (() => {
     dps: { n: _t('DPS'), ic: '⚔️' },
   };
   const TANKS =
-      'riot amb monk cop pitch chief_farm saint handler v_apc rempart skater ringgiant gladiator balpaille convoi farceurs fauves pogo'.split(
+      'riot amb monk cop pitch chief_farm saint handler v_apc rempart skater ringgiant gladiator balpaille convoi farceurs fauves pogo k9squad'.split(
         ' ',
       ),
     HEALS = 'med pharma hospital priest orderly doc chief_care fieldnurse v_medic ruban marabout'.split(' ');

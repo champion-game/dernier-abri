@@ -506,8 +506,8 @@ I18N.en = {
     'During the night: zombies walk toward the target tile for 4 turns',
   'Brigade canine': 'K-9 unit',
   '3 ×2 · Étourdit': '3 ×2 · Stuns',
-  'L’Hercule et son Caniche savant : 2 morsures de 3 dégâts par tour, qui étourdissent et repoussent':
-    'The Strongman and his Clever Poodle: 2 bites of 3 damage per turn, which stun and push back',
+  'L’Hercule et son Caniche savant : Tank, 14 PV, 2 morsures de 3 dégâts par tour, qui étourdissent et repoussent':
+    'The Strongman and his Clever Poodle: Tank, 14 HP, 2 bites of 3 damage per turn, which stun and push back',
   'Tireur de nuit': 'Night sniper',
   '3 · P4': '3 · R4',
   'La Biathlète et La Poursuite : 3 dégâts à chaque tour, portée 4':
