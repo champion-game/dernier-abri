@@ -330,6 +330,12 @@ check('tank Géant du ring : Bowling fait tomber le zombie derrière', () => {
   ok(b.hp <= 500 - 3, 'pas de dégâts');
   ok(b.cd >= 5, 'pas tombé');
 });
+check('fiche d’un corps à corps après reprise de sauvegarde (v363 : _al devenu objet vide)', () => {
+  const st = JSON.parse(JSON.stringify(tankNight()));
+  st._al = {};
+  put(st, at(M - 2, M), 'axe');
+  Z.dmgParts(st, at(M - 2, M));
+});
 check('tank Gladiateur : L’arène donne +1 dégât par zombie tué près de lui', () => {
   const st = tankNight();
   const g = put(st, at(M - 2, M), 'gladiator');

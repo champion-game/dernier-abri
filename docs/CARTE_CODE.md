@@ -7,7 +7,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 
 1. `src/i18n.js` (57 lignes)
 2. `src/lang-en.js` (2466 lignes)
-3. `src/engine.js` (6318 lignes)
+3. `src/engine.js` (6319 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
 6. `src/game.js` (1754 lignes)
@@ -110,14 +110,14 @@ _t:19 _tPage:41
 - **405** extension : nouvelles cartes de faction
 - **901** v89 : 6 nouveaux survivants
 - **963** v120 : cartes de victoire (vic = niveau de Mutation à vaincre pour la débloquer ; jamais e
-- **1052** v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et ré : roleOf:1825 vacate:1942 dogsAround:1963 baseOf:1993 edOf:1996 ck:2000 levelUp:2019 waveCount:2270 famCounts:2471 famLevel:2480 famLevels:2487 allies:2501 wallGroup:2506 enclosed:2526 electrified:2545 igniteWall:2570 breakWall:2577 burnWalls:2588 sol:2608 nightOffers:2622 hurt:2640 recruit:2651 dawnEvent:3231 resolveDawn:3243 testProgress:3280 mutate:3295 zhit:3323 moves:3457
-- **3476** chemins des zombies : blockCosts:3482 field:3514 abriteParUnMur:3548 sapBlast:3556 pathStep:3575 killZones:3593 back:3634 shuffle:3643
-- **3651** état d'une partie : newState:3665 unlocks:3751
-- **3761** collection et deck (entre les parties) : giftOffer:3771 edKill:3807 killScrap:3813 applyMenace:3852 deckError:3862 newDay:3883
-- **3921** améliorations et reliques : statistiques réelles d'une carte : upgDesc:3923 stat:3940 upgrade:3990 addRelic:3994 relicChoices:4004 draftChoices:4010 dailyPlan:4032 dailyState:4063 storeOffer:4084 buyStore:4097 pay:4103 fireAmmo:4115
-- **4135** pose des cartes : frees:4151 canMove:4164 move:4168 wallLinks:4180 fixLinks:4187 recall:4195 placeBench:4206 useCharges:4228 lineCells:4240 placeLine:4256 canPlace:4269 place:4294
-- **4366** fusion et évolutions : absorb:4382 merge:4397 mkey:4450 mtr:4456 cure:4469 blessWave:4488 lose:4501 applyItem:4573
-- **4605** la nuit : waveList:4616 broodDeath:4664 zMaxHp:4670 newcomers:4680 spawn:4685 bigNight:4695 nextWave:4699 resetTankNight:4705 startNight:4710 hit:4769 explode:4816 blastTrap:4839 spreadFire:4866 lureTarget:4887 nearestLure:4896 squad:4920 dmgParts:4932 pushZombie:5011 attack:5040 strike:5146 tankRetort:5290 enter:5308 step:5398 endNight:5798 canReact:5876 lure:5894 react:5900 runNight:6058
+- **1052** v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et ré : roleOf:1825 vacate:1942 dogsAround:1963 baseOf:1993 edOf:1996 ck:2000 levelUp:2019 waveCount:2270 famCounts:2471 famLevel:2480 famLevels:2487 allies:2501 wallGroup:2507 enclosed:2527 electrified:2546 igniteWall:2571 breakWall:2578 burnWalls:2589 sol:2609 nightOffers:2623 hurt:2641 recruit:2652 dawnEvent:3232 resolveDawn:3244 testProgress:3281 mutate:3296 zhit:3324 moves:3458
+- **3477** chemins des zombies : blockCosts:3483 field:3515 abriteParUnMur:3549 sapBlast:3557 pathStep:3576 killZones:3594 back:3635 shuffle:3644
+- **3652** état d'une partie : newState:3666 unlocks:3752
+- **3762** collection et deck (entre les parties) : giftOffer:3772 edKill:3808 killScrap:3814 applyMenace:3853 deckError:3863 newDay:3884
+- **3922** améliorations et reliques : statistiques réelles d'une carte : upgDesc:3924 stat:3941 upgrade:3991 addRelic:3995 relicChoices:4005 draftChoices:4011 dailyPlan:4033 dailyState:4064 storeOffer:4085 buyStore:4098 pay:4104 fireAmmo:4116
+- **4136** pose des cartes : frees:4152 canMove:4165 move:4169 wallLinks:4181 fixLinks:4188 recall:4196 placeBench:4207 useCharges:4229 lineCells:4241 placeLine:4257 canPlace:4270 place:4295
+- **4367** fusion et évolutions : absorb:4383 merge:4398 mkey:4451 mtr:4457 cure:4470 blessWave:4489 lose:4502 applyItem:4574
+- **4606** la nuit : waveList:4617 broodDeath:4665 zMaxHp:4671 newcomers:4681 spawn:4686 bigNight:4696 nextWave:4700 resetTankNight:4706 startNight:4711 hit:4770 explode:4817 blastTrap:4840 spreadFire:4867 lureTarget:4888 nearestLure:4897 squad:4921 dmgParts:4933 pushZombie:5012 attack:5041 strike:5147 tankRetort:5291 enter:5309 step:5399 endNight:5799 canReact:5877 lure:5895 react:5901 runNight:6059
 
 ### src/audio.js
 

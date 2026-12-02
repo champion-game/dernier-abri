@@ -2501,7 +2501,8 @@ const Z = (() => {
   function allies() {
     return [];
   }
-  const ally = (st, k) => !!(st._al && st._al.has(k));
+  // v363 : _al peut revenir d'une sauvegarde sous forme d'objet vide (un Set ne survit pas au JSON) : on vérifie que c'est bien un Set
+  const ally = (st, k) => st._al instanceof Set && st._al.has(k);
   // murs reliés : des murs voisins forment un rempart ; le mur le plus solide du groupe encaisse les coups
   function wallGroup(st, n) {
     const isW = j => {
