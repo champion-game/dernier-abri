@@ -1625,7 +1625,7 @@ const Z = (() => {
       stun: 1,
       evo: 1,
       v: _t('6 · Étourdit'),
-      d: _t('La Dompteuse et Madame Pompon : le tigre frappe 6 dégâts au contact et étourdit 1 tour, 14 PV'),
+      d: _t('La Dompteuse et Madame Pompon : Tank, le tigre frappe 6 dégâts au contact et étourdit 1 tour, 14 PV'),
     },
     ringgiant: {
       n: _t('Le Géant du ring'),
@@ -1733,7 +1733,7 @@ const Z = (() => {
       push: 1,
       evo: 1,
       v: _t('4 zone · Recul'),
-      d: _t('Les Rangers et le Clown : 4 dégâts à tous les zombies autour et les repousse, 14 PV'),
+      d: _t('Les Rangers et le Clown : Tank, 4 dégâts à tous les zombies autour et les repousse, 14 PV'),
     },
 
     // v284 : cartes nées des dernières illustrations (demande d’Amine)
@@ -1815,7 +1815,7 @@ const Z = (() => {
     dps: { n: _t('DPS'), ic: '⚔️' },
   };
   const TANKS =
-      'riot amb monk cop pitch chief_farm saint handler v_apc rempart skater ringgiant gladiator balpaille convoi farceurs'.split(
+      'riot amb monk cop pitch chief_farm saint handler v_apc rempart skater ringgiant gladiator balpaille convoi farceurs fauves pogo'.split(
         ' ',
       ),
     HEALS = 'med pharma hospital priest orderly doc chief_care fieldnurse v_medic ruban marabout'.split(' ');

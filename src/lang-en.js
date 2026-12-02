@@ -2273,8 +2273,8 @@ I18N.en = {
     'Miss One-Colt and the Barmaid: 2 shots of 2 damage per turn, range 3',
   'La Reine des fauves': 'The Queen of Beasts',
   '6 · Étourdit': '6 · Stuns',
-  'La Dompteuse et Madame Pompon : le tigre frappe 6 dégâts au contact et étourdit 1 tour, 14 PV':
-    'The Tamer and Madame Pompon: the tiger strikes for 6 damage on contact and stuns for 1 turn, 14 HP',
+  'La Dompteuse et Madame Pompon : Tank, le tigre frappe 6 dégâts au contact et étourdit 1 tour, 14 PV':
+    'The Tamer and Madame Pompon: Tank, the tiger strikes for 6 damage on contact and stuns for 1 turn, 14 HP',
   'Le Géant du ring': 'The Ring Giant',
   'Le Gladiateur punk': 'The Punk Gladiator',
   'Le Survolté': 'The Supercharged',
@@ -2290,8 +2290,8 @@ I18N.en = {
   '30 PV · 2 ×3': '30 HP · 2 ×3',
   'Le Roi du pogo': 'The Mosh Pit King',
   '4 zone · Recul': '4 area · Push',
-  'Les Rangers et le Clown : 4 dégâts à tous les zombies autour et les repousse, 14 PV':
-    'The Rangers and the Clown: 4 damage to every zombie around and pushes them back, 14 HP',
+  'Les Rangers et le Clown : Tank, 4 dégâts à tous les zombies autour et les repousse, 14 PV':
+    'The Rangers and the Clown: Tank, 4 damage to every zombie around and pushes them back, 14 HP',
   // v284
   'Chien moqueur': 'Mocking Dog',
   'Professeur Volts et Professeur Hertz : un arc frappe 3 zombies à 2 cases (2 dégâts) à chaque tour, même sans courant':
