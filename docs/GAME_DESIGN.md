@@ -1119,6 +1119,8 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 
 **v182** : la Fantôme ou l’Holographique tirée en fin de partie s’affiche sur l’écran de récompense, avec les 3 cartes offertes.
 
+**v355** (demande d’Amine) : dans la collection et l’éditeur de deck, chaque carte spéciale obtenue apparaît juste après sa carte normale (avant : seulement dans le filtre Spéciales).
+
 **v354** (choix d’Amine) : une seule unité Fantôme hors limite au lieu de 2 (+2 unités sur 5 en début de partie, c’était l’édition de loin la plus forte).
 
 **v181** : cartes spéciales (éditions Dorée, Blindée, Ensanglantée, Fantôme, Holographique), à collectionner ; voir « Les cartes spéciales ».

@@ -19,7 +19,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 12. `src/game-fiche.js` (695 lignes)
 13. `src/game-fx2.js` (363 lignes)
 14. `src/game-artx.js` (1372 lignes)
-15. `src/game-coll.js` (1263 lignes)
+15. `src/game-coll.js` (1269 lignes)
 16. `src/game-fx3.js` (535 lignes)
 17. `src/game-fx5.js` (754 lignes)
 18. `src/game-load.js` (195 lignes)
@@ -39,8 +39,8 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `frameInner` | game-draw.js:6806 | game-artx.js:696, game-artx.js:735, game-fx3.js:480, game-fx5.js:155 |
 | `playEvents` | game-ui.js:4 | game-anim.js:1018, game-fx2.js:329, game-fx3.js:78, game-fx5.js:106 |
 | `buildGround` | game-draw.js:1303 | game-artx.js:38, game-artx.js:751 |
-| `collectionScreen` | game-screens.js:932 | game-anim.js:438, game-coll.js:1243 |
-| `deckEditor` | game-screens.js:900 | game-anim.js:446, game-coll.js:1253 |
+| `collectionScreen` | game-screens.js:932 | game-anim.js:438, game-coll.js:1249 |
+| `deckEditor` | game-screens.js:900 | game-anim.js:446, game-coll.js:1259 |
 | `feltLayout` | game-ui.js:2107 | game-artx.js:985, game-artx.js:1128 |
 | `show` | game-screens.js:601 | game-anim.js:1305, game-menufx.js:276 |
 | `showAch` | game.js:903 | game-anim.js:1255, game-menufx.js:247 |
@@ -222,8 +222,8 @@ _t:19 _tPage:41
 
 > ---------- collection du style artiste (v222) ----------
 
-- **1** (début) : lcItem:43 lcDkItem:60 lcInfo:69 lcDetail:95 lcBase:103 lcList:110 lcCells:115 lcDeckSide:133 lcScreen:161 lcFill:223 lcPage:242 lcSearch:282 lcShow:288 lcOvPlace:342 lcOvOpen:355 lcOvClose:388 lcOri:422 lcGyro:435 lcNo:452 lcReset:619
-- **648** déblocage d’une carte : la coque grise tremble, se fissure de lumière et vole en éclats (v : lcbGeometry:667 lcbCanvas:707 lcbResize:717 lcbEmit:725 lcbDrawParticles:728 lcbFrame:787 lcbStart:808 lcBreak:1199 lcBreakNew:1216 lcBreakBuy:1231
+- **1** (début) : lcItem:43 lcDkItem:60 lcInfo:69 lcDetail:95 lcBase:103 lcWithSpecials:111 lcList:116 lcCells:121 lcDeckSide:139 lcScreen:167 lcFill:229 lcPage:248 lcSearch:288 lcShow:294 lcOvPlace:348 lcOvOpen:361 lcOvClose:394 lcOri:428 lcGyro:441 lcNo:458 lcReset:625
+- **654** déblocage d’une carte : la coque grise tremble, se fissure de lumière et vole en éclats (v : lcbGeometry:673 lcbCanvas:713 lcbResize:723 lcbEmit:731 lcbDrawParticles:734 lcbFrame:793 lcbStart:814 lcBreak:1205 lcBreakNew:1222 lcBreakBuy:1237
 
 ### src/game-fx3.js
 

@@ -107,9 +107,15 @@ function lcBase() {
     : Z.KEYS.filter(t => !CF.own || (CF.own === 'b' ? lcState(t) === 'buy' : (CF.own === 'y') === own.includes(t)));
   return cfPool(b, CF.fam).filter(t => !CF.rar || (Z.RAR[t] || 'com') === CF.rar);
 }
+// v355 (demande d’Amine) : chaque carte spéciale obtenue se range juste après sa carte normale
+function lcWithSpecials(l) {
+  if (CF.fam === '*' || (!LC.deck && CF.own && CF.own !== 'y')) return l;
+  const eds = META.eds || [];
+  return l.flatMap(t => [t, ...Z.edCards(t).filter(v => eds.includes(v) && Z.U[v])]);
+}
 function lcList() {
   const q = norm(CF.q.trim()),
-    l = cfList(lcBase());
+    l = lcWithSpecials(cfList(lcBase()));
   return q ? l.filter(t => lcN(t).includes(q)) : l;
 }
 function lcCells() {
