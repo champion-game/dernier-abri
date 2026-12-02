@@ -332,6 +332,25 @@ async function run(vp, label, lang = 'fr') {
         await click('#ov [data-a=closeov]');
       }
       await overflow('jour');
+      // v362 : toucher chaque unité posée ouvre sa fiche (PV, dégâts, bonus) dans la bande d'info
+      const sansFiche = await p.evaluate(() => {
+        const bad = [];
+        G.grid.forEach((u, j) => {
+          if (!u || !Z.isUnit(u.t)) return;
+          Object.assign(S, { sel: null, bsel: null, moveFrom: null, inspect: null });
+          try {
+            tapCell(j);
+          } catch (e) {
+            bad.push(`${u.t} : ${e.message}`);
+            return;
+          }
+          if (!document.querySelector('#info .uf')) bad.push(`${u.t} : pas de fiche`);
+        });
+        Object.assign(S, { moveFrom: null, inspect: null });
+        render();
+        return bad;
+      });
+      sansFiche.forEach(m => problems.push(`${label} : fiche d’unité (jour ${n}) : ${m}`));
       // rappel d'une unité dans la réserve, puis remise en jeu gratuite
       if (n === 2) {
         const u = await p.evaluate(() => G.grid.findIndex((v, j) => Z.canRecall(G, j)));

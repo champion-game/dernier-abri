@@ -109,6 +109,31 @@ Object.assign(ICON, {
   tracker: ICON.xbow,
 });
 const stars = u => '★'.repeat(u.gold || 0);
+// v362 : diagnostic sur téléphone (pas de console) : une erreur du jeu s'affiche en petit en haut de l'écran,
+// avec le fichier et la ligne, pour qu'Amine puisse l'envoyer en capture. Un toucher la ferme.
+function signalerErreur(e, fichier, ligne) {
+  try {
+    const pile = String((e && e.stack) || '')
+      .split('\n')
+      .find(l => /\.js/.test(l));
+    const ou = pile ? (pile.match(/([\w-]+\.js)[^:]*:(\d+)/) || []).slice(1).join(':') : '';
+    const texte = `${(e && e.message) || e} ${ou || (fichier ? String(fichier).split('/').pop().split('?')[0] + ':' + ligne : '')}`;
+    let boite = document.getElementById('diagErr');
+    if (!boite) {
+      boite = document.createElement('div');
+      boite.id = 'diagErr';
+      boite.addEventListener('click', () => (boite.hidden = true));
+      document.body.appendChild(boite);
+    }
+    boite.textContent = _t('Erreur : ') + texte;
+    boite.hidden = false;
+    clearTimeout(signalerErreur.t);
+    signalerErreur.t = setTimeout(() => (boite.hidden = true), 15000);
+  } catch (x) {}
+}
+addEventListener('error', ev => {
+  if (ev && ev.message) signalerErreur(ev.error || ev.message, ev.filename, ev.lineno);
+});
 const relicIc = r =>
   `<img class="relic-ic" src="${artP('relics', r + '.webp', 'assets/relics/' + r + '.webp')}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:svg('relic')}))">`;
 const svg = t => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[t] || ICON.relic}</svg>`;
@@ -652,7 +677,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v361 · 02/12';
+const VERSION = 'v362 · 02/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo

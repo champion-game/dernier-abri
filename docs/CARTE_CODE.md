@@ -6,13 +6,13 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2465 lignes)
+2. `src/lang-en.js` (2466 lignes)
 3. `src/engine.js` (6318 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
-6. `src/game.js` (1729 lignes)
+6. `src/game.js` (1754 lignes)
 7. `src/game-draw.js` (7414 lignes)
-8. `src/game-ui.js` (2300 lignes)
+8. `src/game-ui.js` (2310 lignes)
 9. `src/game-screens.js` (1681 lignes)
 10. `src/game-menu.js` (867 lignes)
 11. `src/game-anim.js` (1328 lignes)
@@ -35,15 +35,15 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | Fonction | Définie dans | Enveloppée ensuite par (ordre de chargement) |
 |---|---|---|
 | `render` | game-ui.js:773 | game-fx2.js:261, game-artx.js:101, game-artx.js:177, game-artx.js:396, game-artx.js:503, game-artx.js:997, game-artx.js:1060 |
-| `applyArt` | game.js:315 | game-artx.js:84, game-artx.js:387, game-artx.js:1004, game-artx.js:1360 |
+| `applyArt` | game.js:340 | game-artx.js:84, game-artx.js:387, game-artx.js:1004, game-artx.js:1360 |
 | `frameInner` | game-draw.js:6806 | game-artx.js:696, game-artx.js:735, game-fx3.js:480, game-fx5.js:155 |
 | `playEvents` | game-ui.js:4 | game-anim.js:1018, game-fx2.js:329, game-fx3.js:78, game-fx5.js:106 |
 | `buildGround` | game-draw.js:1303 | game-artx.js:38, game-artx.js:751 |
 | `collectionScreen` | game-screens.js:932 | game-anim.js:438, game-coll.js:1249 |
 | `deckEditor` | game-screens.js:900 | game-anim.js:446, game-coll.js:1259 |
-| `feltLayout` | game-ui.js:2132 | game-artx.js:985, game-artx.js:1128 |
+| `feltLayout` | game-ui.js:2142 | game-artx.js:985, game-artx.js:1128 |
 | `show` | game-screens.js:601 | game-anim.js:1305, game-menufx.js:276 |
-| `showAch` | game.js:903 | game-anim.js:1255, game-menufx.js:247 |
+| `showAch` | game.js:928 | game-anim.js:1255, game-menufx.js:247 |
 | `syncZ` | game-draw.js:2385 | game-fx2.js:201, game-artx.js:1170 |
 | `unitAnim` | game-draw.js:3301 | game-fx3.js:327, game-3d.js:144 |
 | `axGlow` | game-artx.js:268 | game-accueil.js:253 |
@@ -56,7 +56,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `drawRamparts` | game-draw.js:4951 | game-3d.js:171 |
 | `drawShelter` | game-draw.js:5392 | game-fx5.js:506 |
 | `drawSky` | game-draw.js:6292 | game-artx.js:689 |
-| `drawSpr` | game.js:235 | game-3d.js:96 |
+| `drawSpr` | game.js:260 | game-3d.js:96 |
 | `drawUnit` | game-draw.js:3394 | game-3d.js:130 |
 | `drawUnitInner` | game-draw.js:3512 | game-3d.js:161 |
 | `drawWires` | game-draw.js:5135 | game-3d.js:176 |
@@ -66,16 +66,16 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `hide` | game-screens.js:654 | game-menufx.js:29 |
 | `keepEnd` | game-menu.js:588 | game-fiche.js:206 |
 | `lights` | game-draw.js:6403 | game-fx3.js:378 |
-| `mergeFx` | game-ui.js:1646 | game-anim.js:854 |
+| `mergeFx` | game-ui.js:1656 | game-anim.js:854 |
 | `nightBanner` | game-menu.js:249 | game-fx2.js:286 |
 | `optionsScreen` | game-screens.js:515 | game-artx.js:1344 |
-| `pilesHtml` | game.js:1570 | game-artx.js:1041 |
+| `pilesHtml` | game.js:1595 | game-artx.js:1041 |
 | `placeHints` | game-draw.js:7405 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2845 | game-3d.js:125 |
-| `resumeWave` | game-ui.js:1987 | game-anim.js:1008 |
+| `resumeWave` | game-ui.js:1997 | game-anim.js:1008 |
 | `ringFog` | game-draw.js:2096 | game-artx.js:557 |
 | `shelHit` | game-ui.js:734 | game-fx2.js:353 |
-| `tapCell` | game-ui.js:1837 | game-ui.js:2288 |
+| `tapCell` | game-ui.js:1847 | game-ui.js:2298 |
 | `title` | game-menu.js:458 | game-artx.js:354 |
 | `zoomCf` | game-menu.js:268 | game-anim.js:349 |
 
@@ -135,10 +135,10 @@ _t:19 _tPage:41
 
 > Rendu canvas, interface et boucle de jeu. Dépend de src/engine.js (global Z).
 
-- **1** (début) : loadSprites:212 sprK:229 drawSpr:235 hdArt:301 applyArt:315 cardStats:358 ajouterDefsCartouches:438 cartoucheSvg:442 seen:468 novice:475 cardLook:500 bonusCoins:558 isNewCard:579 markCardSeen:586 cardFace:610 saveOpt:716 applyOpt:724 applyCur:744 toggleFs:763 unpause:782 R:790
-- **821** state
-- **823** progression entre les parties (localStorage) : loadMeta:824 endTest:845 saveMeta:850 ach:891 showAch:903 deckCanAdd:936 edGain:950 edCommit:959 edDrop:989 achCheck:1015 achNight:1040 achScreen:1048 tuto:1067 guideStep:1098 guideOk:1242 tutoTip:1263 tutoHand:1275 tutoPicks:1298 tutoEnd:1303 newGame:1318 fillHand:1365 drawCards:1373 syncBoard:1402 rebuildPos:1434 cellRect:1445 fly:1450 animPiles:1512 pilesHtml:1570
-- **1640** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1643 loadSave:1668 clearSave:1695 resume:1701
+- **1** (début) : signalerErreur:114 loadSprites:237 sprK:254 drawSpr:260 hdArt:326 applyArt:340 cardStats:383 ajouterDefsCartouches:463 cartoucheSvg:467 seen:493 novice:500 cardLook:525 bonusCoins:583 isNewCard:604 markCardSeen:611 cardFace:635 saveOpt:741 applyOpt:749 applyCur:769 toggleFs:788 unpause:807 R:815
+- **846** state
+- **848** progression entre les parties (localStorage) : loadMeta:849 endTest:870 saveMeta:875 ach:916 showAch:928 deckCanAdd:961 edGain:975 edCommit:984 edDrop:1014 achCheck:1040 achNight:1065 achScreen:1073 tuto:1092 guideStep:1123 guideOk:1267 tutoTip:1288 tutoHand:1300 tutoPicks:1323 tutoEnd:1328 newGame:1343 fillHand:1390 drawCards:1398 syncBoard:1427 rebuildPos:1459 cellRect:1470 fly:1475 animPiles:1537 pilesHtml:1595
+- **1665** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1668 loadSave:1693 clearSave:1720 resume:1726
 
 ### src/game-draw.js
 
@@ -157,7 +157,7 @@ _t:19 _tPage:41
 > Dernier Abri : interface du jour et de la nuit (fiche, main, plateau, déroulé de la nuit).
 
 - **3** combat events → visuals : playEvents:4 weaponSoundByKind:611 sndPan:618 showHeal:626
-- **657** UI : ficheHtml:659 trackHtml:690 tagsHtml:707 shelHit:734 placerActionsTelephone:755 render:773 clicBoutonsAction:1000 fireAmmo:1032 updatePreview:1056 curAt:1256 useBuild:1277 spentTrace:1285 countPlay:1293 placeLineUI:1304 dmgInfo:1354 dmgSnap:1368 bonusMsg:1376 unitLine:1418 hint:1585 showHint:1594 checkHints:1622 mergeFx:1646 chainFx:1686 lureFx:1699 lureReady:1707 lureBtn:1711 toggleLure:1725 playLure:1732 playReact:1745 snapUndo:1783 doUndo:1798 squadFx:1825 tapCell:1837 peekScreen:1963 wavePause:1976 resumeWave:1987 countBosses:2002 slowOnBoss:2005 night:2010 feltLayout:2132 ftPioche:2175 ftHorde:2199 ftJournal:2215 feltTabs:2243
+- **657** UI : ficheHtml:659 trackHtml:690 tagsHtml:707 shelHit:734 placerActionsTelephone:755 render:773 clicBoutonsAction:1000 fireAmmo:1032 updatePreview:1056 curAt:1256 useBuild:1277 spentTrace:1285 countPlay:1293 placeLineUI:1304 dmgInfo:1354 dmgSnap:1368 bonusMsg:1376 ficheUnite:1420 unitLine:1428 hint:1595 showHint:1604 checkHints:1632 mergeFx:1656 chainFx:1696 lureFx:1709 lureReady:1717 lureBtn:1721 toggleLure:1735 playLure:1742 playReact:1755 snapUndo:1793 doUndo:1808 squadFx:1835 tapCell:1847 peekScreen:1973 wavePause:1986 resumeWave:1997 countBosses:2012 slowOnBoss:2015 night:2020 feltLayout:2142 ftPioche:2185 ftHorde:2209 ftJournal:2225 feltTabs:2253
 
 ### src/game-screens.js
 
@@ -274,7 +274,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-17246 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1342 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+17264 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1342 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -612,3 +612,4 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17210 v360 : téléphone : la fiche d'une unité touchée (PV, dégâts, bonus) ne passe plus sous « A
 - 17238 les cases bleues et « Rappeler » (sur le plateau) suffisent : la phrase d'aide laisse la p
 - 17242 fiche d'unité ouverte : la bulle du tutoriel se retire le temps de la lire (sinon la main 
+- 17246 v362 : diagnostic d'erreur (signalerErreur, game.js) : petite bande en haut de l'écran, un

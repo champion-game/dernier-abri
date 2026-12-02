@@ -847,7 +847,7 @@ function render() {
       (Z.U[t].react === 'unit' ? _t('Touche une unité blessée.') : _t('Touche une case de la carte.'));
   } else if (S.pause && S.moveFrom !== null && G.grid[S.moveFrom])
     info.innerHTML =
-      unitLine(G.grid[S.moveFrom]) +
+      ficheUnite(G.grid[S.moveFrom]) +
       `<span class="uf-aide">${_t(' Touche une case libre en bleu pour le déplacer.')}</span>`;
   else if (S.pause)
     info.innerHTML =
@@ -864,7 +864,7 @@ function render() {
   } else if (S.bsel != null && G.bench[S.bsel]) {
     const u = G.bench[S.bsel];
     info.innerHTML =
-      unitLine(u) +
+      ficheUnite(u) +
       (u.koUntil
         ? _t` <b>Blessé :</b> se repose, de retour au jour ${u.koUntil + 1}.`
         : Z.capFull(G, u.t)
@@ -893,14 +893,14 @@ function render() {
               : _t(' Touche un emplacement.'));
   } else if (S.moveFrom !== null && G.grid[S.moveFrom])
     info.innerHTML =
-      unitLine(G.grid[S.moveFrom]) +
+      ficheUnite(G.grid[S.moveFrom]) +
       `<span class="uf-aide">${_t(' Touche une case libre en bleu pour la déplacer.')}</span>` +
       (Z.canRecall(G, S.moveFrom)
         ? ' <button type="button" class="recall" data-a="recall">' + ii('back') + _t(' Rappeler</button>')
         : '');
   else if (S.inspect !== null && G.grid[S.inspect])
     info.innerHTML =
-      unitLine(G.grid[S.inspect]) +
+      ficheUnite(G.grid[S.inspect]) +
       (Z.canRecall(G, S.inspect)
         ? ' <button type="button" class="recall" data-a="recall">' + ii('back') + _t(' Rappeler</button>')
         : '');
@@ -1415,6 +1415,16 @@ function bonusMsg(before) {
   });
 }
 // fiche d'une unité, en pastilles : PV, dégâts, portée, victimes, puis le détail des bonus de dégâts
+// v362 : une fiche d'unité qui plante ne doit plus figer la bande d'info (l'ancien texte restait affiché) :
+// fiche minimale, et l'erreur en petit pour la capture d'écran (Amine teste sur téléphone, sans console)
+function ficheUnite(u) {
+  try {
+    return unitLine(u);
+  } catch (e) {
+    signalerErreur(e);
+    return `<div class="uf"><div class="uf-r"><b>${u.name || ''}</b> ${cardName(u.t)} ${ii('heart')} ${u.hp}/${Z.maxHp(G, u)}</div></div>`;
+  }
+}
 function unitLine(u) {
   const tr = Z.TRAITS[u.trait],
     D = Z.U[u.t],

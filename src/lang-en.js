@@ -2461,4 +2461,5 @@ I18N.en = {
   '5 grande zone': '5 large area',
   'Explose au passage : 5 dégâts sur toutes les cases à 2 cases ou moins':
     'Explodes when crossed: 5 damage on every tile within 2 tiles',
+  'Erreur : ': 'Error: ',
 };
