@@ -12,7 +12,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 5. `src/art-liste.js` (3 lignes)
 6. `src/game.js` (1729 lignes)
 7. `src/game-draw.js` (7414 lignes)
-8. `src/game-ui.js` (2298 lignes)
+8. `src/game-ui.js` (2300 lignes)
 9. `src/game-screens.js` (1681 lignes)
 10. `src/game-menu.js` (867 lignes)
 11. `src/game-anim.js` (1328 lignes)
@@ -41,7 +41,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `buildGround` | game-draw.js:1303 | game-artx.js:38, game-artx.js:751 |
 | `collectionScreen` | game-screens.js:932 | game-anim.js:438, game-coll.js:1249 |
 | `deckEditor` | game-screens.js:900 | game-anim.js:446, game-coll.js:1259 |
-| `feltLayout` | game-ui.js:2130 | game-artx.js:985, game-artx.js:1128 |
+| `feltLayout` | game-ui.js:2132 | game-artx.js:985, game-artx.js:1128 |
 | `show` | game-screens.js:601 | game-anim.js:1305, game-menufx.js:276 |
 | `showAch` | game.js:903 | game-anim.js:1255, game-menufx.js:247 |
 | `syncZ` | game-draw.js:2385 | game-fx2.js:201, game-artx.js:1170 |
@@ -66,16 +66,16 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `hide` | game-screens.js:654 | game-menufx.js:29 |
 | `keepEnd` | game-menu.js:588 | game-fiche.js:206 |
 | `lights` | game-draw.js:6403 | game-fx3.js:378 |
-| `mergeFx` | game-ui.js:1644 | game-anim.js:854 |
+| `mergeFx` | game-ui.js:1646 | game-anim.js:854 |
 | `nightBanner` | game-menu.js:249 | game-fx2.js:286 |
 | `optionsScreen` | game-screens.js:515 | game-artx.js:1344 |
 | `pilesHtml` | game.js:1570 | game-artx.js:1041 |
 | `placeHints` | game-draw.js:7405 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2845 | game-3d.js:125 |
-| `resumeWave` | game-ui.js:1985 | game-anim.js:1008 |
+| `resumeWave` | game-ui.js:1987 | game-anim.js:1008 |
 | `ringFog` | game-draw.js:2096 | game-artx.js:557 |
 | `shelHit` | game-ui.js:734 | game-fx2.js:353 |
-| `tapCell` | game-ui.js:1835 | game-ui.js:2286 |
+| `tapCell` | game-ui.js:1837 | game-ui.js:2288 |
 | `title` | game-menu.js:458 | game-artx.js:354 |
 | `zoomCf` | game-menu.js:268 | game-anim.js:349 |
 
@@ -157,7 +157,7 @@ _t:19 _tPage:41
 > Dernier Abri : interface du jour et de la nuit (fiche, main, plateau, déroulé de la nuit).
 
 - **3** combat events → visuals : playEvents:4 weaponSoundByKind:611 sndPan:618 showHeal:626
-- **657** UI : ficheHtml:659 trackHtml:690 tagsHtml:707 shelHit:734 placerActionsTelephone:755 render:773 clicBoutonsAction:998 fireAmmo:1030 updatePreview:1054 curAt:1254 useBuild:1275 spentTrace:1283 countPlay:1291 placeLineUI:1302 dmgInfo:1352 dmgSnap:1366 bonusMsg:1374 unitLine:1416 hint:1583 showHint:1592 checkHints:1620 mergeFx:1644 chainFx:1684 lureFx:1697 lureReady:1705 lureBtn:1709 toggleLure:1723 playLure:1730 playReact:1743 snapUndo:1781 doUndo:1796 squadFx:1823 tapCell:1835 peekScreen:1961 wavePause:1974 resumeWave:1985 countBosses:2000 slowOnBoss:2003 night:2008 feltLayout:2130 ftPioche:2173 ftHorde:2197 ftJournal:2213 feltTabs:2241
+- **657** UI : ficheHtml:659 trackHtml:690 tagsHtml:707 shelHit:734 placerActionsTelephone:755 render:773 clicBoutonsAction:1000 fireAmmo:1032 updatePreview:1056 curAt:1256 useBuild:1277 spentTrace:1285 countPlay:1293 placeLineUI:1304 dmgInfo:1354 dmgSnap:1368 bonusMsg:1376 unitLine:1418 hint:1585 showHint:1594 checkHints:1622 mergeFx:1646 chainFx:1686 lureFx:1699 lureReady:1707 lureBtn:1711 toggleLure:1725 playLure:1732 playReact:1745 snapUndo:1783 doUndo:1798 squadFx:1825 tapCell:1837 peekScreen:1963 wavePause:1976 resumeWave:1987 countBosses:2002 slowOnBoss:2005 night:2010 feltLayout:2132 ftPioche:2175 ftHorde:2199 ftJournal:2215 feltTabs:2243
 
 ### src/game-screens.js
 
@@ -274,7 +274,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-17199 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1331 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+17235 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1340 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -609,3 +609,6 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17113 v347 : bouton du leurre (la nuit) : lueur ambrée tant qu'il est disponible, allumé quand i
 - 17144 v347 : en style artiste, le leurre est posé sur le coin bas gauche du plateau, en gros pou
 - 17165 v359 : « Rappeler » et « Annuler » sur téléphone, posés sur le mur du bas du plateau (touj
+- 17199 v360 : téléphone : la fiche d'une unité touchée (PV, dégâts, bonus) ne passe plus sous « A
+- 17227 les cases bleues et « Rappeler » (sur le plateau) suffisent : la phrase d'aide laisse la p
+- 17231 fiche d'unité ouverte : la bulle du tutoriel se retire le temps de la lire (sinon la main 

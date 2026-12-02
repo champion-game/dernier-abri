@@ -17196,3 +17196,39 @@ html.artx.ax3:not(.felton) #axAct .recall {
   align-items: center;
   gap: 5px;
 }
+/* v360 : téléphone : la fiche d'une unité touchée (PV, dégâts, bonus) ne passe plus sous « Affronter la nuit ».
+   La jauge d'énergie reste à gauche du texte (au lieu d'être empilée dessus) et la grille ne peut plus écraser la bande d'info. */
+@media (orientation: portrait) {
+  html.artx.ax3:not(.felton) #ax3 {
+    grid-template-rows: auto auto auto auto auto max-content auto auto minmax(calc(var(--axB) * 0.2), 1fr) !important;
+  }
+}
+html.artx.ax3:not(.felton) #ax3 #info {
+  overflow: visible;
+}
+html.artx.ax3:not(.felton) #ax3 #info.wn {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+html.artx.ax3:not(.felton) #ax3 #info.wn .ctg {
+  margin-right: 0;
+}
+html.artx.ax3:not(.felton) #ax3 #info .ctg-rang i {
+  width: 11px;
+  height: 36px;
+}
+html.artx.ax3:not(.felton) #ax3 #info .uf {
+  align-items: flex-start;
+}
+html.artx.ax3:not(.felton) #ax3 #info .uf-r {
+  justify-content: flex-start;
+}
+/* les cases bleues et « Rappeler » (sur le plateau) suffisent : la phrase d'aide laisse la place à la fiche */
+html.artx.ax3:not(.felton) #ax3 #info .uf-aide {
+  display: none;
+}
+/* fiche d'unité ouverte : la bulle du tutoriel se retire le temps de la lire (sinon la main est écrasée) */
+html.artx.ax3:not(.felton) #ax3:has(#info .uf) #tip {
+  display: none !important;
+}

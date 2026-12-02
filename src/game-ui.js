@@ -846,7 +846,9 @@ function render() {
       `<b>${cardName(t)}</b> : ${Z.U[t].d}. ` +
       (Z.U[t].react === 'unit' ? _t('Touche une unité blessée.') : _t('Touche une case de la carte.'));
   } else if (S.pause && S.moveFrom !== null && G.grid[S.moveFrom])
-    info.innerHTML = unitLine(G.grid[S.moveFrom]) + _t(' Touche une case libre en bleu pour le déplacer.');
+    info.innerHTML =
+      unitLine(G.grid[S.moveFrom]) +
+      `<span class="uf-aide">${_t(' Touche une case libre en bleu pour le déplacer.')}</span>`;
   else if (S.pause)
     info.innerHTML =
       _t`<b>Pause : vague ${S.pause} sur ${G.waves} repoussée.</b> ${capF(bossName(G.night))} arrivera par la route en rouge. Déplace tes cartes librement : touche-en une, puis une case libre. ` +
@@ -892,7 +894,7 @@ function render() {
   } else if (S.moveFrom !== null && G.grid[S.moveFrom])
     info.innerHTML =
       unitLine(G.grid[S.moveFrom]) +
-      _t(' Touche une case libre en bleu pour la déplacer.') +
+      `<span class="uf-aide">${_t(' Touche une case libre en bleu pour la déplacer.')}</span>` +
       (Z.canRecall(G, S.moveFrom)
         ? ' <button type="button" class="recall" data-a="recall">' + ii('back') + _t(' Rappeler</button>')
         : '');
