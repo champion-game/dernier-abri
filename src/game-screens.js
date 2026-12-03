@@ -702,7 +702,7 @@ function ensureMeta() {
   saveMeta(META);
 }
 ensureMeta();
-const PREP = { ch: 'surv', pl: 'bois', menace: 0, relic: '' };
+const PREP = { ch: 'surv', pl: 'bois', menace: 0, relic: '', survie: 1 }; // essai : Survie choisi d'office
 // niveaux de Menace : on choisit le niveau avant la partie ; chaque victoire débloque le suivant (jusqu'à 10)
 const menaceTabs = () =>
   `<div class="tabs wrap menace">${Array.from({ length: Z.MENACE_MAX + 1 }, (_, k) => (k <= (META.menace || 0) ? `<button type="button" class="tab${k === PREP.menace ? ' on' : ''}" data-a="prepmen" data-v="${k}">${k}${k <= META.menaceWon ? ' ✓' : ''}</button>` : `<button type="button" class="tab" disabled>${ii('lock')} ${k}</button>`)).join('')}</div>`;
@@ -1244,7 +1244,8 @@ const ACT = {
   },
   new: () => {
     endTest();
-    if (novice() || TUTO === 0) {
+    // essai Survie : seul le tutoriel saute la préparation, pour qu'un nouveau joueur voie le choix du mode
+    if (TUTO === 0) {
       PREP.ch = 'surv';
       PREP.pl = 'bois';
       PREP.menace = 0;

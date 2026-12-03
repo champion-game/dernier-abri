@@ -13,7 +13,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 6. `src/game.js` (1754 lignes)
 7. `src/game-draw.js` (7414 lignes)
 8. `src/game-ui.js` (2310 lignes)
-9. `src/game-screens.js` (1712 lignes)
+9. `src/game-screens.js` (1713 lignes)
 10. `src/game-menu.js` (867 lignes)
 11. `src/game-anim.js` (1328 lignes)
 12. `src/game-fiche.js` (695 lignes)
@@ -83,7 +83,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 
 Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, ligne 1147).
 
-testmode:1148 · teststart:1155 · tcards:1173 · tadd:1189 · options:1195 · optclose:1196 · presume:1203 · pquit:1208 · prestart:1212 · prestart2:1216 · pmenu:1225 · closeov:1226 · bpick:1230 · artstyle:1238 · new:1245 · prepdeck:1256 · prepch:1261 · preppl:1265 · prepmode:1276 · preprel:1280 · prepmen:1284 · start:1290 · edit:1306 · dkp:1307 · cfam:1315 · crole:1326 · cpg:1337 · cfmore:1341 · atel:1345 · dkdraw:1352 · dkm:1356 · dkreset:1365 · coll:1370 · mdet:1378 · achs:1379 · gift:1380 · gyes:1381 · gno:1382 · gdone:1383 · mback:1384 · evo:1388 · unlock:1389 · load:1403 · title:1408 · close:1409 · rules:1410 · stats:1414 · rgo:1415 · retuto:1419 · deck:1431 · dawn:1439 · lvl:1440 · relic:1452 · evc:1457 · todraft:1476 · draft:1477 · shop:1493 · day:1545 · nightpick:1546 · nightgo:1550 · daily:1554 · wish:1557 · dpick:1567 · peek:1572
+testmode:1148 · teststart:1155 · tcards:1173 · tadd:1189 · options:1195 · optclose:1196 · presume:1203 · pquit:1208 · prestart:1212 · prestart2:1216 · pmenu:1225 · closeov:1226 · bpick:1230 · artstyle:1238 · new:1245 · prepdeck:1257 · prepch:1262 · preppl:1266 · prepmode:1277 · preprel:1281 · prepmen:1285 · start:1291 · edit:1307 · dkp:1308 · cfam:1316 · crole:1327 · cpg:1338 · cfmore:1342 · atel:1346 · dkdraw:1353 · dkm:1357 · dkreset:1366 · coll:1371 · mdet:1379 · achs:1380 · gift:1381 · gyes:1382 · gno:1383 · gdone:1384 · mback:1385 · evo:1389 · unlock:1390 · load:1404 · title:1409 · close:1410 · rules:1411 · stats:1415 · rgo:1416 · retuto:1420 · deck:1432 · dawn:1440 · lvl:1441 · relic:1453 · evc:1458 · todraft:1477 · draft:1478 · shop:1494 · day:1546 · nightpick:1547 · nightgo:1551 · daily:1555 · wish:1558 · dpick:1568 · peek:1573
 
 Ajoutées ou remplacées ailleurs : unlock (game-anim.js:528) · dkp (game-anim.js:554) · dkm (game-anim.js:588) · prepdeck (game-anim.js:620) · start (game-anim.js:734) · gift (game-anim.js:805) · relic (game-anim.js:1162) · prepmen (game-anim.js:1238) · fshare (game-fiche.js:689) · credits (game-artx.js:1335)
 
@@ -165,7 +165,7 @@ _t:19 _tPage:41
 > Dernier Abri : écrans (aube, options, collection, decks, préparation) et actions des bouto
 
 - **3** l'aube : relique, carte pour demain, boutique : dawn:5 afterRelic:30 dawnStep:35 survieDraft:87 dawnTxt:99 shopScreen:116 storeScreen:135 listScreen:149 removeCard:154 nightScreen:165 nextDay:179 victory:193 leaveWin:253 wishBtn:277 demoEnd:282 giftStart:309 giftLeft:319 giftScreen:323 giftSync:340 giftTap:361 giftTake:385 giftDone:388 statsScreen:406 logRun:430 end:445 zombieFace:513 optionsScreen:529 runInfo:559 pfoot:598 show:615 countUp:653 hide:668
-- **676** collection, decks et préparation de la partie : takeLegacy:678 ensureMeta:690 prepScreen:729 cfOpen:787 cfPool:798 cfList:808 cfTabs:824 cfBar:842 cfPips:861 cfBookHTML:869 cfBook:880 cfSync:913 deckEditor:919 collectionScreen:951 cfBarOld:1013 cfGrid:1026 cfApply:1056 cfSyncOld:1061 deckEditorOld:1067 collectionScreenOld:1079 evoScreen:1135 nextUnlockTxt:1691
+- **676** collection, decks et préparation de la partie : takeLegacy:678 ensureMeta:690 prepScreen:729 cfOpen:787 cfPool:798 cfList:808 cfTabs:824 cfBar:842 cfPips:861 cfBookHTML:869 cfBook:880 cfSync:913 deckEditor:919 collectionScreen:951 cfBarOld:1013 cfGrid:1026 cfApply:1056 cfSyncOld:1061 deckEditorOld:1067 collectionScreenOld:1079 evoScreen:1135 nextUnlockTxt:1692
 
 ### src/game-menu.js
 

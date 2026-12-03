@@ -1087,7 +1087,7 @@ let META = loadMeta();
 // tutoriel de la première partie : une bulle d'aide par étape (0 à 4 ; 5 = terminé)
 let TUTO = 5;
 try {
-  TUTO = +(localStorage.getItem('abri-tuto') ?? (META.runs || META.best ? 5 : 0));
+  TUTO = +(localStorage.getItem('abri-tuto') ?? 5); // essai Survie : pas de tutoriel sur le lien de test
 } catch (e) {}
 function tuto(n) {
   if (TUTO === n) {
