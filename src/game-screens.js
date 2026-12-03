@@ -85,7 +85,8 @@ function dawnStep(ph, picks) {
 }
 // mode Survie (essai) : 3 cartes de la collection, la carte prise rejoint le deck et arrive en main demain
 function survieDraft(picks) {
-  S.picks = picks || Z.survieOffer(G, deckList(), R);
+  // essai : le lien de test n'a pas la collection du joueur (autre adresse), on pioche donc dans toutes les cartes
+  S.picks = picks || Z.survieOffer({ night: G.night, pool: Z.KEYS }, deckList(), R);
   if (!S.picks.length) return dawnStep('shop');
   save();
   const chiefs = S.picks.some(t => Z.U[t].chief);
