@@ -2476,4 +2476,10 @@ I18N.en = {
   '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survie (essai)</button></div>':
     '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classic</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survival (test)</button></div>',
   '<br><b>Ton kit de départ ({0} cartes) :</b> {1}.': '<br><b>Your starting kit ({0} cards):</b> {1}.',
+  'Ta bande : {0}': 'Your gang: {0}',
+  'Il te manque : {0}': 'You lack: {0}',
+  'À compléter : {0}': 'To round out: {0}',
+  'Évolution avec {0}': 'Evolves with {0}',
+  'Chef de bande': 'Gang leader',
+  Trouvaille: 'Lucky find',
 };

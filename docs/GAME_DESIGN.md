@@ -250,9 +250,10 @@ C'est un moment rare : environ 1 aube sur 4, à partir de la nuit 3. Après le t
 
 Idée A : le deck se construit pendant la partie. À la préparation, on choisit « Classique » (deck complet) ou « Survie (essai) ».
 - Kit de départ : 12 cartes tirées du deck choisi (`Z.survieKit`) : communes, 2 rares au plus, 1 carte de victoire au plus, ni épique ni chef ; un Tank, un Soin et un DPS d’abord s’il y en a.
-- À chaque aube, 3 cartes de **toute la collection** (`Z.survieOffer`) : une d’une faction déjà dans le deck, une du rôle le moins présent, une au hasard. La carte prise rejoint le deck et arrive en main le lendemain. Ne rien prendre rapporte 4 ferraille.
-- Plateau plein : quand le deck compte autant d’unités que la limite du plateau plus une, l’aube ne propose plus d’unités (sauf les chefs après un boss) : le 2ᵉ choix vise la catégorie la moins présente (murs, pièges, postes, objets, réactions). Le kit de départ a 6 unités au plus.
-- Verrous : exemplaires limités par rareté pour tout le deck (3 / 2 / 1) ; rareté selon la nuit (nuits 1-5 : 75 / 25 / 0 % ; 6-15 : 55 / 35 / 10 ; 16+ : 40 / 40 / 20) ; au plus 1 épique + 1 par tranche de 10 nuits ; les chefs ne sont proposés qu’après une nuit de boss (2 au choix, de tes factions d’abord).
+- À chaque aube, 3 cartes de **toute la collection** (`Z.survieOffer`), chacune avec sa raison écrite sous la carte : « Ta bande » (une faction déjà dans le deck), « Il te manque » (le rôle le moins présent ; « À compléter » et la catégorie hors unités la moins présente si le plateau est plein), et une 3ᵉ selon le moment : « Trouvaille » (au hasard) avant la nuit 10, « Évolution avec X » (la carte qui manque pour une évolution secrète) à partir de la nuit 10, « Chef de bande » après chaque nuit de boss (1 chef, de tes bandes d’abord, avec les 2 autres cartes). La carte prise rejoint le deck et arrive en main le lendemain. Ne rien prendre rapporte 4 ferraille.
+- Plateau plein : quand le deck compte autant d’unités que la limite du plateau plus une, plus d’unité proposée, sauf le chef et la carte d’évolution (deux unités n’en font plus qu’une). Le kit de départ a 6 unités au plus.
+- Cartes plus fortes à partir de la nuit 10 : rareté selon la nuit (nuits 1-5 : 75 / 25 / 0 % ; 6-9 : 55 / 35 / 10 ; 10-20 : 15 / 50 / 35 ; 21+ : 5 / 45 / 50), et dès la nuit 10 une commune ne sort que si la rareté tirée l’impose ou s’il n’y a rien d’autre.
+- Verrous : exemplaires limités par rareté pour tout le deck (3 / 2 / 1) ; épiques au plus : 1, 2 à la nuit 10, puis +1 toutes les 4 nuits (7 à la nuit 30).
 
 ## La collection et les decks
 

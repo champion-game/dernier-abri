@@ -2078,10 +2078,14 @@ check('mode Survie : kit et propositions', () => {
     ok(o.length >= 1 && o.length <= 3, 'nuit ' + n + ' : 1 à 3 cartes');
     ok(n % 10 === 0 || !o.some(t => Z.U[t].chief), 'nuit ' + n + ' : pas de chef hors nuit de boss');
     ok(n >= 6 || !o.some(t => Z.RAR[t] === 'epic'), 'nuit ' + n + ' : pas d’épique avant la nuit 6');
+    ok(o.why && o.why.length === o.length, 'nuit ' + n + ' : une raison par carte');
     o.forEach(t => ok(deck.filter(x => x === t).length < Z.copyMax(t), t + ' : exemplaires au maximum'));
     const units = deck.filter(t => Z.isUnit(Z.baseOf(t))).length;
     if (n % 10 && units >= Z.unitCap(st) + Z.SURVIE.spareUnits)
-      ok(!o.some(t => Z.isUnit(t)), 'nuit ' + n + ' : plus d’unité proposée quand le plateau est plein');
+      ok(
+        !o.some((t, k) => Z.isUnit(t) && o.why[k].k !== 'evo'),
+        'nuit ' + n + ' : plus d’unité proposée quand le plateau est plein (sauf évolution)',
+      );
     deck.push(o[0]);
     const ep = new Set(deck.filter(t => Z.RAR[t] === 'epic')).size;
     ok(ep <= Z.survieEpicCap(n), 'nuit ' + n + ' : plafond d’épiques');

@@ -17261,3 +17261,14 @@ html.artx.ax3:not(.felton) #ax3:has(#info .uf) #tip {
 #diagErr[hidden] {
   display: none;
 }
+
+/* essai Survie : raison de la proposition sous la carte de l'aube */
+.picks .pick .why {
+  display: block;
+  margin-top: 6px;
+  font: 600 12px/1.2 var(--ax-head);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #e8d9b0;
+}

@@ -84,16 +84,37 @@ function dawnStep(ph, picks) {
   shopScreen();
 }
 // mode Survie (essai) : 3 cartes de la collection, la carte prise rejoint le deck et arrive en main demain
+// la raison d'une proposition, écrite sous la carte (pourquoi elle va avec ton deck)
+function survieWhy(w) {
+  if (!w) return '';
+  const txt =
+    w.k === 'fam'
+      ? _t`Ta bande : ${Z.FAM[w.v].n}`
+      : w.k === 'role'
+        ? _t`Il te manque : ${Z.ROLES[w.v].n}`
+        : w.k === 'cat'
+          ? _t`À compléter : ${CATN[w.v]}`
+          : w.k === 'evo'
+            ? _t`Évolution avec ${cardName(w.v)}`
+            : w.k === 'chief'
+              ? _t('Chef de bande')
+              : _t('Trouvaille');
+  return `<span class="why">${txt}</span>`;
+}
 function survieDraft(picks) {
   // essai : le lien de test n'a pas la collection du joueur (autre adresse), on pioche donc dans toutes les cartes
-  S.picks = picks || Z.survieOffer(Object.assign(Object.create(G), { pool: Z.KEYS }), deckList(), R);
+  if (!picks) {
+    const o = Z.survieOffer(Object.assign(Object.create(G), { pool: Z.KEYS }), deckList(), R);
+    S.picks = o.slice();
+    S.pickWhy = o.why;
+  } else S.picks = picks;
   if (!S.picks.length) return dawnStep('shop');
   save();
   const chiefs = S.picks.some(t => Z.U[t].chief);
   const epics = deckTypes().filter(t => Z.RAR[t] === 'epic').length;
   return show(_t`<h2 class="ok">Nuit ${G.night} survécue</h2>${dawnTxt()}<p>${chiefs ? _t`Après la nuit du boss, un <b>chef</b> propose de rejoindre l’abri.` : _t`Des survivants et du matériel trouvés dans les ruines.`} La carte choisie <b>rejoint ton deck</b> et arrive <b>en main demain</b>.</p>
    <p><small>${_t`Deck : ${deckList().length} cartes · Épiques : ${epics}/${Z.survieEpicCap(G.night)}`}</small></p>
-   <div class="picks">${S.picks.map(t => pickBtn(t, 'draft', t)).join('')}</div>
+   <div class="picks">${S.picks.map((t, k) => pickBtn(t, 'draft', t).replace('</button>', survieWhy((S.pickWhy || [])[k]) + '</button>')).join('')}</div>
    <button type="button" class="skip" data-a="draft" data-v="">${_t`Ne rien prendre (+${Z.SURVIE.pass} ferraille)`}</button>`);
 }
 function dawnTxt() {

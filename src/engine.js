@@ -4037,12 +4037,14 @@ const Z = (() => {
     spareUnits: 1, // unités en plus de la limite du plateau avant de ne plus en proposer
     // poids des raretés [commune, rare, épique] à partir de la nuit indiquée
     rarity: [
-      { from: 16, w: [40, 40, 20] },
+      { from: 21, w: [5, 45, 50] },
+      { from: 10, w: [15, 50, 35] },
       { from: 6, w: [55, 35, 10] },
       { from: 1, w: [75, 25, 0] },
     ],
   };
-  const survieEpicCap = night => 1 + Math.floor((night || 1) / 10);
+  // épiques au plus : 1, puis 2 à la nuit 10, puis +1 toutes les 4 nuits (7 à la nuit 30)
+  const survieEpicCap = night => ((night || 1) < 10 ? 1 : 2 + Math.floor(((night || 1) - 10) / 4));
   const isChief = t => !!(U[t] && U[t].chief);
   // le kit de départ : communes du deck, 2 rares au plus, 1 carte de victoire au plus, ni épique ni chef ;
   // un Tank, un Soin et un DPS d'abord s'il y en a, puis les autres cartes dans l'ordre du deck
@@ -4080,55 +4082,88 @@ const Z = (() => {
     }
     return kit;
   }
-  // les 3 cartes de l'aube : une de tes factions, une du rôle qui te manque, une au hasard (chefs après une nuit de boss)
+  // les 3 cartes de l'aube, chacune avec sa raison (why) : une de tes bandes, une pour ce qui te manque,
+  // et une 3ᵉ qui dépend du moment : trouvaille au début, évolution possible après la nuit 10, chef après un boss.
+  // Après la nuit 10, les cartes proposées sont plus fortes (rares et épiques d'abord).
   function survieOffer(st, deck, rnd = Math.random) {
     const n = {};
     (deck || []).forEach(t => {
       const b = baseOf(t);
       n[b] = (n[b] || 0) + 1;
     });
+    const night = st.night || 1,
+      late = night >= 10,
+      boss = night % 10 === 0;
     const epics = Object.keys(n).filter(t => RAR[t] === 'epic').length,
-      epicOk = epics < survieEpicCap(st.night);
+      epicOk = epics < survieEpicCap(night);
     const free = t => U[t] && !U[t].evo && U[t].vic == null && demoOk(t) && RAR[t] && (n[t] || 0) < copyMax(t);
-    const pool = (st.pool || KEYS).filter(free);
+    const pool = (st.pool || KEYS).filter(t => free(t) && (epicOk || RAR[t] !== 'epic'));
     const facs = new Set(Object.keys(n).map(famOf).filter(Boolean));
-    // nuit de boss passée : 2 chefs au choix, de tes factions d'abord
-    if (st.night > 0 && st.night % 10 === 0) {
-      const chiefs = shuffle(pool.filter(isChief), rnd).sort((a, b) => facs.has(famOf(b)) - facs.has(famOf(a)));
-      if (chiefs.length) return chiefs.slice(0, 2);
-    }
     // assez d'unités (posées, en main ou en réserve) pour remplir le plateau, plus une de rechange :
-    // plus aucune unité proposée, seulement murs, pièges, postes, objets et réactions
+    // plus d'unité proposée, sauf un chef après un boss ou une carte qui fait évoluer (deux unités n'en font plus qu'une)
     const units = (deck || []).filter(t => isUnit(baseOf(t))).length,
       unitsFull = units >= unitCap(st) + SURVIE.spareUnits;
-    const normal = pool.filter(t => !isChief(t) && (epicOk || RAR[t] !== 'epic') && !(unitsFull && isUnit(t)));
-    const w = SURVIE.rarity.find(x => st.night >= x.from).w;
+    const normal = pool.filter(t => !isChief(t) && !(unitsFull && isUnit(t)));
+    const w = SURVIE.rarity.find(x => night >= x.from).w;
     const rollRarity = () => {
-      let r = rnd() * (w[0] + w[1] + (epicOk ? w[2] : 0));
+      const r = rnd() * (w[0] + w[1] + (epicOk ? w[2] : 0));
       return r < w[0] ? 'com' : r < w[0] + w[1] ? 'rare' : 'epic';
     };
+    const strong = t => !late || RAR[t] !== 'com';
+    const pick = a => a[Math.floor(rnd() * a.length)];
+    const out = [],
+      why = [];
+    // choisit dans la liste en respectant la rareté tirée, puis en gardant les cartes fortes après la nuit 10
+    const take = (list, reason) => {
+      const left = list.filter(t => !out.includes(t)),
+        rr = rollRarity();
+      const c = [left.filter(t => RAR[t] === rr), left.filter(strong), left].find(a => a.length);
+      if (!c) return false;
+      out.push(pick(c));
+      why.push(reason(out[out.length - 1]));
+      return true;
+    };
+    // 1. une carte d'une de tes bandes
+    take(
+      normal.filter(t => facs.has(famOf(t))),
+      t => ({ k: 'fam', v: famOf(t) }),
+    );
+    // 2. ce qui te manque : le rôle le moins présent, ou la catégorie hors unités la moins présente si le plateau est plein
     const roles = { tank: 0, heal: 0, dps: 0 };
     Object.keys(n).forEach(t => roleOf(t) && (roles[roleOf(t)] += n[t]));
-    const missing = Object.keys(roles).sort((a, b) => roles[a] - roles[b])[0];
-    // plateau plein : le 2ᵉ choix vise la catégorie hors unités la moins présente dans le deck
-    const cats = ['wall', 'trap', 'post', 'item', 'react'],
-      catN = c => (deck || []).filter(t => U[baseOf(t)] && U[baseOf(t)].cat === c).length,
-      rareCat = cats.sort((a, b) => catN(a) - catN(b))[0];
-    const second = unitsFull ? t => U[t].cat === rareCat : t => roleOf(t) === missing;
-    const slots = [t => facs.has(famOf(t)), second, () => true];
-    const out = [];
-    for (const want of slots) {
-      const left = normal.filter(t => !out.includes(t)),
-        rr = rollRarity(),
-        pick = a => a[Math.floor(rnd() * a.length)];
-      const c = [
-        left.filter(t => want(t) && RAR[t] === rr),
-        left.filter(want),
-        left.filter(t => RAR[t] === rr),
-        left,
-      ].find(a => a.length);
-      if (c) out.push(pick(c));
+    const role = Object.keys(roles).sort((a, b) => roles[a] - roles[b])[0];
+    const catN = c => (deck || []).filter(t => U[baseOf(t)] && U[baseOf(t)].cat === c).length,
+      cat = ['wall', 'trap', 'post', 'item', 'react'].sort((a, b) => catN(a) - catN(b))[0];
+    if (unitsFull)
+      take(
+        normal.filter(t => U[t].cat === cat),
+        () => ({ k: 'cat', v: cat }),
+      );
+    else
+      take(
+        normal.filter(t => roleOf(t) === role),
+        () => ({ k: 'role', v: role }),
+      );
+    // 3. chef après un boss, évolution possible après la nuit 10, sinon une trouvaille
+    const chiefs = pool.filter(isChief).sort((a, b) => facs.has(famOf(b)) - facs.has(famOf(a)));
+    const evo = [];
+    for (const k in EVO) {
+      const [a, b] = EVO[k];
+      if (n[a] && !n[b] && pool.includes(b) && !isChief(b)) evo.push([b, a]);
+      if (n[b] && !n[a] && pool.includes(a) && !isChief(a)) evo.push([a, b]);
     }
+    if (boss && chiefs.length && night > 0) {
+      const best = chiefs.filter(t => facs.has(famOf(t)));
+      out.push(pick(best.length ? best : chiefs));
+      why.push({ k: 'chief' });
+    } else if (late && evo.some(([t]) => !out.includes(t))) {
+      const [t, with_] = pick(evo.filter(([t]) => !out.includes(t)));
+      out.push(t);
+      why.push({ k: 'evo', v: with_ });
+    } else take(normal, () => ({ k: 'any' }));
+    // une liste vide (collection trop petite) se complète au hasard
+    while (out.length < 3 && take(normal, () => ({ k: 'any' })));
+    out.why = why;
     return out;
   }
   // défi du jour (v151) : une seule nuit contre une horde tirée au sort, à la force d'une nuit 20 (PV et dégâts de frénésie),
