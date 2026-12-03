@@ -725,7 +725,16 @@ const deckCount = d => {
 // choix du mode (essai v364) : Classique (deck complet) ou Survie (le deck se construit pendant la partie)
 const prepModeHtml = () =>
   _t`<h3>Mode</h3><div class="tabs"><button type="button" class="tab${PREP.survie ? '' : ' on'}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab${PREP.survie ? ' on' : ''}" data-a="prepmode" data-v="1">Survie (essai)</button></div>` +
-  `<p>${PREP.survie ? _t`Tu pars avec <b>${Z.SURVIE.kit} cartes</b> de ton deck (communes, 2 rares au plus). À chaque aube, 1 carte parmi 3 de <b>toute ta collection</b> rejoint ton deck.` : _t('Tu joues ton deck complet.')}</p>`;
+  `<p>${PREP.survie ? _t`Tu pars avec <b>${Z.SURVIE.kit} cartes</b> de ton deck (communes, 2 rares au plus). À chaque aube, 1 carte parmi 3 de <b>toute ta collection</b> rejoint ton deck.` + survieKitTxt() : _t('Tu joues ton deck complet.')}</p>`;
+// aperçu du kit de 12 cartes tiré du deck choisi (le deck de 20 à 30 cartes ne sert que de réserve au kit)
+function survieKitTxt() {
+  const n = {};
+  Z.survieKit(META.decks[META.slot]).forEach(t => (n[t] = (n[t] || 0) + 1));
+  const list = Object.entries(n)
+    .map(([t, k]) => cardName(t) + (k > 1 ? ' ×' + k : ''))
+    .join(', ');
+  return _t`<br><b>Ton kit de départ (${Z.SURVIE.kit} cartes) :</b> ${list}.`;
+}
 function prepScreen() {
   const u = Z.unlocks(META);
   PREP.menace = Math.max(0, Math.min(META.menace || 0, PREP.menace ?? META.menaceSel ?? 0));

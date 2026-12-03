@@ -2475,4 +2475,5 @@ I18N.en = {
   'Tu joues ton deck complet.': 'You play your full deck.',
   '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survie (essai)</button></div>':
     '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classic</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survival (test)</button></div>',
+  '<br><b>Ton kit de départ ({0} cartes) :</b> {1}.': '<br><b>Your starting kit ({0} cards):</b> {1}.',
 };
