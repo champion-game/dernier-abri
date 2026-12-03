@@ -246,6 +246,13 @@ C'est un moment rare : environ 1 aube sur 4, à partir de la nuit 3. Après le t
 | De pillage | +40 % | +15 ferraille |
 | Sanglante | +70 % | une relique |
 
+## Le mode Survie (essai, non validé, branche à part)
+
+Idée A : le deck se construit pendant la partie. À la préparation, on choisit « Classique » (deck complet) ou « Survie (essai) ».
+- Kit de départ : 12 cartes tirées du deck choisi (`Z.survieKit`) : communes, 2 rares au plus, 1 carte de victoire au plus, ni épique ni chef ; un Tank, un Soin et un DPS d’abord s’il y en a.
+- À chaque aube, 3 cartes de **toute la collection** (`Z.survieOffer`) : une d’une faction déjà dans le deck, une du rôle le moins présent, une au hasard. La carte prise rejoint le deck et arrive en main le lendemain. Ne rien prendre rapporte 4 ferraille.
+- Verrous : exemplaires limités par rareté pour tout le deck (3 / 2 / 1) ; rareté selon la nuit (nuits 1-5 : 75 / 25 / 0 % ; 6-15 : 55 / 35 / 10 ; 16+ : 40 / 40 / 20) ; au plus 1 épique + 1 par tranche de 10 nuits ; les chefs ne sont proposés qu’après une nuit de boss (2 au choix, de tes factions d’abord).
+
 ## La collection et les decks
 
 - **Collection** (permanente) : les types de cartes débloqués. On commence avec 22 cartes de base. Chaque partie rapporte des **points de survie** : 10 par nuit survécue, plus 1 tous les 4 zombies. On débloque une carte pour toujours : commune 20 points, rare 45, épique 90, chef légendaire 130 (v150 ; avant : 15 / 35 / 70 / 100). **Cartes offertes (v150)** : en fin de partie (hors défi du jour), 3 cartes face cachée tirées parmi les cartes achetables pas encore débloquées ; on en garde 1 à partir de 5 nuits survécues, 2 à partir de 10, les 3 à partir de 20 (`Z.giftCount`, `Z.giftOffer`). Voir v150. Les parties du défi quotidien ne rapportent pas de points.

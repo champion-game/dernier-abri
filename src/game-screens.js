@@ -68,6 +68,7 @@ function dawnStep(ph, picks) {
     );
   }
   // la carte de demain : 3 cartes au choix tirées de ta pioche et de ta défausse (jamais de carte hors du deck)
+  if (ph === 'draft' && G.survie) return survieDraft(picks);
   if (ph === 'draft') {
     S.picks = picks || tutoPicks() || shuffle([...new Set(S.draw)]).slice(0, 3);
     if (!S.picks.length) return dawnStep('shop');
@@ -81,6 +82,18 @@ function dawnStep(ph, picks) {
   S.picks = null;
   save();
   shopScreen();
+}
+// mode Survie (essai) : 3 cartes de la collection, la carte prise rejoint le deck et arrive en main demain
+function survieDraft(picks) {
+  S.picks = picks || Z.survieOffer(G, deckList(), R);
+  if (!S.picks.length) return dawnStep('shop');
+  save();
+  const chiefs = S.picks.some(t => Z.U[t].chief);
+  const epics = deckTypes().filter(t => Z.RAR[t] === 'epic').length;
+  return show(_t`<h2 class="ok">Nuit ${G.night} survécue</h2>${dawnTxt()}<p>${chiefs ? _t`Après la nuit du boss, un <b>chef</b> propose de rejoindre l’abri.` : _t`Des survivants et du matériel trouvés dans les ruines.`} La carte choisie <b>rejoint ton deck</b> et arrive <b>en main demain</b>.</p>
+   <p><small>${_t`Deck : ${deckList().length} cartes · Épiques : ${epics}/${Z.survieEpicCap(G.night)}`}</small></p>
+   <div class="picks">${S.picks.map(t => pickBtn(t, 'draft', t)).join('')}</div>
+   <button type="button" class="skip" data-a="draft" data-v="">${_t`Ne rien prendre (+${Z.SURVIE.pass} ferraille)`}</button>`);
 }
 function dawnTxt() {
   const d = S.dawn;
@@ -708,6 +721,10 @@ const deckCount = d => {
   d.forEach(t => (c[t] = (c[t] || 0) + 1));
   return c;
 };
+// choix du mode (essai v364) : Classique (deck complet) ou Survie (le deck se construit pendant la partie)
+const prepModeHtml = () =>
+  _t`<h3>Mode</h3><div class="tabs"><button type="button" class="tab${PREP.survie ? '' : ' on'}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab${PREP.survie ? ' on' : ''}" data-a="prepmode" data-v="1">Survie (essai)</button></div>` +
+  `<p>${PREP.survie ? _t`Tu pars avec <b>${Z.SURVIE.kit} cartes</b> de ton deck (communes, 2 rares au plus). À chaque aube, 1 carte parmi 3 de <b>toute ta collection</b> rejoint ton deck.` : _t('Tu joues ton deck complet.')}</p>`;
 function prepScreen() {
   const u = Z.unlocks(META);
   PREP.menace = Math.max(0, Math.min(META.menace || 0, PREP.menace ?? META.menaceSel ?? 0));
@@ -736,6 +753,7 @@ function prepScreen() {
         }`
   }</p>
   <button type="button" class="skip" data-a="edit">Modifier le deck ${META.slot + 1}</button>
+${prepModeHtml()}
   <h3>Ton survivant</h3><div class="tabs wrap">${Object.keys(Z.CHARS)
     .map(k =>
       u.chars.includes(k)
@@ -1254,6 +1272,10 @@ const ACT = {
     SFX.play('ui');
     dawn();
   },
+  prepmode: v => {
+    PREP.survie = v ? 1 : 0;
+    prepScreen();
+  },
   preprel: v => {
     PREP.relic = v || '';
     prepScreen();
@@ -1267,7 +1289,8 @@ const ACT = {
   start: () => {
     const d = META.decks[META.slot];
     if (Z.deckError(d, ownAll())) return;
-    newGame(PREP.ch, PREP.pl, null, d);
+    newGame(PREP.ch, PREP.pl, null, PREP.survie ? Z.survieKit(d) : d);
+    if (PREP.survie && !G.tuto) G.survie = 1;
     G.relicPool = (META.relicsUnl || []).slice();
     Z.applyMenace(G, PREP.menace, R);
     if (PREP.relic && (META.startPool || []).includes(PREP.relic) && !G.relics.includes(PREP.relic)) {
@@ -1451,6 +1474,13 @@ const ACT = {
   },
   todraft: () => dawnStep('draft'),
   draft: v => {
+    if (G.survie) {
+      if (v && (S.picks || []).includes(v)) {
+        S.next = v;
+        SFX.play('card');
+      } else if (!v) G.scrap += Z.SURVIE.pass;
+      return dawnStep('shop');
+    }
     const k = v ? S.draw.indexOf(v) : -1;
     if (k >= 0) {
       S.draw.splice(k, 1);

@@ -4026,6 +4026,97 @@ const Z = (() => {
     }
     return out;
   }
+  /* ---------- mode Survie (essai, v364) : le deck se construit pendant la partie ----------
+    On part d'un petit kit tiré de son deck ; à chaque aube, 1 carte parmi 3 de toute la collection rejoint le deck.
+    Verrous de puissance : exemplaires limités par rareté pour tout le deck, rareté selon la nuit, plafond d'épiques,
+    chefs proposés seulement après une nuit de boss. */
+  const SURVIE = {
+    kit: 12, // cartes du kit de départ
+    kitRare: 2, // rares au plus dans le kit
+    pass: 4, // ferraille si on ne prend rien
+    // poids des raretés [commune, rare, épique] à partir de la nuit indiquée
+    rarity: [
+      { from: 16, w: [40, 40, 20] },
+      { from: 6, w: [55, 35, 10] },
+      { from: 1, w: [75, 25, 0] },
+    ],
+  };
+  const survieEpicCap = night => 1 + Math.floor((night || 1) / 10);
+  const isChief = t => !!(U[t] && U[t].chief);
+  // le kit de départ : communes du deck, 2 rares au plus, 1 carte de victoire au plus, ni épique ni chef ;
+  // un Tank, un Soin et un DPS d'abord s'il y en a, puis les autres cartes dans l'ordre du deck
+  function survieKit(deck) {
+    const ok = [];
+    let rares = 0,
+      vic = 0;
+    for (const t of deck || []) {
+      const b = baseOf(t),
+        r = RAR[b] || 'com';
+      if (U[b] && U[b].vic != null) {
+        if (vic++ < 1) ok.push(t);
+        continue;
+      }
+      if (r === 'epic' || r === 'leg' || isChief(b)) continue;
+      if (r === 'rare') {
+        if (rares >= SURVIE.kitRare) continue;
+        rares++;
+      }
+      ok.push(t);
+    }
+    const kit = [];
+    for (const role of ['tank', 'heal', 'dps']) {
+      const k = ok.findIndex(t => roleOf(t) === role);
+      if (k >= 0) kit.push(ok.splice(k, 1)[0]);
+    }
+    while (kit.length < SURVIE.kit && ok.length) kit.push(ok.shift());
+    for (let k = 0; kit.length < SURVIE.kit && k < STARTER_DECK.length * 2; k++) {
+      const t = STARTER_DECK[k % STARTER_DECK.length];
+      if (kit.filter(x => baseOf(x) === t).length < copyMax(t)) kit.push(t);
+    }
+    return kit;
+  }
+  // les 3 cartes de l'aube : une de tes factions, une du rôle qui te manque, une au hasard (chefs après une nuit de boss)
+  function survieOffer(st, deck, rnd = Math.random) {
+    const n = {};
+    (deck || []).forEach(t => {
+      const b = baseOf(t);
+      n[b] = (n[b] || 0) + 1;
+    });
+    const epics = Object.keys(n).filter(t => RAR[t] === 'epic').length,
+      epicOk = epics < survieEpicCap(st.night);
+    const free = t => U[t] && !U[t].evo && U[t].vic == null && demoOk(t) && RAR[t] && (n[t] || 0) < copyMax(t);
+    const pool = (st.pool || KEYS).filter(free);
+    const facs = new Set(Object.keys(n).map(famOf).filter(Boolean));
+    // nuit de boss passée : 2 chefs au choix, de tes factions d'abord
+    if (st.night > 0 && st.night % 10 === 0) {
+      const chiefs = shuffle(pool.filter(isChief), rnd).sort((a, b) => facs.has(famOf(b)) - facs.has(famOf(a)));
+      if (chiefs.length) return chiefs.slice(0, 2);
+    }
+    const normal = pool.filter(t => !isChief(t) && (epicOk || RAR[t] !== 'epic'));
+    const w = SURVIE.rarity.find(x => st.night >= x.from).w;
+    const rollRarity = () => {
+      let r = rnd() * (w[0] + w[1] + (epicOk ? w[2] : 0));
+      return r < w[0] ? 'com' : r < w[0] + w[1] ? 'rare' : 'epic';
+    };
+    const roles = { tank: 0, heal: 0, dps: 0 };
+    Object.keys(n).forEach(t => roleOf(t) && (roles[roleOf(t)] += n[t]));
+    const missing = Object.keys(roles).sort((a, b) => roles[a] - roles[b])[0];
+    const slots = [t => facs.has(famOf(t)), t => roleOf(t) === missing, () => true];
+    const out = [];
+    for (const want of slots) {
+      const left = normal.filter(t => !out.includes(t)),
+        rr = rollRarity(),
+        pick = a => a[Math.floor(rnd() * a.length)];
+      const c = [
+        left.filter(t => want(t) && RAR[t] === rr),
+        left.filter(want),
+        left.filter(t => RAR[t] === rr),
+        left,
+      ].find(a => a.length);
+      if (c) out.push(pick(c));
+    }
+    return out;
+  }
   // défi du jour (v151) : une seule nuit contre une horde tirée au sort, à la force d'une nuit 20 (PV et dégâts de frénésie),
   // mais réglée pour un deck de DAILY.picks cartes (survivants posés au niveau DAILY.lv, comme vers la nuit 20) tirées « 1 parmi 3 » dans toutes les cartes, sans limite d'énergie.
   // Tout vient de rnd (graine du jour) : tout le monde a la même horde et les mêmes tirages.
@@ -6222,6 +6313,10 @@ const Z = (() => {
     addRelic,
     relicChoices,
     draftChoices,
+    SURVIE,
+    survieKit,
+    survieOffer,
+    survieEpicCap,
     shuffle,
     pay,
     touch,

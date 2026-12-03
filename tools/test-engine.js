@@ -2063,6 +2063,27 @@ for (let d = 0; d < 40; d++) {
   });
 }
 
+// mode Survie (essai v364) : kit de départ et propositions de l'aube bridées
+check('mode Survie : kit et propositions', () => {
+  const kit = Z.survieKit(Z.STARTER_DECK.concat(['door', 'chief_police']));
+  ok(kit.length === Z.SURVIE.kit, 'kit de ' + Z.SURVIE.kit + ' cartes');
+  ok(!kit.some(t => Z.RAR[t] === 'epic' || Z.RAR[t] === 'leg'), 'ni épique ni chef dans le kit');
+  ok(kit.filter(t => Z.RAR[t] === 'rare').length <= Z.SURVIE.kitRare, '2 rares au plus dans le kit');
+  const st = Z.newState('surv', 'bois', Math.random);
+  const deck = kit.slice();
+  for (let n = 1; n <= 40; n++) {
+    st.night = n;
+    const o = Z.survieOffer(st, deck);
+    ok(o.length >= 1 && o.length <= 3, 'nuit ' + n + ' : 1 à 3 cartes');
+    ok(n % 10 === 0 || !o.some(t => Z.U[t].chief), 'nuit ' + n + ' : pas de chef hors nuit de boss');
+    ok(n >= 6 || !o.some(t => Z.RAR[t] === 'epic'), 'nuit ' + n + ' : pas d’épique avant la nuit 6');
+    o.forEach(t => ok(deck.filter(x => x === t).length < Z.copyMax(t), t + ' : exemplaires au maximum'));
+    deck.push(o[0]);
+    const ep = new Set(deck.filter(t => Z.RAR[t] === 'epic')).size;
+    ok(ep <= Z.survieEpicCap(n), 'nuit ' + n + ' : plafond d’épiques');
+  }
+});
+
 console.log(
   `Moteur : ${pass} tests réussis, ${fail} échoué(s). Nuits aléatoires : ${NIGHTS} (jusqu’à ${maxZ} zombies, la plus lente ${worst} ms).`,
 );
