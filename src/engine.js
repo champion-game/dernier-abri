@@ -4034,6 +4034,7 @@ const Z = (() => {
     kit: 12, // cartes du kit de départ
     kitRare: 2, // rares au plus dans le kit
     pass: 4, // ferraille si on ne prend rien
+    spareUnits: 1, // unités en plus de la limite du plateau avant de ne plus en proposer
     // poids des raretés [commune, rare, épique] à partir de la nuit indiquée
     rarity: [
       { from: 16, w: [40, 40, 20] },
@@ -4068,10 +4069,14 @@ const Z = (() => {
       const k = ok.findIndex(t => roleOf(t) === role);
       if (k >= 0) kit.push(ok.splice(k, 1)[0]);
     }
-    while (kit.length < SURVIE.kit && ok.length) kit.push(ok.shift());
+    // pas plus d'unités que le plateau n'en accueille au départ (5), plus une de rechange
+    const maxUnits = 5 + SURVIE.spareUnits;
+    const unitsIn = () => kit.filter(t => isUnit(baseOf(t))).length;
+    for (const t of ok.splice(0))
+      if (kit.length < SURVIE.kit && (!isUnit(baseOf(t)) || unitsIn() < maxUnits)) kit.push(t);
     for (let k = 0; kit.length < SURVIE.kit && k < STARTER_DECK.length * 2; k++) {
       const t = STARTER_DECK[k % STARTER_DECK.length];
-      if (kit.filter(x => baseOf(x) === t).length < copyMax(t)) kit.push(t);
+      if (kit.filter(x => baseOf(x) === t).length < copyMax(t) && (!isUnit(t) || unitsIn() < maxUnits)) kit.push(t);
     }
     return kit;
   }
@@ -4092,7 +4097,11 @@ const Z = (() => {
       const chiefs = shuffle(pool.filter(isChief), rnd).sort((a, b) => facs.has(famOf(b)) - facs.has(famOf(a)));
       if (chiefs.length) return chiefs.slice(0, 2);
     }
-    const normal = pool.filter(t => !isChief(t) && (epicOk || RAR[t] !== 'epic'));
+    // assez d'unités (posées, en main ou en réserve) pour remplir le plateau, plus une de rechange :
+    // plus aucune unité proposée, seulement murs, pièges, postes, objets et réactions
+    const units = (deck || []).filter(t => isUnit(baseOf(t))).length,
+      unitsFull = units >= unitCap(st) + SURVIE.spareUnits;
+    const normal = pool.filter(t => !isChief(t) && (epicOk || RAR[t] !== 'epic') && !(unitsFull && isUnit(t)));
     const w = SURVIE.rarity.find(x => st.night >= x.from).w;
     const rollRarity = () => {
       let r = rnd() * (w[0] + w[1] + (epicOk ? w[2] : 0));
@@ -4101,7 +4110,12 @@ const Z = (() => {
     const roles = { tank: 0, heal: 0, dps: 0 };
     Object.keys(n).forEach(t => roleOf(t) && (roles[roleOf(t)] += n[t]));
     const missing = Object.keys(roles).sort((a, b) => roles[a] - roles[b])[0];
-    const slots = [t => facs.has(famOf(t)), t => roleOf(t) === missing, () => true];
+    // plateau plein : le 2ᵉ choix vise la catégorie hors unités la moins présente dans le deck
+    const cats = ['wall', 'trap', 'post', 'item', 'react'],
+      catN = c => (deck || []).filter(t => U[baseOf(t)] && U[baseOf(t)].cat === c).length,
+      rareCat = cats.sort((a, b) => catN(a) - catN(b))[0];
+    const second = unitsFull ? t => U[t].cat === rareCat : t => roleOf(t) === missing;
+    const slots = [t => facs.has(famOf(t)), second, () => true];
     const out = [];
     for (const want of slots) {
       const left = normal.filter(t => !out.includes(t)),

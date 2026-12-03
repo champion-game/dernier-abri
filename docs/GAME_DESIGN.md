@@ -251,6 +251,7 @@ C'est un moment rare : environ 1 aube sur 4, à partir de la nuit 3. Après le t
 Idée A : le deck se construit pendant la partie. À la préparation, on choisit « Classique » (deck complet) ou « Survie (essai) ».
 - Kit de départ : 12 cartes tirées du deck choisi (`Z.survieKit`) : communes, 2 rares au plus, 1 carte de victoire au plus, ni épique ni chef ; un Tank, un Soin et un DPS d’abord s’il y en a.
 - À chaque aube, 3 cartes de **toute la collection** (`Z.survieOffer`) : une d’une faction déjà dans le deck, une du rôle le moins présent, une au hasard. La carte prise rejoint le deck et arrive en main le lendemain. Ne rien prendre rapporte 4 ferraille.
+- Plateau plein : quand le deck compte autant d’unités que la limite du plateau plus une, l’aube ne propose plus d’unités (sauf les chefs après un boss) : le 2ᵉ choix vise la catégorie la moins présente (murs, pièges, postes, objets, réactions). Le kit de départ a 6 unités au plus.
 - Verrous : exemplaires limités par rareté pour tout le deck (3 / 2 / 1) ; rareté selon la nuit (nuits 1-5 : 75 / 25 / 0 % ; 6-15 : 55 / 35 / 10 ; 16+ : 40 / 40 / 20) ; au plus 1 épique + 1 par tranche de 10 nuits ; les chefs ne sont proposés qu’après une nuit de boss (2 au choix, de tes factions d’abord).
 
 ## La collection et les decks

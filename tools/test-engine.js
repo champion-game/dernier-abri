@@ -2069,6 +2069,7 @@ check('mode Survie : kit et propositions', () => {
   ok(kit.length === Z.SURVIE.kit, 'kit de ' + Z.SURVIE.kit + ' cartes');
   ok(!kit.some(t => Z.RAR[t] === 'epic' || Z.RAR[t] === 'leg'), 'ni épique ni chef dans le kit');
   ok(kit.filter(t => Z.RAR[t] === 'rare').length <= Z.SURVIE.kitRare, '2 rares au plus dans le kit');
+  ok(kit.filter(t => Z.isUnit(Z.baseOf(t))).length <= 5 + Z.SURVIE.spareUnits, '6 unités au plus dans le kit');
   const st = Z.newState('surv', 'bois', Math.random);
   const deck = kit.slice();
   for (let n = 1; n <= 40; n++) {
@@ -2078,6 +2079,9 @@ check('mode Survie : kit et propositions', () => {
     ok(n % 10 === 0 || !o.some(t => Z.U[t].chief), 'nuit ' + n + ' : pas de chef hors nuit de boss');
     ok(n >= 6 || !o.some(t => Z.RAR[t] === 'epic'), 'nuit ' + n + ' : pas d’épique avant la nuit 6');
     o.forEach(t => ok(deck.filter(x => x === t).length < Z.copyMax(t), t + ' : exemplaires au maximum'));
+    const units = deck.filter(t => Z.isUnit(Z.baseOf(t))).length;
+    if (n % 10 && units >= Z.unitCap(st) + Z.SURVIE.spareUnits)
+      ok(!o.some(t => Z.isUnit(t)), 'nuit ' + n + ' : plus d’unité proposée quand le plateau est plein');
     deck.push(o[0]);
     const ep = new Set(deck.filter(t => Z.RAR[t] === 'epic')).size;
     ok(ep <= Z.survieEpicCap(n), 'nuit ' + n + ' : plafond d’épiques');
