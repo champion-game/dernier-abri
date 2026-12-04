@@ -2462,7 +2462,7 @@ I18N.en = {
   'Explose au passage : 5 dégâts sur toutes les cases à 2 cases ou moins':
     'Explodes when crossed: 5 damage on every tile within 2 tiles',
   'Erreur : ': 'Error: ',
-  // mode Survie (essai, v364)
+  // mode Survie (v364)
   'Après la nuit du boss, un <b>chef</b> propose de rejoindre l’abri.':
     'After the boss night, a <b>leader</b> offers to join the shelter.',
   'Des survivants et du matériel trouvés dans les ruines.': 'Survivors and gear found in the ruins.',
@@ -2473,8 +2473,8 @@ I18N.en = {
   'Tu pars avec <b>{0} cartes</b> de ton deck (communes, 2 rares au plus). À chaque aube, 1 carte parmi 3 de <b>toute ta collection</b> rejoint ton deck.':
     'You start with <b>{0} cards</b> from your deck (commons, 2 rares at most). Each dawn, 1 card out of 3 from <b>your whole collection</b> joins your deck.',
   'Tu joues ton deck complet.': 'You play your full deck.',
-  '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survie (essai)</button></div>':
-    '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classic</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survival (test)</button></div>',
+  '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survie</button></div>':
+    '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classic</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survival</button></div>',
   '<br><b>Ton kit de départ ({0} cartes) :</b> {1}.': '<br><b>Your starting kit ({0} cards):</b> {1}.',
   'Ta bande : {0}': 'Your gang: {0}',
   'Il te manque : {0}': 'You lack: {0}',

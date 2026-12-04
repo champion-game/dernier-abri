@@ -83,7 +83,7 @@ function dawnStep(ph, picks) {
   save();
   shopScreen();
 }
-// mode Survie (essai) : 3 cartes de la collection, la carte prise rejoint le deck et arrive en main demain
+// mode Survie (v364) : 3 cartes de la collection, la carte prise rejoint le deck et arrive en main demain
 // la raison d'une proposition, écrite sous la carte (pourquoi elle va avec ton deck)
 function survieWhy(w) {
   if (!w) return '';
@@ -102,9 +102,8 @@ function survieWhy(w) {
   return `<span class="why">${txt}</span>`;
 }
 function survieDraft(picks) {
-  // essai : le lien de test n'a pas la collection du joueur (autre adresse), on pioche donc dans toutes les cartes
   if (!picks) {
-    const o = Z.survieOffer(Object.assign(Object.create(G), { pool: Z.KEYS }), deckList(), R);
+    const o = Z.survieOffer(G, deckList(), R);
     S.picks = o.slice();
     S.pickWhy = o.why;
   } else S.picks = picks;
@@ -723,7 +722,7 @@ function ensureMeta() {
   saveMeta(META);
 }
 ensureMeta();
-const PREP = { ch: 'surv', pl: 'bois', menace: 0, relic: '', survie: 1 }; // essai : Survie choisi d'office
+const PREP = { ch: 'surv', pl: 'bois', menace: 0, relic: '', survie: META.survieSel ? 1 : 0 }; // mode retenu d'une partie à l'autre
 // niveaux de Menace : on choisit le niveau avant la partie ; chaque victoire débloque le suivant (jusqu'à 10)
 const menaceTabs = () =>
   `<div class="tabs wrap menace">${Array.from({ length: Z.MENACE_MAX + 1 }, (_, k) => (k <= (META.menace || 0) ? `<button type="button" class="tab${k === PREP.menace ? ' on' : ''}" data-a="prepmen" data-v="${k}">${k}${k <= META.menaceWon ? ' ✓' : ''}</button>` : `<button type="button" class="tab" disabled>${ii('lock')} ${k}</button>`)).join('')}</div>`;
@@ -743,9 +742,9 @@ const deckCount = d => {
   d.forEach(t => (c[t] = (c[t] || 0) + 1));
   return c;
 };
-// choix du mode (essai v364) : Classique (deck complet) ou Survie (le deck se construit pendant la partie)
+// choix du mode (v364) : Classique (deck complet) ou Survie (le deck se construit pendant la partie)
 const prepModeHtml = () =>
-  _t`<h3>Mode</h3><div class="tabs"><button type="button" class="tab${PREP.survie ? '' : ' on'}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab${PREP.survie ? ' on' : ''}" data-a="prepmode" data-v="1">Survie (essai)</button></div>` +
+  _t`<h3>Mode</h3><div class="tabs"><button type="button" class="tab${PREP.survie ? '' : ' on'}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab${PREP.survie ? ' on' : ''}" data-a="prepmode" data-v="1">Survie</button></div>` +
   `<p>${PREP.survie ? _t`Tu pars avec <b>${Z.SURVIE.kit} cartes</b> de ton deck (communes, 2 rares au plus). À chaque aube, 1 carte parmi 3 de <b>toute ta collection</b> rejoint ton deck.` + survieKitTxt() : _t('Tu joues ton deck complet.')}</p>`;
 // aperçu du kit de 12 cartes tiré du deck choisi (le deck de 20 à 30 cartes ne sert que de réserve au kit)
 function survieKitTxt() {
@@ -1274,8 +1273,8 @@ const ACT = {
   },
   new: () => {
     endTest();
-    // essai Survie : seul le tutoriel saute la préparation, pour qu'un nouveau joueur voie le choix du mode
-    if (TUTO === 0) {
+    if (novice() || TUTO === 0) {
+      PREP.survie = 0; // un débutant joue d'abord le mode Classique
       PREP.ch = 'surv';
       PREP.pl = 'bois';
       PREP.menace = 0;
@@ -1306,6 +1305,8 @@ const ACT = {
   },
   prepmode: v => {
     PREP.survie = v ? 1 : 0;
+    META.survieSel = PREP.survie;
+    saveMeta(META);
     prepScreen();
   },
   preprel: v => {

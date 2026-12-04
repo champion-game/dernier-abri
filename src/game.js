@@ -677,7 +677,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v363 · 02/12';
+const VERSION = 'v364 · 04/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1087,7 +1087,7 @@ let META = loadMeta();
 // tutoriel de la première partie : une bulle d'aide par étape (0 à 4 ; 5 = terminé)
 let TUTO = 5;
 try {
-  TUTO = +(localStorage.getItem('abri-tuto') ?? 5); // essai Survie : pas de tutoriel sur le lien de test
+  TUTO = +(localStorage.getItem('abri-tuto') ?? (META.runs || META.best ? 5 : 0));
 } catch (e) {}
 function tuto(n) {
   if (TUTO === n) {

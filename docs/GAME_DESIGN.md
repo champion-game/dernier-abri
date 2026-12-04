@@ -246,9 +246,9 @@ C'est un moment rare : environ 1 aube sur 4, à partir de la nuit 3. Après le t
 | De pillage | +40 % | +15 ferraille |
 | Sanglante | +70 % | une relique |
 
-## Le mode Survie (essai, non validé, branche à part)
+## Le mode Survie (v364, validé par Amine)
 
-Idée A : le deck se construit pendant la partie. À la préparation, on choisit « Classique » (deck complet) ou « Survie (essai) ».
+Idée A : le deck se construit pendant la partie. À la préparation, on choisit « Classique » (deck complet) ou « Survie » ; le choix est retenu (`META.survieSel`). Un débutant (tutoriel, premières parties) joue en Classique.
 - Kit de départ : 12 cartes tirées du deck choisi (`Z.survieKit`) : communes, 2 rares au plus, 1 carte de victoire au plus, ni épique ni chef ; un Tank, un Soin et un DPS d’abord s’il y en a.
 - À chaque aube, 3 cartes de **toute la collection** (`Z.survieOffer`), chacune avec sa raison écrite sous la carte : « Ta bande » (une faction déjà dans le deck), « Il te manque » (le rôle le moins présent ; « À compléter » et la catégorie hors unités la moins présente si le plateau est plein), et une 3ᵉ selon le moment : « Trouvaille » (au hasard) avant la nuit 10, « Évolution avec X » (la carte qui manque pour une évolution secrète) à partir de la nuit 10, « Chef de bande » après chaque nuit de boss (1 chef, de tes bandes d’abord, avec les 2 autres cartes). La carte prise rejoint le deck et arrive en main le lendemain. Ne rien prendre rapporte 4 ferraille.
 - Plateau plein : quand le deck compte autant d’unités que la limite du plateau plus une, plus d’unité proposée, sauf le chef et la carte d’évolution (deux unités n’en font plus qu’une). Le kit de départ a 6 unités au plus.

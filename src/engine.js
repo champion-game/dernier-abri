@@ -4026,7 +4026,7 @@ const Z = (() => {
     }
     return out;
   }
-  /* ---------- mode Survie (essai, v364) : le deck se construit pendant la partie ----------
+  /* ---------- mode Survie (v364) : le deck se construit pendant la partie ----------
     On part d'un petit kit tiré de son deck ; à chaque aube, 1 carte parmi 3 de toute la collection rejoint le deck.
     Verrous de puissance : exemplaires limités par rareté pour tout le deck, rareté selon la nuit, plafond d'épiques,
     chefs proposés seulement après une nuit de boss. */
