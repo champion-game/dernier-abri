@@ -7,7 +7,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 
 1. `src/i18n.js` (57 lignes)
 2. `src/lang-en.js` (2489 lignes)
-3. `src/engine.js` (6463 lignes)
+3. `src/engine.js` (6466 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
 6. `src/game.js` (1756 lignes)
@@ -115,10 +115,10 @@ _t:19 _tPage:41
 - **3652** état d'une partie : newState:3666 unlocks:3752
 - **3762** collection et deck (entre les parties) : giftOffer:3772 edKill:3808 killScrap:3814 applyMenace:3853 deckError:3863 newDay:3884
 - **3922** améliorations et reliques : statistiques réelles d'une carte : upgDesc:3924 stat:3941 upgrade:3991 addRelic:3995 relicChoices:4005 draftChoices:4011
-- **4029** mode Survie (v364) : le deck se construit pendant la partie : survieKit:4051 survieOffer:4088 dailyPlan:4173 dailyState:4204 storeOffer:4225 buyStore:4238 pay:4244 fireAmmo:4256
-- **4276** pose des cartes : frees:4292 canMove:4305 move:4309 wallLinks:4321 fixLinks:4328 recall:4336 placeBench:4347 useCharges:4369 lineCells:4381 placeLine:4397 canPlace:4410 place:4435
-- **4507** fusion et évolutions : absorb:4523 merge:4538 mkey:4591 mtr:4597 cure:4610 blessWave:4629 lose:4642 applyItem:4714
-- **4746** la nuit : waveList:4757 broodDeath:4805 zMaxHp:4811 newcomers:4821 spawn:4826 bigNight:4836 nextWave:4840 resetTankNight:4846 startNight:4851 hit:4910 explode:4957 blastTrap:4980 spreadFire:5007 lureTarget:5028 nearestLure:5037 squad:5061 dmgParts:5073 pushZombie:5152 attack:5181 strike:5287 tankRetort:5431 enter:5449 step:5539 endNight:5939 canReact:6017 lure:6035 react:6041 runNight:6199
+- **4029** mode Survie (v364) : le deck se construit pendant la partie : survieKit:4052 survieOffer:4091 dailyPlan:4176 dailyState:4207 storeOffer:4228 buyStore:4241 pay:4247 fireAmmo:4259
+- **4279** pose des cartes : frees:4295 canMove:4308 move:4312 wallLinks:4324 fixLinks:4331 recall:4339 placeBench:4350 useCharges:4372 lineCells:4384 placeLine:4400 canPlace:4413 place:4438
+- **4510** fusion et évolutions : absorb:4526 merge:4541 mkey:4594 mtr:4600 cure:4613 blessWave:4632 lose:4645 applyItem:4717
+- **4749** la nuit : waveList:4760 broodDeath:4808 zMaxHp:4814 newcomers:4824 spawn:4829 bigNight:4839 nextWave:4843 resetTankNight:4849 startNight:4854 hit:4913 explode:4960 blastTrap:4983 spreadFire:5010 lureTarget:5031 nearestLure:5040 squad:5064 dmgParts:5076 pushZombie:5155 attack:5184 strike:5290 tankRetort:5434 enter:5452 step:5542 endNight:5942 canReact:6020 lure:6038 react:6044 runNight:6202
 
 ### src/audio.js
 

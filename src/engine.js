@@ -4046,40 +4046,43 @@ const Z = (() => {
   // épiques au plus : 1, puis 2 à la nuit 10, puis +1 toutes les 4 nuits (7 à la nuit 30)
   const survieEpicCap = night => ((night || 1) < 10 ? 1 : 2 + Math.floor(((night || 1) - 10) / 4));
   const isChief = t => !!(U[t] && U[t].chief);
-  // le kit de départ : communes du deck, 2 rares au plus, 1 carte de victoire au plus, ni épique ni chef ;
-  // un Tank, un Soin et un DPS d'abord s'il y en a, puis les autres cartes dans l'ordre du deck
+  // le kit de départ (v366 : sans doublons) : 12 cartes toutes différentes, sauf un mur à tracer en 2 exemplaires pour se défendre ;
+  // communes du deck, 2 rares au plus, 1 carte de victoire au plus, ni épique ni chef, 6 unités au plus ;
+  // un Tank, un Soin et un DPS d'abord s'il y en a, puis les autres cartes dans l'ordre du deck, complété par les cartes de base
   function survieKit(deck) {
-    const ok = [];
+    const kit = [],
+      maxUnits = 5 + SURVIE.spareUnits;
     let rares = 0,
-      vic = 0;
-    for (const t of deck || []) {
+      vic = 0,
+      wall2 = null; // le mur qui a droit à 2 exemplaires
+    const copies = t => kit.filter(x => baseOf(x) === baseOf(t)).length;
+    const units = () => kit.filter(t => isUnit(baseOf(t))).length;
+    // une carte peut-elle entrer dans le kit ?
+    const fits = t => {
       const b = baseOf(t),
         r = RAR[b] || 'com';
-      if (U[b] && U[b].vic != null) {
-        if (vic++ < 1) ok.push(t);
-        continue;
-      }
-      if (r === 'epic' || r === 'leg' || isChief(b)) continue;
-      if (r === 'rare') {
-        if (rares >= SURVIE.kitRare) continue;
-        rares++;
-      }
-      ok.push(t);
-    }
-    const kit = [];
+      if (!U[b] || kit.length >= SURVIE.kit) return false;
+      if (U[b].vic != null) return vic < 1;
+      if (r === 'epic' || r === 'leg' || isChief(b)) return false;
+      if (r === 'rare' && rares >= SURVIE.kitRare) return false;
+      if (isUnit(b) && units() >= maxUnits) return false;
+      const n = copies(t);
+      return n === 0 || (n === 1 && isTrace(b) && (wall2 === null || wall2 === b));
+    };
+    const add = t => {
+      const b = baseOf(t);
+      if (copies(t) === 1) wall2 = b;
+      if (U[b].vic != null) vic++;
+      else if (RAR[b] === 'rare') rares++;
+      kit.push(t);
+    };
+    const src = (deck || []).slice();
     for (const role of ['tank', 'heal', 'dps']) {
-      const k = ok.findIndex(t => roleOf(t) === role);
-      if (k >= 0) kit.push(ok.splice(k, 1)[0]);
+      const t = src.find(x => roleOf(x) === role && fits(x));
+      if (t) add(t);
     }
-    // pas plus d'unités que le plateau n'en accueille au départ (5), plus une de rechange
-    const maxUnits = 5 + SURVIE.spareUnits;
-    const unitsIn = () => kit.filter(t => isUnit(baseOf(t))).length;
-    for (const t of ok.splice(0))
-      if (kit.length < SURVIE.kit && (!isUnit(baseOf(t)) || unitsIn() < maxUnits)) kit.push(t);
-    for (let k = 0; kit.length < SURVIE.kit && k < STARTER_DECK.length * 2; k++) {
-      const t = STARTER_DECK[k % STARTER_DECK.length];
-      if (kit.filter(x => baseOf(x) === t).length < copyMax(t) && (!isUnit(t) || unitsIn() < maxUnits)) kit.push(t);
-    }
+    for (const t of src) if (fits(t)) add(t);
+    for (const t of STARTER_DECK.concat(STARTER_CARDS)) if (fits(t)) add(t);
     return kit;
   }
   // les 3 cartes de l'aube, chacune avec sa raison (why) : une de tes bandes, une pour ce qui te manque,

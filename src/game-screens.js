@@ -745,7 +745,7 @@ const deckCount = d => {
 // choix du mode (v364) : Classique (deck complet) ou Survie (le deck se construit pendant la partie)
 const prepModeHtml = () =>
   _t`<h3>Mode</h3><div class="tabs"><button type="button" class="tab${PREP.survie ? '' : ' on'}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab${PREP.survie ? ' on' : ''}" data-a="prepmode" data-v="1">Survie</button></div>` +
-  `<p>${PREP.survie ? _t`Tu pars avec <b>${Z.SURVIE.kit} cartes</b> de ton deck (communes, 2 rares au plus). Chaque matin, ta main repart à zéro : tu pioches 5 cartes, et celles que tu n’as pas jouées partent à la défausse à l’aube. À chaque aube, 1 carte parmi 3 de <b>ta collection</b> est mélangée dans ta pioche, ou tu retires une carte.` + survieKitTxt() : _t('Tu joues ton deck complet.')}</p>`;
+  `<p>${PREP.survie ? _t`Tu pars avec <b>${Z.SURVIE.kit} cartes différentes</b> de ton deck (communes, 2 rares au plus). Chaque matin, ta main repart à zéro : tu pioches 5 cartes, et celles que tu n’as pas jouées partent à la défausse à l’aube. À chaque aube, 1 carte parmi 3 de <b>ta collection</b> est mélangée dans ta pioche, ou tu retires une carte.` + survieKitTxt() : _t('Tu joues ton deck complet.')}</p>`;
 // aperçu du kit de 12 cartes tiré du deck choisi (le deck de 20 à 30 cartes ne sert que de réserve au kit)
 function survieKitTxt() {
   const n = {};

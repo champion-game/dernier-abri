@@ -2070,6 +2070,8 @@ check('mode Survie : kit et propositions', () => {
   ok(!kit.some(t => Z.RAR[t] === 'epic' || Z.RAR[t] === 'leg'), 'ni épique ni chef dans le kit');
   ok(kit.filter(t => Z.RAR[t] === 'rare').length <= Z.SURVIE.kitRare, '2 rares au plus dans le kit');
   ok(kit.filter(t => Z.isUnit(Z.baseOf(t))).length <= 5 + Z.SURVIE.spareUnits, '6 unités au plus dans le kit');
+  const dup = Object.values(kit.reduce((c, t) => ((c[t] = (c[t] || 0) + 1), c), {})).filter(n => n > 1);
+  ok(dup.length <= 1 && dup.every(n => n === 2), 'kit sans doublons (un seul mur en 2 exemplaires)');
   const st = Z.newState('surv', 'bois', Math.random);
   const deck = kit.slice();
   for (let n = 1; n <= 40; n++) {
