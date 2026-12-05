@@ -1331,8 +1331,8 @@ I18N.en = {
   'Maximum ({0})': 'Maximum ({0})',
   '<h2 class="pw">La boutique</h2><p>Tu as <b>{0} ferraille</b>. Les cartes achetées arrivent dans ta main et rejoignent ton deck pour la partie. Une seule de chaque, sauf les munitions ({1}/{2}).</p>\n  <div class="cgrid">{3}{4}</div>\n  <button type="button" class="go" data-a="store-back">Retour au troc</button>':
     '<h2 class="pw">The shop</h2><p>You have <b>{0} scrap</b>. Cards you buy go to your hand and join your deck for the run. Only one of each, except rounds ({1}/{2}).</p>\n  <div class="cgrid">{3}{4}</div>\n  <button type="button" class="go" data-a="store-back">Back to the barter</button>',
-  '<h2 class="pw">{0}</h2><p>{1}</p><div class="deck pickable">{2}</div><button type="button" class="skip" data-a="shop">Retour</button>':
-    '<h2 class="pw">{0}</h2><p>{1}</p><div class="deck pickable">{2}</div><button type="button" class="skip" data-a="shop">Back</button>',
+  '<h2 class="pw">{0}</h2><p>{1}</p><div class="deck pickable">{2}</div><button type="button" class="skip" data-a="{3}">Retour</button>':
+    '<h2 class="pw">{0}</h2><p>{1}</p><div class="deck pickable">{2}</div><button type="button" class="skip" data-a="{3}">Back</button>',
   '<button type="button" class="relic nightc {0}" data-a="nightgo" data-v="{1}"><span><b>{2}</b>{3}<em>Événement : {4}{5}</em></span></button>':
     '<button type="button" class="relic nightc {0}" data-a="nightgo" data-v="{1}"><span><b>{2}</b>{3}<em>Event: {4}{5}</em></span></button>',
   '<h2 class="pw">Quelle nuit affronter ?</h2><p>Les éclaireurs ont repéré deux possibilités pour la nuit {0}.</p>\n  <div class="relics">{1}</div>':
@@ -2466,12 +2466,12 @@ I18N.en = {
   'Après la nuit du boss, un <b>chef</b> propose de rejoindre l’abri.':
     'After the boss night, a <b>leader</b> offers to join the shelter.',
   'Des survivants et du matériel trouvés dans les ruines.': 'Survivors and gear found in the ruins.',
-  '<h2 class="ok">Nuit {0} survécue</h2>{1}<p>{2} La carte choisie <b>rejoint ton deck</b> et arrive <b>en main demain</b>.</p>\n   <p><small>{3}</small></p>\n   <div class="picks">{4}</div>\n   <button type="button" class="skip" data-a="draft" data-v="">{5}</button>':
-    '<h2 class="ok">Night {0} survived</h2>{1}<p>{2} The chosen card <b>joins your deck</b> and is <b>in your hand tomorrow</b>.</p>\n   <p><small>{3}</small></p>\n   <div class="picks">{4}</div>\n   <button type="button" class="skip" data-a="draft" data-v="">{5}</button>',
-  'Deck : {0} cartes · Épiques : {1}/{2}': 'Deck: {0} cards · Epics: {1}/{2}',
+  '<h2 class="ok">Nuit {0} survécue</h2>{1}<p>{2} La carte choisie est <b>mélangée dans ta pioche</b>.</p>\n   <p><small>{3}</small></p>\n   <div class="picks">{4}</div>\n   <div class="bgrid"><button type="button" class="skip" data-a="sv-rm">{5}</button><button type="button" class="skip" data-a="draft" data-v="">{6}</button></div>':
+    '<h2 class="ok">Night {0} survived</h2>{1}<p>{2} The chosen card is <b>shuffled into your draw pile</b>.</p>\n   <p><small>{3}</small></p>\n   <div class="picks">{4}</div>\n   <div class="bgrid"><button type="button" class="skip" data-a="sv-rm">{5}</button><button type="button" class="skip" data-a="draft" data-v="">{6}</button></div>',
+  'Deck : {0} cartes · Pioche : {1} · Épiques : {2}/{3}': 'Deck: {0} cards · Draw pile: {1} · Epics: {2}/{3}',
   'Ne rien prendre (+{0} ferraille)': 'Take nothing (+{0} scrap)',
-  'Tu pars avec <b>{0} cartes</b> de ton deck (communes, 2 rares au plus). À chaque aube, 1 carte parmi 3 de <b>toute ta collection</b> rejoint ton deck.':
-    'You start with <b>{0} cards</b> from your deck (commons, 2 rares at most). Each dawn, 1 card out of 3 from <b>your whole collection</b> joins your deck.',
+  'Tu pars avec <b>{0} cartes</b> de ton deck (communes, 2 rares au plus). Chaque matin, ta main repart à zéro : tu pioches 5 cartes, et celles que tu n’as pas jouées partent à la défausse à l’aube. À chaque aube, 1 carte parmi 3 de <b>ta collection</b> est mélangée dans ta pioche, ou tu retires une carte.':
+    'You start with <b>{0} cards</b> from your deck (commons, 2 rares at most). Each morning your hand starts over: you draw 5 cards, and the ones you did not play go to the discard pile at dawn. Each dawn, 1 card out of 3 from <b>your collection</b> is shuffled into your draw pile, or you remove a card.',
   'Tu joues ton deck complet.': 'You play your full deck.',
   '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survie</button></div>':
     '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classic</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survival</button></div>',
@@ -2482,4 +2482,7 @@ I18N.en = {
   'Évolution avec {0}': 'Evolves with {0}',
   'Chef de bande': 'Gang leader',
   Trouvaille: 'Lucky find',
+  'Retirer une carte': 'Remove a card',
+  'Une carte de ce type quitte ton deck pour cette partie, à la place de la nouvelle carte (les unités posées ne comptent pas).':
+    'One card of this type leaves your deck for this run, instead of the new card (placed units do not count).',
 };

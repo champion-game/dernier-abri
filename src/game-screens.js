@@ -111,10 +111,10 @@ function survieDraft(picks) {
   save();
   const chiefs = S.picks.some(t => Z.U[t].chief);
   const epics = deckTypes().filter(t => Z.RAR[t] === 'epic').length;
-  return show(_t`<h2 class="ok">Nuit ${G.night} survécue</h2>${dawnTxt()}<p>${chiefs ? _t`Après la nuit du boss, un <b>chef</b> propose de rejoindre l’abri.` : _t`Des survivants et du matériel trouvés dans les ruines.`} La carte choisie <b>rejoint ton deck</b> et arrive <b>en main demain</b>.</p>
-   <p><small>${_t`Deck : ${deckList().length} cartes · Épiques : ${epics}/${Z.survieEpicCap(G.night)}`}</small></p>
+  return show(_t`<h2 class="ok">Nuit ${G.night} survécue</h2>${dawnTxt()}<p>${chiefs ? _t`Après la nuit du boss, un <b>chef</b> propose de rejoindre l’abri.` : _t`Des survivants et du matériel trouvés dans les ruines.`} La carte choisie est <b>mélangée dans ta pioche</b>.</p>
+   <p><small>${_t`Deck : ${deckList().length} cartes · Pioche : ${S.draw.length} · Épiques : ${epics}/${Z.survieEpicCap(G.night)}`}</small></p>
    <div class="picks">${S.picks.map((t, k) => pickBtn(t, 'draft', t).replace('</button>', survieWhy((S.pickWhy || [])[k]) + '</button>')).join('')}</div>
-   <button type="button" class="skip" data-a="draft" data-v="">${_t`Ne rien prendre (+${Z.SURVIE.pass} ferraille)`}</button>`);
+   <div class="bgrid"><button type="button" class="skip" data-a="sv-rm">${_t('Retirer une carte')}</button><button type="button" class="skip" data-a="draft" data-v="">${_t`Ne rien prendre (+${Z.SURVIE.pass} ferraille)`}</button></div>`);
 }
 function dawnTxt() {
   const d = S.dawn;
@@ -166,9 +166,9 @@ function storeScreen() {
   );
 }
 const pileTypes = () => [...new Set(pileList())];
-function listScreen(title, txt, types, a) {
+function listScreen(title, txt, types, a, back = 'shop') {
   show(
-    _t`<h2 class="pw">${title}</h2><p>${txt}</p><div class="deck pickable">${types.map(t => `<button type="button" class="dk" data-a="${a}" data-v="${t}" style="--cc:${cc(t)}">${art(t)}<span><b>${cardName(t)}${a === 'up-pick' ? ` → ${Z.upgDesc(t)}` : ''}</b>${Z.U[t].d}</span></button>`).join('')}</div><button type="button" class="skip" data-a="shop">Retour</button>`,
+    _t`<h2 class="pw">${title}</h2><p>${txt}</p><div class="deck pickable">${types.map(t => `<button type="button" class="dk" data-a="${a}" data-v="${t}" style="--cc:${cc(t)}">${art(t)}<span><b>${cardName(t)}${a === 'up-pick' ? ` → ${Z.upgDesc(t)}` : ''}</b>${Z.U[t].d}</span></button>`).join('')}</div><button type="button" class="skip" data-a="${back}">Retour</button>`,
   );
 }
 function removeCard(t) {
@@ -745,7 +745,7 @@ const deckCount = d => {
 // choix du mode (v364) : Classique (deck complet) ou Survie (le deck se construit pendant la partie)
 const prepModeHtml = () =>
   _t`<h3>Mode</h3><div class="tabs"><button type="button" class="tab${PREP.survie ? '' : ' on'}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab${PREP.survie ? ' on' : ''}" data-a="prepmode" data-v="1">Survie</button></div>` +
-  `<p>${PREP.survie ? _t`Tu pars avec <b>${Z.SURVIE.kit} cartes</b> de ton deck (communes, 2 rares au plus). À chaque aube, 1 carte parmi 3 de <b>toute ta collection</b> rejoint ton deck.` + survieKitTxt() : _t('Tu joues ton deck complet.')}</p>`;
+  `<p>${PREP.survie ? _t`Tu pars avec <b>${Z.SURVIE.kit} cartes</b> de ton deck (communes, 2 rares au plus). Chaque matin, ta main repart à zéro : tu pioches 5 cartes, et celles que tu n’as pas jouées partent à la défausse à l’aube. À chaque aube, 1 carte parmi 3 de <b>ta collection</b> est mélangée dans ta pioche, ou tu retires une carte.` + survieKitTxt() : _t('Tu joues ton deck complet.')}</p>`;
 // aperçu du kit de 12 cartes tiré du deck choisi (le deck de 20 à 30 cartes ne sert que de réserve au kit)
 function survieKitTxt() {
   const n = {};
@@ -1508,8 +1508,9 @@ const ACT = {
   todraft: () => dawnStep('draft'),
   draft: v => {
     if (G.survie) {
+      // mode Survie : la carte rejoint le deck, mélangée à une place au hasard dans la pioche
       if (v && (S.picks || []).includes(v)) {
-        S.next = v;
+        S.draw.splice(Math.floor(Math.random() * (S.draw.length + 1)), 0, v);
         SFX.play('card');
       } else if (!v) G.scrap += Z.SURVIE.pass;
       return dawnStep('shop');
@@ -1569,6 +1570,23 @@ const ACT = {
     if (Z.pay(G, 'upgrade')) Z.upgrade(G, v);
     render();
     shopScreen();
+  },
+  // mode Survie : à l'aube, retirer une carte du deck à la place de la nouvelle carte (gratuit)
+  'sv-rm': () =>
+    listScreen(
+      _t('Retirer une carte'),
+      _t(
+        'Une carte de ce type quitte ton deck pour cette partie, à la place de la nouvelle carte (les unités posées ne comptent pas).',
+      ),
+      pileTypes(),
+      'sv-rm-pick',
+      'sv-back',
+    ),
+  'sv-back': () => survieDraft(S.picks),
+  'sv-rm-pick': v => {
+    if (!G.survie || !removeCard(v)) return survieDraft(S.picks);
+    SFX.play('ui');
+    dawnStep('shop');
   },
   'rm-pick': v => {
     if (pileList().includes(v) && Z.pay(G, 'remove')) removeCard(v);

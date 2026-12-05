@@ -677,7 +677,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v364 · 04/12';
+const VERSION = 'v365 · 05/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1388,6 +1388,8 @@ function newGame(ch, pl, daily, deck, plan) {
 // la carte choisie à l'aube arrive d'office dans la main, le reste est pioché
 // la main se garde d'un jour à l'autre : on la complète jusqu'au nombre de cartes du jour (au moins 1 nouvelle), sans dépasser HAND_MAX
 function fillHand() {
+  // mode Survie : la main repart à zéro chaque matin (les cartes non jouées partent à la défausse), le deck tourne
+  if (G && G.survie && S.hand.length) S.discard.push(...S.hand.splice(0));
   if (S.next) {
     S.hand.push(S.next);
     S.next = null;
