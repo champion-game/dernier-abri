@@ -134,8 +134,9 @@ function dawnTxt() {
 const TAL_NOMS = { a: () => _t('Attaque'), d: () => _t('Défense'), m: () => _t('Métier') };
 const talIcone = (u, k) =>
   k === 'a' ? 'shot' : k === 'd' ? 'riot' : { dps: 'gun', tank: 'barrier', heal: 'med' }[Z.talMetier(u)] || 'relic';
-// icône d'un talent : les icônes dessinées du jeu (même trait que les boutons), jamais d'illustration
-const talImg = ic => svg(ic);
+// icône d'un talent (v377) : l'objet peint par l'artiste (assets/art/talents/<id>.webp), l'icône au trait si l'image manque
+const talImg = x =>
+  `<img class="tr-img" src="assets/art/talents/${x.id}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:svg('${x.ic}')}))">`;
 function talPourquoi(u, k, x) {
   const q = Z.talLock(u, x.id) === 'req' && Z.talReq(u, k, x);
   return q ? _t`Nécessite ${q.n} ${q.max}/${q.max}` : '';
@@ -157,7 +158,7 @@ function talentScreen(i, sel) {
         const r = Z.talR(u, x.id),
           etat = r >= x.max ? 'max' : libre(x) ? 'dispo' : Z.talLock(u, x.id) ? 'ferme' : 'ok';
         const fl = n ? `<i class="tr-fl${Z.talR(u, L[n - 1].id) >= L[n - 1].max ? ' on' : ''}"></i>` : '';
-        return `${fl}<button type="button" class="tr-t ${etat}${x.id === choisi.x.id ? ' sel' : ''}" data-a="talsel" data-v="${x.id}" aria-label="${x.n}">${talImg(x.ic)}<span class="tr-r">${r}/${x.max}</span></button>`;
+        return `${fl}<button type="button" class="tr-t ${etat}${x.id === choisi.x.id ? ' sel' : ''}" data-a="talsel" data-v="${x.id}" aria-label="${x.n}">${talImg(x)}<span class="tr-r">${r}/${x.max}</span></button>`;
       })
       .join('')}</div>`;
   const x = choisi.x,

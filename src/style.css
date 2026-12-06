@@ -17545,6 +17545,19 @@ html.artx .lc.sv-ban .lc-n.sv {
 .panel .tr-t.ferme svg {
   color: #6a6256;
 }
+/* v377 : icônes peintes des talents ; grisées tant que le talent est fermé */
+.panel .tr-t .tr-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.panel .tr-t.ferme .tr-img {
+  filter: grayscale(1) brightness(0.55);
+}
+.panel .tr-t.ok .tr-img {
+  filter: saturate(0.8);
+}
 .panel .tr-t.sel {
   outline: 2px solid #fff;
   outline-offset: 2px;
