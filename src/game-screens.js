@@ -134,8 +134,8 @@ function dawnTxt() {
 const TAL_NOMS = { a: () => _t('Attaque'), d: () => _t('Défense'), m: () => _t('Métier') };
 const talIcone = (u, k) =>
   k === 'a' ? 'shot' : k === 'd' ? 'riot' : { dps: 'gun', tank: 'barrier', heal: 'med' }[Z.talMetier(u)] || 'relic';
-// illustration d'un talent : une relique (r:…) ou une carte (c:…) du jeu
-const talImg = ic => (ic.startsWith('r:') ? relicIc(ic.slice(2)) : art(ic.slice(2)));
+// icône d'un talent : les icônes dessinées du jeu (même trait que les boutons), jamais d'illustration
+const talImg = ic => svg(ic);
 function talPourquoi(u, k, x) {
   const q = Z.talLock(u, x.id) === 'req' && Z.talReq(u, k, x);
   return q ? _t`Nécessite ${q.n} ${q.max}/${q.max}` : '';
@@ -166,7 +166,7 @@ function talentScreen(i, sel) {
   const detail = `<div class="wow-det"><b>${x.n}</b><span class="wow-rang">${_t`Rang ${r}/${x.max}`}</span><p>${x.d}</p>${pourquoi ? `<p class="wow-req">${pourquoi}</p>` : ''}${libre(x) ? `<button type="button" class="go wow-go" data-a="tal" data-v="${x.id}">${_t('Apprendre')}</button>` : ''}</div>`;
   const prochain = Z.lvKills(Z.lvOf(u.kills || 0) + 1);
   show(
-    `<h2 class="ok">${_t`Talents de ${u.name || cardName(u.t)}`}</h2><div class="tr-arbre"><div class="tr-racine">${art(u.t)}<span><b>${_t`Niveau ${Z.lvOf(u.kills || 0)}`}</b>${
+    `<h2 class="ok">${_t`Talents de ${u.name || cardName(u.t)}`}</h2><div class="tr-arbre"><div class="tr-racine"><i class="tr-moi">${svg(Z.baseOf(u.t))}</i><span><b>${_t`Niveau ${Z.lvOf(u.kills || 0)}`}</b>${
       pts ? _t`${plural(pts, _t('point'), _t('points'))} à dépenser` : _t`Prochain point : ${prochain} zombies`
     }</span></div><div class="tr-branches" style="--nb:${tabs.length}">${tabs.map(branche).join('')}</div></div>${detail}<button type="button" class="skip" data-a="talclose">${_t('Fermer')}</button>`,
   );

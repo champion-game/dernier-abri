@@ -17401,16 +17401,22 @@ html.artx .lc.sv-ban .lc-n.sv {
   font-size: 13px;
   text-align: left;
 }
-.panel .tr-racine .art {
-  display: block;
+.panel .tr-racine .tr-moi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 54px;
   height: 54px;
   flex: none;
   border: 2px solid #f2c23d;
   border-radius: 50%;
-  background-size: cover;
-  background-position: center 20%;
+  background: radial-gradient(circle at 50% 35%, #4a4136, #1e1a15);
+  color: #f2c23d;
   box-shadow: 0 0 0 2px #000;
+}
+.panel .tr-racine .tr-moi svg {
+  width: 32px;
+  height: 32px;
 }
 .panel .tr-racine span {
   display: flex;
@@ -17491,15 +17497,22 @@ html.artx .lc.sv-ban .lc-n.sv {
     inset 0 0 0 1px #000,
     0 2px 4px rgba(0, 0, 0, 0.6);
 }
-.panel .tr-t .art,
-.panel .tr-t .relic-ic {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 6px;
-  object-fit: cover;
-  background-size: cover;
-  background-position: center 25%;
+.panel .tr-t {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #4a4136, #1e1a15);
+  color: var(--ax-cream, #f1e7cf);
+}
+.panel .tr-t svg {
+  width: 34px;
+  height: 34px;
+}
+.panel .tr-t.dispo svg {
+  color: #c8f0a8;
+}
+.panel .tr-t.max svg {
+  color: #f2c23d;
 }
 .panel .tr-t .tr-r {
   position: absolute;
@@ -17529,9 +17542,8 @@ html.artx .lc.sv-ban .lc-n.sv {
 .panel .tr-t.max .tr-r {
   color: #f2c23d;
 }
-.panel .tr-t.ferme .art,
-.panel .tr-t.ferme .relic-ic {
-  filter: grayscale(1) brightness(0.45);
+.panel .tr-t.ferme svg {
+  color: #6a6256;
 }
 .panel .tr-t.sel {
   outline: 2px solid #fff;

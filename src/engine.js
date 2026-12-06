@@ -2016,18 +2016,18 @@ const Z = (() => {
   };
   /* v376 : un seul arbre de talents, 3 branches (Attaque, Défense, Métier selon le rôle), chacune une chaîne de cases.
     Chaque niveau donne 1 point ; chaque talent a 1 ou 2 rangs ; `req` : talent à monter au maximum avant (flèche) ;
-    `ic` : illustration du jeu (r: relique, c: carte). Stockage : u.tal = { id: rang } ; u.lvA et u.lvD restent les bonus
+    `ic` : icône dessinée du jeu (ICON de game.js). Stockage : u.tal = { id: rang } ; u.lvA et u.lvD restent les bonus
     de dégâts et de PV (= rangs de Coup appuyé et d'Endurci) pour garder le reste du code et les anciennes sauvegardes. */
   const TAL_TREE = {
     a: {
       list: [
-        { id: 'ap', r: 0, max: 2, ic: 'r:rage', n: _t('Coup appuyé'), d: _t('+1 dégât par rang') },
-        { id: 'lynx', r: 1, max: 1, ic: 'r:lunette', n: _t('Œil de lynx'), d: _t('+1 portée'), req: 'ap', far: 1 },
+        { id: 'ap', r: 0, max: 2, ic: 'axe', n: _t('Coup appuyé'), d: _t('+1 dégât par rang') },
+        { id: 'lynx', r: 1, max: 1, ic: 'snp', n: _t('Œil de lynx'), d: _t('+1 portée'), req: 'ap', far: 1 },
         {
           id: 'rip',
           r: 1,
           max: 1,
-          ic: 'c:butch',
+          ic: 'butch',
           n: _t('Riposte brutale'),
           d: _t('Ses ripostes font +2 dégâts'),
           req: 'ap',
@@ -2037,7 +2037,7 @@ const Z = (() => {
           id: 'crit',
           r: 2,
           max: 1,
-          ic: 'r:cartouches',
+          ic: 'shot',
           n: _t('Coup critique'),
           d: _t('1 attaque sur 4 fait le double de dégâts'),
           req: ['lynx', 'rip'],
@@ -2050,16 +2050,16 @@ const Z = (() => {
           id: 'end',
           r: 0,
           max: 2,
-          ic: 'r:gilet',
+          ic: 'riot',
           n: _t('Endurci'),
           d: _t('+3 PV max par rang, et tous ses PV récupérés'),
         },
-        { id: 'esq', r: 1, max: 1, ic: 'c:rush', n: _t('Esquive'), d: _t('Évite 1 coup sur 5'), req: 'end' },
+        { id: 'esq', r: 1, max: 1, ic: 'rush', n: _t('Esquive'), d: _t('Évite 1 coup sur 5'), req: 'end' },
         {
           id: 'inc',
           r: 2,
           max: 1,
-          ic: 'r:serum',
+          ic: 'stretch',
           n: _t('Increvable'),
           d: _t('Une fois par nuit, survit à un coup mortel avec 1 PV'),
           req: 'esq',
@@ -2068,12 +2068,12 @@ const Z = (() => {
     },
     dps: {
       list: [
-        { id: 'rafale', r: 0, max: 1, ic: 'c:mg', n: _t('Rafale'), d: _t('Attaque deux fois 1 tour sur 3') },
+        { id: 'rafale', r: 0, max: 1, ic: 'mg', n: _t('Rafale'), d: _t('Attaque deux fois 1 tour sur 3') },
         {
           id: 'sang',
           r: 1,
           max: 1,
-          ic: 'r:pacte',
+          ic: 'kit',
           n: _t('Sang-froid'),
           d: _t('Récupère 1 PV par zombie tué'),
           req: 'rafale',
@@ -2082,7 +2082,7 @@ const Z = (() => {
           id: 'furie',
           r: 2,
           max: 1,
-          ic: 'c:flame',
+          ic: 'flame',
           n: _t('Furie'),
           d: _t('Rafale : deux attaques 1 tour sur 2'),
           req: 'sang',
@@ -2095,7 +2095,7 @@ const Z = (() => {
           id: 'provoc',
           r: 0,
           max: 1,
-          ic: 'r:sifflet',
+          ic: 'horn',
           n: _t('Provocation'),
           d: _t('Attire les zombies à 1 case de plus'),
         },
@@ -2103,7 +2103,7 @@ const Z = (() => {
           id: 'peau',
           r: 1,
           max: 1,
-          ic: 'r:clous',
+          ic: 'bar',
           n: _t('Peau dure'),
           d: _t('Prend 1 dégât de moins par coup (1 au moins)'),
           req: 'provoc',
@@ -2112,7 +2112,7 @@ const Z = (() => {
           id: 'inebr',
           r: 2,
           max: 1,
-          ic: 'c:bunker',
+          ic: 'bunker',
           n: _t('Inébranlable'),
           d: _t('Récupère 1 PV tous les 2 tours de nuit'),
           req: 'peau',
@@ -2121,12 +2121,12 @@ const Z = (() => {
     },
     heal: {
       list: [
-        { id: 'mains', r: 0, max: 1, ic: 'r:chirurgien', n: _t('Mains sûres'), d: _t('+1 soin') },
+        { id: 'mains', r: 0, max: 1, ic: 'med', n: _t('Mains sûres'), d: _t('+1 soin') },
         {
           id: 'secours',
           r: 1,
           max: 1,
-          ic: 'c:pharma',
+          ic: 'pharma',
           n: _t('Premiers secours'),
           d: _t('Soigne à chaque tour au lieu d’un tour sur 2'),
           req: 'mains',
@@ -2135,7 +2135,7 @@ const Z = (() => {
           id: 'ange',
           r: 2,
           max: 1,
-          ic: 'r:cloche',
+          ic: 'priest',
           n: _t('Ange gardien'),
           d: _t('Ses voisins prennent 1 dégât de moins par coup (1 au moins)'),
           req: 'secours',
