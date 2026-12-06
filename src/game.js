@@ -1442,7 +1442,8 @@ const selCost = () => {
 // v276 : les cartes posées, y compris le mur sous un tireur perché (il reste une carte du deck)
 const boardUnits = () => G.grid.flatMap(u => (!u ? [] : u.perch ? [u, u.perch] : [u])).concat(G.bench || []);
 // les cartes d'une unité posée : une évolution porte ses 2 cartes d'origine (u.src), une unité offerte (gen) aucune
-const cardsOf = u => u.src || (u.gen ? [] : [Z.ck(u)]);
+// v380 : plus les cartes d'équipement qu'elle porte (u.eqC)
+const cardsOf = u => [...(u.src || (u.gen ? [] : [Z.ck(u)])), ...(u.eqC || [])];
 const deckList = () => [...pileList(), ...(S.board || []).flatMap(cardsOf)];
 // une unité posée qui a disparu de la carte (détruite, piège déclenché, fusionnée…) : sa carte revient dans la défausse.
 // Une unité absorbée par une évolution ne revient pas : ses cartes reviendront quand l'évolution tombera.
