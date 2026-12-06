@@ -744,7 +744,7 @@ const deckCount = d => {
 };
 // v368 : rappel des règles du mode Survie (seul mode) sous le choix du deck
 const prepRulesHtml = () =>
-  `<p>${_t('Tu pars avec tes <b>12 titulaires</b>. Tes cartes non jouées restent en main : chaque matin, tu complètes ta main jusqu’à 5 cartes, avec au moins 2 nouvelles cartes (7 en main au plus). À chaque aube, 1 carte parmi 3 de ta <b>sélection de l’aube</b> est mélangée dans ta pioche, ou tu retires une carte.')}</p>`;
+  `<p>${_t('Tu pars avec tes <b>12 titulaires</b>. Tes cartes non jouées restent en main : chaque matin, tu complètes ta main jusqu’à 5 cartes, avec au moins 1 nouvelle carte (7 en main au plus). À chaque aube, 1 carte parmi 3 de ta <b>sélection de l’aube</b> est mélangée dans ta pioche, ou tu retires une carte.')}</p>`;
 function prepScreen() {
   const u = Z.unlocks(META);
   PREP.menace = Math.max(0, Math.min(META.menace || 0, PREP.menace ?? META.menaceSel ?? 0));
