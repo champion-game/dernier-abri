@@ -2014,73 +2014,66 @@ const Z = (() => {
     while (lvKills(n + 1) <= k) n++;
     return n;
   };
-  /* v375 : arbre de talents façon World of Warcraft. Chaque niveau donne 1 point. 3 onglets (Attaque, Défense, Métier selon
-    le rôle) ; chaque talent a 1 ou 2 rangs ; une rangée s'ouvre après `gate` × rang points dépensés dans l'onglet ;
-    `req` : talent à monter au maximum avant (flèche). Stockage : u.tal = { id: rang } ; u.lvA et u.lvD restent les bonus
+  /* v376 : un seul arbre de talents, 3 branches (Attaque, Défense, Métier selon le rôle), chacune une chaîne de cases.
+    Chaque niveau donne 1 point ; chaque talent a 1 ou 2 rangs ; `req` : talent à monter au maximum avant (flèche) ;
+    `ic` : illustration du jeu (r: relique, c: carte). Stockage : u.tal = { id: rang } ; u.lvA et u.lvD restent les bonus
     de dégâts et de PV (= rangs de Coup appuyé et d'Endurci) pour garder le reste du code et les anciennes sauvegardes. */
   const TAL_TREE = {
     a: {
-      gate: 2,
       list: [
-        { id: 'ap', r: 0, c: 0, max: 2, ic: 'axe', n: _t('Coup appuyé'), d: _t('+1 dégât par rang') },
-        { id: 'lynx', r: 0, c: 2, max: 1, ic: 'snp', n: _t('Œil de lynx'), d: _t('+1 portée'), far: 1 },
+        { id: 'ap', r: 0, max: 2, ic: 'r:rage', n: _t('Coup appuyé'), d: _t('+1 dégât par rang') },
+        { id: 'lynx', r: 1, max: 1, ic: 'r:lunette', n: _t('Œil de lynx'), d: _t('+1 portée'), req: 'ap', far: 1 },
         {
           id: 'rip',
-          r: 0,
-          c: 2,
+          r: 1,
           max: 1,
-          ic: 'butch',
+          ic: 'c:butch',
           n: _t('Riposte brutale'),
           d: _t('Ses ripostes font +2 dégâts'),
+          req: 'ap',
           near: 1,
         },
         {
           id: 'crit',
-          r: 1,
-          c: 0,
+          r: 2,
           max: 1,
-          ic: 'dyn',
+          ic: 'r:cartouches',
           n: _t('Coup critique'),
           d: _t('1 attaque sur 4 fait le double de dégâts'),
-          req: 'ap',
+          req: ['lynx', 'rip'],
         },
       ],
     },
     d: {
-      gate: 2,
       list: [
         {
           id: 'end',
           r: 0,
-          c: 0,
           max: 2,
-          ic: 'riot',
+          ic: 'r:gilet',
           n: _t('Endurci'),
           d: _t('+3 PV max par rang, et tous ses PV récupérés'),
         },
-        { id: 'esq', r: 0, c: 2, max: 1, ic: 'rush', n: _t('Esquive'), d: _t('Évite 1 coup sur 5') },
+        { id: 'esq', r: 1, max: 1, ic: 'c:rush', n: _t('Esquive'), d: _t('Évite 1 coup sur 5'), req: 'end' },
         {
           id: 'inc',
-          r: 1,
-          c: 0,
+          r: 2,
           max: 1,
-          ic: 'relic',
+          ic: 'r:serum',
           n: _t('Increvable'),
           d: _t('Une fois par nuit, survit à un coup mortel avec 1 PV'),
-          req: 'end',
+          req: 'esq',
         },
       ],
     },
     dps: {
-      gate: 1,
       list: [
-        { id: 'rafale', r: 0, c: 1, max: 1, ic: 'mg', n: _t('Rafale'), d: _t('Attaque deux fois 1 tour sur 3') },
+        { id: 'rafale', r: 0, max: 1, ic: 'c:mg', n: _t('Rafale'), d: _t('Attaque deux fois 1 tour sur 3') },
         {
           id: 'sang',
           r: 1,
-          c: 1,
           max: 1,
-          ic: 'kit',
+          ic: 'r:pacte',
           n: _t('Sang-froid'),
           d: _t('Récupère 1 PV par zombie tué'),
           req: 'rafale',
@@ -2088,9 +2081,8 @@ const Z = (() => {
         {
           id: 'furie',
           r: 2,
-          c: 1,
           max: 1,
-          ic: 'flame',
+          ic: 'c:flame',
           n: _t('Furie'),
           d: _t('Rafale : deux attaques 1 tour sur 2'),
           req: 'sang',
@@ -2098,23 +2090,20 @@ const Z = (() => {
       ],
     },
     tank: {
-      gate: 1,
       list: [
         {
           id: 'provoc',
           r: 0,
-          c: 1,
           max: 1,
-          ic: 'horn',
+          ic: 'r:sifflet',
           n: _t('Provocation'),
           d: _t('Attire les zombies à 1 case de plus'),
         },
         {
           id: 'peau',
           r: 1,
-          c: 1,
           max: 1,
-          ic: 'bar',
+          ic: 'r:clous',
           n: _t('Peau dure'),
           d: _t('Prend 1 dégât de moins par coup (1 au moins)'),
           req: 'provoc',
@@ -2122,9 +2111,8 @@ const Z = (() => {
         {
           id: 'inebr',
           r: 2,
-          c: 1,
           max: 1,
-          ic: 'bunker',
+          ic: 'c:bunker',
           n: _t('Inébranlable'),
           d: _t('Récupère 1 PV tous les 2 tours de nuit'),
           req: 'peau',
@@ -2132,15 +2120,13 @@ const Z = (() => {
       ],
     },
     heal: {
-      gate: 1,
       list: [
-        { id: 'mains', r: 0, c: 1, max: 1, ic: 'med', n: _t('Mains sûres'), d: _t('+1 soin') },
+        { id: 'mains', r: 0, max: 1, ic: 'r:chirurgien', n: _t('Mains sûres'), d: _t('+1 soin') },
         {
           id: 'secours',
           r: 1,
-          c: 1,
           max: 1,
-          ic: 'pharma',
+          ic: 'c:pharma',
           n: _t('Premiers secours'),
           d: _t('Soigne à chaque tour au lieu d’un tour sur 2'),
           req: 'mains',
@@ -2148,9 +2134,8 @@ const Z = (() => {
         {
           id: 'ange',
           r: 2,
-          c: 1,
           max: 1,
-          ic: 'priest',
+          ic: 'r:cloche',
           n: _t('Ange gardien'),
           d: _t('Ses voisins prennent 1 dégât de moins par coup (1 au moins)'),
           req: 'secours',
@@ -2194,7 +2179,6 @@ const Z = (() => {
     const T = TAL_TREE[k === 'm' ? talMetier(u) : k];
     return T ? T.list.filter(x => !(x.far && !((D.rng || 0) > 1)) && !(x.near && (D.rng || 0) > 1)) : [];
   }
-  const talGate = (u, k) => TAL_TREE[k === 'm' ? talMetier(u) : k].gate;
   const talSpentTab = (u, k) => talList(u, k).reduce((a, x) => a + talR(u, x.id), 0);
   const talSpent = u => talTabs(u).reduce((a, k) => a + talSpentTab(u, k), 0);
   const talDef = (u, id) => {
@@ -2210,9 +2194,15 @@ const Z = (() => {
     if (!f) return 'none';
     const { k, x } = f;
     if (talR(u, id) >= x.max) return 'max';
-    if (talSpentTab(u, k) < x.r * talGate(u, k)) return 'gate';
-    if (x.req && talR(u, x.req) < talDef(u, x.req).x.max) return 'req';
+    const q = talReq(u, k, x);
+    if (q && talR(u, q.id) < q.max) return 'req';
     return null;
+  }
+  // le talent à monter avant x (dans sa branche ; req peut lister plusieurs choix selon l'unité)
+  function talReq(u, k, x) {
+    if (!x.req) return null;
+    const ids = [].concat(x.req);
+    return talList(u, k).find(y => ids.includes(y.id)) || null;
   }
   const talAny = u => talTabs(u).some(k => talList(u, k).some(x => talR(u, x.id) < x.max));
   const lvPending = u => (u && talAny(u) ? Math.max(0, lvOf(u.kills || 0) - talSpent(u)) : 0);
@@ -6770,7 +6760,7 @@ const Z = (() => {
     talR,
     talTabs,
     talList,
-    talGate,
+    talReq,
     talSpentTab,
     talSpent,
     talLock,

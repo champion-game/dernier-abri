@@ -2610,4 +2610,8 @@ I18N.en = {
   'Rang {0}/{1}': 'Rank {0}/{1}',
   Apprendre: 'Learn',
   '<b>{0} à dépenser</b> · niveau {1}': '<b>{0} to spend</b> · level {1}',
+  // v376 : arbre de talents unique
+  'Niveau {0}': 'Level {0}',
+  '{0} à dépenser': '{0} to spend',
+  'Prochain point : {0} zombies': 'Next point: {0} zombies',
 };

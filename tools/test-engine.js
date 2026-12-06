@@ -786,7 +786,7 @@ check('mode test : progression simulée (reliques, mutation, niveaux)', () => {
   eq((u.lvA || 0) + (u.lvD || 0), 2);
   eq(Z.lvPending(u), 0);
 });
-check('arbre de talents façon WoW : points, rangs, rangées, prérequis, Increvable', () => {
+check('arbre de talents : points, rangs, branches, prérequis, Increvable', () => {
   const st = fresh();
   const i = 5 * Z.N + 4;
   Z.place(st, 'gun', i, rng(2));
@@ -800,18 +800,17 @@ check('arbre de talents façon WoW : points, rangs, rangées, prérequis, Increv
     Z.talList(u, 'a').some(x => x.id === 'lynx'),
     'Œil de lynx pour un tireur',
   );
-  eq(Z.talLock(u, 'crit'), 'gate');
+  eq(Z.talLock(u, 'crit'), 'req');
   const d0 = u.lvA || 0;
   ok(Z.levelUp(st, i, 'ap'), 'rang 1');
-  eq(Z.talLock(u, 'crit'), 'gate');
+  ok(!Z.levelUp(st, i, 'lynx'), 'Œil de lynx après Coup appuyé 2/2');
   ok(Z.levelUp(st, i, 'ap') && !Z.levelUp(st, i, 'ap'), 'rang 2, puis plein');
   eq(u.lvA, d0 + 2);
-  ok(Z.levelUp(st, i, 'crit'), 'rangée 2 ouverte après 2 points');
-  ok(!Z.levelUp(st, i, 'sang'), 'prérequis Rafale manquant');
-  ok(Z.levelUp(st, i, 'end'), 'Endurci');
+  ok(Z.levelUp(st, i, 'lynx') && Z.levelUp(st, i, 'crit'), 'chaîne de la branche Attaque');
   eq(Z.lvPending(u), 0);
   u.kills = Z.lvKills(9);
-  ok(Z.levelUp(st, i, 'end') && Z.levelUp(st, i, 'inc'), 'Increvable');
+  ok(!Z.levelUp(st, i, 'sang'), 'prérequis Rafale manquant');
+  ok(Z.levelUp(st, i, 'end') && Z.levelUp(st, i, 'end') && Z.levelUp(st, i, 'esq') && Z.levelUp(st, i, 'inc'), 'Increvable');
   // Increvable : survit une fois par nuit à un coup mortel
   u.hp = 1;
   st.night = 3;

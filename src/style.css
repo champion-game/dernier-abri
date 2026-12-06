@@ -17382,100 +17382,126 @@ html.artx .lc.sv-ban .lc-n.sv {
 .panel details.ddet summary::-webkit-details-marker {
   display: none;
 }
-/* v375 : arbre de talents façon World of Warcraft : onglets, cases-icônes à rangs, flèches de prérequis, fiche du talent */
-.panel p.wow-pts {
-  margin: 2px 0 8px;
-}
-.panel .wow-tabs {
-  display: flex;
-  gap: 4px;
-}
-.panel .wow-tab {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 4px;
+/* v376 : un seul arbre de talents : portrait en haut, branches en colonnes, cases illustrées (reliques et cartes du jeu) */
+.panel .tr-arbre {
+  padding: 12px 6px 14px;
   border: 2px solid var(--ax-black, #000);
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-  background: linear-gradient(#2a2622, #171512);
-  color: #b8ad98;
-  font-family: var(--ax-head);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.panel .wow-tab svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-.panel .wow-tab span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.panel .wow-tab b {
-  min-width: 18px;
-  padding: 0 4px;
-  border-radius: 9px;
-  background: rgba(0, 0, 0, 0.5);
-  color: #f2c23d;
-  font-size: 12px;
-}
-.panel .wow-tab.on {
-  background: var(--ax-noise), linear-gradient(var(--ax-paper, #e9dfc7), var(--ax-paper2, #d2c4a2));
-  color: var(--ax-text, #1b1712);
-}
-.panel .wow-arbre {
-  display: grid;
-  grid-template-columns: repeat(3, 60px);
-  grid-template-rows: 60px 22px 60px 22px 60px;
-  justify-content: space-evenly;
-  justify-items: center;
-  align-items: center;
-  padding: 14px 6px;
-  border: 2px solid var(--ax-black, #000);
-  border-radius: 0 0 6px 6px;
+  border-radius: 6px;
+  background: radial-gradient(120% 80% at 50% 0%, rgba(120, 90, 40, 0.35), transparent 70%), #15120e;
   box-shadow:
     inset 0 0 0 1px #5a4a2a,
     inset 0 0 40px rgba(0, 0, 0, 0.75);
-  background: radial-gradient(120% 90% at 50% 0%, rgba(150, 40, 25, 0.45), transparent 70%), #16120f;
 }
-.panel .wow-arbre.wow-d {
-  background: radial-gradient(120% 90% at 50% 0%, rgba(50, 90, 140, 0.45), transparent 70%), #10131a;
-}
-.panel .wow-arbre.wow-m {
-  background: radial-gradient(120% 90% at 50% 0%, rgba(60, 120, 50, 0.45), transparent 70%), #10150f;
-}
-.panel .wow-t {
-  position: relative;
-  width: 56px;
-  height: 56px;
+.panel .tr-racine {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
+  color: var(--ax-cream, #f1e7cf);
+  font-size: 13px;
+  text-align: left;
+}
+.panel .tr-racine .art {
+  display: block;
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border: 2px solid #f2c23d;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center 20%;
+  box-shadow: 0 0 0 2px #000;
+}
+.panel .tr-racine span {
+  display: flex;
+  flex-direction: column;
+}
+.panel .tr-racine b {
+  font-family: var(--ax-head);
+  font-size: 16px;
+  font-weight: 600;
+}
+/* le tronc : un trait sous le portrait, une barre qui relie les branches, un trait vers chacune */
+.panel .tr-branches {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--nb, 3), minmax(0, 1fr));
+  margin-top: 26px;
+}
+.panel .tr-branches::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: calc(100% / (2 * var(--nb, 3)));
+  right: calc(100% / (2 * var(--nb, 3)));
+  height: 3px;
+  background: #8a7a52;
+}
+.panel .tr-branches::after {
+  content: '';
+  position: absolute;
+  top: -26px;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 12px;
+  background: #8a7a52;
+}
+.panel .tr-br {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.panel .tr-br::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 14px;
+  background: #8a7a52;
+}
+.panel .tr-br h3 {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0 0 8px;
+  font-family: var(--ax-head);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #e8c27a;
+}
+.panel .tr-br h3 svg {
+  width: 14px;
+  height: 14px;
+}
+.panel .tr-t {
+  position: relative;
+  width: 58px;
+  height: 58px;
   padding: 0;
   border: 2px solid #8d8576;
-  border-radius: 6px;
-  background: radial-gradient(circle at 50% 35%, #4a4136, #1e1a15);
-  color: var(--ax-cream, #f1e7cf);
+  border-radius: 8px;
+  overflow: visible;
+  background: #1e1a15;
+  cursor: pointer;
   box-shadow:
     inset 0 0 0 1px #000,
     0 2px 4px rgba(0, 0, 0, 0.6);
-  cursor: pointer;
 }
-.panel .wow-t svg {
-  width: 32px;
-  height: 32px;
+.panel .tr-t .art,
+.panel .tr-t .relic-ic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  object-fit: cover;
+  background-size: cover;
+  background-position: center 25%;
 }
-.panel .wow-t .wow-r {
+.panel .tr-t .tr-r {
   position: absolute;
   right: -6px;
   bottom: -6px;
@@ -17488,49 +17514,49 @@ html.artx .lc.sv-ban .lc-n.sv {
   font-size: 11px;
   line-height: 15px;
 }
-.panel .wow-t.dispo {
+.panel .tr-t.dispo {
   border-color: #6fcf3f;
   box-shadow:
     inset 0 0 0 1px #000,
-    0 0 10px rgba(111, 207, 63, 0.7);
+    0 0 10px rgba(111, 207, 63, 0.75);
 }
-.panel .wow-t.dispo .wow-r {
+.panel .tr-t.dispo .tr-r {
   color: #9fd86b;
 }
-.panel .wow-t.max {
+.panel .tr-t.max {
   border-color: #f2c23d;
 }
-.panel .wow-t.max .wow-r {
+.panel .tr-t.max .tr-r {
   color: #f2c23d;
 }
-.panel .wow-t.ferme {
-  filter: grayscale(1) brightness(0.55);
+.panel .tr-t.ferme .art,
+.panel .tr-t.ferme .relic-ic {
+  filter: grayscale(1) brightness(0.45);
 }
-.panel .wow-t.sel {
+.panel .tr-t.sel {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
-/* flèche de prérequis : grise, dorée quand le talent d'avant est au maximum */
-.panel .wow-fl {
+.panel .tr-fl {
   position: relative;
-  align-self: stretch;
-  width: 4px;
-  margin: -4px 0 6px;
+  width: 3px;
+  height: 16px;
+  margin: 2px 0 8px;
   background: #5a544a;
 }
-.panel .wow-fl::after {
+.panel .tr-fl::after {
   content: '';
   position: absolute;
   left: -5px;
-  bottom: -8px;
-  border: 7px solid transparent;
+  bottom: -7px;
+  border: 6.5px solid transparent;
   border-top-color: #5a544a;
   border-bottom: 0;
 }
-.panel .wow-fl.on {
+.panel .tr-fl.on {
   background: #f2c23d;
 }
-.panel .wow-fl.on::after {
+.panel .tr-fl.on::after {
   border-top-color: #f2c23d;
 }
 .panel .wow-det {

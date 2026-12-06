@@ -130,68 +130,45 @@ function dawnTxt() {
     mut + ligne + tombes + `<details class="ddet"><summary>${_t('Détail de la nuit')}</summary>${detail}</details>`
   );
 }
-// v375 : l'arbre de talents façon World of Warcraft : onglets, cases-icônes avec rangs, rangées qui s'ouvrent, flèches
+// v376 : un seul arbre de talents : le survivant en haut, ses branches (Attaque, Défense, Métier) en dessous
 const TAL_NOMS = { a: () => _t('Attaque'), d: () => _t('Défense'), m: () => _t('Métier') };
 const talIcone = (u, k) =>
   k === 'a' ? 'shot' : k === 'd' ? 'riot' : { dps: 'gun', tank: 'barrier', heal: 'med' }[Z.talMetier(u)] || 'relic';
-// la phrase qui dit pourquoi un talent est fermé
+// illustration d'un talent : une relique (r:…) ou une carte (c:…) du jeu
+const talImg = ic => (ic.startsWith('r:') ? relicIc(ic.slice(2)) : art(ic.slice(2)));
 function talPourquoi(u, k, x) {
-  const L = Z.talLock(u, x.id);
-  if (L === 'gate') return _t`Nécessite ${x.r * Z.talGate(u, k)} points en ${TAL_NOMS[k]()}`;
-  if (L === 'req') {
-    const r = Z.talList(u, k).find(y => y.id === x.req);
-    return _t`Nécessite ${r.n} ${r.max}/${r.max}`;
-  }
-  return '';
+  const q = Z.talLock(u, x.id) === 'req' && Z.talReq(u, k, x);
+  return q ? _t`Nécessite ${q.n} ${q.max}/${q.max}` : '';
 }
-function talentScreen(i, tab, sel) {
+function talentScreen(i, sel) {
   const u = G.grid[i];
   if (!u) return;
   Z.talNorm(u);
-  const tabs = Z.talTabs(u);
-  const k = tabs.includes(tab) ? tab : tabs.includes(S.talTab) && S.talI === i ? S.talTab : tabs[0];
   S.talI = i;
-  S.talTab = k;
   const pts = Z.lvPending(u);
-  const list = Z.talList(u, k);
   const libre = x => !Z.talLock(u, x.id) && pts > 0;
-  const choisi = list.find(x => x.id === sel) || list.find(libre) || list[0];
-  S.talSel = choisi.id;
-  const onglets = tabs
-    .map(
-      t =>
-        `<button type="button" class="wow-tab${t === k ? ' on' : ''}" data-a="taltab" data-v="${t}">${svg(talIcone(u, t))}<span>${TAL_NOMS[t]()}</span><b>${Z.talSpentTab(u, t)}</b></button>`,
-    )
-    .join('');
-  // une case par talent ; les lignes paires de la grille portent les flèches des prérequis
-  const cases = list
-    .map(x => {
-      const r = Z.talR(u, x.id),
-        etat = r >= x.max ? 'max' : libre(x) ? 'dispo' : Z.talLock(u, x.id) ? 'ferme' : 'ok';
-      return `<button type="button" class="wow-t ${etat}${x.id === choisi.id ? ' sel' : ''}" style="grid-row:${x.r * 2 + 1};grid-column:${x.c + 1}" data-a="talsel" data-v="${x.id}" aria-label="${x.n}">${svg(x.ic)}<span class="wow-r">${r}/${x.max}</span></button>`;
-    })
-    .join('');
-  const fleches = list
-    .filter(x => x.req)
-    .map(x => {
-      const p = list.find(y => y.id === x.req);
-      const plein = Z.talR(u, p.id) >= p.max;
-      return `<i class="wow-fl${plein ? ' on' : ''}" style="grid-row:${p.r * 2 + 2} / ${x.r * 2 + 1};grid-column:${x.c + 1}"></i>`;
-    })
-    .join('');
-  // autant de rangées que l'onglet en a (cases de 60 px, flèches de 22 px entre elles)
-  const nbR = Math.max(...list.map(x => x.r)) + 1;
-  const lignes = Array.from({ length: nbR }, () => '60px').join(' 22px ');
-  const r = Z.talR(u, choisi.id);
-  const pourquoi = talPourquoi(u, k, choisi);
-  const detail = `<div class="wow-det"><b>${choisi.n}</b><span class="wow-rang">${_t`Rang ${r}/${choisi.max}`}</span><p>${choisi.d}</p>${pourquoi ? `<p class="wow-req">${pourquoi}</p>` : ''}${libre(choisi) ? `<button type="button" class="go wow-go" data-a="tal" data-v="${choisi.id}">${_t('Apprendre')}</button>` : ''}</div>`;
+  const tabs = Z.talTabs(u);
+  const tous = tabs.flatMap(k => Z.talList(u, k).map(x => ({ k, x })));
+  const choisi = tous.find(o => o.x.id === sel) || tous.find(o => libre(o.x)) || tous[0];
+  // une branche : son titre puis ses cases, reliées par des flèches (dorées quand la case d'avant est au maximum)
+  const branche = k =>
+    `<div class="tr-br"><h3>${svg(talIcone(u, k))}${TAL_NOMS[k]()}</h3>${Z.talList(u, k)
+      .map((x, n, L) => {
+        const r = Z.talR(u, x.id),
+          etat = r >= x.max ? 'max' : libre(x) ? 'dispo' : Z.talLock(u, x.id) ? 'ferme' : 'ok';
+        const fl = n ? `<i class="tr-fl${Z.talR(u, L[n - 1].id) >= L[n - 1].max ? ' on' : ''}"></i>` : '';
+        return `${fl}<button type="button" class="tr-t ${etat}${x.id === choisi.x.id ? ' sel' : ''}" data-a="talsel" data-v="${x.id}" aria-label="${x.n}">${talImg(x.ic)}<span class="tr-r">${r}/${x.max}</span></button>`;
+      })
+      .join('')}</div>`;
+  const x = choisi.x,
+    r = Z.talR(u, x.id),
+    pourquoi = talPourquoi(u, choisi.k, x);
+  const detail = `<div class="wow-det"><b>${x.n}</b><span class="wow-rang">${_t`Rang ${r}/${x.max}`}</span><p>${x.d}</p>${pourquoi ? `<p class="wow-req">${pourquoi}</p>` : ''}${libre(x) ? `<button type="button" class="go wow-go" data-a="tal" data-v="${x.id}">${_t('Apprendre')}</button>` : ''}</div>`;
   const prochain = Z.lvKills(Z.lvOf(u.kills || 0) + 1);
   show(
-    `<h2 class="ok">${_t`Talents de ${u.name || cardName(u.t)}`}</h2><p class="wow-pts">${
-      pts
-        ? _t`<b>${plural(pts, _t('point'), _t('points'))} à dépenser</b> · niveau ${Z.lvOf(u.kills || 0)}`
-        : _t`Prochain point à ${prochain} zombies tués (${u.kills || 0} pour l’instant).`
-    }</p><div class="wow-tabs">${onglets}</div><div class="wow-arbre wow-${k}" style="grid-template-rows:${lignes}">${fleches}${cases}</div>${detail}<button type="button" class="skip" data-a="talclose">${_t('Fermer')}</button>`,
+    `<h2 class="ok">${_t`Talents de ${u.name || cardName(u.t)}`}</h2><div class="tr-arbre"><div class="tr-racine">${art(u.t)}<span><b>${_t`Niveau ${Z.lvOf(u.kills || 0)}`}</b>${
+      pts ? _t`${plural(pts, _t('point'), _t('points'))} à dépenser` : _t`Prochain point : ${prochain} zombies`
+    }</span></div><div class="tr-branches" style="--nb:${tabs.length}">${tabs.map(branche).join('')}</div></div>${detail}<button type="button" class="skip" data-a="talclose">${_t('Fermer')}</button>`,
   );
 }
 // le troc (v372) : ouvert le jour par le bouton de ferraille, il ne touche pas aux phases de l'aube
@@ -1566,23 +1543,25 @@ const ACT = {
         .join('')}</div><button type="button" class="go" data-a="title">Retour</button>`,
     ),
   dawn: () => dawn(),
-  // v375 : arbre de talents (onglet, choix d'une case, apprendre un rang)
-  taltab: v => talentScreen(S.talI, v),
+  // v376 : arbre de talents (choix d'une case, apprendre un rang)
   talsel: v => {
     SFX.play('ui');
-    talentScreen(S.talI, S.talTab, v);
+    talentScreen(S.talI, v);
   },
   tal: v => {
     const i = S.talI;
     if (S.busy || i == null || !Z.levelUp(G, i, v)) return;
     const p = tc(i);
-    const x = Z.talList(G.grid[i], S.talTab).find(y => y.id === v);
+    const u = G.grid[i];
+    const x = Z.talTabs(u)
+      .flatMap(k => Z.talList(u, k))
+      .find(y => y.id === v);
     floatTxt(p.x, p.y - 20, x ? x.n : '+', '#9fd86b', 15);
     addFX({ type: 'ring', x: p.x, y: p.y, r: 44, c: '#9fd86b', dur: 500 });
     SFX.play('lvl');
     save();
     render();
-    talentScreen(i, S.talTab, v);
+    talentScreen(i, v);
   },
   talclose: () => {
     S.talI = null;
