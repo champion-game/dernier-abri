@@ -2063,6 +2063,19 @@ for (let d = 0; d < 40; d++) {
   });
 }
 
+// v367 : une carte proposée à une aube ne revient pas à l'aube suivante (collection complète)
+check('mode Survie : pas la même carte deux aubes de suite', () => {
+  const st = Z.newState('surv', 'bois', Math.random);
+  const deck = Z.survieKit(Z.STARTER_DECK);
+  let prev = [];
+  for (let n = 1; n <= 30; n++) {
+    st.night = n;
+    const o = Z.survieOffer(st, deck);
+    o.forEach(t => ok(!prev.includes(t), 'nuit ' + n + ' : ' + t + ' déjà proposée la veille'));
+    prev = o.slice();
+    deck.push(o[0]);
+  }
+});
 // mode Survie (essai v364) : kit de départ et propositions de l'aube bridées
 check('mode Survie : kit et propositions', () => {
   const kit = Z.survieKit(Z.STARTER_DECK.concat(['door', 'chief_police']));

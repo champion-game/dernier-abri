@@ -4113,12 +4113,18 @@ const Z = (() => {
       return r < w[0] ? 'com' : r < w[0] + w[1] ? 'rare' : 'epic';
     };
     const strong = t => !late || RAR[t] !== 'com';
+    // v367 : les cartes proposées aux 2 dernières aubes sont évitées tant qu'il y a d'autres choix
+    const recent = new Set(st.svRecent || []);
+    const fresh = a => {
+      const f = a.filter(t => !recent.has(t));
+      return f.length ? f : a;
+    };
     const pick = a => a[Math.floor(rnd() * a.length)];
     const out = [],
       why = [];
     // choisit dans la liste en respectant la rareté tirée, puis en gardant les cartes fortes après la nuit 10
     const take = (list, reason) => {
-      const left = list.filter(t => !out.includes(t)),
+      const left = fresh(list.filter(t => !out.includes(t))),
         rr = rollRarity();
       const c = [left.filter(t => RAR[t] === rr), left.filter(strong), left].find(a => a.length);
       if (!c) return false;
@@ -4155,18 +4161,20 @@ const Z = (() => {
       if (n[a] && !n[b] && pool.includes(b) && !isChief(b)) evo.push([b, a]);
       if (n[b] && !n[a] && pool.includes(a) && !isChief(a)) evo.push([a, b]);
     }
+    const evoNew = evo.filter(([t]) => !out.includes(t) && !recent.has(t));
     if (boss && chiefs.length && night > 0) {
-      const best = chiefs.filter(t => facs.has(famOf(t)));
-      out.push(pick(best.length ? best : chiefs));
+      const best = fresh(chiefs.filter(t => facs.has(famOf(t))));
+      out.push(pick(best.length ? best : fresh(chiefs)));
       why.push({ k: 'chief' });
-    } else if (late && evo.some(([t]) => !out.includes(t))) {
-      const [t, with_] = pick(evo.filter(([t]) => !out.includes(t)));
+    } else if (late && evoNew.length) {
+      const [t, with_] = pick(evoNew);
       out.push(t);
       why.push({ k: 'evo', v: with_ });
     } else take(normal, () => ({ k: 'any' }));
     // une liste vide (collection trop petite) se complète au hasard
     while (out.length < 3 && take(normal, () => ({ k: 'any' })));
     out.why = why;
+    st.svRecent = out.concat(st.svRecent || []).slice(0, 6);
     return out;
   }
   // défi du jour (v151) : une seule nuit contre une horde tirée au sort, à la force d'une nuit 20 (PV et dégâts de frénésie),
