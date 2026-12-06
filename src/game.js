@@ -677,7 +677,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v378 · 06/12';
+const VERSION = 'v379 · 06/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -795,6 +795,32 @@ const TICK = 650;
 let SPEED = 1;
 const tickMs = () => TICK / SPEED;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* v379 (essai) : ?vite=1.25 dans l'adresse accélère les animations de l'interface (cartes, menus) pour comparer.
+   Les effets en boucle (lueurs, reflets) gardent leur rythme ; sans le paramètre, rien ne change. */
+const VITE_ANIM = (() => {
+  const v = parseFloat(new URLSearchParams(location.search).get('vite'));
+  return v >= 0.5 && v <= 3 ? v : 1;
+})();
+function accelererAnimation(a) {
+  try {
+    if (a && a.effect && a.effect.getTiming().iterations !== Infinity) a.playbackRate = VITE_ANIM;
+  } catch (e) {}
+  return a;
+}
+if (VITE_ANIM !== 1) {
+  const animateOrig = Element.prototype.animate;
+  Element.prototype.animate = function (kf, o) {
+    return accelererAnimation(animateOrig.call(this, kf, o));
+  };
+  // animations et transitions CSS : on les accélère dès qu'elles démarrent
+  const accelererCss = e => {
+    try {
+      e.target.getAnimations().forEach(accelererAnimation);
+    } catch (err) {}
+  };
+  ['animationstart', 'transitionrun'].forEach(n => document.addEventListener(n, accelererCss, true));
+}
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // v139 : pause du joueur (menu) ; RUN change quand on abandonne la nuit en cours, ce qui arrête sa boucle
 let USERP = false,

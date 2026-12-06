@@ -10,7 +10,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 3. `src/engine.js` (6828 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
-6. `src/game.js` (1780 lignes)
+6. `src/game.js` (1806 lignes)
 7. `src/game-draw.js` (7431 lignes)
 8. `src/game-ui.js` (2346 lignes)
 9. `src/game-screens.js` (1859 lignes)
@@ -43,7 +43,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `deckEditor` | game-screens.js:998 | game-anim.js:446, game-coll.js:1243 |
 | `feltLayout` | game-ui.js:2178 | game-artx.js:985, game-artx.js:1128 |
 | `show` | game-screens.js:694 | game-anim.js:1305, game-menufx.js:276 |
-| `showAch` | game.js:928 | game-anim.js:1255, game-menufx.js:247 |
+| `showAch` | game.js:954 | game-anim.js:1255, game-menufx.js:247 |
 | `syncZ` | game-draw.js:2385 | game-fx2.js:201, game-artx.js:1170 |
 | `unitAnim` | game-draw.js:3308 | game-fx3.js:327, game-3d.js:144 |
 | `axGlow` | game-artx.js:268 | game-accueil.js:253 |
@@ -69,7 +69,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `mergeFx` | game-ui.js:1691 | game-anim.js:854 |
 | `nightBanner` | game-menu.js:249 | game-fx2.js:286 |
 | `optionsScreen` | game-screens.js:608 | game-artx.js:1344 |
-| `pilesHtml` | game.js:1619 | game-artx.js:1041 |
+| `pilesHtml` | game.js:1645 | game-artx.js:1041 |
 | `placeHints` | game-draw.js:7422 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2845 | game-3d.js:125 |
 | `resumeWave` | game-ui.js:2033 | game-anim.js:1008 |
@@ -136,10 +136,10 @@ _t:19 _tPage:41
 
 > Rendu canvas, interface et boucle de jeu. Dépend de src/engine.js (global Z).
 
-- **1** (début) : signalerErreur:114 loadSprites:237 sprK:254 drawSpr:260 hdArt:326 applyArt:340 cardStats:383 ajouterDefsCartouches:463 cartoucheSvg:467 seen:493 novice:500 cardLook:525 bonusCoins:583 isNewCard:604 markCardSeen:611 cardFace:635 saveOpt:741 applyOpt:749 applyCur:769 toggleFs:788 unpause:807 R:815
-- **846** state
-- **848** progression entre les parties (localStorage) : loadMeta:849 endTest:870 saveMeta:875 ach:916 showAch:928 deckCanAdd:961 svDeck:970 edGain:991 edCommit:1000 edDrop:1030 achCheck:1056 achNight:1081 achScreen:1089 tuto:1108 guideStep:1139 guideOk:1283 tutoTip:1304 tutoHand:1316 tutoPicks:1339 tutoEnd:1344 newGame:1359 fillHand:1406 drawCards:1421 syncBoard:1451 rebuildPos:1483 cellRect:1494 fly:1499 animPiles:1561 pilesHtml:1619
-- **1689** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1692 loadSave:1717 clearSave:1744 resume:1750
+- **1** (début) : signalerErreur:114 loadSprites:237 sprK:254 drawSpr:260 hdArt:326 applyArt:340 cardStats:383 ajouterDefsCartouches:463 cartoucheSvg:467 seen:493 novice:500 cardLook:525 bonusCoins:583 isNewCard:604 markCardSeen:611 cardFace:635 saveOpt:741 applyOpt:749 applyCur:769 toggleFs:788 accelererAnimation:805 unpause:833 R:841
+- **872** state
+- **874** progression entre les parties (localStorage) : loadMeta:875 endTest:896 saveMeta:901 ach:942 showAch:954 deckCanAdd:987 svDeck:996 edGain:1017 edCommit:1026 edDrop:1056 achCheck:1082 achNight:1107 achScreen:1115 tuto:1134 guideStep:1165 guideOk:1309 tutoTip:1330 tutoHand:1342 tutoPicks:1365 tutoEnd:1370 newGame:1385 fillHand:1432 drawCards:1447 syncBoard:1477 rebuildPos:1509 cellRect:1520 fly:1525 animPiles:1587 pilesHtml:1645
+- **1715** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1718 loadSave:1743 clearSave:1770 resume:1776
 
 ### src/game-draw.js
 
