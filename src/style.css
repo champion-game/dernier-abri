@@ -17584,36 +17584,62 @@ html.artx .lc.sv-ban .lc-n.sv {
 .panel .tr-fl.on::after {
   border-top-color: #f2c23d;
 }
-.panel .wow-det {
+.panel .tr-fl.on {
+  box-shadow: 0 0 6px #f2c23d;
+}
+.panel .tr-racine .tr-moi.art {
+  background-size: cover;
+  background-position: center 20%;
+}
+/* v377 : détail du talent choisi, bandeau sombre comme l'arbre */
+.panel .tr-det {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 10px 0;
-  padding: 9px 11px;
+  padding: 10px;
   border: 2px solid var(--ax-black, #000);
-  border-radius: 3px;
-  background: var(--ax-noise), linear-gradient(var(--ax-paper, #e9dfc7), var(--ax-paper2, #d2c4a2));
-  box-shadow: inset 0 0 12px rgba(80, 60, 30, 0.35);
-  color: var(--ax-text, #1b1712);
+  border-radius: 6px;
+  background: linear-gradient(#25201a, #15120e);
+  box-shadow: inset 0 0 0 1px #5a4a2a;
+  color: var(--ax-cream, #f1e7cf);
   text-align: left;
 }
-.panel .wow-det b {
+.panel .tr-det .tr-t {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  cursor: default;
+}
+.panel .tr-det .tr-t .tr-img {
+  width: 54px;
+  height: 54px;
+}
+.panel .tr-det b {
   font-family: var(--ax-head);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
 }
-.panel .wow-det .wow-rang {
-  float: right;
+.panel .tr-det .tr-rang {
   font-family: var(--ax-head);
+  font-size: 12px;
+  color: #9fd86b;
+}
+.panel .tr-det p {
+  margin: 2px 0 0;
   font-size: 13px;
-  color: #5a4a2a;
+  line-height: 1.35;
+  color: #d8ccb2;
 }
-.panel .wow-det p {
-  margin: 4px 0 0;
-  color: var(--ax-text, #1b1712);
-}
-.panel .wow-det p.wow-req {
-  color: #a3241a;
+.panel .tr-det p.tr-req {
+  color: #ff8a70;
   font-weight: 700;
 }
-.panel .wow-det .wow-go {
-  width: 100%;
-  margin-top: 8px;
+.panel .tr-btns {
+  display: flex;
+  gap: 8px;
+}
+.panel .tr-btns > button {
+  flex: 1;
+  margin: 0;
 }

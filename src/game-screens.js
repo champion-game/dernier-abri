@@ -132,8 +132,6 @@ function dawnTxt() {
 }
 // v376 : un seul arbre de talents : le survivant en haut, ses branches (Attaque, Défense, Métier) en dessous
 const TAL_NOMS = { a: () => _t('Attaque'), d: () => _t('Défense'), m: () => _t('Métier') };
-const talIcone = (u, k) =>
-  k === 'a' ? 'shot' : k === 'd' ? 'riot' : { dps: 'gun', tank: 'barrier', heal: 'med' }[Z.talMetier(u)] || 'relic';
 // icône d'un talent (v377) : l'objet peint par l'artiste (assets/art/talents/<id>.webp), l'icône au trait si l'image manque
 const talImg = x =>
   `<img class="tr-img" src="assets/art/talents/${x.id}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:svg('${x.ic}')}))">`;
@@ -153,7 +151,7 @@ function talentScreen(i, sel) {
   const choisi = tous.find(o => o.x.id === sel) || tous.find(o => libre(o.x)) || tous[0];
   // une branche : son titre puis ses cases, reliées par des flèches (dorées quand la case d'avant est au maximum)
   const branche = k =>
-    `<div class="tr-br"><h3>${svg(talIcone(u, k))}${TAL_NOMS[k]()}</h3>${Z.talList(u, k)
+    `<div class="tr-br"><h3>${TAL_NOMS[k]()}</h3>${Z.talList(u, k)
       .map((x, n, L) => {
         const r = Z.talR(u, x.id),
           etat = r >= x.max ? 'max' : libre(x) ? 'dispo' : Z.talLock(u, x.id) ? 'ferme' : 'ok';
@@ -164,12 +162,23 @@ function talentScreen(i, sel) {
   const x = choisi.x,
     r = Z.talR(u, x.id),
     pourquoi = talPourquoi(u, choisi.k, x);
-  const detail = `<div class="wow-det"><b>${x.n}</b><span class="wow-rang">${_t`Rang ${r}/${x.max}`}</span><p>${x.d}</p>${pourquoi ? `<p class="wow-req">${pourquoi}</p>` : ''}${libre(x) ? `<button type="button" class="go wow-go" data-a="tal" data-v="${x.id}">${_t('Apprendre')}</button>` : ''}</div>`;
+  // v377 : bandeau sombre (icône, nom, rang, effet) puis Fermer et Apprendre côte à côte
+  const etat = r >= x.max ? 'max' : libre(x) ? 'dispo' : Z.talLock(u, x.id) ? 'ferme' : 'ok';
+  const detail = `<div class="tr-det"><span class="tr-t ${etat}">${talImg(x)}</span><div><b>${x.n}</b> <span class="tr-rang">${_t`Rang ${r}/${x.max}`}</span><p>${x.d}</p>${pourquoi ? `<p class="tr-req">${pourquoi}</p>` : ''}</div></div>`;
+  const fermer = `<button type="button" class="skip" data-a="talclose">${_t('Fermer')}</button>`;
+  const boutons = libre(x)
+    ? `<div class="tr-btns">${fermer}<button type="button" class="go" data-a="tal" data-v="${x.id}">${_t('Apprendre')}</button></div>`
+    : fermer;
+  // portrait : l'illustration du survivant (comme les icônes peintes), l'icône au trait si elle manque
+  const art = artUrl(u.t);
+  const moi = art
+    ? `<i class="tr-moi art" style="background-image:url('${art}')"></i>`
+    : `<i class="tr-moi">${svg(Z.baseOf(u.t))}</i>`;
   const prochain = Z.lvKills(Z.lvOf(u.kills || 0) + 1);
   show(
-    `<h2 class="ok">${_t`Talents de ${u.name || cardName(u.t)}`}</h2><div class="tr-arbre"><div class="tr-racine"><i class="tr-moi">${svg(Z.baseOf(u.t))}</i><span><b>${_t`Niveau ${Z.lvOf(u.kills || 0)}`}</b>${
+    `<h2 class="ok">${_t`Talents de ${u.name || cardName(u.t)}`}</h2><div class="tr-arbre"><div class="tr-racine">${moi}<span><b>${_t`Niveau ${Z.lvOf(u.kills || 0)}`}</b>${
       pts ? _t`${plural(pts, _t('point'), _t('points'))} à dépenser` : _t`Prochain point : ${prochain} zombies`
-    }</span></div><div class="tr-branches" style="--nb:${tabs.length}">${tabs.map(branche).join('')}</div></div>${detail}<button type="button" class="skip" data-a="talclose">${_t('Fermer')}</button>`,
+    }</span></div><div class="tr-branches" style="--nb:${tabs.length}">${tabs.map(branche).join('')}</div></div>${detail}${boutons}`,
   );
 }
 // le troc (v372) : ouvert le jour par le bouton de ferraille, il ne touche pas aux phases de l'aube
