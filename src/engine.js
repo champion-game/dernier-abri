@@ -2014,86 +2014,237 @@ const Z = (() => {
     while (lvKills(n + 1) <= k) n++;
     return n;
   };
-  /* v373 : arbre de talents (remplace le choix Offensive / Défensive). Chaque niveau donne 1 point.
-    3 branches de 3 cases, débloquées dans l'ordre : Attaque (+1 dégât, +1 dégât, Coup critique),
-    Défense (+3 PV, +3 PV, Increvable) et Métier (selon le rôle). Stockage : u.lvA et u.lvD (bonus de dégâts et de PV,
-    comme les anciens niveaux, d'où la compatibilité des sauvegardes), u.tA3 (critique), u.tD3 (increvable), u.tM (0 à 3). */
-  const TAL_MAX = 3;
-  const TALENTS = {
-    a: [
-      { n: _t('Coup appuyé'), d: _t('+1 dégât') },
-      { n: _t('Coup appuyé II'), d: _t('+1 dégât') },
-      { n: _t('Coup critique'), d: _t('1 attaque sur 4 fait le double de dégâts') },
-    ],
-    d: [
-      { n: _t('Endurci'), d: _t('+3 PV max, et tous ses PV récupérés') },
-      { n: _t('Endurci II'), d: _t('+3 PV max, et tous ses PV récupérés') },
-      { n: _t('Increvable'), d: _t('Une fois par nuit, survit à un coup mortel avec 1 PV') },
-    ],
-    dps: [
-      { n: _t('Rafale'), d: _t('Attaque deux fois 1 tour sur 3') },
-      { n: _t('Sang-froid'), d: _t('Récupère 1 PV par zombie tué') },
-      { n: _t('Furie'), d: _t('Attaque deux fois 1 tour sur 2') },
-    ],
-    tank: [
-      { n: _t('Provocation'), d: _t('Attire les zombies à 1 case de plus') },
-      { n: _t('Peau dure'), d: _t('Prend 1 dégât de moins par coup (1 au moins)') },
-      { n: _t('Inébranlable'), d: _t('Récupère 1 PV tous les 2 tours de nuit') },
-    ],
-    heal: [
-      { n: _t('Mains sûres'), d: _t('+1 soin') },
-      { n: _t('Premiers secours'), d: _t('Soigne à chaque tour au lieu d’un tour sur 2') },
-      { n: _t('Ange gardien'), d: _t('Ses voisins prennent 1 dégât de moins par coup (1 au moins)') },
-    ],
+  /* v375 : arbre de talents façon World of Warcraft. Chaque niveau donne 1 point. 3 onglets (Attaque, Défense, Métier selon
+    le rôle) ; chaque talent a 1 ou 2 rangs ; une rangée s'ouvre après `gate` × rang points dépensés dans l'onglet ;
+    `req` : talent à monter au maximum avant (flèche). Stockage : u.tal = { id: rang } ; u.lvA et u.lvD restent les bonus
+    de dégâts et de PV (= rangs de Coup appuyé et d'Endurci) pour garder le reste du code et les anciennes sauvegardes. */
+  const TAL_TREE = {
+    a: {
+      gate: 2,
+      list: [
+        { id: 'ap', r: 0, c: 0, max: 2, ic: 'axe', n: _t('Coup appuyé'), d: _t('+1 dégât par rang') },
+        { id: 'lynx', r: 0, c: 2, max: 1, ic: 'snp', n: _t('Œil de lynx'), d: _t('+1 portée'), far: 1 },
+        {
+          id: 'rip',
+          r: 0,
+          c: 2,
+          max: 1,
+          ic: 'butch',
+          n: _t('Riposte brutale'),
+          d: _t('Ses ripostes font +2 dégâts'),
+          near: 1,
+        },
+        {
+          id: 'crit',
+          r: 1,
+          c: 0,
+          max: 1,
+          ic: 'dyn',
+          n: _t('Coup critique'),
+          d: _t('1 attaque sur 4 fait le double de dégâts'),
+          req: 'ap',
+        },
+      ],
+    },
+    d: {
+      gate: 2,
+      list: [
+        {
+          id: 'end',
+          r: 0,
+          c: 0,
+          max: 2,
+          ic: 'riot',
+          n: _t('Endurci'),
+          d: _t('+3 PV max par rang, et tous ses PV récupérés'),
+        },
+        { id: 'esq', r: 0, c: 2, max: 1, ic: 'rush', n: _t('Esquive'), d: _t('Évite 1 coup sur 5') },
+        {
+          id: 'inc',
+          r: 1,
+          c: 0,
+          max: 1,
+          ic: 'relic',
+          n: _t('Increvable'),
+          d: _t('Une fois par nuit, survit à un coup mortel avec 1 PV'),
+          req: 'end',
+        },
+      ],
+    },
+    dps: {
+      gate: 1,
+      list: [
+        { id: 'rafale', r: 0, c: 1, max: 1, ic: 'mg', n: _t('Rafale'), d: _t('Attaque deux fois 1 tour sur 3') },
+        {
+          id: 'sang',
+          r: 1,
+          c: 1,
+          max: 1,
+          ic: 'kit',
+          n: _t('Sang-froid'),
+          d: _t('Récupère 1 PV par zombie tué'),
+          req: 'rafale',
+        },
+        {
+          id: 'furie',
+          r: 2,
+          c: 1,
+          max: 1,
+          ic: 'flame',
+          n: _t('Furie'),
+          d: _t('Rafale : deux attaques 1 tour sur 2'),
+          req: 'sang',
+        },
+      ],
+    },
+    tank: {
+      gate: 1,
+      list: [
+        {
+          id: 'provoc',
+          r: 0,
+          c: 1,
+          max: 1,
+          ic: 'horn',
+          n: _t('Provocation'),
+          d: _t('Attire les zombies à 1 case de plus'),
+        },
+        {
+          id: 'peau',
+          r: 1,
+          c: 1,
+          max: 1,
+          ic: 'bar',
+          n: _t('Peau dure'),
+          d: _t('Prend 1 dégât de moins par coup (1 au moins)'),
+          req: 'provoc',
+        },
+        {
+          id: 'inebr',
+          r: 2,
+          c: 1,
+          max: 1,
+          ic: 'bunker',
+          n: _t('Inébranlable'),
+          d: _t('Récupère 1 PV tous les 2 tours de nuit'),
+          req: 'peau',
+        },
+      ],
+    },
+    heal: {
+      gate: 1,
+      list: [
+        { id: 'mains', r: 0, c: 1, max: 1, ic: 'med', n: _t('Mains sûres'), d: _t('+1 soin') },
+        {
+          id: 'secours',
+          r: 1,
+          c: 1,
+          max: 1,
+          ic: 'pharma',
+          n: _t('Premiers secours'),
+          d: _t('Soigne à chaque tour au lieu d’un tour sur 2'),
+          req: 'mains',
+        },
+        {
+          id: 'ange',
+          r: 2,
+          c: 1,
+          max: 1,
+          ic: 'priest',
+          n: _t('Ange gardien'),
+          d: _t('Ses voisins prennent 1 dégât de moins par coup (1 au moins)'),
+          req: 'secours',
+        },
+      ],
+    },
   };
-  // la branche Métier d'une unité (null si son rôle n'en a pas)
-  const talMetier = u => (u && TALENTS[roleOf(u.t)] ? roleOf(u.t) : null);
-  // progression de chaque branche (0 à 3)
-  function talProg(u) {
-    return {
-      a: Math.min(2, u.lvA || 0) + (u.tA3 ? 1 : 0),
-      d: Math.min(2, u.lvD || 0) + (u.tD3 ? 1 : 0),
-      m: u.tM || 0,
-    };
+  const talMetier = u => (u && TAL_TREE[roleOf(u.t)] ? roleOf(u.t) : null);
+  // passe une unité des anciens niveaux (v373 et avant) au nouvel arbre ; les points en trop redeviennent à dépenser
+  function talNorm(u) {
+    if (!u || u.tal) return u;
+    const t = {};
+    if (u.lvA) t.ap = Math.min(2, u.lvA);
+    if (u.lvD) t.end = Math.min(2, u.lvD);
+    if (u.tA3) t.crit = 1;
+    if (u.tD3) t.inc = 1;
+    const m = talMetier(u);
+    if (m && u.tM) TAL_TREE[m].list.slice(0, u.tM).forEach(x => (t[x.id] = 1));
+    u.tal = t;
+    u.lvA = t.ap || 0;
+    u.lvD = t.end || 0;
+    delete u.tA3;
+    delete u.tD3;
+    delete u.tM;
+    return u;
   }
-  // branches proposées : Attaque seulement pour qui fait des dégâts, Métier selon le rôle
-  function talBranches(u) {
+  const talR = (u, id) => (u ? talNorm(u).tal[id] || 0 : 0);
+  // onglets d'une unité : Attaque pour qui fait des dégâts, Défense, Métier selon le rôle
+  function talTabs(u) {
     if (!u) return [];
-    const b = [];
-    if (U[baseOf(u.t)] && U[baseOf(u.t)].dmg) b.push('a');
-    b.push('d');
-    if (talMetier(u)) b.push('m');
-    return b;
+    const D = U[baseOf(u.t)] || {};
+    const k = [];
+    if (D.dmg) k.push('a');
+    k.push('d');
+    if (talMetier(u)) k.push('m');
+    return k;
   }
-  const talSpent = u => (u.lvA || 0) + (u.lvD || 0) + (u.tA3 ? 1 : 0) + (u.tD3 ? 1 : 0) + (u.tM || 0);
-  const talOpen = u => talBranches(u).filter(k => talProg(u)[k] < TAL_MAX);
-  const lvPending = u => (u ? (talOpen(u).length ? Math.max(0, lvOf(u.kills || 0) - talSpent(u)) : 0) : 0);
+  // talents d'un onglet (Œil de lynx pour les tireurs à distance, Riposte brutale pour les autres)
+  function talList(u, k) {
+    const D = U[baseOf(u.t)] || {};
+    const T = TAL_TREE[k === 'm' ? talMetier(u) : k];
+    return T ? T.list.filter(x => !(x.far && !((D.rng || 0) > 1)) && !(x.near && (D.rng || 0) > 1)) : [];
+  }
+  const talGate = (u, k) => TAL_TREE[k === 'm' ? talMetier(u) : k].gate;
+  const talSpentTab = (u, k) => talList(u, k).reduce((a, x) => a + talR(u, x.id), 0);
+  const talSpent = u => talTabs(u).reduce((a, k) => a + talSpentTab(u, k), 0);
+  const talDef = (u, id) => {
+    for (const k of talTabs(u)) {
+      const x = talList(u, k).find(y => y.id === id);
+      if (x) return { k, x };
+    }
+    return null;
+  };
+  // pourquoi un talent n'est pas encore accessible (null s'il l'est, points mis à part)
+  function talLock(u, id) {
+    const f = talDef(u, id);
+    if (!f) return 'none';
+    const { k, x } = f;
+    if (talR(u, id) >= x.max) return 'max';
+    if (talSpentTab(u, k) < x.r * talGate(u, k)) return 'gate';
+    if (x.req && talR(u, x.req) < talDef(u, x.req).x.max) return 'req';
+    return null;
+  }
+  const talAny = u => talTabs(u).some(k => talList(u, k).some(x => talR(u, x.id) < x.max));
+  const lvPending = u => (u && talAny(u) ? Math.max(0, lvOf(u.kills || 0) - talSpent(u)) : 0);
   const lvReady = st => st.grid.findIndex(u => u && U[u.t].block && lvPending(u) > 0);
-  // débloque la case suivante de la branche k ('a', 'd', 'm' ; 'atk' et 'def' gardés pour les anciens appels)
-  function levelUp(st, i, kind) {
-    const u = st.grid[i];
-    const k = kind === 'atk' ? 'a' : kind === 'def' ? 'd' : kind;
-    if (!u || lvPending(u) <= 0 || !talOpen(u).includes(k)) return false;
-    const p = talProg(u)[k];
-    if (k === 'a') {
-      if (p < 2) u.lvA = (u.lvA || 0) + 1;
-      else u.tA3 = 1;
-    } else if (k === 'd') {
-      if (p < 2) {
-        u.lvD = (u.lvD || 0) + 1;
-        u.hp = maxHp(st, u);
-      } else u.tD3 = 1;
-    } else u.tM = p + 1;
+  // prend un rang (sans vérifier les points : le mode test s'en sert)
+  function talTake(st, u, id) {
+    u.tal[id] = (u.tal[id] || 0) + 1;
+    u.lvA = u.tal.ap || 0;
+    u.lvD = u.tal.end || 0;
+    if (id === 'end') u.hp = maxHp(st, u);
+  }
+  // apprend un rang du talent id ('atk' et 'def' restent compris : Coup appuyé et Endurci)
+  function levelUp(st, i, id) {
+    const u = talNorm(st.grid[i]);
+    id = id === 'atk' ? 'ap' : id === 'def' ? 'end' : id;
+    if (!u || lvPending(u) <= 0 || talLock(u, id)) return false;
+    talTake(st, u, id);
     return true;
   }
-  // choix automatique (joueur automatique, mode test) : la branche ouverte la moins avancée, Attaque d'abord
+  // choix automatique (joueur automatique, mode test) : l'onglet le moins avancé, puis le premier talent accessible
   function talAuto(u) {
-    const o = talOpen(u),
-      p = talProg(u);
-    return o.sort((x, y) => p[x] - p[y])[0] || null;
+    const ks = talTabs(u).sort((a, b) => talSpentTab(u, a) - talSpentTab(u, b));
+    for (const k of ks) {
+      const x = talList(u, k).find(y => !talLock(u, y.id));
+      if (x) return x.id;
+    }
+    for (const k of talTabs(u)) {
+      const x = talList(u, k).find(y => !talLock(u, y.id));
+      if (x) return x.id;
+    }
+    return null;
   }
-  // l'unité a-t-elle la case n (1 à 3) de sa branche Métier ?
-  const tm = (u, n) => (u && u.tM >= n && talMetier(u) ? talMetier(u) : null);
   // énergie : chaque jour on a ENERGY points, chaque carte coûte de 0 à 3 selon sa puissance
   const ENERGY = 4,
     HAND_MAX = 8;
@@ -4595,14 +4746,12 @@ const Z = (() => {
       if (st.testLv) {
         const L = st.testLv;
         u.kills = lvKills(L);
-        // v373 : les points sont répartis dans l'arbre de talents comme le ferait le joueur automatique
+        u.tal = {};
+        // v375 : les points sont répartis dans l'arbre de talents comme le ferait le joueur automatique
         for (let k = 0; k < L; k++) {
-          const b = talAuto(u);
-          if (!b) break;
-          const p = talProg(u)[b];
-          if (b === 'a') p < 2 ? (u.lvA = (u.lvA || 0) + 1) : (u.tA3 = 1);
-          else if (b === 'd') p < 2 ? (u.lvD = (u.lvD || 0) + 1) : (u.tD3 = 1);
-          else u.tM = p + 1;
+          const id = talAuto(u);
+          if (!id) break;
+          talTake(st, u, id);
         }
       }
       u.hp = maxHp(st, u);
@@ -4661,11 +4810,14 @@ const Z = (() => {
       u.saved = best.saved;
     }
     u.kills = all.reduce((s, v) => s + (v.kills || 0), 0);
-    u.lvA = Math.max(...all.map(v => v.lvA || 0));
-    u.lvD = Math.max(...all.map(v => v.lvD || 0));
-    u.tA3 = all.some(v => v.tA3) ? 1 : 0;
-    u.tD3 = all.some(v => v.tD3) ? 1 : 0;
-    u.tM = Math.max(...all.map(v => v.tM || 0));
+    // v375 : l'unité fusionnée garde le meilleur rang de chaque talent
+    u.tal = {};
+    all.forEach(v => {
+      const t = talNorm(v).tal;
+      for (const id in t) u.tal[id] = Math.max(u.tal[id] || 0, t[id]);
+    });
+    u.lvA = u.tal.ap || 0;
+    u.lvD = u.tal.end || 0;
     u.leg = all.map(v => v.leg).find(Boolean);
     const e = u.ed || all.map(v => v.ed).find(Boolean);
     if (e) u.ed = e;
@@ -5160,7 +5312,7 @@ const Z = (() => {
   // v280 : un zombie provoqué garde sa cible (z.lk) tant qu'elle attire encore : sans ce verrou, un détour autour d'un mur
   // le faisait sortir de portée, il revisait l'abri, revenait, et faisait des allers-retours sans jamais attaquer.
   const lureRange = u =>
-    u ? (U[u.t].lure || (roleOf(u.t) === 'tank' ? TAUNT : 0)) + (tm(u, 1) === 'tank' && U[u.t].block ? 1 : 0) : 0;
+    u ? (U[u.t].lure || (roleOf(u.t) === 'tank' ? TAUNT : 0)) + (talR(u, 'provoc') && U[u.t].block ? 1 : 0) : 0;
   function lureTarget(st, p, z) {
     if (st.rush) return C;
     if (st.noise && st.noise.until >= st.tick && !(st.noise.lure && z && ZT[z.k].boss)) return st.noise.i;
@@ -5316,7 +5468,7 @@ const Z = (() => {
   }
   function attack(st, i, u, D, rng, dmg, ev) {
     // v373 : talent Coup critique, 1 attaque sur 4 au double
-    if (u.tA3 && (u.critN = (u.critN || 0) + 1) % 4 === 0) {
+    if (talR(u, 'crit') && (u.critN = (u.critN || 0) + 1) % 4 === 0) {
       dmg *= 2;
       ev.push({ i, k: 'skill', txt: _t('Critique !'), c: '#ffcf4a' });
     }
@@ -5327,7 +5479,7 @@ const Z = (() => {
         u.nk = (u.nk || 0) + 1;
         edKill(st, u);
         if (hasEq(u, 'bandage')) cure(st, u, 1, u);
-        if (tm(u, 2) === 'dps') cure(st, u, 1, u);
+        if (talR(u, 'sang')) cure(st, u, 1, u);
         if (D.cat === 'melee' && ally(st, 'fieldcare')) cure(st, u, 1, u);
         if (D.healKill)
           around(i).forEach(j => {
@@ -5473,6 +5625,11 @@ const Z = (() => {
       sapBlast(st, z.pos, ev);
       return;
     }
+    // v375 : talent Esquive, 1 coup sur 5 évité
+    if (isUnit(u.t) && talR(u, 'esq') && (u.esqN = (u.esqN || 0) + 1) % 5 === 0) {
+      ev.push({ i: n, k: 'skill', txt: _t('Esquive !'), c: '#9be37a' });
+      return;
+    }
     let d = T.boss ? bossHit(st) : zhit(st, z);
     if (roleOf(u.t) === 'tank') {
       u.blk = (u.blk || 0) + 1;
@@ -5494,8 +5651,8 @@ const Z = (() => {
       d = Math.max(1, d - 1);
     if (!T.boss && isUnit(u.t) && st._encl && st._encl.has(n)) d = Math.max(1, d - 1);
     // v373 : talents Peau dure (tank) et Ange gardien (soigneur voisin)
-    if (isUnit(u.t) && tm(u, 2) === 'tank') d = Math.max(1, d - 1);
-    if (isUnit(u.t) && around(n).some(j => j !== n && st.grid[j] && st.grid[j].hp > 0 && tm(st.grid[j], 3) === 'heal'))
+    if (isUnit(u.t) && talR(u, 'peau')) d = Math.max(1, d - 1);
+    if (isUnit(u.t) && around(n).some(j => j !== n && st.grid[j] && st.grid[j].hp > 0 && talR(st.grid[j], 'ange')))
       d = Math.max(1, d - 1);
     // curée (v114) : une unité encerclée prend +1 dégât par autre zombie à son contact (+2 au plus). v132 : les Tanks l'ignorent (ils sont faits pour être encerclés)
     if (!T.boss && isUnit(u.t) && roleOf(u.t) !== 'tank')
@@ -5517,7 +5674,7 @@ const Z = (() => {
     ouch(st, tu, d, tu.hp);
     tu.hp -= d;
     // v373 : talent Increvable, une fois par nuit
-    if (tu.hp <= 0 && tu.tD3 && tu.incN !== st.night) {
+    if (tu.hp <= 0 && talR(tu, 'inc') && tu.incN !== st.night) {
       tu.incN = st.night;
       tu.hp = 1;
       ev.push({ i: tn, k: 'skill', txt: _t('Increvable !'), c: '#9fd86b' });
@@ -5555,6 +5712,7 @@ const Z = (() => {
           z,
           D.dmg +
             unitDmg(u) +
+            (talR(u, 'rip') ? 2 : 0) +
             sol(st, n, u) +
             (fl.farm ? 1 : 0) +
             (fl.care && famOf(u.t) === 'care' ? 1 : 0) +
@@ -5763,7 +5921,7 @@ const Z = (() => {
             ? 1
             : 0) +
           (st.rushT > 0 ? 1 : 0) +
-          (tm(u, 1) === 'dps' && st.tick % (tm(u, 3) ? 2 : 3) === 0 ? 1 : 0);
+          (talR(u, 'rafale') && st.tick % (talR(u, 'furie') ? 2 : 3) === 0 ? 1 : 0);
         const F = famOf(u.t),
           rng = Math.max(
             1,
@@ -5777,6 +5935,7 @@ const Z = (() => {
               (D.cat === 'shoot' && D.rng > 1 && nearPost(st, i, 'tower') ? 2 : 0) +
               (D.railRng && onRoad(i) ? 1 : 0) +
               (u.perch && D.rng > 1 ? 1 : 0) +
+              (D.rng > 1 ? talR(u, 'lynx') : 0) +
               (F === 'rail' && D.rng > 1 && nearNid(st, i) ? 1 : 0) +
               (e === 'brume' && D.cat === 'shoot' && hasEq(u, 'torch') ? 1 : 0),
           ),
@@ -5787,8 +5946,8 @@ const Z = (() => {
         for (let r = 0; r < reps; r++) attack(st, i, u, D, rng, dmgF, ev);
       }
       // v373 : Inébranlable (tank), 1 PV tous les 2 tours
-      if (tm(u, 3) === 'tank' && st.tick % 2 === 0 && u.hp > 0 && u.hp < maxHp(st, u)) cure(st, u, 1, u);
-      if (D.heal && (D.hfast || tm(u, 2) === 'heal' || st.tick % 2 === 0)) {
+      if (talR(u, 'inebr') && st.tick % 2 === 0 && u.hp > 0 && u.hp < maxHp(st, u)) cure(st, u, 1, u);
+      if (D.heal && (D.hfast || talR(u, 'secours') || st.tick % 2 === 0)) {
         // les cases des blessés (pas les unités) : l'affichage relie le soigneur à sa cible
         const ns = (
           D.hrng > 1 ? st.grid.map((v, j) => j).filter(j => j !== i && inRange(j, i, D.hrng)) : around(i)
@@ -5804,7 +5963,7 @@ const Z = (() => {
               (hasR(st, 'chirurgien') ? 1 : 0) +
               (u.gold || 0) +
               (squad(st, i) ? 1 : 0) +
-              (tm(u, 1) === 'heal' ? 1 : 0),
+              (talR(u, 'mains') ? 1 : 0),
             u,
           );
           ev.push({ i: ns[0], k: 'heal', src: i });
@@ -6605,12 +6764,16 @@ const Z = (() => {
     lvPending,
     lvReady,
     levelUp,
-    TALENTS,
-    TAL_MAX,
-    talProg,
-    talBranches,
+    TAL_TREE,
     talMetier,
-    talOpen,
+    talNorm,
+    talR,
+    talTabs,
+    talList,
+    talGate,
+    talSpentTab,
+    talSpent,
+    talLock,
     talAuto,
     strike,
     ENERGY,

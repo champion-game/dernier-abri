@@ -3128,7 +3128,7 @@ const NC = Z.N * Z.N,
 let MERGE = null,
   dawnT = -1e9;
 const DAWN = 1500;
-const lvOf = u => (u ? (u.lvA || 0) + (u.lvD || 0) + (u.tA3 ? 1 : 0) + (u.tD3 ? 1 : 0) + (u.tM || 0) : 0);
+const lvOf = u => (u ? Z.talSpent(u) : 0);
 function trackBoard(now) {
   const g = G.grid,
     n = g.length;

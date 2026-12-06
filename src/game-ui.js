@@ -1020,9 +1020,9 @@ $('#hand').addEventListener('click', e => {
 // v373 : bouton de l'arbre de talents dans la fiche de l'unité (en vert quand un point est à dépenser)
 function boutonsNiveau(i) {
   const u = G.grid[i];
-  if (S.busy || !u || !Z.U[u.t].block || !Z.talBranches(u).length) return '';
+  if (S.busy || !u || !Z.U[u.t].block || !Z.talTabs(u).length) return '';
   const pts = Z.lvPending(u);
-  if (!pts && !(u.lvA || u.lvD || u.tA3 || u.tD3 || u.tM)) return '';
+  if (!pts && !Z.talSpent(u)) return '';
   return pts
     ? ` <button type="button" class="recall lvb" data-a="talents">${_t`+ Talents (${plural(pts, _t('point'), _t('points'))})`}</button>`
     : ` <button type="button" class="recall" data-a="talents">${_t('Talents')}</button>`;
@@ -1464,7 +1464,7 @@ function unitLine(u) {
   const tr = Z.TRAITS[u.trait],
     D = Z.U[u.t],
     St = Z.stat(G, u.t),
-    lv = (u.lvA || 0) + (u.lvD || 0) + (u.tA3 ? 1 : 0) + (u.tD3 ? 1 : 0) + (u.tM || 0),
+    lv = Z.talSpent(u),
     k = u.kills || 0,
     i = G.grid.indexOf(u),
     ro = Z.roleOf(u.t),

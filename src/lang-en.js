@@ -2596,4 +2596,18 @@ I18N.en = {
   'Talents de {0}': "{0}'s talents",
   '<b>{0} à dépenser.</b> Touche une case verte.': '<b>{0} to spend.</b> Tap a green box.',
   'Prochain point à {0} zombies tués ({1} pour l’instant).': 'Next point at {0} zombies killed ({1} so far).',
+  // v375 : arbre de talents façon WoW
+  '+1 dégât par rang': '+1 damage per rank',
+  'Œil de lynx': 'Eagle eye',
+  'Riposte brutale': 'Brutal riposte',
+  'Ses ripostes font +2 dégâts': 'Their ripostes deal +2 damage',
+  '+3 PV max par rang, et tous ses PV récupérés': '+3 max HP per rank, and fully healed',
+  Esquive: 'Dodge',
+  'Évite 1 coup sur 5': 'Avoids 1 hit in 5',
+  'Rafale : deux attaques 1 tour sur 2': 'Burst: two attacks every other turn',
+  'Nécessite {0} points en {1}': 'Requires {0} points in {1}',
+  'Nécessite {0} {1}/{2}': 'Requires {0} {1}/{2}',
+  'Rang {0}/{1}': 'Rank {0}/{1}',
+  Apprendre: 'Learn',
+  '<b>{0} à dépenser</b> · niveau {1}': '<b>{0} to spend</b> · level {1}',
 };

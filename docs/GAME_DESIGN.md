@@ -320,40 +320,11 @@ Inspiré de *Super Auto Pets*, *Vampire Survivors* et *Rogue Tower* : les unité
 | Le Saint | Moine + Prêtre | 1 dégât en zone, protège ses voisins d'un coup fatal |
 | Traqueur | Arbalète + Chasseur | 2 dégâts à 2 zombies par tour, portée 4 |
 
-- **Niveaux et arbre de talents (v373, remplace le choix Offensive / Défensive)** : un survivant gagne un niveau à 20 zombies tués, puis 45, 75, 110… (`lvKills`). Chaque niveau donne **1 point de talent**, dépensé le jour : un « + » vert pulse sur l’unité ; on la touche, puis « Talents ». L’arbre a 3 branches de 3 cases, débloquées dans l’ordre (`TALENTS`, `engine.js`) :
-  - **Attaque** (seulement pour qui fait des dégâts) : +1 dégât, +1 dégât, *Coup critique* (1 attaque sur 4 au double) ;
-  - **Défense** : +3 PV max et soin complet, encore +3 PV, *Increvable* (une fois par nuit, survit à un coup mortel avec 1 PV) ;
-  - **Métier** selon le rôle — DPS : *Rafale* (attaque deux fois 1 tour sur 3), *Sang-froid* (1 PV par zombie tué), *Furie* (deux fois 1 tour sur 2) ; Tank : *Provocation* (attire à 1 case de plus), *Peau dure* (−1 dégât par coup, 1 au moins), *Inébranlable* (1 PV tous les 2 tours) ; Soin : *Mains sûres* (+1 soin), *Premiers secours* (soigne à chaque tour), *Ange gardien* (voisins −1 dégât par coup). Les unités sans rôle n’ont pas de Métier.
-  Tout débloquer demande 360 victimes : il faut choisir. Affichage (v374) : les cases sont des fiches de papier du jeu (comme les reliques), tampon vert sur les cases prises, liseré vert qui pulse sur les cases disponibles, fiches ternies pour les cases fermées. Les anciens niveaux (sauvegardes) comptent comme les deux premières cases d’Attaque ou de Défense. La fusion garde la meilleure progression de chaque branche.
-
-## Les trois boss (v128)
-
-Toutes les 10 nuits, un boss mène la horde ; les autres boss de la nuit sont des Colosses en renfort (autant de boss qu'avant : 1 la nuit 10, 2 la nuit 20, 3 la nuit 30).
-| Nuit | Boss | PV de base | Vitesse | Capacité |
-|---|---|---|---|---|
-| 10, 40… | Le Colosse | 58 | lent (3) | fonce tout droit, 10 dégâts par coup (+2 toutes les 10 nuits) |
-| 20, 50… | La Mère (+1 Colosse) | 50 | lent (3) | comme le Colosse, et pond un rampant tous les 4 tours (6 au plus) ; en mourant, libère 2 rampants |
-| 30, 60… | Le Patient Zéro (+2 Colosses), boss final | 42 | normal (2) | comme le Colosse ; les zombies à 2 cases de lui avancent plus vite (vitesse 2 → 1, 3 → 2), zone montrée par un cercle pointillé |
-
-Les munitions anti-Colosse marchent sur les trois. Les illustrations de la Mère et du Patient Zéro sont provisoires (images de la réserve, agrandies) : à faire dessiner avant Steam.
-
-## La nuit du Colosse en 2 vagues
-
-**Préparer le Colosse** : un compte à rebours dans le bandeau (« Colosse dans N nuits »), et à la boutique du troc des **munitions anti-Colosse** (20 ferraille, 2 au plus en ta possession, usage unique depuis la v111). Pendant sa nuit, un bouton « Tirer sur le Colosse » apparaît : chaque munition lui inflige 30 dégâts (sans tenir compte de l'armure). Trois munitions retirent environ 90 de ses ~123 PV à la nuit 10 : il faut toujours une défense pour finir le travail. Le but : donner un objectif d'économie aux nuits 1 à 9.
-
-**Lance-roquettes** (carte épique, 3 énergie, sans faction) : 2 dégâts tous les 2 tours à portée 3, ×5 contre le Colosse et les Gonflés. L'option « deck anti-Colosse ».
-
-Seule la nuit du Colosse (toutes les 10 nuits) est coupée en 2 vagues ; le Colosse arrive dans la 2ᵉ. Quand la 1ʳᵉ vague est repoussée, la nuit se met en pause : le joueur déplace librement toutes ses unités et peut jouer ses réactions, puis lance la 2ᵉ vague. L'annonce « ⚠ Nuit du Colosse : 2 vagues » apparaît pendant la journée. Toutes les autres nuits arrivent d'un seul tenant (choix d'Amine : la pause est réservée à l'élite). Si la 1ʳᵉ vague reste bloquée (ex. un cracheur hors de portée qui crache sur un mur réparé), la 2ᵉ vague arrive quand même 60 tours après le dernier zombie de la 1ʳᵉ, sans pause (v137).
-
-## L'héritage des survivants
-
-Un survivant nommé qui tombe après 100 victimes ou plus laisse un souvenir (3 au plus, les plus glorieux, sauvegardés dans `abri-meta.legacy`). Dans la partie suivante (hors défi du jour), la première unité de son métier posée porte son souvenir : +1 dégât et +2 PV. Les souvenirs sont consommés au début de la partie.
-
-## Le retour visuel
-
-Sensations inspirées de *Balatro* et *Vampire Survivors* : compteur de victimes de la nuit en haut à gauche, « Doublé », « Triplé », « Carnage ×N » ou « MASSACRE ×N » quand une même attaque tue plusieurs zombies dans le tour (v166 : compté par attaque, plus par tour), gros chiffres jaunes pour les coups de 4 dégâts ou plus, secousse de l'écran selon la force (explosion, frappe aérienne, mort du Colosse), chiffres de l'aube qui défilent.
-
-**v170 : animations de cartes inspirées de *Hearthstone*** (fichier `src/game-anim.js`, branche à valider avant `main`). Tout reste court et ne bloque jamais le joueur ; rien ne bouge si l’appareil demande moins d’animations, et le Mode économie retire les effets en boucle.
+- **Niveaux et arbre de talents (v375, façon World of Warcraft, demande d’Amine)** : un survivant gagne un niveau à 20 zombies tués, puis 45, 75, 110… (`lvKills`). Chaque niveau donne **1 point de talent**, dépensé le jour : un « + » vert pulse sur l’unité ; on la touche, puis « Talents ». L’écran a **3 onglets** (Attaque pour qui fait des dégâts, Défense, Métier selon le rôle) avec le nombre de points dépensés dans chacun. Chaque talent est une case-icône avec ses rangs (1/2) ; une rangée s’ouvre après 2 points dépensés dans l’onglet (Métier : la chaîne, case après case) ; une flèche montre le talent à monter au maximum avant. Toucher une case affiche sa fiche (nom, rang, effet, ce qui manque) et le bouton « Apprendre ». Talents (`TAL_TREE`, `engine.js`) :
+  - **Attaque** : Coup appuyé (2 rangs, +1 dégât par rang) ; Œil de lynx (+1 portée, tireurs à distance) ou Riposte brutale (+2 dégâts en riposte, corps à corps) ; Coup critique (1 attaque sur 4 au double, après Coup appuyé 2/2).
+  - **Défense** : Endurci (2 rangs, +3 PV max par rang et soin complet) ; Esquive (évite 1 coup sur 5) ; Increvable (une fois par nuit, survit à un coup mortel avec 1 PV, après Endurci 2/2).
+  - **Métier** — DPS : Rafale → Sang-froid → Furie ; Tank : Provocation → Peau dure → Inébranlable ; Soin : Mains sûres → Premiers secours → Ange gardien.
+  Les unités des anciennes sauvegardes sont converties (`talNorm`) ; les points en trop redeviennent à dépenser. La fusion garde le meilleur rang de chaque talent.
 - En partie : la pioche arrive face cachée et se retourne en vol ; la main se courbe en éventail ; la carte survolée ou touchée se lève et grossit ; les cartes jouables ont un liseré vert qui pulse ; la carte posée vole jusqu’à sa case et s’écrase (poussière, petite secousse, son sourd) ; un refus fait trembler la carte (bulle « Pas assez d’énergie », « Se joue la nuit »…) ; la carte glissée se penche dans le sens du mouvement ; les cartes réutilisables non jouées brûlent au début de la nuit ; un reflet passe sur les cartes rares, épiques et légendaires ; une défense frappée tremble et blanchit, une défense détruite vole en éclats ; les 3 cartes de l’aube arrivent face cachée et se retournent avec un éclat de la couleur de leur rareté.
 - Menus : grande carte qui grandit depuis sa place, penche sous le doigt avec un reflet (toucher une carte de la collection l’ouvre) ; déblocage avec pièces, cadenas qui saute, éclat et tampon « Obtenue » ; cartes en cascade quand on change de filtre ; deck : la carte ajoutée vole vers le compteur, la carte retirée y revient, liseré doré quand le deck devient complet, cartes déployées en éventail à l’ouverture ; préparation : le deck choisi avance, les autres reculent ; lancement : le deck est battu puis plonge dans la pioche ; récompense : paquet qui tremble puis explose, lueur de la carte face cachée qui annonce sa rareté (change la décision v150 « sans halo »), suspense et éclat pour les épiques et légendaires ; boutons qui rebondissent ; changement d’écran plus glissé.
 

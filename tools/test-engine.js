@@ -786,38 +786,51 @@ check('mode test : progression simulée (reliques, mutation, niveaux)', () => {
   eq((u.lvA || 0) + (u.lvD || 0), 2);
   eq(Z.lvPending(u), 0);
 });
-check('arbre de talents : points, ordre des cases, branches, Increvable', () => {
+check('arbre de talents façon WoW : points, rangs, rangées, prérequis, Increvable', () => {
   const st = fresh();
   const i = 5 * Z.N + 4;
   Z.place(st, 'gun', i, rng(2));
   const u = st.grid[i];
   eq(Z.lvPending(u), 0);
-  ok(!Z.levelUp(st, i, 'a'), 'pas de point sans victimes');
-  u.kills = Z.lvKills(3);
-  eq(Z.lvPending(u), 3);
-  ok(Z.talBranches(u).includes('a') && Z.talBranches(u).includes('m'), 'Attaque et Métier pour un tireur');
+  ok(!Z.levelUp(st, i, 'ap'), 'pas de point sans victimes');
+  u.kills = Z.lvKills(4);
+  eq(Z.lvPending(u), 4);
+  ok(Z.talTabs(u).includes('a') && Z.talTabs(u).includes('m'), 'Attaque et Métier pour un tireur');
+  ok(
+    Z.talList(u, 'a').some(x => x.id === 'lynx'),
+    'Œil de lynx pour un tireur',
+  );
+  eq(Z.talLock(u, 'crit'), 'gate');
   const d0 = u.lvA || 0;
-  ok(Z.levelUp(st, i, 'a') && Z.levelUp(st, i, 'a') && Z.levelUp(st, i, 'a'), 'trois cases d’Attaque');
+  ok(Z.levelUp(st, i, 'ap'), 'rang 1');
+  eq(Z.talLock(u, 'crit'), 'gate');
+  ok(Z.levelUp(st, i, 'ap') && !Z.levelUp(st, i, 'ap'), 'rang 2, puis plein');
   eq(u.lvA, d0 + 2);
-  eq(u.tA3, 1);
+  ok(Z.levelUp(st, i, 'crit'), 'rangée 2 ouverte après 2 points');
+  ok(!Z.levelUp(st, i, 'sang'), 'prérequis Rafale manquant');
+  ok(Z.levelUp(st, i, 'end'), 'Endurci');
   eq(Z.lvPending(u), 0);
-  u.kills = Z.lvKills(10);
-  ok(!Z.levelUp(st, i, 'a'), 'branche pleine');
-  ok(Z.levelUp(st, i, 'd') && Z.levelUp(st, i, 'd') && Z.levelUp(st, i, 'd'), 'trois cases de Défense');
-  eq(u.tD3, 1);
+  u.kills = Z.lvKills(9);
+  ok(Z.levelUp(st, i, 'end') && Z.levelUp(st, i, 'inc'), 'Increvable');
   // Increvable : survit une fois par nuit à un coup mortel
   u.hp = 1;
   st.night = 3;
   const z = { k: 'walk', hp: 5, max: 5, pos: i - 1, id: 1, cd: 0 };
   st.z = [z];
+  u.esqN = 1;
   Z.strike(st, z, i, u, [], false, true);
   eq(u.hp, 1);
-  // ancienne sauvegarde : 4 niveaux offensifs comptent comme 4 points dépensés
-  const v = { t: 'gun', kills: Z.lvKills(4), lvA: 4, hp: 5 };
-  eq(Z.talProg(v).a, 2);
-  eq(Z.lvPending(v), 0);
-  // un soutien sans dégâts n'a pas de branche Attaque
-  ok(!Z.talBranches({ t: 'med' }).includes('a'), 'pas d’Attaque pour un soigneur');
+  // ancienne sauvegarde (v373) : convertie, les points en trop redeviennent à dépenser
+  const v = Z.talNorm({ t: 'gun', kills: Z.lvKills(4), lvA: 4, tM: 1, hp: 5 });
+  eq(v.tal.ap, 2);
+  eq(v.tal.rafale, 1);
+  eq(v.lvA, 2);
+  eq(Z.lvPending(v), 1);
+  ok(!Z.talTabs({ t: 'med' }).includes('a'), 'pas d’Attaque pour un soigneur');
+  ok(
+    Z.talList({ t: 'axe' }, 'a').some(x => x.id === 'rip'),
+    'Riposte brutale pour le corps à corps',
+  );
 });
 // dégâts infligés en 20 tours à un zombie increvable placé en (7,4) ; unité en P, tank éventuel en (6,4)
 function dps20(k, P, tank, lv) {
