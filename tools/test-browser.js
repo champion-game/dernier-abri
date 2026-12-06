@@ -444,7 +444,7 @@ async function run(vp, label, lang = 'fr') {
       for (let k = 0; k < 15; k++) {
         const h = await ov();
         if (!h) break;
-        if (/tombé/i.test(h)) {
+        if (/tombé|fallen/i.test(h)) {
           fell = true;
           break;
         }

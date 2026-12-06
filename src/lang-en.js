@@ -2493,8 +2493,8 @@ I18N.en = {
   '{0} unités au plus parmi les titulaires.': '{0} units at most among the starters.',
   'Choisis {0} titulaires ({1} pour l’instant).': 'Pick {0} starters ({1} so far).',
   'Il faut au moins {0} cartes pour l’aube ({1} pour l’instant).': 'The dawn needs at least {0} cards ({1} so far).',
-  'Tu pars avec tes <b>12 titulaires</b>. Chaque matin, ta main repart à zéro : tu pioches 5 cartes, et celles que tu n’as pas jouées partent à la défausse à l’aube. À chaque aube, 1 carte parmi 3 de ta <b>sélection de l’aube</b> est mélangée dans ta pioche, ou tu retires une carte.':
-    'You start with your <b>12 starters</b>. Each morning your hand starts over: you draw 5 cards, and the ones you did not play go to the discard pile at dawn. Each dawn, 1 card out of 3 from your <b>dawn selection</b> is shuffled into your draw pile, or you remove a card.',
+  'Tu pars avec tes <b>12 titulaires</b>. Tes cartes non jouées restent en main : chaque matin, tu complètes ta main jusqu’à 5 cartes, avec au moins 2 nouvelles cartes (7 en main au plus). À chaque aube, 1 carte parmi 3 de ta <b>sélection de l’aube</b> est mélangée dans ta pioche, ou tu retires une carte.':
+    'You start with your <b>12 starters</b>. Cards you did not play stay in your hand: each morning you fill your hand up to 5 cards, with at least 2 new cards (7 in hand at most). Each dawn, 1 card out of 3 from your <b>dawn selection</b> is shuffled into your draw pile, or you remove a card.',
   '<button type="button" class="tab{0}" data-a="prepdeck" data-v="{1}">Deck {2}<small>{3}</small></button>':
     '<button type="button" class="tab{0}" data-a="prepdeck" data-v="{1}">Deck {2}<small>{3}</small></button>',
   'à compléter': 'incomplete',

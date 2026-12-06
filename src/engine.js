@@ -4034,6 +4034,8 @@ const Z = (() => {
     kit: 12, // cartes du kit de départ
     kitRare: 2, // rares au plus dans le kit
     pass: 4, // ferraille si on ne prend rien
+    drawMin: 2, // v369 : nouvelles cartes piochées chaque matin, au moins (la main se garde)
+    handMax: 7, // v369 : cartes en main au plus
     spareUnits: 1, // unités en plus de la limite du plateau avant de ne plus en proposer
     // poids des raretés [commune, rare, épique] à partir de la nuit indiquée
     rarity: [

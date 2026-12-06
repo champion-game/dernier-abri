@@ -7,10 +7,10 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 
 1. `src/i18n.js` (57 lignes)
 2. `src/lang-en.js` (2519 lignes)
-3. `src/engine.js` (6525 lignes)
+3. `src/engine.js` (6527 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
-6. `src/game.js` (1772 lignes)
+6. `src/game.js` (1777 lignes)
 7. `src/game-draw.js` (7414 lignes)
 8. `src/game-ui.js` (2310 lignes)
 9. `src/game-screens.js` (1793 lignes)
@@ -69,7 +69,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `mergeFx` | game-ui.js:1656 | game-anim.js:854 |
 | `nightBanner` | game-menu.js:249 | game-fx2.js:286 |
 | `optionsScreen` | game-screens.js:549 | game-artx.js:1344 |
-| `pilesHtml` | game.js:1613 | game-artx.js:1041 |
+| `pilesHtml` | game.js:1618 | game-artx.js:1041 |
 | `placeHints` | game-draw.js:7405 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2845 | game-3d.js:125 |
 | `resumeWave` | game-ui.js:1997 | game-anim.js:1008 |
@@ -115,10 +115,10 @@ _t:19 _tPage:41
 - **3652** état d'une partie : newState:3666 unlocks:3752
 - **3762** collection et deck (entre les parties) : giftOffer:3772 edKill:3808 killScrap:3814 applyMenace:3853 deckError:3863 newDay:3884
 - **3922** améliorations et reliques : statistiques réelles d'une carte : upgDesc:3924 stat:3941 upgrade:3991 addRelic:3995 relicChoices:4005 draftChoices:4011
-- **4029** mode Survie (v364) : le deck se construit pendant la partie : survieKit:4052 svTitWhy:4098 svError:4113 svDefault:4121 survieOffer:4133 dailyPlan:4226 dailyState:4257 storeOffer:4278 buyStore:4291 pay:4297 fireAmmo:4309
-- **4329** pose des cartes : frees:4345 canMove:4358 move:4362 wallLinks:4374 fixLinks:4381 recall:4389 placeBench:4400 useCharges:4422 lineCells:4434 placeLine:4450 canPlace:4463 place:4488
-- **4560** fusion et évolutions : absorb:4576 merge:4591 mkey:4644 mtr:4650 cure:4663 blessWave:4682 lose:4695 applyItem:4767
-- **4799** la nuit : waveList:4810 broodDeath:4858 zMaxHp:4864 newcomers:4874 spawn:4879 bigNight:4889 nextWave:4893 resetTankNight:4899 startNight:4904 hit:4963 explode:5010 blastTrap:5033 spreadFire:5060 lureTarget:5081 nearestLure:5090 squad:5114 dmgParts:5126 pushZombie:5205 attack:5234 strike:5340 tankRetort:5484 enter:5502 step:5592 endNight:5992 canReact:6070 lure:6088 react:6094 runNight:6252
+- **4029** mode Survie (v364) : le deck se construit pendant la partie : survieKit:4054 svTitWhy:4100 svError:4115 svDefault:4123 survieOffer:4135 dailyPlan:4228 dailyState:4259 storeOffer:4280 buyStore:4293 pay:4299 fireAmmo:4311
+- **4331** pose des cartes : frees:4347 canMove:4360 move:4364 wallLinks:4376 fixLinks:4383 recall:4391 placeBench:4402 useCharges:4424 lineCells:4436 placeLine:4452 canPlace:4465 place:4490
+- **4562** fusion et évolutions : absorb:4578 merge:4593 mkey:4646 mtr:4652 cure:4665 blessWave:4684 lose:4697 applyItem:4769
+- **4801** la nuit : waveList:4812 broodDeath:4860 zMaxHp:4866 newcomers:4876 spawn:4881 bigNight:4891 nextWave:4895 resetTankNight:4901 startNight:4906 hit:4965 explode:5012 blastTrap:5035 spreadFire:5062 lureTarget:5083 nearestLure:5092 squad:5116 dmgParts:5128 pushZombie:5207 attack:5236 strike:5342 tankRetort:5486 enter:5504 step:5594 endNight:5994 canReact:6072 lure:6090 react:6096 runNight:6254
 
 ### src/audio.js
 
@@ -138,8 +138,8 @@ _t:19 _tPage:41
 
 - **1** (début) : signalerErreur:114 loadSprites:237 sprK:254 drawSpr:260 hdArt:326 applyArt:340 cardStats:383 ajouterDefsCartouches:463 cartoucheSvg:467 seen:493 novice:500 cardLook:525 bonusCoins:583 isNewCard:604 markCardSeen:611 cardFace:635 saveOpt:741 applyOpt:749 applyCur:769 toggleFs:788 unpause:807 R:815
 - **846** state
-- **848** progression entre les parties (localStorage) : loadMeta:849 endTest:870 saveMeta:875 ach:916 showAch:928 deckCanAdd:961 svDeck:970 edGain:991 edCommit:1000 edDrop:1030 achCheck:1056 achNight:1081 achScreen:1089 tuto:1108 guideStep:1139 guideOk:1283 tutoTip:1304 tutoHand:1316 tutoPicks:1339 tutoEnd:1344 newGame:1359 fillHand:1406 drawCards:1416 syncBoard:1445 rebuildPos:1477 cellRect:1488 fly:1493 animPiles:1555 pilesHtml:1613
-- **1683** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1686 loadSave:1711 clearSave:1738 resume:1744
+- **848** progression entre les parties (localStorage) : loadMeta:849 endTest:870 saveMeta:875 ach:916 showAch:928 deckCanAdd:961 svDeck:970 edGain:991 edCommit:1000 edDrop:1030 achCheck:1056 achNight:1081 achScreen:1089 tuto:1108 guideStep:1139 guideOk:1283 tutoTip:1304 tutoHand:1316 tutoPicks:1339 tutoEnd:1344 newGame:1359 fillHand:1406 drawCards:1421 syncBoard:1450 rebuildPos:1482 cellRect:1493 fly:1498 animPiles:1560 pilesHtml:1618
+- **1688** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1691 loadSave:1716 clearSave:1743 resume:1749
 
 ### src/game-draw.js
 
