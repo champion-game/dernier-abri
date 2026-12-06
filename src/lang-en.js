@@ -2485,4 +2485,34 @@ I18N.en = {
   'Retirer une carte': 'Remove a card',
   'Une carte de ce type quitte ton deck pour cette partie, à la place de la nouvelle carte (les unités posées ne comptent pas).':
     'One card of this type leaves your deck for this run, instead of the new card (placed units do not count).',
+  // deck Survie (v368)
+  '{0} titulaires au maximum.': '{0} starters at most.',
+  'Une seule carte de victoire parmi les titulaires.': 'Only one victory card among the starters.',
+  'Ni épique ni chef parmi les titulaires.': 'No epic or leader among the starters.',
+  '{0} rares au plus parmi les titulaires.': '{0} rares at most among the starters.',
+  '{0} unités au plus parmi les titulaires.': '{0} units at most among the starters.',
+  'Choisis {0} titulaires ({1} pour l’instant).': 'Pick {0} starters ({1} so far).',
+  'Il faut au moins {0} cartes pour l’aube ({1} pour l’instant).': 'The dawn needs at least {0} cards ({1} so far).',
+  'Tu pars avec tes <b>12 titulaires</b>. Chaque matin, ta main repart à zéro : tu pioches 5 cartes, et celles que tu n’as pas jouées partent à la défausse à l’aube. À chaque aube, 1 carte parmi 3 de ta <b>sélection de l’aube</b> est mélangée dans ta pioche, ou tu retires une carte.':
+    'You start with your <b>12 starters</b>. Each morning your hand starts over: you draw 5 cards, and the ones you did not play go to the discard pile at dawn. Each dawn, 1 card out of 3 from your <b>dawn selection</b> is shuffled into your draw pile, or you remove a card.',
+  '<button type="button" class="tab{0}" data-a="prepdeck" data-v="{1}">Deck {2}<small>{3}</small></button>':
+    '<button type="button" class="tab{0}" data-a="prepdeck" data-v="{1}">Deck {2}<small>{3}</small></button>',
+  'à compléter': 'incomplete',
+  prêt: 'ready',
+  '<b>{0}</b> titulaires · <b>{1}</b> à l’aube{2}': '<b>{0}</b> starters · <b>{1}</b> for the dawn{2}',
+  Titulaire: 'Starter',
+  Bannie: 'Banned',
+  titulaires: 'starters',
+  'Remettre à l’aube': 'Back to the dawn',
+  'Touche une carte pour en faire une titulaire.': 'Tap a card to make it a starter.',
+  Titulaires: 'Starters',
+  'Aube (min. {0})': 'Dawn (min. {0})',
+  Bannies: 'Banned',
+  'Toucher une carte : aube, puis titulaire, puis bannie. Titulaires : les 12 cartes du départ (2 rares et 6 unités au plus, ni épique ni chef). Aube : les cartes qui peuvent t’être proposées. Bannie : jamais proposée.':
+    'Tap a card: dawn, then starter, then banned. Starters: your 12 starting cards (2 rares and 6 units at most, no epic or leader). Dawn: cards that can be offered to you. Banned: never offered.',
+  'Deck par défaut': 'Default deck',
+  'Clic gauche : changer l’état de la carte. Clic droit : la remettre à l’aube.':
+    'Left click: change the state of the card. Right click: put it back to the dawn.',
+  'Touche une carte pour changer son état : aube, titulaire ou bannie.':
+    'Tap a card to change its state: dawn, starter or banned.',
 };

@@ -722,7 +722,7 @@ function ensureMeta() {
   saveMeta(META);
 }
 ensureMeta();
-const PREP = { ch: 'surv', pl: 'bois', menace: 0, relic: '', survie: META.survieSel ? 1 : 0 }; // mode retenu d'une partie à l'autre
+const PREP = { ch: 'surv', pl: 'bois', menace: 0, relic: '' };
 // niveaux de Menace : on choisit le niveau avant la partie ; chaque victoire débloque le suivant (jusqu'à 10)
 const menaceTabs = () =>
   `<div class="tabs wrap menace">${Array.from({ length: Z.MENACE_MAX + 1 }, (_, k) => (k <= (META.menace || 0) ? `<button type="button" class="tab${k === PREP.menace ? ' on' : ''}" data-a="prepmen" data-v="${k}">${k}${k <= META.menaceWon ? ' ✓' : ''}</button>` : `<button type="button" class="tab" disabled>${ii('lock')} ${k}</button>`)).join('')}</div>`;
@@ -742,37 +742,28 @@ const deckCount = d => {
   d.forEach(t => (c[t] = (c[t] || 0) + 1));
   return c;
 };
-// choix du mode (v364) : Classique (deck complet) ou Survie (le deck se construit pendant la partie)
-const prepModeHtml = () =>
-  _t`<h3>Mode</h3><div class="tabs"><button type="button" class="tab${PREP.survie ? '' : ' on'}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab${PREP.survie ? ' on' : ''}" data-a="prepmode" data-v="1">Survie</button></div>` +
-  `<p>${PREP.survie ? _t`Tu pars avec <b>${Z.SURVIE.kit} cartes différentes</b> de ton deck (communes, 2 rares au plus). Chaque matin, ta main repart à zéro : tu pioches 5 cartes, et celles que tu n’as pas jouées partent à la défausse à l’aube. À chaque aube, 1 carte parmi 3 de <b>ta collection</b> est mélangée dans ta pioche, ou tu retires une carte.` + survieKitTxt() : _t('Tu joues ton deck complet.')}</p>`;
-// aperçu du kit de 12 cartes tiré du deck choisi (le deck de 20 à 30 cartes ne sert que de réserve au kit)
-function survieKitTxt() {
-  const n = {};
-  Z.survieKit(META.decks[META.slot]).forEach(t => (n[t] = (n[t] || 0) + 1));
-  const list = Object.entries(n)
-    .map(([t, k]) => cardName(t) + (k > 1 ? ' ×' + k : ''))
-    .join(', ');
-  return _t`<br><b>Ton kit de départ (${Z.SURVIE.kit} cartes) :</b> ${list}.`;
-}
+// v368 : rappel des règles du mode Survie (seul mode) sous le choix du deck
+const prepRulesHtml = () =>
+  `<p>${_t('Tu pars avec tes <b>12 titulaires</b>. Chaque matin, ta main repart à zéro : tu pioches 5 cartes, et celles que tu n’as pas jouées partent à la défausse à l’aube. À chaque aube, 1 carte parmi 3 de ta <b>sélection de l’aube</b> est mélangée dans ta pioche, ou tu retires une carte.')}</p>`;
 function prepScreen() {
   const u = Z.unlocks(META);
   PREP.menace = Math.max(0, Math.min(META.menace || 0, PREP.menace ?? META.menaceSel ?? 0));
   if (!u.chars.includes(PREP.ch)) PREP.ch = 'surv';
   if (!u.places.includes(PREP.pl)) PREP.pl = 'bois';
-  const d = META.decks[META.slot],
-    err = Z.deckError(d, ownAll()),
+  const sv = svDeck(),
+    d = sv.tit,
+    err = svDeckError(),
     fc = {};
   d.forEach(t => {
     const f = Z.famOf(t);
     if (f) fc[f] = (fc[f] || 0) + 1;
   });
   show(_t`<h2 class="pw">Préparer la partie</h2>
-  <h3>Ton deck</h3><div class="tabs">${META.decks.map((x, k) => _t`<button type="button" class="tab${k === META.slot ? ' on' : ''}" data-a="prepdeck" data-v="${k}">Deck ${k + 1}<small>${x.length} cartes</small></button>`).join('')}</div>
+  <h3>Ton deck</h3><div class="tabs">${META.decks.map((x, k) => _t`<button type="button" class="tab${k === META.slot ? ' on' : ''}" data-a="prepdeck" data-v="${k}">Deck ${k + 1}<small>${svDeckError(k) ? _t('à compléter') : _t('prêt')}</small></button>`).join('')}</div>
   <p>${
     err
       ? `<span class="bad">${err}</span>`
-      : _t`<b>${d.length}</b> cartes${
+      : _t`<b>${d.length}</b> titulaires · <b>${Z.svAube(META.cards, sv.tit, sv.ban).length}</b> à l’aube${
           seen('fam1')
             ? ' · ' +
               (Object.entries(fc)
@@ -783,7 +774,7 @@ function prepScreen() {
         }`
   }</p>
   <button type="button" class="skip" data-a="edit">Modifier le deck ${META.slot + 1}</button>
-${prepModeHtml()}
+${prepRulesHtml()}
   <h3>Ton survivant</h3><div class="tabs wrap">${Object.keys(Z.CHARS)
     .map(k =>
       u.chars.includes(k)
@@ -1274,7 +1265,6 @@ const ACT = {
   new: () => {
     endTest();
     if (novice() || TUTO === 0) {
-      PREP.survie = 0; // un débutant joue d'abord le mode Classique
       PREP.ch = 'surv';
       PREP.pl = 'bois';
       PREP.menace = 0;
@@ -1303,12 +1293,6 @@ const ACT = {
     SFX.play('ui');
     dawn();
   },
-  prepmode: v => {
-    PREP.survie = v ? 1 : 0;
-    META.survieSel = PREP.survie;
-    saveMeta(META);
-    prepScreen();
-  },
   preprel: v => {
     PREP.relic = v || '';
     prepScreen();
@@ -1320,10 +1304,14 @@ const ACT = {
     prepScreen();
   },
   start: () => {
-    const d = META.decks[META.slot];
-    if (Z.deckError(d, ownAll())) return;
-    newGame(PREP.ch, PREP.pl, null, PREP.survie ? Z.survieKit(d) : d);
-    if (PREP.survie && !G.tuto) G.survie = 1;
+    // v368 : le mode Survie est le seul mode : on part avec les 12 titulaires, l'aube pioche dans la collection sauf les bannies
+    if (svDeckError()) return;
+    const sv = svDeck();
+    newGame(PREP.ch, PREP.pl, null, sv.tit.slice());
+    if (!G.tuto) {
+      G.survie = 1;
+      G.pool = Z.svPool(META.cards, sv.ban);
+    }
     G.relicPool = (META.relicsUnl || []).slice();
     Z.applyMenace(G, PREP.menace, R);
     if (PREP.relic && (META.startPool || []).includes(PREP.relic) && !G.relics.includes(PREP.relic)) {
@@ -1395,9 +1383,52 @@ const ACT = {
     deckEditor(1);
   },
   dkreset: () => {
-    META.decks[META.slot] = Z.STARTER_DECK.slice();
+    META.sv = META.sv || [];
+    META.sv[META.slot] = null;
+    svDeck();
     saveMeta(META);
     deckEditor();
+  },
+  // v368 : change l'état d'une carte du deck Survie : aube → titulaire → bannie → aube
+  // (une carte qui ne peut pas être titulaire passe directement à bannie ; on ne bannit pas sous le minimum de l'aube)
+  svc: v => {
+    const d = svDeck(),
+      t = Z.baseOf(v),
+      s = svState(d, t);
+    if (!Z.svOwned(META.cards).includes(t)) return false;
+    const banOk = Z.svAube(META.cards, d.tit, d.ban).length - (s === 'aube' ? 1 : 0) >= Z.svAubeMin(META.cards);
+    const next =
+      s === 'aube'
+        ? !Z.svTitWhy(d.tit, t)
+          ? 'tit'
+          : banOk
+            ? 'ban'
+            : null
+        : s === 'tit'
+          ? banOk
+            ? 'ban'
+            : 'aube'
+          : 'aube';
+    if (!next) return false;
+    d.tit = d.tit.filter(x => x !== t);
+    d.ban = d.ban.filter(x => x !== t);
+    if (next === 'tit') d.tit.push(t);
+    if (next === 'ban') d.ban.push(t);
+    saveMeta(META);
+    try {
+      SFX.play(next === 'ban' ? 'no' : 'card');
+    } catch (e) {}
+    deckEditor(1);
+    return true;
+  },
+  // remet une carte à l'aube (ligne des titulaires, clic droit)
+  svaube: v => {
+    const d = svDeck(),
+      t = Z.baseOf(v);
+    d.tit = d.tit.filter(x => x !== t);
+    d.ban = d.ban.filter(x => x !== t);
+    saveMeta(META);
+    deckEditor(1);
   },
   coll: () => {
     if (!seen('coll')) {

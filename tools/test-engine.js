@@ -2063,6 +2063,28 @@ for (let d = 0; d < 40; d++) {
   });
 }
 
+// v368 : deck Survie : 12 titulaires, sélection de l'aube d'au moins 30 cartes, bannies jamais proposées
+check('deck Survie : titulaires, aube et bannies', () => {
+  const own = Z.KEYS;
+  const tit = Z.svDefault(Z.STARTER_DECK, own);
+  ok(tit.length === Z.SV_TIT && new Set(tit).size === Z.SV_TIT, '12 titulaires différentes par défaut');
+  eq(Z.svError(own, tit, []), '', 'deck par défaut prêt');
+  ok(Z.svError(own, tit.slice(1), []) !== '', 'il faut 12 titulaires');
+  const aube = Z.svAube(own, tit, []);
+  ok(Z.svError(own, tit, aube.slice(0, aube.length - 30)) === '', '30 cartes à l’aube suffisent');
+  ok(Z.svError(own, tit, aube.slice(0, aube.length - 29)) !== '', 'moins de 30 cartes à l’aube refusé');
+  ok(Z.svTitWhy([], 'door') !== '', 'pas d’épique parmi les titulaires');
+  ok(Z.svTitWhy(tit, 'gun') !== '', 'pas de 13ᵉ titulaire');
+  const small = Z.STARTER_CARDS;
+  eq(Z.svError(small, Z.svDefault(Z.STARTER_DECK, small), []), '', 'petite collection : deck par défaut prêt');
+  const ban = aube.slice(0, 20),
+    st = Z.newState('surv', 'bois', Math.random, Z.svPool(own, ban)),
+    deck = tit.slice();
+  for (let n = 1; n <= 30; n++) {
+    st.night = n;
+    Z.survieOffer(st, deck).forEach(t => ok(!ban.includes(t), 'carte bannie proposée : ' + t));
+  }
+});
 // v367 : une carte proposée à une aube ne revient pas à l'aube suivante (collection complète)
 check('mode Survie : pas la même carte deux aubes de suite', () => {
   const st = Z.newState('surv', 'bois', Math.random);

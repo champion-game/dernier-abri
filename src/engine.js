@@ -4085,6 +4085,48 @@ const Z = (() => {
     for (const t of STARTER_DECK.concat(STARTER_CARDS)) if (fits(t)) add(t);
     return kit;
   }
+  /* v368 : le deck du mode Survie (seul mode). Chaque carte débloquée a un état : titulaire (les 12 cartes du départ),
+    aube (proposable à l'aube, état par défaut) ou bannie (jamais proposée). L'aube garde au moins 30 cartes
+    (moins si la collection est trop petite pour en avoir autant). */
+  const SV_TIT = 12,
+    SV_AUBE_MIN = 30;
+  // les cartes de la collection utilisables : cartes de base, ni évolution ni édition spéciale
+  const svOwned = owned => [...new Set((owned || []).map(baseOf))].filter(t => U[t] && !U[t].evo && demoOk(t));
+  const svAube = (owned, tit, ban) => svOwned(owned).filter(t => !tit.includes(t) && !ban.includes(t));
+  const svAubeMin = owned => Math.min(SV_AUBE_MIN, Math.max(0, svOwned(owned).length - SV_TIT));
+  // pourquoi une carte ne peut pas devenir titulaire ('' si elle le peut) : mêmes règles que le kit de départ
+  function svTitWhy(tit, t) {
+    const b = baseOf(t),
+      r = RAR[b] || 'com';
+    if (!U[b]) return _t('Carte inconnue.');
+    if (tit.length >= SV_TIT) return _t`${SV_TIT} titulaires au maximum.`;
+    if (U[b].vic != null)
+      return tit.some(x => U[x].vic != null) ? _t('Une seule carte de victoire parmi les titulaires.') : '';
+    if (r === 'epic' || r === 'leg' || isChief(b)) return _t('Ni épique ni chef parmi les titulaires.');
+    if (r === 'rare' && tit.filter(x => RAR[x] === 'rare').length >= SURVIE.kitRare)
+      return _t`${SURVIE.kitRare} rares au plus parmi les titulaires.`;
+    if (isUnit(b) && tit.filter(x => isUnit(x)).length >= 5 + SURVIE.spareUnits)
+      return _t`${5 + SURVIE.spareUnits} unités au plus parmi les titulaires.`;
+    return '';
+  }
+  // le deck est-il prêt ? ('' si oui)
+  function svError(owned, tit, ban) {
+    if (tit.length !== SV_TIT) return _t`Choisis ${SV_TIT} titulaires (${tit.length} pour l’instant).`;
+    const n = svAube(owned, tit, ban).length,
+      min = svAubeMin(owned);
+    if (n < min) return _t`Il faut au moins ${min} cartes pour l’aube (${n} pour l’instant).`;
+    return '';
+  }
+  // titulaires par défaut : le kit tiré d'un deck, sans doublon, complété par les cartes de base de la collection
+  function svDefault(deck, owned) {
+    const own = svOwned(owned),
+      tit = [];
+    for (const t of survieKit(deck).map(baseOf).concat(STARTER_DECK, STARTER_CARDS, own))
+      if (own.includes(t) && !tit.includes(t) && !svTitWhy(tit, t)) tit.push(t);
+    return tit;
+  }
+  // les cartes que l'aube peut proposer : toute la collection sauf les bannies (les titulaires aussi, en 2ᵉ exemplaire)
+  const svPool = (owned, ban) => svOwned(owned).filter(t => !ban.includes(t));
   // les 3 cartes de l'aube, chacune avec sa raison (why) : une de tes bandes, une pour ce qui te manque,
   // et une 3ᵉ qui dépend du moment : trouvaille au début, évolution possible après la nuit 10, chef après un boss.
   // Après la nuit 10, les cartes proposées sont plus fortes (rares et épiques d'abord).
@@ -6377,6 +6419,15 @@ const Z = (() => {
     survieKit,
     survieOffer,
     survieEpicCap,
+    SV_TIT,
+    SV_AUBE_MIN,
+    svOwned,
+    svAube,
+    svAubeMin,
+    svTitWhy,
+    svError,
+    svDefault,
+    svPool,
     shuffle,
     pay,
     touch,

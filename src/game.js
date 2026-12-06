@@ -677,7 +677,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v367 · 06/12';
+const VERSION = 'v368 · 06/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -966,6 +966,22 @@ function deckCanAdd(d, v) {
     return false;
   return true;
 }
+// v368 : le deck du mode Survie (seul mode) pour un emplacement : 12 titulaires et les cartes bannies ; les autres vont à l'aube
+function svDeck(slot = META.slot) {
+  META.sv = META.sv || [];
+  let d = META.sv[slot];
+  if (!d || !Array.isArray(d.tit) || !Array.isArray(d.ban))
+    d = META.sv[slot] = { tit: Z.svDefault(META.decks[slot] || Z.STARTER_DECK, META.cards), ban: [] };
+  const own = Z.svOwned(META.cards);
+  d.tit = d.tit.filter(t => own.includes(t));
+  d.ban = d.ban.filter(t => own.includes(t) && !d.tit.includes(t));
+  return d;
+}
+const svState = (d, t) => (d.tit.includes(t) ? 'tit' : d.ban.includes(t) ? 'ban' : 'aube');
+const svDeckError = (slot = META.slot) => {
+  const d = svDeck(slot);
+  return Z.svError(META.cards, d.tit, d.ban);
+};
 const edName = t => {
   const b = Z.baseOf(t),
     e = Z.edOf(t);

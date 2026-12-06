@@ -57,12 +57,12 @@ function lcItem(t, i) {
   return `<div class="lc-w${LC.deal ? ' deal' : ''}" data-t="${t}" style="--i:${Math.min(i, 24)};--dx:${((i % 3) - 1) * -50};--rot:${(i % 2 ? 1 : -1) * (6 + (i % 4) * 3)}">
   <div class="lc s-${st}${t === LC.sel ? ' on' : ''}${pend ? ' lc-pend' : ''}" data-a="lcsel" data-v="${t}" role="button" tabindex="0" aria-label="${Z.U[t].n}"><div class="lc-tilt">${cardFace(t, { base: 1 })}${lcShine(t)}<i class="lc-glare"></i></div>${badge}${cNew(t)}${sp ? `<span class="cspec" title="${_t('Carte spéciale obtenue')}"></span>` : ''}</div></div>`;
 }
-function lcDkItem(t, i, d, cnt) {
-  const n = cnt[t] || 0,
-    mx = Z.edOf(t) ? 1 : Z.copyMax(t),
-    ok = deckCanAdd(d, t);
+// v368 : une carte de l'éditeur de deck Survie, avec son état (titulaire, aube ou bannie)
+function lcDkItem(t, i) {
+  const s = svState(svDeck(), Z.baseOf(t)),
+    tag = s === 'tit' ? _t('Titulaire') : s === 'ban' ? _t('Bannie') : '';
   return `<div class="lc-w${LC.deal ? ' deal' : ''}" data-t="${t}" style="--i:${Math.min(i, 24)};--dx:${((i % 3) - 1) * -50};--rot:${(i % 2 ? 1 : -1) * (6 + (i % 4) * 3)}">
-  <div class="lc${ok ? '' : ' nadd'}" data-a="lcadd" data-v="${t}" role="button" tabindex="0" aria-label="${_t('Ajouter')} ${Z.U[t].n}"${ok ? '' : ' aria-disabled="true"'}><div class="lc-tilt">${cardFace(t, { base: 1 })}${lcShine(t)}<i class="lc-glare"></i></div>${n ? `<span class="lc-n${n >= mx ? ' max' : ''}">${n}/${mx}</span>` : ''}${cNew(t)}</div></div>`;
+  <div class="lc sv-${s}" data-a="lcadd" data-v="${t}" role="button" tabindex="0" aria-label="${Z.U[t].n}${tag ? ' · ' + tag : ''}"><div class="lc-tilt">${cardFace(t, { base: 1 })}${lcShine(t)}<i class="lc-glare"></i></div>${tag ? `<span class="lc-n sv">${tag}</span>` : ''}${cNew(t)}</div></div>`;
 }
 
 // sous la grande carte : type, faction, rôle et ce qu’il faut pour la débloquer
@@ -109,7 +109,7 @@ function lcBase() {
 }
 // v355 (demande d’Amine) : chaque carte spéciale obtenue se range juste après sa carte normale
 function lcWithSpecials(l) {
-  if (CF.fam === '*' || (!LC.deck && CF.own && CF.own !== 'y')) return l;
+  if (LC.deck || CF.fam === '*' || (!LC.deck && CF.own && CF.own !== 'y')) return l; // v368 : pas de cartes spéciales dans le deck Survie
   const eds = META.eds || [];
   return l.flatMap(t => [t, ...Z.edCards(t).filter(v => eds.includes(v) && Z.U[v])]);
 }
@@ -135,33 +135,19 @@ function lcCells() {
 }
 const lcPgH = np =>
   `<button type="button" class="cpg" data-a="lcpg" data-v="-1" ${CF.page ? '' : 'disabled'} aria-label="${_t('Page précédente')}">${ii('back')}</button><span>${_t`Page ${CF.page + 1} / ${np}`}</span><button type="button" class="cpg" data-a="lcpg" data-v="1" ${CF.page < np - 1 ? '' : 'disabled'} aria-label="${_t('Page suivante')}">${ii('back', 'flip')}</button>`;
-// panneau du deck : à droite sur ordinateur, tiroir sous la grille sur téléphone
+// panneau du deck Survie (v368) : à droite sur ordinateur, tiroir sous la grille sur téléphone
 function lcDeckSide() {
-  const d = META.decks[META.slot],
-    cnt = deckCount(d),
-    err = Z.deckError(d, ownAll());
-  const u = [...new Set(d)].sort((a, b) => Z.cost(a) - Z.cost(b) || Z.U[a].n.localeCompare(Z.U[b].n, 'fr'));
-  return `<aside class="dkside${CF.drawer ? ' open' : ''}"><button type="button" class="dkhd" data-a="dkdraw" aria-expanded="${!!CF.drawer}"><span class="dkcount">${_t`Deck ${META.slot + 1}`} · <b>${d.length}</b> / ${Z.DECK_MAX}</span><span class="dkst${err ? ' bad' : ' good'}">${err || _t('Prêt.')}</span><i class="dkchev${CF.drawer ? ' open' : ''}"></i></button>
-  <div class="dkbody"><div class="dklist">${u.length ? u.map(t => `<button type="button" class="dkrow r-${rar(t)}" data-a="dkm" data-v="${t}" title="${_t('Retirer')}"><span class="dkcost">${Z.cost(t)}</span><span class="dkname">${Z.U[t].n}</span><span class="dkart" style="background-image:url('${artUrl(Z.baseOf(t))}')"></span><b>×${cnt[t]}</b></button>`).join('') : _t('<p class="dkempty">Touche une carte du classeur pour l’ajouter.</p>')}</div>
-  <div class="dkst2"><h4>${_t('Rôles du deck')}</h4><div class="dkroles">${[
-    ['tank', 'Tank', '#c9bea6'],
-    ['heal', _t('Soin'), '#6cc65a'],
-    ['dps', 'DPS', '#e8392b'],
-  ]
-    .map(([k, n, c]) => {
-      const v = d.filter(t => Z.roleOf(t) === k).length;
-      return `<span class="${v ? '' : 'zero'}">${ink(k)}<b>${v}</b><small>${n}</small><em style="--w:${Math.min(100, v * 10)}%;--c:${c}"></em></span>`;
-    })
-    .join('')}</div>
-  <div class="dkchips">${[
-    ['com', '#8d8370', _t('Commune ×3')],
-    ['rare', '#4fa3ff', _t('Rare ×2')],
-    ['epic', '#b06bff', _t('Épique ×1')],
-  ]
-    .map(([r, c, n]) => `<span><i style="background:${c}"></i>${n}</span>`)
-    .join('')}</div>
-  ${(META.eds || []).length ? `<p class="dkrule">${_t`Cartes spéciales : 1 par carte, ${Z.ED_MAX} au maximum, comptées dans la limite de leur carte.`}</p>` : ''}</div>
-  <button type="button" class="skip lc-reset" data-a="dkreset">${_t('Remettre le deck de départ')}</button></div></aside>`;
+  const d = svDeck(),
+    err = svDeckError(),
+    aube = Z.svAube(META.cards, d.tit, d.ban).length,
+    min = Z.svAubeMin(META.cards);
+  const tit = d.tit.slice().sort((a, b) => Z.cost(a) - Z.cost(b) || Z.U[a].n.localeCompare(Z.U[b].n, 'fr'));
+  const tile = (v, n, bad) => `<span class="${bad ? 'zero' : ''}"><b>${v}</b><small>${n}</small></span>`;
+  return `<aside class="dkside${CF.drawer ? ' open' : ''}"><button type="button" class="dkhd" data-a="dkdraw" aria-expanded="${!!CF.drawer}"><span class="dkcount">${_t`Deck ${META.slot + 1}`} · <b>${d.tit.length}</b> / ${Z.SV_TIT} ${_t('titulaires')}</span><span class="dkst${err ? ' bad' : ' good'}">${err || _t('Prêt.')}</span><i class="dkchev${CF.drawer ? ' open' : ''}"></i></button>
+  <div class="dkbody"><div class="dklist">${tit.length ? tit.map(t => `<button type="button" class="dkrow r-${rar(t)}" data-a="svaube" data-v="${t}" title="${_t('Remettre à l’aube')}"><span class="dkcost">${Z.cost(t)}</span><span class="dkname">${Z.U[t].n}</span><span class="dkart" style="background-image:url('${artUrl(t)}')"></span></button>`).join('') : `<p class="dkempty">${_t('Touche une carte pour en faire une titulaire.')}</p>`}</div>
+  <div class="dkst2"><div class="dkroles">${tile(d.tit.length + '/' + Z.SV_TIT, _t('Titulaires'), d.tit.length !== Z.SV_TIT)}${tile(aube, _t`Aube (min. ${min})`, aube < min)}${tile(d.ban.length, _t('Bannies'))}</div>
+  <p class="dkrule">${_t('Toucher une carte : aube, puis titulaire, puis bannie. Titulaires : les 12 cartes du départ (2 rares et 6 unités au plus, ni épique ni chef). Aube : les cartes qui peuvent t’être proposées. Bannie : jamais proposée.')}</p></div>
+  <button type="button" class="skip lc-reset" data-a="dkreset">${_t('Deck par défaut')}</button></div></aside>`;
 }
 // un seul écran pour la collection et pour le deck (même filtres, même grille en pages)
 function lcScreen(keep, deck) {
@@ -206,7 +192,7 @@ function lcScreen(keep, deck) {
     lsY = ls ? ls.scrollTop : 0;
   show(
     `<h2 class="pw chead lc-h">${deck ? _t`Deck ${META.slot + 1}` : _t('Collection')}${deck ? '' : ptsBadge(pts)}</h2>
-  <p class="lc-sub">${deck ? (matchMedia('(hover:hover)').matches ? _t('Clic gauche : ajouter. Clic droit : retirer.') : _t('Touche une carte pour l’ajouter, une ligne du deck pour la retirer.')) : _t`${nIn}/${Z.KEYS.length} débloquées`}</p>
+  <p class="lc-sub">${deck ? (matchMedia('(hover:hover)').matches ? _t('Clic gauche : changer l’état de la carte. Clic droit : la remettre à l’aube.') : _t('Touche une carte pour changer son état : aube, titulaire ou bannie.')) : _t`${nIn}/${Z.KEYS.length} débloquées`}</p>
   <div class="lcoll lcx${deck ? ' lcdeck' : ''}${LC.ov && !deck ? ' ov' : ''}">
    <aside class="lc-side"><div class="lc-filters" role="toolbar" aria-label="${_t('Rôle ou type')}">${filters}</div></aside>
    <section class="lc-mid">
@@ -511,9 +497,8 @@ Object.assign(ACT, {
   },
   lcclose: () => lcOvClose(),
   lcadd: v => {
-    const d = META.decks[META.slot];
     if (!Z.U[v]) return;
-    if (!deckCanAdd(d, v)) {
+    if (!ACT.svc(v)) {
       lcNo(panel.querySelector(`.lc-w[data-t="${v}"] .lc`));
       try {
         SFX.play('no');
@@ -521,8 +506,7 @@ Object.assign(ACT, {
       vib(30);
       return;
     }
-    ACT.dkp(v);
-    if (META.decks[META.slot].length >= Z.DECK_MAX) {
+    if (!svDeckError()) {
       const g = panel.querySelector('.lc-ft .go');
       if (g && AOK()) {
         g.classList.remove('lcflash');
@@ -611,7 +595,7 @@ panel.addEventListener('contextmenu', e => {
   const c = e.target.closest('.lcdeck .lc[data-a=lcadd]');
   if (!c) return;
   e.preventDefault();
-  if (META.decks[META.slot].includes(c.dataset.v)) ACT.dkm(c.dataset.v);
+  if (svState(svDeck(), Z.baseOf(c.dataset.v)) !== 'aube') ACT.svaube(c.dataset.v);
   else {
     lcNo(c);
     try {

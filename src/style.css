@@ -17272,3 +17272,22 @@ html.artx.ax3:not(.felton) #ax3:has(#info .uf) #tip {
   text-align: center;
   color: #e8d9b0;
 }
+
+/* v368 : deck Survie : carte titulaire (cadre doré) et carte bannie (éteinte) */
+html.artx .lc.sv-tit .lc-tilt {
+  outline: 3px solid var(--lgold, #c99a3b);
+  outline-offset: 1px;
+  border-radius: 8px;
+}
+html.artx .lc.sv-ban .cf {
+  filter: grayscale(1) brightness(0.4);
+}
+html.artx .lc-n.sv {
+  background: #5a4720;
+  border-color: var(--lgold, #c99a3b);
+  color: #f8e7bd;
+}
+html.artx .lc.sv-ban .lc-n.sv {
+  background: #4a1612;
+  border-color: #c0392b;
+}
