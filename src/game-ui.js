@@ -894,6 +894,7 @@ function render() {
   } else if (S.moveFrom !== null && G.grid[S.moveFrom])
     info.innerHTML =
       ficheUnite(G.grid[S.moveFrom]) +
+      boutonsNiveau(S.moveFrom) +
       `<span class="uf-aide">${_t(' Touche une case libre en bleu pour la déplacer.')}</span>` +
       (Z.canRecall(G, S.moveFrom)
         ? ' <button type="button" class="recall" data-a="recall">' + ii('back') + _t(' Rappeler</button>')
@@ -901,11 +902,14 @@ function render() {
   else if (S.inspect !== null && G.grid[S.inspect])
     info.innerHTML =
       ficheUnite(G.grid[S.inspect]) +
+      boutonsNiveau(S.inspect) +
       (Z.canRecall(G, S.inspect)
         ? ' <button type="button" class="recall" data-a="recall">' + ii('back') + _t(' Rappeler</button>')
         : '');
   else if (G.oneNight)
     info.innerHTML = _t`<b>Défi du jour</b> : énergie illimitée. Pose tes cartes, puis affronte la horde. Touche une carte posée pour la déplacer.`;
+  else if (!S.busy && Z.lvReady(G) >= 0)
+    info.innerHTML = _t`${ii('star')} <b>Un survivant peut monter de niveau</b> (badge vert) : touche-le pour choisir.`;
   else info.innerHTML = _t('Touche une carte posée pour la déplacer ou la rappeler.');
   if (TEST && !S.busy)
     info.insertAdjacentHTML(
@@ -997,7 +1001,23 @@ $('#hand').addEventListener('click', e => {
 });
 // rappeler une unité dans la réserve (le jour) : elle garde tout et se repose gratuitement
 // boutons Annuler, Rappeler (et carte de test) : dans la bande d'info, ou en bas du plateau sur téléphone (#axAct)
+// v370 : niveau en attente (20, 40, 60… zombies tués) : le choix se fait le jour, depuis la fiche de l'unité
+function boutonsNiveau(i) {
+  const u = G.grid[i];
+  if (S.busy || !u || Z.lvPending(u) <= 0) return '';
+  const lv = (u.lvA || 0) + (u.lvD || 0) + 1;
+  return (
+    _t`<span class="uf-aide"> <b>Niveau ${lv} !</b> Choisis :</span>` +
+    ` <button type="button" class="recall lvb" data-a="lvup" data-v="atk">${_t('Offensive : +1 dégât')}</button>` +
+    ` <button type="button" class="recall lvb" data-a="lvup" data-v="def">${_t('Défensive : +3 PV, soin')}</button>`
+  );
+}
 function clicBoutonsAction(e) {
+  const lvb = e.target.closest('[data-a=lvup]');
+  if (lvb) {
+    ACT.lvup(lvb.dataset.v);
+    return;
+  }
   if (e.target.closest('[data-a=undo]')) {
     doUndo();
     return;

@@ -6,14 +6,14 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2519 lignes)
+2. `src/lang-en.js` (2544 lignes)
 3. `src/engine.js` (6527 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
 6. `src/game.js` (1777 lignes)
-7. `src/game-draw.js` (7414 lignes)
-8. `src/game-ui.js` (2310 lignes)
-9. `src/game-screens.js` (1793 lignes)
+7. `src/game-draw.js` (7423 lignes)
+8. `src/game-ui.js` (2330 lignes)
+9. `src/game-screens.js` (1835 lignes)
 10. `src/game-menu.js` (867 lignes)
 11. `src/game-anim.js` (1328 lignes)
 12. `src/game-fiche.js` (695 lignes)
@@ -36,54 +36,54 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 |---|---|---|
 | `render` | game-ui.js:773 | game-fx2.js:261, game-artx.js:101, game-artx.js:177, game-artx.js:396, game-artx.js:503, game-artx.js:997, game-artx.js:1060 |
 | `applyArt` | game.js:340 | game-artx.js:84, game-artx.js:387, game-artx.js:1004, game-artx.js:1360 |
-| `frameInner` | game-draw.js:6806 | game-artx.js:696, game-artx.js:735, game-fx3.js:480, game-fx5.js:155 |
+| `frameInner` | game-draw.js:6815 | game-artx.js:696, game-artx.js:735, game-fx3.js:480, game-fx5.js:155 |
 | `playEvents` | game-ui.js:4 | game-anim.js:1018, game-fx2.js:329, game-fx3.js:78, game-fx5.js:106 |
 | `buildGround` | game-draw.js:1303 | game-artx.js:38, game-artx.js:751 |
-| `collectionScreen` | game-screens.js:971 | game-anim.js:438, game-coll.js:1233 |
-| `deckEditor` | game-screens.js:939 | game-anim.js:446, game-coll.js:1243 |
-| `feltLayout` | game-ui.js:2142 | game-artx.js:985, game-artx.js:1128 |
-| `show` | game-screens.js:635 | game-anim.js:1305, game-menufx.js:276 |
+| `collectionScreen` | game-screens.js:990 | game-anim.js:438, game-coll.js:1233 |
+| `deckEditor` | game-screens.js:958 | game-anim.js:446, game-coll.js:1243 |
+| `feltLayout` | game-ui.js:2162 | game-artx.js:985, game-artx.js:1128 |
+| `show` | game-screens.js:654 | game-anim.js:1305, game-menufx.js:276 |
 | `showAch` | game.js:928 | game-anim.js:1255, game-menufx.js:247 |
 | `syncZ` | game-draw.js:2385 | game-fx2.js:201, game-artx.js:1170 |
 | `unitAnim` | game-draw.js:3301 | game-fx3.js:327, game-3d.js:144 |
 | `axGlow` | game-artx.js:268 | game-accueil.js:253 |
-| `countUp` | game-screens.js:673 | game-anim.js:1264 |
-| `dawnStep` | game-screens.js:35 | game-anim.js:333 |
-| `drawFloats` | game-draw.js:6201 | game-fx5.js:746 |
-| `drawFog` | game-draw.js:6500 | game-artx.js:570 |
-| `drawFX` | game-draw.js:6096 | game-fx5.js:636 |
-| `drawPlace` | game-draw.js:6694 | game-fx3.js:315 |
-| `drawRamparts` | game-draw.js:4951 | game-3d.js:171 |
-| `drawShelter` | game-draw.js:5392 | game-fx5.js:506 |
-| `drawSky` | game-draw.js:6292 | game-artx.js:689 |
+| `countUp` | game-screens.js:692 | game-anim.js:1264 |
+| `dawnStep` | game-screens.js:26 | game-anim.js:333 |
+| `drawFloats` | game-draw.js:6210 | game-fx5.js:746 |
+| `drawFog` | game-draw.js:6509 | game-artx.js:570 |
+| `drawFX` | game-draw.js:6105 | game-fx5.js:636 |
+| `drawPlace` | game-draw.js:6703 | game-fx3.js:315 |
+| `drawRamparts` | game-draw.js:4960 | game-3d.js:171 |
+| `drawShelter` | game-draw.js:5401 | game-fx5.js:506 |
+| `drawSky` | game-draw.js:6301 | game-artx.js:689 |
 | `drawSpr` | game.js:260 | game-3d.js:96 |
 | `drawUnit` | game-draw.js:3394 | game-3d.js:130 |
-| `drawUnitInner` | game-draw.js:3512 | game-3d.js:161 |
-| `drawWires` | game-draw.js:5135 | game-3d.js:176 |
-| `drawZombie` | game-draw.js:5524 | game-3d.js:115 |
-| `giftScreen` | game-screens.js:343 | game-anim.js:771 |
+| `drawUnitInner` | game-draw.js:3521 | game-3d.js:161 |
+| `drawWires` | game-draw.js:5144 | game-3d.js:176 |
+| `drawZombie` | game-draw.js:5533 | game-3d.js:115 |
+| `giftScreen` | game-screens.js:362 | game-anim.js:771 |
 | `hglowFit` | game-menu.js:829 | game-artx.js:345 |
-| `hide` | game-screens.js:688 | game-menufx.js:29 |
+| `hide` | game-screens.js:707 | game-menufx.js:29 |
 | `keepEnd` | game-menu.js:588 | game-fiche.js:206 |
-| `lights` | game-draw.js:6403 | game-fx3.js:378 |
-| `mergeFx` | game-ui.js:1656 | game-anim.js:854 |
+| `lights` | game-draw.js:6412 | game-fx3.js:378 |
+| `mergeFx` | game-ui.js:1676 | game-anim.js:854 |
 | `nightBanner` | game-menu.js:249 | game-fx2.js:286 |
-| `optionsScreen` | game-screens.js:549 | game-artx.js:1344 |
+| `optionsScreen` | game-screens.js:568 | game-artx.js:1344 |
 | `pilesHtml` | game.js:1618 | game-artx.js:1041 |
-| `placeHints` | game-draw.js:7405 | game-fx2.js:246 |
+| `placeHints` | game-draw.js:7414 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2845 | game-3d.js:125 |
-| `resumeWave` | game-ui.js:1997 | game-anim.js:1008 |
+| `resumeWave` | game-ui.js:2017 | game-anim.js:1008 |
 | `ringFog` | game-draw.js:2096 | game-artx.js:557 |
 | `shelHit` | game-ui.js:734 | game-fx2.js:353 |
-| `tapCell` | game-ui.js:1847 | game-ui.js:2298 |
+| `tapCell` | game-ui.js:1867 | game-ui.js:2318 |
 | `title` | game-menu.js:458 | game-artx.js:354 |
 | `zoomCf` | game-menu.js:268 | game-anim.js:349 |
 
 ## Actions des boutons
 
-Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, ligne 1167).
+Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, ligne 1186).
 
-testmode:1168 · teststart:1175 · tcards:1193 · tadd:1209 · options:1215 · optclose:1216 · presume:1223 · pquit:1228 · prestart:1232 · prestart2:1236 · pmenu:1245 · closeov:1246 · bpick:1250 · artstyle:1258 · new:1265 · prepdeck:1276 · prepch:1281 · preppl:1285 · preprel:1296 · prepmen:1300 · start:1306 · edit:1326 · dkp:1327 · cfam:1335 · crole:1346 · cpg:1357 · cfmore:1361 · atel:1365 · dkdraw:1372 · dkm:1376 · dkreset:1385 · svc:1394 · svaube:1425 · coll:1433 · mdet:1441 · achs:1442 · gift:1443 · gyes:1444 · gno:1445 · gdone:1446 · mback:1447 · evo:1451 · unlock:1452 · load:1466 · title:1471 · close:1472 · rules:1473 · stats:1477 · rgo:1478 · retuto:1482 · deck:1494 · dawn:1502 · lvl:1503 · relic:1515 · evc:1520 · todraft:1539 · draft:1540 · shop:1557 · day:1626 · nightpick:1627 · nightgo:1631 · daily:1635 · wish:1638 · dpick:1648 · peek:1653
+testmode:1187 · teststart:1194 · tcards:1212 · tadd:1228 · options:1234 · optclose:1235 · presume:1242 · pquit:1247 · prestart:1251 · prestart2:1255 · pmenu:1264 · closeov:1265 · bpick:1269 · artstyle:1277 · new:1284 · prepdeck:1295 · prepch:1300 · preppl:1304 · preprel:1315 · prepmen:1319 · start:1325 · edit:1345 · dkp:1346 · cfam:1354 · crole:1365 · cpg:1376 · cfmore:1380 · atel:1384 · dkdraw:1391 · dkm:1395 · dkreset:1404 · svc:1413 · svaube:1444 · coll:1452 · mdet:1460 · achs:1461 · gift:1462 · gyes:1463 · gno:1464 · gdone:1465 · mback:1466 · evo:1470 · unlock:1471 · load:1485 · title:1490 · close:1491 · rules:1492 · stats:1496 · rgo:1497 · retuto:1501 · deck:1513 · dawn:1521 · lvl:1522 · lvup:1535 · relic:1545 · evc:1550 · todraft:1568 · draft:1569 · shop:1591 · day:1661 · nightpick:1662 · nightgo:1673 · daily:1677 · wish:1680 · dpick:1690 · peek:1695
 
 Ajoutées ou remplacées ailleurs : unlock (game-anim.js:528) · dkp (game-anim.js:554) · dkm (game-anim.js:588) · prepdeck (game-anim.js:620) · start (game-anim.js:734) · gift (game-anim.js:805) · relic (game-anim.js:1162) · prepmen (game-anim.js:1238) · fshare (game-fiche.js:689) · credits (game-artx.js:1335)
 
@@ -148,24 +148,24 @@ _t:19 _tPage:41
 - **3** canvas setup : fit:24 rng:43 leafTree:207 pineTree:260 rockDeco:301 logDeco:324 cactus:352 deadBush:380 carWreck:400 concreteBlock:427 barrel:444 rubble:469 deadTree:485 roofDeco:499 lampPost:576 puddle:597 manhole:607 mushroom:625 tumbleweed:642 skull:651 pumpkin:673 hayBale:698 snowdrift:721 snowman:735 boulderBig:765 buildCity:776 cityRing:793 proj:877 poly:881 tone:889 building3d:894 cactus3d:966 rock3d:1034 ringItem:1099 dirtRoad:1130 drawWoods:1222 setBiome:1295 buildGround:1303 boardEdge:1757 boardFrame:1941 ringFog:2096 drawEdgeNight:2121 clearDecals:2164 splat:2167
 - **2179** v274 : idée 8, le plateau garde les traces des nuits : resetMarks:2190 sampleHordeTrail:2198 buildTrail:2214 drawHordeTrail:2232 drawBloodMark:2245 addBloodMark:2280 redrawDecals:2287
 - **2295** live visual state : vib:2315 camZoom:2330 shake:2335 jit:2345 zFacing:2351 zpos:2368 syncZ:2385
-- **2436** dessin : un seul style pour tout le jeu (contour sombre, ombre portée, ombrage, petits dét : ell:2438 circ:2445 line:2452 oEll:2462 oCirc:2466 oLine:2470 oRect:2474 rrect:2480 oRound:2484 shade:2493 person:2661 dogShape:2786 zombieBlinkOpen:2828 lightAt:2834 pushSpriteEyes:2845 hpBar:2880 shieldBar:2885 drawBars:2888 socle:2909 etatDuSocle:2964 cheminSocle:2970 fissuresSocle:2982 peindreSocleMetal:3008 socleMetal:3088 refletEvolution:3105 trackBoard:3132 cracks:3223 crater:3244 groundCrack:3269 wallJit:3293 unitAnim:3301 drawUnit:3394 drawUnitInner:3512 wallSect:4280 wallPost:4512 drawPerched:4590 feuLayout:4606 feuPoint:4673 feuCellPath:4688 feuTongue:4709 drawFireBeds:4719 feuFlame:4769 drawFireFlames:4776 drawCurrent:4896 drawEnclosure:4924 murRelief:4942 drawRamparts:4951 wireSect:5108 wirePost:5131 drawWires:5135 drawGuide:5212 guideHand:5242 drawKillZones:5311 drawBossRoute:5345 drawShelter:5392 zAnim:5495 drawZombie:5524
-- **5676** effects : addFX:5677
-- **5682** v336 : les tirs partent de la bouche de l'arme : debutBouche:5694 noterBouche:5702 pointeImage:5712 noterBoucheImage:5753 boucheArme:5762 drawTir:5773 drawEclairBouche:5819 drawGrassBlade:5847 tapScale:5862 tapZoom:5873 boardTapFx:5882 risePuff:5930 pieceTapReact:5946 poseImpactFx:5972 drawPoseFx:5997 burst:6028 drawHealBolt:6047 drawHealGlow:6071 drawFX:6096 floatTxt:6198 drawFloats:6201 mkGlow:6271 drawSky:6292 drawGlow:6373 lights:6403 drawFog:6500 drawAmbient:6514 drawSpriteEyes:6592 drawDark:6623 frame:6678 drawPlace:6694 titleDeco:6753 frameInner:6806 safeTxt:7061
-- **7071** portée d'une unité touchée (v303, proposition C) : reachCells:7075 reachOutlinePath:7081 drawHealCross:7094 drawReticle:7103 drawReachZone:7125 edAura:7169 dmgCached:7260 bTag:7266 dmgBadge:7284 dmgLinks:7305 placeGain:7370 placeHints:7405
+- **2436** dessin : un seul style pour tout le jeu (contour sombre, ombre portée, ombrage, petits dét : ell:2438 circ:2445 line:2452 oEll:2462 oCirc:2466 oLine:2470 oRect:2474 rrect:2480 oRound:2484 shade:2493 person:2661 dogShape:2786 zombieBlinkOpen:2828 lightAt:2834 pushSpriteEyes:2845 hpBar:2880 shieldBar:2885 drawBars:2888 socle:2909 etatDuSocle:2964 cheminSocle:2970 fissuresSocle:2982 peindreSocleMetal:3008 socleMetal:3088 refletEvolution:3105 trackBoard:3132 cracks:3223 crater:3244 groundCrack:3269 wallJit:3293 unitAnim:3301 drawUnit:3394 drawUnitInner:3521 wallSect:4289 wallPost:4521 drawPerched:4599 feuLayout:4615 feuPoint:4682 feuCellPath:4697 feuTongue:4718 drawFireBeds:4728 feuFlame:4778 drawFireFlames:4785 drawCurrent:4905 drawEnclosure:4933 murRelief:4951 drawRamparts:4960 wireSect:5117 wirePost:5140 drawWires:5144 drawGuide:5221 guideHand:5251 drawKillZones:5320 drawBossRoute:5354 drawShelter:5401 zAnim:5504 drawZombie:5533
+- **5685** effects : addFX:5686
+- **5691** v336 : les tirs partent de la bouche de l'arme : debutBouche:5703 noterBouche:5711 pointeImage:5721 noterBoucheImage:5762 boucheArme:5771 drawTir:5782 drawEclairBouche:5828 drawGrassBlade:5856 tapScale:5871 tapZoom:5882 boardTapFx:5891 risePuff:5939 pieceTapReact:5955 poseImpactFx:5981 drawPoseFx:6006 burst:6037 drawHealBolt:6056 drawHealGlow:6080 drawFX:6105 floatTxt:6207 drawFloats:6210 mkGlow:6280 drawSky:6301 drawGlow:6382 lights:6412 drawFog:6509 drawAmbient:6523 drawSpriteEyes:6601 drawDark:6632 frame:6687 drawPlace:6703 titleDeco:6762 frameInner:6815 safeTxt:7070
+- **7080** portée d'une unité touchée (v303, proposition C) : reachCells:7084 reachOutlinePath:7090 drawHealCross:7103 drawReticle:7112 drawReachZone:7134 edAura:7178 dmgCached:7269 bTag:7275 dmgBadge:7293 dmgLinks:7314 placeGain:7379 placeHints:7414
 
 ### src/game-ui.js
 
 > Dernier Abri : interface du jour et de la nuit (fiche, main, plateau, déroulé de la nuit).
 
 - **3** combat events → visuals : playEvents:4 weaponSoundByKind:611 sndPan:618 showHeal:626
-- **657** UI : ficheHtml:659 trackHtml:690 tagsHtml:707 shelHit:734 placerActionsTelephone:755 render:773 clicBoutonsAction:1000 fireAmmo:1032 updatePreview:1056 curAt:1256 useBuild:1277 spentTrace:1285 countPlay:1293 placeLineUI:1304 dmgInfo:1354 dmgSnap:1368 bonusMsg:1376 ficheUnite:1420 unitLine:1428 hint:1595 showHint:1604 checkHints:1632 mergeFx:1656 chainFx:1696 lureFx:1709 lureReady:1717 lureBtn:1721 toggleLure:1735 playLure:1742 playReact:1755 snapUndo:1793 doUndo:1808 squadFx:1835 tapCell:1847 peekScreen:1973 wavePause:1986 resumeWave:1997 countBosses:2012 slowOnBoss:2015 night:2020 feltLayout:2142 ftPioche:2185 ftHorde:2209 ftJournal:2225 feltTabs:2253
+- **657** UI : ficheHtml:659 trackHtml:690 tagsHtml:707 shelHit:734 placerActionsTelephone:755 render:773 boutonsNiveau:1005 clicBoutonsAction:1015 fireAmmo:1052 updatePreview:1076 curAt:1276 useBuild:1297 spentTrace:1305 countPlay:1313 placeLineUI:1324 dmgInfo:1374 dmgSnap:1388 bonusMsg:1396 ficheUnite:1440 unitLine:1448 hint:1615 showHint:1624 checkHints:1652 mergeFx:1676 chainFx:1716 lureFx:1729 lureReady:1737 lureBtn:1741 toggleLure:1755 playLure:1762 playReact:1775 snapUndo:1813 doUndo:1828 squadFx:1855 tapCell:1867 peekScreen:1993 wavePause:2006 resumeWave:2017 countBosses:2032 slowOnBoss:2035 night:2040 feltLayout:2162 ftPioche:2205 ftHorde:2229 ftJournal:2245 feltTabs:2273
 
 ### src/game-screens.js
 
 > Dernier Abri : écrans (aube, options, collection, decks, préparation) et actions des bouto
 
-- **3** l'aube : relique, carte pour demain, boutique : dawn:5 afterRelic:30 dawnStep:35 survieWhy:88 survieDraft:104 dawnTxt:119 shopScreen:136 storeScreen:155 listScreen:169 removeCard:174 nightScreen:185 nextDay:199 victory:213 leaveWin:273 wishBtn:297 demoEnd:302 giftStart:329 giftLeft:339 giftScreen:343 giftSync:360 giftTap:381 giftTake:405 giftDone:408 statsScreen:426 logRun:450 end:465 zombieFace:533 optionsScreen:549 runInfo:579 pfoot:618 show:635 countUp:673 hide:688
-- **696** collection, decks et préparation de la partie : takeLegacy:698 ensureMeta:710 prepScreen:748 cfOpen:807 cfPool:818 cfList:828 cfTabs:844 cfBar:862 cfPips:881 cfBookHTML:889 cfBook:900 cfSync:933 deckEditor:939 collectionScreen:971 cfBarOld:1033 cfGrid:1046 cfApply:1076 cfSyncOld:1081 deckEditorOld:1087 collectionScreenOld:1099 evoScreen:1155 nextUnlockTxt:1772
+- **3** l'aube : relique, carte pour demain, boutique : dawn:5 afterRelic:21 dawnStep:26 survieWhy:79 survieDraft:95 dawnPickLine:111 dawnScreen:119 dawnTxt:126 shopScreen:150 trocHtml:159 storeScreen:174 listScreen:188 removeCard:193 nightScreen:204 nextDay:218 victory:232 leaveWin:292 wishBtn:316 demoEnd:321 giftStart:348 giftLeft:358 giftScreen:362 giftSync:379 giftTap:400 giftTake:424 giftDone:427 statsScreen:445 logRun:469 end:484 zombieFace:552 optionsScreen:568 runInfo:598 pfoot:637 show:654 countUp:692 hide:707
+- **715** collection, decks et préparation de la partie : takeLegacy:717 ensureMeta:729 prepScreen:767 cfOpen:826 cfPool:837 cfList:847 cfTabs:863 cfBar:881 cfPips:900 cfBookHTML:908 cfBook:919 cfSync:952 deckEditor:958 collectionScreen:990 cfBarOld:1052 cfGrid:1065 cfApply:1095 cfSyncOld:1100 deckEditorOld:1106 collectionScreenOld:1118 evoScreen:1174 nextUnlockTxt:1814
 
 ### src/game-menu.js
 
@@ -275,7 +275,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-17294 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1346 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+17349 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1346 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -616,3 +616,4 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17246 v362 : diagnostic d'erreur (signalerErreur, game.js) : petite bande en haut de l'écran, un
 - 17265 essai Survie : raison de la proposition sous la carte de l'aube
 - 17276 v368 : deck Survie : carte titulaire (cadre doré) et carte bannie (éteinte)
+- 17295 v370 : l'aube sur un seul écran (bandeau de mutation, résultat d'événement, carte choisie,

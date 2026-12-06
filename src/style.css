@@ -17291,3 +17291,58 @@ html.artx .lc.sv-ban .lc-n.sv {
   background: #4a1612;
   border-color: #c0392b;
 }
+
+/* v370 : l'aube sur un seul écran (bandeau de mutation, résultat d'événement, carte choisie, troc) */
+.panel .dmut {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 1px solid var(--blood);
+  border-radius: 6px;
+  background: rgba(110, 20, 12, 0.35);
+  font-size: 0.9em;
+  text-align: left;
+}
+.panel .dmut svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: #ff6b5e;
+}
+.panel .dmut b {
+  display: block;
+  color: #ff8a7e;
+}
+.panel .devres {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border-left: 3px solid #e8c27a;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 0.9em;
+  text-align: left;
+}
+.panel .devres b:first-child {
+  display: block;
+  color: #e8c27a;
+}
+.panel p.dpick {
+  color: #9fd86b;
+}
+.panel .dtroc {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(232, 194, 122, 0.45);
+}
+.panel .dtroc h3 {
+  margin: 0 0 4px;
+  font-family: var(--ax-titre);
+  font-weight: 400;
+  color: #e8c27a;
+}
+#info .lvb,
+#axAct .lvb {
+  border-color: #9fd86b;
+  color: #9fd86b;
+}

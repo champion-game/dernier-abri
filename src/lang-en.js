@@ -2515,4 +2515,29 @@ I18N.en = {
     'Left click: change the state of the card. Right click: put it back to the dawn.',
   'Touche une carte pour changer son état : aube, titulaire ou bannie.':
     'Tap a card to change its state: dawn, starter or banned.',
+  // v370 : aube sur un seul écran, niveaux le jour
+  '{0} <b>Un survivant peut monter de niveau</b> (badge vert) : touche-le pour choisir.':
+    '{0} <b>A survivor can level up</b> (green badge): tap them to choose.',
+  '<span class="uf-aide"> <b>Niveau {0} !</b> Choisis :</span>':
+    '<span class="uf-aide"> <b>Level {0}!</b> Choose:</span>',
+  'Offensive : +1 dégât': 'Offensive: +1 damage',
+  'Défensive : +3 PV, soin': 'Defensive: +3 HP, healed',
+  '<p>Choisis une carte de <b>ta pioche</b> que tu auras <b>en main demain</b>.</p>\n   {0}\n   <div class="picks">{1}</div>\n   <button type="button" class="skip" data-a="draft" data-v="">Ne rien prendre</button>':
+    '<p>Pick a card from <b>your draw pile</b> to have <b>in hand tomorrow</b>.</p>\n   {0}\n   <div class="picks">{1}</div>\n   <button type="button" class="skip" data-a="draft" data-v="">Take nothing</button>',
+  ' À chaque aube, tu choisis une carte de ta pioche : elle arrive dans ta main dès demain. Plus bas, le troc : tu y dépenses ta ferraille.':
+    ' Each dawn, you pick a card from your draw pile: it lands in your hand tomorrow. Below is the barter, where you spend your scrap.',
+  '<p class="tipin">{0} À chaque aube, tu choisis une carte de ta pioche : elle arrive dans ta main dès demain. Plus bas, le troc : tu y dépenses ta ferraille.</p>':
+    '<p class="tipin">{0} Each dawn, you pick a card from your draw pile: it lands in your hand tomorrow. Below is the barter, where you spend your scrap.</p>',
+  '<p>{0} La carte choisie est <b>mélangée dans ta pioche</b>.</p>\n   <p><small>{1}</small></p>\n   <div class="picks">{2}</div>\n   <div class="bgrid"><button type="button" class="skip" data-a="sv-rm">{3}</button><button type="button" class="skip" data-a="draft" data-v="">{4}</button></div>':
+    '<p>{0} The chosen card is <b>shuffled into your draw pile</b>.</p>\n   <p><small>{1}</small></p>\n   <div class="picks">{2}</div>\n   <div class="bgrid"><button type="button" class="skip" data-a="sv-rm">{3}</button><button type="button" class="skip" data-a="draft" data-v="">{4}</button></div>',
+  '<p class="dpick">{0} Retirée du deck : <b>{1}</b>.</p>': '<p class="dpick">{0} Removed from deck: <b>{1}</b>.</p>',
+  '<p class="dpick">{0} Carte prise : <b>{1}</b>.</p>': '<p class="dpick">{0} Card taken: <b>{1}</b>.</p>',
+  '<p class="dpick">{0} Aucune carte prise.</p>': '<p class="dpick">{0} No card taken.</p>',
+  'Nuit {0} survécue': 'Night {0} survived',
+  Continuer: 'Continue',
+  '<b>Mutation instable : {0}</b>{1} (pendant 5 nuits).': '<b>Unstable mutation: {0}</b>{1} (for 5 nights).',
+  '<h3>Le troc</h3><p>Tu as <b>{0} ferraille</b>. {1}Munitions anti-Colosse : <b>{2}/{3}</b>.</p>\n  <div class="shop">{4}{5}{6}{7}</div>':
+    '<h3>The barter</h3><p>You have <b>{0} scrap</b>. {1}Anti-Colossus ammo: <b>{2}/{3}</b>.</p>\n  <div class="shop">{4}{5}{6}{7}</div>',
+  '<div class="devres"><b>{0}</b> {1}{2}</div>': '<div class="devres"><b>{0}</b> {1}{2}</div>',
+  ' Ajouté à ton deck : <b>{0}</b>.': ' Added to your deck: <b>{0}</b>.',
 };

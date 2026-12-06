@@ -3481,7 +3481,16 @@ function drawUnit(i, u, now) {
   if (u.gold) safeTxt(p0.x - 19, p0.y - 17, u.gold > 1 ? u.gold + '★' : '★', '#f2c23d');
   else if (D0.evo) safeTxt(p0.x - 19, p0.y - 17, '✦', '#c58cff');
   const lv = (u.lvA || 0) + (u.lvD || 0);
-  if (lv) {
+  // v370 : niveau à choisir le jour : badge « N+ » qui pulse
+  if (!S.busy && Z.lvPending(u) > 0) {
+    const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 220);
+    ctx.fillStyle = 'rgba(0,0,0,.8)';
+    ctx.fillRect(p0.x + 8, p0.y + 13, 24, 14);
+    ctx.fillStyle = `rgba(159,216,107,${pulse})`;
+    ctx.font = '700 11px ' + FONT_CHIFFRE;
+    ctx.textAlign = 'center';
+    ctx.fillText(_t('N') + (lv + 1) + '+', p0.x + 20, p0.y + 24);
+  } else if (lv) {
     ctx.fillStyle = 'rgba(0,0,0,.75)';
     ctx.fillRect(p0.x + 11, p0.y + 14, 18, 12);
     ctx.fillStyle = '#9fd86b';

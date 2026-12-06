@@ -9,16 +9,7 @@ function dawn() {
     musEnd = false;
     SFX.sting('dawn');
   }
-  if (d && d.mut && !d.mutShown) {
-    d.mutShown = 1;
-    SFX.play('mutate');
-    return show(
-      _t`<h2 class="ko">Mutation instable</h2>${dawnTxt()}<div class="relics"><div class="relic mutx">${svg('mut')}<span><b>${Z.MUTS[d.mut].n}</b>${Z.MUTS[d.mut].d}</span></div></div><p>Elle remplace la précédente pendant 5 nuits, puis une autre mutation instable prendra sa place.</p><button type="button" class="go" data-a="dawn">Continuer</button>`,
-    );
-  }
-  // une unité a atteint 20, 40, 60… zombies tués : choix de son amélioration
-  const li = Z.lvReady(G);
-  if (li >= 0) return dawnStep('lvl', [li]);
+  // v370 : la mutation s'annonce en bandeau dans le premier écran de l'aube (dawnTxt), les niveaux se choisissent le jour
   if (Z.relicNight(G.night) || (d && d.relicReward && !d.relicDone)) {
     if (d) d.relicDone = 1;
     const r = Z.relicChoices(G, R);
@@ -67,14 +58,14 @@ function dawnStep(ph, picks) {
       `<h2 class="pw">${E.n}</h2>${dawnTxt()}<p>${E.d}</p><div class="relics">${E.ch.map((c, k) => `<button type="button" class="relic evc" data-a="evc" data-v="${k}" ${c.ok && !c.ok(G) ? 'disabled' : ''}><span><b>${c.n}</b>${c.d}</span></button>`).join('')}</div>`,
     );
   }
-  // la carte de demain : 3 cartes au choix tirées de ta pioche et de ta défausse (jamais de carte hors du deck)
+  // la carte de demain et le troc tiennent sur un seul écran (v370) : moins de clics, on lit ce qu'on choisit
   if (ph === 'draft' && G.survie) return survieDraft(picks);
   if (ph === 'draft') {
     S.picks = picks || tutoPicks() || shuffle([...new Set(S.draw)]).slice(0, 3);
     if (!S.picks.length) return dawnStep('shop');
     save();
-    return show(_t`<h2 class="ok">Nuit ${G.night} survécue</h2>${dawnTxt()}<p>Choisis une carte de <b>ta pioche</b> que tu auras <b>en main demain</b>.</p>
-   ${tutoDay() ? `<p class="tipin">${ii('bulb')} ${TUTO_DAWN[G.night]}${G.night === 1 ? _t(' À chaque aube, tu choisis une carte de ta pioche : elle arrive dans ta main dès demain. Ensuite viendra le troc, où tu dépenses ta ferraille.') : ''}</p>` : TUTO === 3 ? (tuto(3), _t`<p class="tipin">${ii('bulb')} À chaque aube, tu choisis une carte de ta pioche : elle arrive dans ta main dès demain. Ensuite viendra le troc, où tu dépenses ta ferraille.</p>`) : ''}
+    return dawnScreen(_t`<p>Choisis une carte de <b>ta pioche</b> que tu auras <b>en main demain</b>.</p>
+   ${tutoDay() ? `<p class="tipin">${ii('bulb')} ${TUTO_DAWN[G.night]}${G.night === 1 ? _t(' À chaque aube, tu choisis une carte de ta pioche : elle arrive dans ta main dès demain. Plus bas, le troc : tu y dépenses ta ferraille.') : ''}</p>` : TUTO === 3 ? (tuto(3), _t`<p class="tipin">${ii('bulb')} À chaque aube, tu choisis une carte de ta pioche : elle arrive dans ta main dès demain. Plus bas, le troc : tu y dépenses ta ferraille.</p>`) : ''}
    <div class="picks">${S.picks.map(t => pickBtn(t, 'draft', t).replace('class="pick"', tutoDay() && t === TUTO_PICK[G.night] ? 'class="pick guide"' : 'class="pick"')).join('')}</div>
    <button type="button" class="skip" data-a="draft" data-v="">Ne rien prendre</button>`);
   }
@@ -111,16 +102,39 @@ function survieDraft(picks) {
   save();
   const chiefs = S.picks.some(t => Z.U[t].chief);
   const epics = deckTypes().filter(t => Z.RAR[t] === 'epic').length;
-  return show(_t`<h2 class="ok">Nuit ${G.night} survécue</h2>${dawnTxt()}<p>${chiefs ? _t`Après la nuit du boss, un <b>chef</b> propose de rejoindre l’abri.` : _t`Des survivants et du matériel trouvés dans les ruines.`} La carte choisie est <b>mélangée dans ta pioche</b>.</p>
+  return dawnScreen(_t`<p>${chiefs ? _t`Après la nuit du boss, un <b>chef</b> propose de rejoindre l’abri.` : _t`Des survivants et du matériel trouvés dans les ruines.`} La carte choisie est <b>mélangée dans ta pioche</b>.</p>
    <p><small>${_t`Deck : ${deckList().length} cartes · Pioche : ${S.draw.length} · Épiques : ${epics}/${Z.survieEpicCap(G.night)}`}</small></p>
    <div class="picks">${S.picks.map((t, k) => pickBtn(t, 'draft', t).replace('</button>', survieWhy((S.pickWhy || [])[k]) + '</button>')).join('')}</div>
    <div class="bgrid"><button type="button" class="skip" data-a="sv-rm">${_t('Retirer une carte')}</button><button type="button" class="skip" data-a="draft" data-v="">${_t`Ne rien prendre (+${Z.SURVIE.pass} ferraille)`}</button></div>`);
+}
+// ce que le joueur a choisi plus haut dans l'écran de l'aube (la carte, rien, ou une carte retirée)
+function dawnPickLine() {
+  const k = S.dawnPick;
+  if (!k) return '';
+  if (k.rm) return _t`<p class="dpick">${'✓'} Retirée du deck : <b>${cardName(k.rm)}</b>.</p>`;
+  if (k.t) return _t`<p class="dpick">${'✓'} Carte prise : <b>${cardName(k.t)}</b>.</p>`;
+  return _t`<p class="dpick">${'✓'} Aucune carte prise.</p>`;
+}
+// l'écran unique de l'aube : bilan de la nuit, résultat de l'événement, carte au choix, puis le troc
+function dawnScreen(draftHtml) {
+  const ev = S.evRes || '';
+  S.evRes = null;
+  show(
+    `<h2 class="ok">${_t`Nuit ${G.night} survécue`}</h2>${dawnTxt()}${ev}${draftHtml || dawnPickLine()}<div class="dtroc">${trocHtml()}</div><button type="button" class="go" data-a="nightpick">${_t('Continuer')}</button>`,
+  );
 }
 function dawnTxt() {
   const d = S.dawn;
   if (!d || d.txtShown) return '';
   d.txtShown = 1;
+  let mut = '';
+  if (d.mut && !d.mutShown) {
+    d.mutShown = 1;
+    SFX.play('mutate');
+    mut = `<div class="dmut">${svg('mut')}<span>${_t`<b>Mutation instable : ${Z.MUTS[d.mut].n}</b>${Z.MUTS[d.mut].d} (pendant 5 nuits).`}</span></div>`;
+  }
   return (
+    mut +
     (d.rewardCard
       ? _t`<p>Butin de la ${(Z.TIERS[d.tier] || Z.TIERS.base).n.toLowerCase()} : <b>${Z.U[d.rewardCard].n}</b> rejoint ton deck.</p>`
       : '') +
@@ -134,9 +148,15 @@ function dawnTxt() {
   );
 }
 function shopScreen() {
+  // tant que la carte de l'aube n'est pas choisie, l'écran la garde en haut
+  if (S.phase === 'draft' && S.picks && S.picks.length) return dawnStep('draft', S.picks);
   S.phase = 'shop';
   S.picks = null;
   save();
+  dawnScreen('');
+}
+// le troc de l'aube : réparer, boutique, améliorer, jeter
+function trocHtml() {
   const row = (k, ex) => {
     const o = Z.SHOP[k],
       c = Z.shopCost(G, k),
@@ -144,9 +164,8 @@ function shopScreen() {
     return `<button type="button" class="shopi" data-a="shop-${k}" ${ok ? '' : 'disabled'}><span><b>${o.n}</b>${o.d}</span><span class="cost">${svg('scrap')}${c}</span></button>`;
   };
   const upg = deckTypes().filter(t => Z.UPGRADABLE.includes(t) && !G.upg[t]);
-  show(_t`<h2 class="pw">Le troc de l’aube</h2><p>Tu as <b>${G.scrap} ferraille</b>. Un zombie éliminé rapporte 1 ferraille, un boss 15. Économise pour ce qui compte. ${G.night % 10 === 9 ? _t`<b>${capF(bossName(G.night + 1))} attaque demain !</b> ` : ''}Munitions anti-Colosse : <b>${ammoOwned()}/${Z.ammoMax(G)}</b>.</p>
-  <div class="shop">${S.store ? _t`<button type="button" class="shopi" data-a="store-open"><span><b>Retourner à la boutique</b>Déjà ouverte pour cette aube</span><span class="cost">✓</span></button>` : row('store')}${row('heal', G.shelter >= Z.maxS(G))}${row('upgrade', !upg.length)}${row('remove', deckList().length <= 5)}</div>
-  <button type="button" class="go" data-a="nightpick">Continuer</button>`);
+  return _t`<h3>Le troc</h3><p>Tu as <b>${G.scrap} ferraille</b>. ${G.night % 10 === 9 ? _t`<b>${capF(bossName(G.night + 1))} attaque demain !</b> ` : ''}Munitions anti-Colosse : <b>${ammoOwned()}/${Z.ammoMax(G)}</b>.</p>
+  <div class="shop">${S.store ? _t`<button type="button" class="shopi" data-a="store-open"><span><b>Retourner à la boutique</b>Déjà ouverte pour cette aube</span><span class="cost">✓</span></button>` : row('store')}${row('heal', G.shelter >= Z.maxS(G))}${row('upgrade', !upg.length)}${row('remove', deckList().length <= 5)}</div>`;
 }
 const deckTypes = () => [...new Set(deckList())];
 // munitions anti-Colosse possédées (main, pioche, défausse)
@@ -1512,6 +1531,17 @@ const ACT = {
     render();
     dawn();
   },
+  // v370 : le niveau se choisit le jour, depuis la fiche de l'unité touchée
+  lvup: v => {
+    const i = S.inspect != null ? S.inspect : S.moveFrom;
+    if (S.busy || i == null || !Z.levelUp(G, i, v === 'atk' ? 'atk' : 'def')) return;
+    const p = tc(i);
+    floatTxt(p.x, p.y - 20, v === 'atk' ? _t('+1 dégât') : _t('+3 PV'), '#9fd86b', 15);
+    addFX({ type: 'ring', x: p.x, y: p.y, r: 44, c: '#9fd86b', dur: 500 });
+    SFX.play('lvl');
+    save();
+    render();
+  },
   relic: v => {
     Z.addRelic(G, v);
     SFX.play('relic');
@@ -1527,14 +1557,13 @@ const ACT = {
       G.drawNow = 0;
     }
     syncBoard();
-    S.phase = 'draft';
-    S.picks = null;
-    save();
     render();
     SFX.play('ui');
-    show(
-      _t`<h2 class="pw">${Z.DAWN[id].n}</h2><p>${r.txt}</p>${r.cards && r.cards.length ? _t`<p>Ajouté à ton deck : <b>${r.cards.map(t => Z.U[t].n).join(', ')}</b>.</p>` : ''}<button type="button" class="go" data-a="todraft">Continuer</button>`,
-    );
+    // v370 : le résultat s'affiche en haut de l'écran suivant, sans écran « Continuer » de plus
+    S.evRes = _t`<div class="devres"><b>${Z.DAWN[id].n}</b> ${r.txt}${r.cards && r.cards.length ? _t` Ajouté à ton deck : <b>${r.cards.map(t => Z.U[t].n).join(', ')}</b>.` : ''}</div>`;
+    S.phase = 'draft';
+    S.picks = null;
+    dawnStep('draft');
   },
   todraft: () => dawnStep('draft'),
   draft: v => {
@@ -1543,7 +1572,11 @@ const ACT = {
       if (v && (S.picks || []).includes(v)) {
         S.draw.splice(Math.floor(Math.random() * (S.draw.length + 1)), 0, v);
         SFX.play('card');
-      } else if (!v) G.scrap += Z.SURVIE.pass;
+        S.dawnPick = { t: v };
+      } else if (!v) {
+        G.scrap += Z.SURVIE.pass;
+        S.dawnPick = { pass: 1 };
+      }
       return dawnStep('shop');
     }
     const k = v ? S.draw.indexOf(v) : -1;
@@ -1552,6 +1585,7 @@ const ACT = {
       S.next = v;
       SFX.play('card');
     }
+    S.dawnPick = k >= 0 ? { t: v } : { pass: 1 };
     dawnStep('shop');
   },
   shop: () => shopScreen(),
@@ -1617,6 +1651,7 @@ const ACT = {
   'sv-rm-pick': v => {
     if (!G.survie || !removeCard(v)) return survieDraft(S.picks);
     SFX.play('ui');
+    S.dawnPick = { rm: v };
     dawnStep('shop');
   },
   'rm-pick': v => {
@@ -1625,6 +1660,13 @@ const ACT = {
   },
   day: () => nextDay(),
   nightpick: () => {
+    // la carte de l'aube pas encore choisie : « Continuer » vaut « Ne rien prendre »
+    if (S.phase === 'draft' && S.picks && S.picks.length) {
+      if (G.survie) G.scrap += Z.SURVIE.pass;
+      S.picks = null;
+    }
+    S.phase = 'shop';
+    S.dawnPick = null;
     S.store = null;
     return Z.nightChoice(G, R) ? nightScreen() : nextDay();
   },

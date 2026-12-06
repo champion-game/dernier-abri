@@ -19,6 +19,7 @@ Plateformes visées : Steam (PC) puis mobile.
    - toutes les 5 nuits, tu choisis 1 relique parmi 3 ;
    - tu choisis 1 carte parmi 3 (ou aucune), tirées de ta propre pioche et de ta défausse : elle arrive **d'office dans ta main du lendemain** (aucune carte hors du deck) ;
    - au troc, tu dépenses ta ferraille (réparer, acheter, améliorer, jeter).
+   - **Aube allégée (v371, demande d’Amine : trop de clics, on passait sans lire)** : une aube normale tient sur **un seul écran** — bilan de la nuit, bandeau de la mutation instable s’il y en a une, résultat de l’événement de l’aube s’il y en a eu un, les 3 cartes au choix, puis le troc en dessous, et « Continuer » (sans carte choisie, il vaut « Ne rien prendre »). Restent à part, quand ils arrivent : la relique, l’événement de l’aube (son choix), la boutique et le choix de la nuit. Les **niveaux** ne bloquent plus l’aube : l’unité garde un badge vert « N+ » qui pulse, et on choisit Offensive ou Défensive en la touchant pendant le jour, quand on veut.
 5. La partie continue jusqu'à ce que la maison tombe à 0 PV. Le Colosse attaque toutes les 10 nuits.
 
 Score : nombre de nuits survécues, avec un record sauvegardé (et le nombre de zombies éliminés).
