@@ -1957,7 +1957,7 @@ function tapCell(i) {
   } catch (e) {}
   spentTrace(t);
   if (!D.instant) facing[i] = null;
-  // v380 : un équipement durable reste sur l'unité (voir Z.eqKept)
+  // v378 : un équipement durable reste sur l'unité (voir Z.eqKept)
   if (D.instant && !Z.eqKept(t)) S.discard.push(t);
   syncBoard();
   if (!build) S.sel = null;

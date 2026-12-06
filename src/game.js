@@ -677,7 +677,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v377 · 06/12';
+const VERSION = 'v378 · 06/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1442,7 +1442,7 @@ const selCost = () => {
 // v276 : les cartes posées, y compris le mur sous un tireur perché (il reste une carte du deck)
 const boardUnits = () => G.grid.flatMap(u => (!u ? [] : u.perch ? [u, u.perch] : [u])).concat(G.bench || []);
 // les cartes d'une unité posée : une évolution porte ses 2 cartes d'origine (u.src), une unité offerte (gen) aucune
-// v380 : plus les cartes d'équipement qu'elle porte (u.eqC)
+// v378 : plus les cartes d'équipement qu'elle porte (u.eqC)
 const cardsOf = u => [...(u.src || (u.gen ? [] : [Z.ck(u)])), ...(u.eqC || [])];
 const deckList = () => [...pileList(), ...(S.board || []).flatMap(cardsOf)];
 // une unité posée qui a disparu de la carte (détruite, piège déclenché, fusionnée…) : sa carte revient dans la défausse.

@@ -87,9 +87,15 @@ function survieDraft(picks) {
   if (!S.picks.length) return dawnStep('shop');
   save();
   const chiefs = S.picks.some(t => Z.U[t].chief);
-  return dawnScreen(_t`<p>${chiefs ? _t`Après la nuit du boss, un <b>chef</b> propose de rejoindre l’abri.` : _t`Des survivants et du matériel trouvés dans les ruines.`} La carte choisie est <b>mélangée dans ta pioche</b>.</p>
-   <div class="picks">${S.picks.map((t, k) => pickBtn(t, 'draft', t).replace('</button>', survieWhy((S.pickWhy || [])[k]) + '</button>')).join('')}</div>
-   <div class="bgrid"><button type="button" class="skip" data-a="sv-rm">${_t('Retirer une carte')}</button><button type="button" class="skip" data-a="draft" data-v="">${_t`Ne rien prendre (+${Z.SURVIE.pass} ferraille)`}</button></div>`);
+  const intro = chiefs
+    ? _t`Après la nuit du boss, un <b>chef</b> propose de rejoindre l’abri.`
+    : _t`Des survivants et du matériel trouvés dans les ruines.`;
+  const cartes = S.picks
+    .map((t, k) => pickBtn(t, 'draft', t).replace('</button>', survieWhy((S.pickWhy || [])[k]) + '</button>'))
+    .join('');
+  return dawnScreen(
+    _t`<p>${intro} Choisis-en une : elle est <b>mélangée dans ta pioche</b>.</p><div class="picks">${cartes}</div>`,
+  );
 }
 // l'écran de l'aube (v372) : bilan d'une ligne, puis la carte au choix ; choisir passe directement au jour
 function dawnScreen(draftHtml) {
@@ -189,7 +195,7 @@ function shopScreen() {
     `<h2 class="pw">${_t('Le troc')}</h2>${trocHtml()}<button type="button" class="go" data-a="trocclose">${_t('Fermer')}</button>`,
   );
 }
-// le troc : réparer, boutique, améliorer (jeter une carte se fait gratuitement à l'aube)
+// le troc : réparer, boutique, améliorer, jeter une carte (v378 : plus de retrait gratuit à l'aube)
 function trocHtml() {
   const row = (k, ex) => {
     const o = Z.SHOP[k],
@@ -199,7 +205,7 @@ function trocHtml() {
   };
   const upg = deckTypes().filter(t => Z.UPGRADABLE.includes(t) && !G.upg[t]);
   return _t`<p>Tu as <b>${G.scrap} ferraille</b>. ${G.night % 10 === 9 ? _t`<b>${capF(bossName(G.night + 1))} attaque demain !</b> ` : ''}Munitions anti-Colosse : <b>${ammoOwned()}/${Z.ammoMax(G)}</b>.</p>
-  <div class="shop">${S.store ? _t`<button type="button" class="shopi" data-a="store-open"><span><b>Retourner à la boutique</b>Déjà ouverte pour cette aube</span><span class="cost">✓</span></button>` : row('store')}${row('heal', G.shelter >= Z.maxS(G))}${row('upgrade', !upg.length)}</div>`;
+  <div class="shop">${S.store ? _t`<button type="button" class="shopi" data-a="store-open"><span><b>Retourner à la boutique</b>Déjà ouverte pour cette aube</span><span class="cost">✓</span></button>` : row('store')}${row('heal', G.shelter >= Z.maxS(G))}${row('upgrade', !upg.length)}${row('remove', pileTypes().length < 2)}</div>`;
 }
 const deckTypes = () => [...new Set(deckList())];
 // munitions anti-Colosse possédées (main, pioche, défausse)
@@ -797,7 +803,7 @@ const deckCount = d => {
 };
 // v368 : rappel des règles du mode Survie (seul mode) sous le choix du deck
 const prepRulesHtml = () =>
-  `<p>${_t('Tu pars avec tes <b>12 titulaires</b>. Tes cartes non jouées restent en main : chaque matin, tu complètes ta main jusqu’à 5 cartes, avec au moins 1 nouvelle carte (7 en main au plus). À chaque aube, 1 carte parmi 3 de ta <b>sélection de l’aube</b> est mélangée dans ta pioche, ou tu retires une carte.')}</p>`;
+  `<p>${_t('Tu pars avec tes <b>12 titulaires</b>. Tes cartes non jouées restent en main : chaque matin, tu complètes ta main jusqu’à 5 cartes, avec au moins 1 nouvelle carte (7 en main au plus). À chaque aube, 1 carte parmi 3 de ta <b>sélection de l’aube</b> est mélangée dans ta pioche : le choix est obligatoire.')}</p>`;
 function prepScreen() {
   const u = Z.unlocks(META);
   PREP.menace = Math.max(0, Math.min(META.menace || 0, PREP.menace ?? META.menaceSel ?? 0));
@@ -1605,12 +1611,10 @@ const ACT = {
   draft: v => {
     if (G.survie) {
       // mode Survie : la carte rejoint le deck, mélangée à une place au hasard dans la pioche
-      if (v && (S.picks || []).includes(v)) {
-        S.draw.splice(Math.floor(Math.random() * (S.draw.length + 1)), 0, v);
-        SFX.play('card');
-      } else if (!v) {
-        G.scrap += Z.SURVIE.pass;
-      }
+      // v378 (demande d'Amine : le deck tournait trop vite) : prendre une carte est obligatoire, le deck grossit à chaque aube
+      if (!v || !(S.picks || []).includes(v)) return survieDraft(S.picks);
+      S.draw.splice(Math.floor(Math.random() * (S.draw.length + 1)), 0, v);
+      SFX.play('card');
       return ACT.nightpick();
     }
     const k = v ? S.draw.indexOf(v) : -1;
@@ -1661,35 +1665,32 @@ const ACT = {
       deckTypes().filter(t => Z.UPGRADABLE.includes(t) && !G.upg[t]),
       'up-pick',
     ),
+  // v378 : jeter une carte du deck coûte de la ferraille (les unités posées ne comptent pas)
+  'shop-remove': () =>
+    listScreen(
+      _t('Jeter une carte'),
+      _t('Une carte de ce type quitte ton deck pour cette partie (les unités posées ne comptent pas).'),
+      pileTypes(),
+      'rm-pick',
+    ),
+  'rm-pick': v => {
+    if (pileTypes().length >= 2 && pileList().includes(v) && Z.pay(G, 'remove')) {
+      removeCard(v);
+      SFX.play('ui');
+      save();
+      render();
+    }
+    shopScreen();
+  },
   'up-pick': v => {
     if (Z.pay(G, 'upgrade')) Z.upgrade(G, v);
     render();
     shopScreen();
   },
-  // mode Survie : à l'aube, retirer une carte du deck à la place de la nouvelle carte (gratuit)
-  'sv-rm': () =>
-    listScreen(
-      _t('Retirer une carte'),
-      _t(
-        'Une carte de ce type quitte ton deck pour cette partie, à la place de la nouvelle carte (les unités posées ne comptent pas).',
-      ),
-      pileTypes(),
-      'sv-rm-pick',
-      'sv-back',
-    ),
-  'sv-back': () => survieDraft(S.picks),
-  'sv-rm-pick': v => {
-    if (!G.survie || !removeCard(v)) return survieDraft(S.picks);
-    SFX.play('ui');
-    ACT.nightpick();
-  },
   day: () => nextDay(),
   nightpick: () => {
-    // la carte de l'aube pas encore choisie : « Continuer » vaut « Ne rien prendre »
-    if (S.phase === 'draft' && S.picks && S.picks.length) {
-      if (G.survie) G.scrap += Z.SURVIE.pass;
-      S.picks = null;
-    }
+    // la carte de l'aube pas encore choisie (hors mode Survie, où le choix est obligatoire) : « Continuer » vaut « Ne rien prendre »
+    if (S.phase === 'draft' && S.picks && S.picks.length) S.picks = null;
     S.store = null;
     return Z.nightChoice(G, R) ? nightScreen() : nextDay();
   },

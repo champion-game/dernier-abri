@@ -2483,6 +2483,10 @@ I18N.en = {
   'Chef de bande': 'Gang leader',
   Trouvaille: 'Lucky find',
   'Retirer une carte': 'Remove a card',
+  '<p>{0} Choisis-en une : elle est <b>mélangée dans ta pioche</b>.</p><div class="picks">{1}</div>':
+    '<p>{0} Pick one: it is <b>shuffled into your draw pile</b>.</p><div class="picks">{1}</div>',
+  'Tu pars avec tes <b>12 titulaires</b>. Tes cartes non jouées restent en main : chaque matin, tu complètes ta main jusqu’à 5 cartes, avec au moins 1 nouvelle carte (7 en main au plus). À chaque aube, 1 carte parmi 3 de ta <b>sélection de l’aube</b> est mélangée dans ta pioche : le choix est obligatoire.':
+    'You start with your <b>12 starters</b>. Unplayed cards stay in your hand: each morning, you refill your hand up to 5 cards, with at least 1 new card (7 in hand at most). At each dawn, 1 card out of 3 from your <b>dawn selection</b> is shuffled into your draw pile: picking one is mandatory.',
   'Une carte de ce type quitte ton deck pour cette partie, à la place de la nouvelle carte (les unités posées ne comptent pas).':
     'One card of this type leaves your deck for this run, instead of the new card (placed units do not count).',
   // deck Survie (v368)
@@ -2554,8 +2558,8 @@ I18N.en = {
     '<p>The shelter holds at <b>{0}/{1} HP</b>. Tonight: <b>{2} {3}</b>, <b>+{4} scrap</b>{5}.</p>',
   'Détail de la nuit': 'Night details',
   'Le troc': 'The barter',
-  '<p>Tu as <b>{0} ferraille</b>. {1}Munitions anti-Colosse : <b>{2}/{3}</b>.</p>\n  <div class="shop">{4}{5}{6}</div>':
-    '<p>You have <b>{0} scrap</b>. {1}Anti-Colossus ammo: <b>{2}/{3}</b>.</p>\n  <div class="shop">{4}{5}{6}</div>',
+  '<p>Tu as <b>{0} ferraille</b>. {1}Munitions anti-Colosse : <b>{2}/{3}</b>.</p>\n  <div class="shop">{4}{5}{6}{7}</div>':
+    '<p>You have <b>{0} scrap</b>. {1}Anti-Colossus ammo: <b>{2}/{3}</b>.</p>\n  <div class="shop">{4}{5}{6}{7}</div>',
   'Troc : dépenser ta ferraille': 'Barter: spend your scrap',
   // v373 : arbre de talents
   'Coup appuyé': 'Heavy blow',

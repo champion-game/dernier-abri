@@ -1149,6 +1149,21 @@ check('équipement : posé une seule fois par unité, garde l’effet', () => {
   eq(Z.maxHp(st, u), h + 4);
   ok(!Z.canPlace(st, 'gear', 2 * Z.N + 4), '2 fois le même équipement');
 });
+check('équipement durable : sa carte reste sur l’unité (v378)', () => {
+  const st = fresh();
+  const i = 2 * Z.N + 4;
+  Z.place(st, 'gun', i, rng(1));
+  Z.place(st, 'gear', i, rng(1));
+  eq(st.grid[i].eqC.join(), 'gear');
+  ok(Z.eqKept('blade') && !Z.eqKept('mutagen') && !Z.eqKept('kit'), 'équipements gardés');
+  Z.place(st, 'gun', i + 1, rng(1));
+  Z.place(st, 'gear', i + 1, rng(1), true);
+  ok(!st.grid[i + 1].eqC, 'pose gratuite : pas une carte du deck');
+  Z.place(st, 'gun', i + 2, rng(1));
+  Z.merge(st, i + 2);
+  const f = st.grid.find(u => u && u.gold);
+  ok(f && (f.fbk || []).includes('gear'), 'la fusion rend la carte d’équipement');
+});
 check('Jumelles : seulement sur une unité à distance', () => {
   const st = fresh();
   Z.place(st, 'axe', 2 * Z.N + 4, rng(1));

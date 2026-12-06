@@ -1878,7 +1878,7 @@ const Z = (() => {
   // équipements portés par une unité
   const eqOf = u => (u && u.eq) || [],
     hasEq = (u, t) => eqOf(u).includes(t);
-  // v380 (demande d'Amine : Casque et plaques se rejouait en boucle) : un équipement dont l'effet dure suit son porteur.
+  // v378 (demande d'Amine : Casque et plaques se rejouait en boucle) : un équipement dont l'effet dure suit son porteur.
   // Sa carte reste sur l'unité (u.eqC) au lieu d'aller à la défausse, et y revient quand l'unité quitte le plateau.
   // La Mutation génétique (effet jusqu'à l'aube) garde l'ancien fonctionnement.
   const eqKept = t => !!(U[baseOf(t)] || {}).equip && baseOf(t) !== 'mutagen';
@@ -4736,7 +4736,7 @@ const Z = (() => {
     }
     if (D.instant) {
       applyItem(st, t, i, rnd);
-      // v380 : la carte d'un équipement durable reste sur l'unité (une pose gratuite n'est pas une carte du deck)
+      // v378 : la carte d'un équipement durable reste sur l'unité (une pose gratuite n'est pas une carte du deck)
       if (!free && eqKept(t) && st.grid[i]) (st.grid[i].eqC = st.grid[i].eqC || []).push(t);
       return;
     }
@@ -4829,7 +4829,7 @@ const Z = (() => {
       u.saved = best.saved;
     }
     u.kills = all.reduce((s, v) => s + (v.kills || 0), 0);
-    // v380 : les équipements des unités absorbées sont perdus, leurs cartes repartent en défausse
+    // v378 : les équipements des unités absorbées sont perdus, leurs cartes repartent en défausse
     others.forEach(v => {
       if (v.eqC && v.eqC.length) u.fbk = (u.fbk || []).concat(v.eqC);
     });
