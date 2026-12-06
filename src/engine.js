@@ -4247,7 +4247,9 @@ const Z = (() => {
     pass: 4, // ferraille si on ne prend rien
     drawMin: 1, // nouvelles cartes piochées chaque matin, au moins (la main se garde) : 2 en v369, 1 depuis la v370
     handMax: 7, // v369 : cartes en main au plus
-    spareUnits: 1, // unités en plus de la limite du plateau avant de ne plus en proposer
+    spareUnits: 1, // unités en plus de la limite du plateau : au-delà, l'unité devient une chance par carte
+    unitChance: 0.3, // v373 : plateau plein, chaque carte de l'aube a cette chance d'être une unité (pour remplacer une unité faible)
+    unitPity: 2, // v373 : après ce nombre d'aubes sans unité, la suivante en propose une à coup sûr
     // poids des raretés [commune, rare, épique] à partir de la nuit indiquée
     rarity: [
       { from: 21, w: [5, 45, 50] },
@@ -4387,10 +4389,21 @@ const Z = (() => {
       why.push(reason(out[out.length - 1]));
       return true;
     };
+    // v373 : plateau plein, chaque carte a une chance d'être une unité, et une unité est garantie après quelques aubes sans
+    const unitsAll = pool.filter(t => !isChief(t) && isUnit(t)),
+      unitSlot = [0, 1, 2].map(() => unitsFull && rnd() < SURVIE.unitChance);
+    if (unitsFull && unitsAll.length && (st.svNoUnit || 0) >= SURVIE.unitPity && !unitSlot.some(Boolean))
+      unitSlot[Math.floor(rnd() * 3)] = true;
+    // la liste d'un emplacement : ses unités (ou toutes les unités s'il n'y en a pas) si l'emplacement est tiré en unité
+    const slotList = (k, keep) => {
+      if (!unitSlot[k]) return normal.filter(keep);
+      const u = unitsAll.filter(keep).filter(t => !out.includes(t));
+      return u.length ? u : unitsAll;
+    };
     // 1. une carte d'une de tes bandes
     take(
-      normal.filter(t => facs.has(famOf(t))),
-      t => ({ k: 'fam', v: famOf(t) }),
+      slotList(0, t => facs.has(famOf(t))),
+      t => (facs.has(famOf(t)) ? { k: 'fam', v: famOf(t) } : { k: 'any' }),
     );
     // 2. ce qui te manque : le rôle le moins présent, ou la catégorie hors unités la moins présente si le plateau est plein
     const roles = { tank: 0, heal: 0, dps: 0 };
@@ -4398,7 +4411,12 @@ const Z = (() => {
     const role = Object.keys(roles).sort((a, b) => roles[a] - roles[b])[0];
     const catN = c => (deck || []).filter(t => U[baseOf(t)] && U[baseOf(t)].cat === c).length,
       cat = ['wall', 'trap', 'post', 'item', 'react'].sort((a, b) => catN(a) - catN(b))[0];
-    if (unitsFull)
+    if (unitSlot[1])
+      take(
+        slotList(1, t => roleOf(t) === role),
+        t => (roleOf(t) === role ? { k: 'role', v: role } : { k: 'any' }),
+      );
+    else if (unitsFull)
       take(
         normal.filter(t => U[t].cat === cat),
         () => ({ k: 'cat', v: cat }),
@@ -4425,10 +4443,15 @@ const Z = (() => {
       const [t, with_] = pick(evoNew);
       out.push(t);
       why.push({ k: 'evo', v: with_ });
-    } else take(normal, () => ({ k: 'any' }));
+    } else
+      take(
+        slotList(2, () => true),
+        () => ({ k: 'any' }),
+      );
     // une liste vide (collection trop petite) se complète au hasard
     while (out.length < 3 && take(normal, () => ({ k: 'any' })));
     out.why = why;
+    st.svNoUnit = out.some(t => isUnit(t)) ? 0 : (st.svNoUnit || 0) + 1;
     st.svRecent = out.concat(st.svRecent || []).slice(0, 6);
     return out;
   }

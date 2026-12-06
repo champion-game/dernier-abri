@@ -810,7 +810,10 @@ check('arbre de talents : points, rangs, branches, prérequis, Increvable', () =
   eq(Z.lvPending(u), 0);
   u.kills = Z.lvKills(9);
   ok(!Z.levelUp(st, i, 'sang'), 'prérequis Rafale manquant');
-  ok(Z.levelUp(st, i, 'end') && Z.levelUp(st, i, 'end') && Z.levelUp(st, i, 'esq') && Z.levelUp(st, i, 'inc'), 'Increvable');
+  ok(
+    Z.levelUp(st, i, 'end') && Z.levelUp(st, i, 'end') && Z.levelUp(st, i, 'esq') && Z.levelUp(st, i, 'inc'),
+    'Increvable',
+  );
   // Increvable : survit une fois par nuit à un coup mortel
   u.hp = 1;
   st.night = 3;
@@ -2162,16 +2165,28 @@ check('mode Survie : kit et propositions', () => {
     ok(n >= 6 || !o.some(t => Z.RAR[t] === 'epic'), 'nuit ' + n + ' : pas d’épique avant la nuit 6');
     ok(o.why && o.why.length === o.length, 'nuit ' + n + ' : une raison par carte');
     o.forEach(t => ok(deck.filter(x => x === t).length < Z.copyMax(t), t + ' : exemplaires au maximum'));
-    const units = deck.filter(t => Z.isUnit(Z.baseOf(t))).length;
-    if (n % 10 && units >= Z.unitCap(st) + Z.SURVIE.spareUnits)
-      ok(
-        !o.some((t, k) => Z.isUnit(t) && o.why[k].k !== 'evo'),
-        'nuit ' + n + ' : plus d’unité proposée quand le plateau est plein (sauf évolution)',
-      );
     deck.push(o[0]);
     const ep = new Set(deck.filter(t => Z.RAR[t] === 'epic')).size;
     ok(ep <= Z.survieEpicCap(n), 'nuit ' + n + ' : plafond d’épiques');
   }
+});
+
+// v373 : plateau plein, les unités restent possibles (chance par carte) et reviennent à coup sûr après 2 aubes sans
+check('mode Survie : unités encore proposées plateau plein', () => {
+  const st = Z.newState('surv', 'bois', Math.random);
+  const deck = Z.survieKit(Z.STARTER_DECK);
+  while (deck.filter(t => Z.isUnit(Z.baseOf(t))).length < 8) deck.push('gun');
+  let dry = 0,
+    withUnit = 0;
+  for (let n = 1; n <= 9; n++)
+    for (let k = 0; k < 20; k++) {
+      st.night = n;
+      const o = Z.survieOffer(st, deck);
+      if (o.some(t => Z.isUnit(t))) withUnit++, (dry = 0);
+      else dry++;
+      ok(dry <= Z.SURVIE.unitPity, 'nuit ' + n + ' : plus de ' + Z.SURVIE.unitPity + ' aubes sans unité');
+    }
+  ok(withUnit > 90 && withUnit < 180, 'unités proposées à une partie des aubes seulement (' + withUnit + '/180)');
 });
 
 console.log(
