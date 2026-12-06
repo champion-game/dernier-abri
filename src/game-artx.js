@@ -956,7 +956,7 @@ function ax3Put() {
     ax3Put1($('#axBoard'), ['#map', '#axBord', '#lure']); // v347 : leurre posé sur le plateau
     ax3Put1($('#axBac'), [$('#axBac .axbac-f'), '#hand', $('#axBac .axbac-a')]);
     ax3Put1($('#axTop'), ['.top .brand', '#axIcons']);
-    ax3Put1($('#axIcons'), ['#pz', '#mute', '#fs', '#mtb', '#holes']);
+    ax3Put1($('#axIcons'), ['#pz', '#mute', '#fs', '#mtb', '#troc', '#holes']);
     ax3Put1(e.querySelector('.ax3-r'), ['#axTop', '.shel', '#tip', '#meter', '#axBig', '#info', '#go']);
     ax3Phase();
   } catch (err) {}

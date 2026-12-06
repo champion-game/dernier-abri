@@ -17346,3 +17346,39 @@ html.artx .lc.sv-ban .lc-n.sv {
   border-color: #9fd86b;
   color: #9fd86b;
 }
+/* v372 : bouton du troc (le jour), bilan d'une ligne, détail de la nuit replié */
+.mute.troc {
+  width: auto;
+  min-width: 34px;
+  padding: 0 6px;
+  gap: 3px;
+  display: inline-flex;
+  align-items: center;
+}
+.mute.troc b {
+  font-family: var(--ax-head);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.mute.troc.on {
+  color: #f2c23d;
+  border-color: #f2c23d;
+  box-shadow: 0 0 8px rgba(242, 194, 61, 0.55);
+}
+.panel p.dline {
+  font-size: 1.05em;
+}
+.panel details.ddet {
+  margin: 2px 0 8px;
+  font-size: 0.85em;
+  opacity: 0.85;
+}
+.panel details.ddet summary {
+  cursor: pointer;
+  color: #c9b89a;
+  text-decoration: underline dotted;
+  list-style: none;
+}
+.panel details.ddet summary::-webkit-details-marker {
+  display: none;
+}

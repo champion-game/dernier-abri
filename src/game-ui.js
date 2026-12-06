@@ -770,9 +770,25 @@ function placerActionsTelephone(info) {
   info.querySelectorAll('.recall').forEach(b => barre.appendChild(b));
   barre.hidden = !barre.children.length;
 }
+// v372 : le troc s'ouvre le jour par ce bouton (ferraille affichée) ; il s'allume quand un achat est possible
+function trocSync() {
+  const b = $('#troc');
+  if (!b) return;
+  b.hidden = !!(S.busy || G.oneNight);
+  $('#trocN').textContent = G.scrap || 0;
+  const moinsCher = Math.min(...['store', 'heal', 'upgrade'].map(k => Z.shopCost(G, k)));
+  b.classList.toggle('on', G.scrap >= moinsCher);
+}
+$('#troc').addEventListener('click', () => {
+  SFX.play('ui');
+  shopScreen();
+});
 function render() {
   try {
     meterSync();
+  } catch (e) {}
+  try {
+    trocSync();
   } catch (e) {}
   $('#round').innerHTML =
     (G.oneNight ? _t('Défi') : S.busy ? _t`Nuit ${G.night}` : _t`Jour ${G.night}`) +

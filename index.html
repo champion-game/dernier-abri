@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Barricard">
 <link rel="preload" as="image" href="assets/boot/logo.webp">
-<link rel="stylesheet" href="src/style.css?v=371">
+<link rel="stylesheet" href="src/style.css?v=372">
 <style>
 /* v254 : écran de chargement (src/game-load.js) : fond et logo de l'accueil (versions allégées, assets/boot/), barre dans le panneau noir, astuces écrites sur le fond. Ici pour être stylé avant style.css ; visible seulement après 0,4 s */
 #boot{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#0b0a09 url(assets/boot/fond-portrait.webp) center/cover;opacity:0;animation:bootIn .3s ease-out .4s forwards;transition:opacity .35s}
@@ -48,6 +48,7 @@
     <button type="button" class="mute" id="mute"></button>
     <button type="button" class="mute fs" id="fs" aria-label="Plein écran" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button type="button" class="mute mtb" id="mtb" aria-label="Détails des combats"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-6M12 20V8M17 20v-11"/></svg></button>
+    <button type="button" class="mute troc" id="troc" aria-label="Troc : dépenser ta ferraille"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><b id="trocN"></b></button>
     <button type="button" class="mute holes" id="holes" aria-label="Zones non couvertes" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button type="button" class="mute lure" id="lure" aria-label="Leurre" aria-pressed="false" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l6 4V6l-6 4H3zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
     <button type="button" class="round" id="round" aria-label="Ton deck et tes reliques"></button>
@@ -76,26 +77,26 @@
 </div>
 <div class="overlay" id="ov"><div class="panel" id="panel"></div></div>
 
-<script src="src/i18n.js?v=371"></script>
-<script src="src/lang-en.js?v=371"></script>
-<script src="src/engine.js?v=371"></script>
-<script src="src/audio.js?v=371"></script>
-<script src="src/art-liste.js?v=371"></script>
-<script src="src/game.js?v=371"></script>
-<script src="src/game-draw.js?v=371"></script>
-<script src="src/game-ui.js?v=371"></script>
-<script src="src/game-screens.js?v=371"></script>
-<script src="src/game-menu.js?v=371"></script>
-<script src="src/game-anim.js?v=371"></script>
-<script src="src/game-fiche.js?v=371"></script>
-<script src="src/game-fx2.js?v=371"></script>
-<script src="src/game-artx.js?v=371"></script>
-<script src="src/game-coll.js?v=371"></script>
-<script src="src/game-fx3.js?v=371"></script>
-<script src="src/game-fx5.js?v=371"></script>
-<script src="src/game-load.js?v=371"></script>
-<script src="src/game-accueil.js?v=371"></script>
-<script src="src/game-menufx.js?v=371"></script>
-<script src="src/game-3d.js?v=371"></script>
+<script src="src/i18n.js?v=372"></script>
+<script src="src/lang-en.js?v=372"></script>
+<script src="src/engine.js?v=372"></script>
+<script src="src/audio.js?v=372"></script>
+<script src="src/art-liste.js?v=372"></script>
+<script src="src/game.js?v=372"></script>
+<script src="src/game-draw.js?v=372"></script>
+<script src="src/game-ui.js?v=372"></script>
+<script src="src/game-screens.js?v=372"></script>
+<script src="src/game-menu.js?v=372"></script>
+<script src="src/game-anim.js?v=372"></script>
+<script src="src/game-fiche.js?v=372"></script>
+<script src="src/game-fx2.js?v=372"></script>
+<script src="src/game-artx.js?v=372"></script>
+<script src="src/game-coll.js?v=372"></script>
+<script src="src/game-fx3.js?v=372"></script>
+<script src="src/game-fx5.js?v=372"></script>
+<script src="src/game-load.js?v=372"></script>
+<script src="src/game-accueil.js?v=372"></script>
+<script src="src/game-menufx.js?v=372"></script>
+<script src="src/game-3d.js?v=372"></script>
 </body>
 </html>

@@ -3227,6 +3227,8 @@ const Z = (() => {
   };
   // événements de l'aube (v111) : rares (15 % des aubes), au moins 3 nuits entre deux événements,
   // et jamais deux fois le même tant que tous n'ont pas été vus dans la partie
+  // v372 : coupés à la demande d'Amine (moins de choix à l'aube) ; le jeu ne les tire plus
+  const DAWN_EV_ON = false;
   const EV_CHANCE = 0.15,
     EV_GAP = 3;
   function dawnEvent(st, rnd = Math.random) {
@@ -6373,6 +6375,7 @@ const Z = (() => {
     RUSH_MAX,
     DAWN,
     dawnEvent,
+    DAWN_EV_ON,
     resolveDawn,
     CUREE_MAX,
     VICTORY_CARDS,

@@ -2540,4 +2540,21 @@ I18N.en = {
     '<h3>The barter</h3><p>You have <b>{0} scrap</b>. {1}Anti-Colossus ammo: <b>{2}/{3}</b>.</p>\n  <div class="shop">{4}{5}{6}{7}</div>',
   '<div class="devres"><b>{0}</b> {1}{2}</div>': '<div class="devres"><b>{0}</b> {1}{2}</div>',
   ' Ajouté à ton deck : <b>{0}</b>.': ' Added to your deck: <b>{0}</b>.',
+  // v372 : aube réduite, troc le jour
+  ' À chaque aube, tu choisis une carte de ta pioche : elle arrive dans ta main dès demain. Ta ferraille se dépense au troc, pendant le jour.':
+    ' Each dawn, you pick a card from your draw pile: it lands in your hand tomorrow. Spend your scrap at the barter, during the day.',
+  '<p class="tipin">{0} À chaque aube, tu choisis une carte de ta pioche : elle arrive dans ta main dès demain. Ta ferraille se dépense au troc, pendant le jour.</p>':
+    '<p class="tipin">{0} Each dawn, you pick a card from your draw pile: it lands in your hand tomorrow. Spend your scrap at the barter, during the day.</p>',
+  '<p>{0} La carte choisie est <b>mélangée dans ta pioche</b>.</p>\n   <div class="picks">{1}</div>\n   <div class="bgrid"><button type="button" class="skip" data-a="sv-rm">{2}</button><button type="button" class="skip" data-a="draft" data-v="">{3}</button></div>':
+    '<p>{0} The chosen card is <b>shuffled into your draw pile</b>.</p>\n   <div class="picks">{1}</div>\n   <div class="bgrid"><button type="button" class="skip" data-a="sv-rm">{2}</button><button type="button" class="skip" data-a="draft" data-v="">{3}</button></div>',
+  '<p class="dline">Abri <b>{0}/{1}</b> · <b><span data-count="{2}">{3}</span></b> tués · <b>+<span data-count="{4}">{5}</span></b> ferraille</p>':
+    '<p class="dline">Shelter <b>{0}/{1}</b> · <b><span data-count="{2}">{3}</span></b> killed · <b>+<span data-count="{4}">{5}</span></b> scrap</p>',
+  '<p class="rip">{0} Tombés : {1}.</p>': '<p class="rip">{0} Fallen: {1}.</p>',
+  '<p>L’abri tient avec <b>{0}/{1} PV</b>. Cette nuit : <b>{2} {3}</b>, <b>+{4} ferraille</b>{5}.</p>':
+    '<p>The shelter holds at <b>{0}/{1} HP</b>. Tonight: <b>{2} {3}</b>, <b>+{4} scrap</b>{5}.</p>',
+  'Détail de la nuit': 'Night details',
+  'Le troc': 'The barter',
+  '<p>Tu as <b>{0} ferraille</b>. {1}Munitions anti-Colosse : <b>{2}/{3}</b>.</p>\n  <div class="shop">{4}{5}{6}</div>':
+    '<p>You have <b>{0} scrap</b>. {1}Anti-Colossus ammo: <b>{2}/{3}</b>.</p>\n  <div class="shop">{4}{5}{6}</div>',
+  'Troc : dépenser ta ferraille': 'Barter: spend your scrap',
 };
