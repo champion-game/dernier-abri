@@ -3128,7 +3128,14 @@ const NC = Z.N * Z.N,
 let MERGE = null,
   dawnT = -1e9;
 const DAWN = 1500;
-const lvOf = u => (u ? Z.talSpent(u) : 0);
+// niveau affiché (points de talent dépensés) : somme directe des rangs, car appelée à chaque image pour chaque unité
+const lvOf = u => {
+  if (!u) return 0;
+  if (!u.tal) Z.talNorm(u);
+  let n = 0;
+  for (const id in u.tal) n += u.tal[id];
+  return n;
+};
 function trackBoard(now) {
   const g = G.grid,
     n = g.length;
