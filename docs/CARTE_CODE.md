@@ -6,14 +6,14 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2600 lignes)
-3. `src/engine.js` (6641 lignes)
+2. `src/lang-en.js` (2614 lignes)
+3. `src/engine.js` (6804 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
-6. `src/game.js` (1777 lignes)
+6. `src/game.js` (1779 lignes)
 7. `src/game-draw.js` (7424 lignes)
 8. `src/game-ui.js` (2345 lignes)
-9. `src/game-screens.js` (1834 lignes)
+9. `src/game-screens.js` (1869 lignes)
 10. `src/game-menu.js` (867 lignes)
 11. `src/game-anim.js` (1328 lignes)
 12. `src/game-fiche.js` (695 lignes)
@@ -39,15 +39,15 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `frameInner` | game-draw.js:6816 | game-artx.js:696, game-artx.js:735, game-fx3.js:480, game-fx5.js:155 |
 | `playEvents` | game-ui.js:4 | game-anim.js:1018, game-fx2.js:329, game-fx3.js:78, game-fx5.js:106 |
 | `buildGround` | game-draw.js:1303 | game-artx.js:38, game-artx.js:751 |
-| `collectionScreen` | game-screens.js:1006 | game-anim.js:438, game-coll.js:1233 |
-| `deckEditor` | game-screens.js:974 | game-anim.js:446, game-coll.js:1243 |
+| `collectionScreen` | game-screens.js:1037 | game-anim.js:438, game-coll.js:1233 |
+| `deckEditor` | game-screens.js:1005 | game-anim.js:446, game-coll.js:1243 |
 | `feltLayout` | game-ui.js:2177 | game-artx.js:985, game-artx.js:1128 |
-| `show` | game-screens.js:670 | game-anim.js:1305, game-menufx.js:276 |
+| `show` | game-screens.js:701 | game-anim.js:1305, game-menufx.js:276 |
 | `showAch` | game.js:928 | game-anim.js:1255, game-menufx.js:247 |
 | `syncZ` | game-draw.js:2385 | game-fx2.js:201, game-artx.js:1170 |
 | `unitAnim` | game-draw.js:3301 | game-fx3.js:327, game-3d.js:144 |
 | `axGlow` | game-artx.js:268 | game-accueil.js:253 |
-| `countUp` | game-screens.js:708 | game-anim.js:1264 |
+| `countUp` | game-screens.js:739 | game-anim.js:1264 |
 | `dawnStep` | game-screens.js:26 | game-anim.js:333 |
 | `drawFloats` | game-draw.js:6211 | game-fx5.js:746 |
 | `drawFog` | game-draw.js:6510 | game-artx.js:570 |
@@ -61,14 +61,14 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `drawUnitInner` | game-draw.js:3522 | game-3d.js:161 |
 | `drawWires` | game-draw.js:5145 | game-3d.js:176 |
 | `drawZombie` | game-draw.js:5534 | game-3d.js:115 |
-| `giftScreen` | game-screens.js:378 | game-anim.js:771 |
+| `giftScreen` | game-screens.js:409 | game-anim.js:771 |
 | `hglowFit` | game-menu.js:829 | game-artx.js:345 |
-| `hide` | game-screens.js:723 | game-menufx.js:29 |
+| `hide` | game-screens.js:754 | game-menufx.js:29 |
 | `keepEnd` | game-menu.js:588 | game-fiche.js:206 |
 | `lights` | game-draw.js:6413 | game-fx3.js:378 |
 | `mergeFx` | game-ui.js:1691 | game-anim.js:854 |
 | `nightBanner` | game-menu.js:249 | game-fx2.js:286 |
-| `optionsScreen` | game-screens.js:584 | game-artx.js:1344 |
+| `optionsScreen` | game-screens.js:615 | game-artx.js:1344 |
 | `pilesHtml` | game.js:1618 | game-artx.js:1041 |
 | `placeHints` | game-draw.js:7415 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2845 | game-3d.js:125 |
@@ -81,9 +81,9 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 
 ## Actions des boutons
 
-Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, ligne 1202).
+Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, ligne 1233).
 
-testmode:1203 · teststart:1210 · tcards:1228 · tadd:1244 · options:1250 · optclose:1251 · presume:1258 · pquit:1263 · prestart:1267 · prestart2:1271 · pmenu:1280 · closeov:1281 · bpick:1285 · artstyle:1293 · new:1300 · prepdeck:1311 · prepch:1316 · preppl:1320 · preprel:1331 · prepmen:1335 · start:1341 · edit:1361 · dkp:1362 · cfam:1370 · crole:1381 · cpg:1392 · cfmore:1396 · atel:1400 · dkdraw:1407 · dkm:1411 · dkreset:1420 · svc:1429 · svaube:1460 · coll:1468 · mdet:1476 · achs:1477 · gift:1478 · gyes:1479 · gno:1480 · gdone:1481 · mback:1482 · evo:1486 · unlock:1487 · load:1501 · title:1506 · close:1507 · rules:1508 · stats:1512 · rgo:1513 · retuto:1517 · deck:1529 · dawn:1537 · tal:1539 · talclose:1552 · relic:1557 · evc:1562 · todraft:1580 · draft:1581 · shop:1600 · trocclose:1601 · day:1662 · nightpick:1663 · nightgo:1672 · daily:1676 · wish:1679 · dpick:1689 · peek:1694
+testmode:1234 · teststart:1241 · tcards:1259 · tadd:1275 · options:1281 · optclose:1282 · presume:1289 · pquit:1294 · prestart:1298 · prestart2:1302 · pmenu:1311 · closeov:1312 · bpick:1316 · artstyle:1324 · new:1331 · prepdeck:1342 · prepch:1347 · preppl:1351 · preprel:1362 · prepmen:1366 · start:1372 · edit:1392 · dkp:1393 · cfam:1401 · crole:1412 · cpg:1423 · cfmore:1427 · atel:1431 · dkdraw:1438 · dkm:1442 · dkreset:1451 · svc:1460 · svaube:1491 · coll:1499 · mdet:1507 · achs:1508 · gift:1509 · gyes:1510 · gno:1511 · gdone:1512 · mback:1513 · evo:1517 · unlock:1518 · load:1532 · title:1537 · close:1538 · rules:1539 · stats:1543 · rgo:1544 · retuto:1548 · deck:1560 · dawn:1568 · taltab:1570 · talsel:1571 · tal:1575 · talclose:1587 · relic:1592 · evc:1597 · todraft:1615 · draft:1616 · shop:1635 · trocclose:1636 · day:1697 · nightpick:1698 · nightgo:1707 · daily:1711 · wish:1714 · dpick:1724 · peek:1729
 
 Ajoutées ou remplacées ailleurs : unlock (game-anim.js:528) · dkp (game-anim.js:554) · dkm (game-anim.js:588) · prepdeck (game-anim.js:620) · start (game-anim.js:734) · gift (game-anim.js:805) · relic (game-anim.js:1162) · prepmen (game-anim.js:1238) · fshare (game-fiche.js:689) · credits (game-artx.js:1335)
 
@@ -110,15 +110,15 @@ _t:19 _tPage:41
 - **405** extension : nouvelles cartes de faction
 - **901** v89 : 6 nouveaux survivants
 - **963** v120 : cartes de victoire (vic = niveau de Mutation à vaincre pour la débloquer ; jamais e
-- **1052** v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et ré : roleOf:1825 vacate:1942 dogsAround:1963 baseOf:1993 edOf:1996 ck:2000 talProg:2052 talBranches:2060 levelUp:2073 talAuto:2090 waveCount:2338 famCounts:2539 famLevel:2548 famLevels:2555 allies:2569 wallGroup:2575 enclosed:2595 electrified:2614 igniteWall:2639 breakWall:2646 burnWalls:2657 sol:2677 nightOffers:2691 hurt:2709 recruit:2720 dawnEvent:3302 resolveDawn:3314 testProgress:3351 mutate:3366 zhit:3394 moves:3528
-- **3547** chemins des zombies : blockCosts:3553 field:3585 abriteParUnMur:3619 sapBlast:3627 pathStep:3646 killZones:3664 back:3705 shuffle:3714
-- **3722** état d'une partie : newState:3736 unlocks:3822
-- **3832** collection et deck (entre les parties) : giftOffer:3842 edKill:3878 killScrap:3884 applyMenace:3923 deckError:3933 newDay:3954
-- **3992** améliorations et reliques : statistiques réelles d'une carte : upgDesc:3994 stat:4011 upgrade:4061 addRelic:4065 relicChoices:4075 draftChoices:4081
-- **4099** mode Survie (v364) : le deck se construit pendant la partie : survieKit:4124 svTitWhy:4170 svError:4185 svDefault:4193 survieOffer:4205 dailyPlan:4298 dailyState:4329 storeOffer:4350 buyStore:4363 pay:4369 fireAmmo:4381
-- **4401** pose des cartes : frees:4417 canMove:4430 move:4434 wallLinks:4446 fixLinks:4453 recall:4461 placeBench:4472 useCharges:4494 lineCells:4506 placeLine:4522 canPlace:4535 place:4560
-- **4639** fusion et évolutions : absorb:4655 merge:4673 mkey:4726 mtr:4732 cure:4745 blessWave:4764 lose:4777 applyItem:4849
-- **4881** la nuit : waveList:4892 broodDeath:4940 zMaxHp:4946 newcomers:4956 spawn:4961 bigNight:4971 nextWave:4975 resetTankNight:4981 startNight:4986 hit:5045 explode:5092 blastTrap:5115 spreadFire:5142 lureTarget:5164 nearestLure:5173 squad:5197 dmgParts:5209 pushZombie:5288 attack:5317 strike:5429 tankRetort:5583 enter:5601 step:5691 endNight:6099 canReact:6177 lure:6195 react:6201 runNight:6359
+- **1052** v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et ré : roleOf:1825 vacate:1942 dogsAround:1963 baseOf:1993 edOf:1996 ck:2000 talNorm:2163 talTabs:2182 talList:2192 talLock:2208 talTake:2221 levelUp:2228 talAuto:2236 waveCount:2489 famCounts:2690 famLevel:2699 famLevels:2706 allies:2720 wallGroup:2726 enclosed:2746 electrified:2765 igniteWall:2790 breakWall:2797 burnWalls:2808 sol:2828 nightOffers:2842 hurt:2860 recruit:2871 dawnEvent:3453 resolveDawn:3465 testProgress:3502 mutate:3517 zhit:3545 moves:3679
+- **3698** chemins des zombies : blockCosts:3704 field:3736 abriteParUnMur:3770 sapBlast:3778 pathStep:3797 killZones:3815 back:3856 shuffle:3865
+- **3873** état d'une partie : newState:3887 unlocks:3973
+- **3983** collection et deck (entre les parties) : giftOffer:3993 edKill:4029 killScrap:4035 applyMenace:4074 deckError:4084 newDay:4105
+- **4143** améliorations et reliques : statistiques réelles d'une carte : upgDesc:4145 stat:4162 upgrade:4212 addRelic:4216 relicChoices:4226 draftChoices:4232
+- **4250** mode Survie (v364) : le deck se construit pendant la partie : survieKit:4275 svTitWhy:4321 svError:4336 svDefault:4344 survieOffer:4356 dailyPlan:4449 dailyState:4480 storeOffer:4501 buyStore:4514 pay:4520 fireAmmo:4532
+- **4552** pose des cartes : frees:4568 canMove:4581 move:4585 wallLinks:4597 fixLinks:4604 recall:4612 placeBench:4623 useCharges:4645 lineCells:4657 placeLine:4673 canPlace:4686 place:4711
+- **4788** fusion et évolutions : absorb:4804 merge:4825 mkey:4878 mtr:4884 cure:4897 blessWave:4916 lose:4929 applyItem:5001
+- **5033** la nuit : waveList:5044 broodDeath:5092 zMaxHp:5098 newcomers:5108 spawn:5113 bigNight:5123 nextWave:5127 resetTankNight:5133 startNight:5138 hit:5197 explode:5244 blastTrap:5267 spreadFire:5294 lureTarget:5316 nearestLure:5325 squad:5349 dmgParts:5361 pushZombie:5440 attack:5469 strike:5581 tankRetort:5741 enter:5759 step:5849 endNight:6258 canReact:6336 lure:6354 react:6360 runNight:6518
 
 ### src/audio.js
 
@@ -164,8 +164,8 @@ _t:19 _tPage:41
 
 > Dernier Abri : écrans (aube, options, collection, decks, préparation) et actions des bouto
 
-- **3** l'aube : relique, carte pour demain, boutique : dawn:5 afterRelic:21 dawnStep:26 survieWhy:65 survieDraft:81 dawnScreen:95 dawnTxt:103 talentScreen:138 shopScreen:167 trocHtml:175 storeScreen:190 listScreen:204 removeCard:209 nightScreen:220 nextDay:234 victory:248 leaveWin:308 wishBtn:332 demoEnd:337 giftStart:364 giftLeft:374 giftScreen:378 giftSync:395 giftTap:416 giftTake:440 giftDone:443 statsScreen:461 logRun:485 end:500 zombieFace:568 optionsScreen:584 runInfo:614 pfoot:653 show:670 countUp:708 hide:723
-- **731** collection, decks et préparation de la partie : takeLegacy:733 ensureMeta:745 prepScreen:783 cfOpen:842 cfPool:853 cfList:863 cfTabs:879 cfBar:897 cfPips:916 cfBookHTML:924 cfBook:935 cfSync:968 deckEditor:974 collectionScreen:1006 cfBarOld:1068 cfGrid:1081 cfApply:1111 cfSyncOld:1116 deckEditorOld:1122 collectionScreenOld:1134 evoScreen:1190 nextUnlockTxt:1813
+- **3** l'aube : relique, carte pour demain, boutique : dawn:5 afterRelic:21 dawnStep:26 survieWhy:65 survieDraft:81 dawnScreen:95 dawnTxt:103 talPourquoi:138 talentScreen:147 shopScreen:198 trocHtml:206 storeScreen:221 listScreen:235 removeCard:240 nightScreen:251 nextDay:265 victory:279 leaveWin:339 wishBtn:363 demoEnd:368 giftStart:395 giftLeft:405 giftScreen:409 giftSync:426 giftTap:447 giftTake:471 giftDone:474 statsScreen:492 logRun:516 end:531 zombieFace:599 optionsScreen:615 runInfo:645 pfoot:684 show:701 countUp:739 hide:754
+- **762** collection, decks et préparation de la partie : takeLegacy:764 ensureMeta:776 prepScreen:814 cfOpen:873 cfPool:884 cfList:894 cfTabs:910 cfBar:928 cfPips:947 cfBookHTML:955 cfBook:966 cfSync:999 deckEditor:1005 collectionScreen:1037 cfBarOld:1099 cfGrid:1112 cfApply:1142 cfSyncOld:1147 deckEditorOld:1153 collectionScreenOld:1165 evoScreen:1221 nextUnlockTxt:1848
 
 ### src/game-menu.js
 
@@ -275,7 +275,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-17479 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1346 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+17569 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1346 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -618,7 +618,5 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17276 v368 : deck Survie : carte titulaire (cadre doré) et carte bannie (éteinte)
 - 17295 v370 : l'aube sur un seul écran (bandeau de mutation, résultat d'événement, carte choisie,
 - 17349 v372 : bouton du troc (le jour), bilan d'une ligne, détail de la nuit replié
-- 17385 v374 : arbre de talents avec les fiches de papier du jeu (comme les reliques et le troc)
-- 17439 case verrouillée : fiche ternie
-- 17443 case prise : tampon vert
-- 17459 case disponible : liseré vert qui pulse, comme une carte jouable
+- 17385 v375 : arbre de talents façon World of Warcraft : onglets, cases-icônes à rangs, flèches d
+- 17513 flèche de prérequis : grise, dorée quand le talent d'avant est au maximum
