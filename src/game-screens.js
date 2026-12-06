@@ -132,6 +132,9 @@ function dawnTxt() {
 }
 // v373 : l'arbre de talents d'une unité (3 branches de 3 cases, débloquées dans l'ordre)
 const TAL_NOMS = { a: () => _t('Attaque'), d: () => _t('Défense'), m: () => _t('Métier') };
+// icône de chaque branche (icônes dessinées du jeu)
+const talIcone = (u, k) =>
+  k === 'a' ? 'shot' : k === 'd' ? 'riot' : { dps: 'gun', tank: 'barrier', heal: 'med' }[Z.talMetier(u)] || 'relic';
 function talentScreen(i) {
   const u = G.grid[i];
   if (!u) return;
@@ -143,13 +146,13 @@ function talentScreen(i) {
     const cases = T.map((c, n) => {
       const pris = n < prog[k],
         dispo = n === prog[k] && pts > 0;
-      const cls = pris ? 'tal pris' : dispo ? 'tal dispo' : 'tal';
-      const corps = `<b>${pris ? '✓ ' : ''}${c.n}</b><span>${c.d}</span>`;
+      const cls = pris ? 'tal pris' : dispo ? 'tal dispo' : 'tal ferme';
+      const corps = `<b>${c.n}</b><span>${c.d}</span>`;
       return dispo
         ? `<button type="button" class="${cls}" data-a="tal" data-v="${k}">${corps}</button>`
         : `<div class="${cls}">${corps}</div>`;
     }).join('<i class="tal-lien"></i>');
-    return `<div class="tal-col"><h3>${TAL_NOMS[k]()}</h3>${cases}</div>`;
+    return `<div class="tal-col"><h3>${svg(talIcone(u, k))}${TAL_NOMS[k]()}</h3>${cases}</div>`;
   };
   const prochain = Z.lvKills(Z.lvOf(u.kills || 0) + 1);
   show(

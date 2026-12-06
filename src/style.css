@@ -17382,7 +17382,7 @@ html.artx .lc.sv-ban .lc-n.sv {
 .panel details.ddet summary::-webkit-details-marker {
   display: none;
 }
-/* v373 : arbre de talents */
+/* v374 : arbre de talents avec les fiches de papier du jeu (comme les reliques et le troc) */
 .panel .tal-arbre {
   display: flex;
   gap: 6px;
@@ -17396,52 +17396,83 @@ html.artx .lc.sv-ban .lc-n.sv {
   align-items: stretch;
 }
 .panel .tal-col h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   margin: 0 0 6px;
   font-family: var(--ax-head);
   font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  text-align: center;
-  color: #e8c27a;
+  color: var(--ax-cream, #efe3c8);
+}
+.panel .tal-col h3 svg {
+  width: 16px;
+  height: 16px;
 }
 .panel .tal {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 6px 5px;
-  border: 1.5px solid #3b362f;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.35);
-  color: #8d8576;
+  min-height: 78px;
+  padding: 7px 5px;
+  border: 2px solid var(--ax-black, #000);
+  border-radius: 3px;
+  background: var(--ax-noise), linear-gradient(var(--ax-paper, #e9dfc7), var(--ax-paper2, #d8cbae));
+  box-shadow:
+    inset 0 0 12px rgba(80, 60, 30, 0.35),
+    0 2px 4px rgba(0, 0, 0, 0.5);
+  color: var(--ax-text, #1b1712);
+  font-family: var(--f-body);
   font-size: 11px;
   line-height: 1.25;
   text-align: center;
-  min-height: 74px;
 }
 .panel .tal b {
-  font-size: 12px;
-  color: #b8ad98;
+  font-family: var(--ax-head);
+  font-size: 13px;
+  font-weight: 600;
 }
-.panel .tal.pris {
-  border-color: #6e9c47;
-  background: rgba(60, 100, 40, 0.3);
-  color: #cfe6b8;
+/* case verrouillée : fiche ternie */
+.panel .tal.ferme {
+  filter: grayscale(0.7) brightness(0.62);
 }
-.panel .tal.pris b {
-  color: #9fd86b;
+/* case prise : tampon vert */
+.panel .tal.pris::after {
+  content: '✓';
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #2f6b1f;
+  border: 2px solid var(--ax-black, #000);
+  color: #f2f7ea;
+  font-size: 13px;
+  line-height: 18px;
+  transform: rotate(-10deg);
 }
+/* case disponible : liseré vert qui pulse, comme une carte jouable */
 .panel button.tal.dispo {
-  border-color: #9fd86b;
-  color: #e8f5da;
   cursor: pointer;
-  box-shadow: 0 0 10px rgba(159, 216, 107, 0.45);
-  font-family: var(--f-body);
+  border-color: #3f8a26;
+  animation: talPulse 1.4s ease-in-out infinite;
 }
-.panel button.tal.dispo b {
-  color: #9fd86b;
+@keyframes talPulse {
+  50% {
+    box-shadow:
+      inset 0 0 12px rgba(80, 60, 30, 0.35),
+      0 0 0 3px rgba(159, 216, 107, 0.75),
+      0 2px 4px rgba(0, 0, 0, 0.5);
+  }
 }
 .panel .tal-lien {
   align-self: center;
-  width: 2px;
-  height: 8px;
-  background: #3b362f;
+  width: 3px;
+  height: 9px;
+  background: var(--ax-black, #000);
 }

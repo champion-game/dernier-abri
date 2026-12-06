@@ -324,7 +324,7 @@ Inspiré de *Super Auto Pets*, *Vampire Survivors* et *Rogue Tower* : les unité
   - **Attaque** (seulement pour qui fait des dégâts) : +1 dégât, +1 dégât, *Coup critique* (1 attaque sur 4 au double) ;
   - **Défense** : +3 PV max et soin complet, encore +3 PV, *Increvable* (une fois par nuit, survit à un coup mortel avec 1 PV) ;
   - **Métier** selon le rôle — DPS : *Rafale* (attaque deux fois 1 tour sur 3), *Sang-froid* (1 PV par zombie tué), *Furie* (deux fois 1 tour sur 2) ; Tank : *Provocation* (attire à 1 case de plus), *Peau dure* (−1 dégât par coup, 1 au moins), *Inébranlable* (1 PV tous les 2 tours) ; Soin : *Mains sûres* (+1 soin), *Premiers secours* (soigne à chaque tour), *Ange gardien* (voisins −1 dégât par coup). Les unités sans rôle n’ont pas de Métier.
-  Tout débloquer demande 360 victimes : il faut choisir. Les anciens niveaux (sauvegardes) comptent comme les deux premières cases d’Attaque ou de Défense. La fusion garde la meilleure progression de chaque branche.
+  Tout débloquer demande 360 victimes : il faut choisir. Affichage (v374) : les cases sont des fiches de papier du jeu (comme les reliques), tampon vert sur les cases prises, liseré vert qui pulse sur les cases disponibles, fiches ternies pour les cases fermées. Les anciens niveaux (sauvegardes) comptent comme les deux premières cases d’Attaque ou de Défense. La fusion garde la meilleure progression de chaque branche.
 
 ## Les trois boss (v128)
 
