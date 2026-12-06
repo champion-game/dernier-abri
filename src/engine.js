@@ -2014,18 +2014,86 @@ const Z = (() => {
     while (lvKills(n + 1) <= k) n++;
     return n;
   };
-  const lvPending = u => (u ? lvOf(u.kills || 0) - (u.lvA || 0) - (u.lvD || 0) : 0);
+  /* v373 : arbre de talents (remplace le choix Offensive / Défensive). Chaque niveau donne 1 point.
+    3 branches de 3 cases, débloquées dans l'ordre : Attaque (+1 dégât, +1 dégât, Coup critique),
+    Défense (+3 PV, +3 PV, Increvable) et Métier (selon le rôle). Stockage : u.lvA et u.lvD (bonus de dégâts et de PV,
+    comme les anciens niveaux, d'où la compatibilité des sauvegardes), u.tA3 (critique), u.tD3 (increvable), u.tM (0 à 3). */
+  const TAL_MAX = 3;
+  const TALENTS = {
+    a: [
+      { n: _t('Coup appuyé'), d: _t('+1 dégât') },
+      { n: _t('Coup appuyé II'), d: _t('+1 dégât') },
+      { n: _t('Coup critique'), d: _t('1 attaque sur 4 fait le double de dégâts') },
+    ],
+    d: [
+      { n: _t('Endurci'), d: _t('+3 PV max, et tous ses PV récupérés') },
+      { n: _t('Endurci II'), d: _t('+3 PV max, et tous ses PV récupérés') },
+      { n: _t('Increvable'), d: _t('Une fois par nuit, survit à un coup mortel avec 1 PV') },
+    ],
+    dps: [
+      { n: _t('Rafale'), d: _t('Attaque deux fois 1 tour sur 3') },
+      { n: _t('Sang-froid'), d: _t('Récupère 1 PV par zombie tué') },
+      { n: _t('Furie'), d: _t('Attaque deux fois 1 tour sur 2') },
+    ],
+    tank: [
+      { n: _t('Provocation'), d: _t('Attire les zombies à 1 case de plus') },
+      { n: _t('Peau dure'), d: _t('Prend 1 dégât de moins par coup (1 au moins)') },
+      { n: _t('Inébranlable'), d: _t('Récupère 1 PV tous les 2 tours de nuit') },
+    ],
+    heal: [
+      { n: _t('Mains sûres'), d: _t('+1 soin') },
+      { n: _t('Premiers secours'), d: _t('Soigne à chaque tour au lieu d’un tour sur 2') },
+      { n: _t('Ange gardien'), d: _t('Ses voisins prennent 1 dégât de moins par coup (1 au moins)') },
+    ],
+  };
+  // la branche Métier d'une unité (null si son rôle n'en a pas)
+  const talMetier = u => (u && TALENTS[roleOf(u.t)] ? roleOf(u.t) : null);
+  // progression de chaque branche (0 à 3)
+  function talProg(u) {
+    return {
+      a: Math.min(2, u.lvA || 0) + (u.tA3 ? 1 : 0),
+      d: Math.min(2, u.lvD || 0) + (u.tD3 ? 1 : 0),
+      m: u.tM || 0,
+    };
+  }
+  // branches proposées : Attaque seulement pour qui fait des dégâts, Métier selon le rôle
+  function talBranches(u) {
+    if (!u) return [];
+    const b = [];
+    if (U[baseOf(u.t)] && U[baseOf(u.t)].dmg) b.push('a');
+    b.push('d');
+    if (talMetier(u)) b.push('m');
+    return b;
+  }
+  const talSpent = u => (u.lvA || 0) + (u.lvD || 0) + (u.tA3 ? 1 : 0) + (u.tD3 ? 1 : 0) + (u.tM || 0);
+  const talOpen = u => talBranches(u).filter(k => talProg(u)[k] < TAL_MAX);
+  const lvPending = u => (u ? (talOpen(u).length ? Math.max(0, lvOf(u.kills || 0) - talSpent(u)) : 0) : 0);
   const lvReady = st => st.grid.findIndex(u => u && U[u.t].block && lvPending(u) > 0);
+  // débloque la case suivante de la branche k ('a', 'd', 'm' ; 'atk' et 'def' gardés pour les anciens appels)
   function levelUp(st, i, kind) {
     const u = st.grid[i];
-    if (!u || lvPending(u) <= 0) return false;
-    if (kind === 'atk') u.lvA = (u.lvA || 0) + 1;
-    else {
-      u.lvD = (u.lvD || 0) + 1;
-      u.hp = maxHp(st, u);
-    }
+    const k = kind === 'atk' ? 'a' : kind === 'def' ? 'd' : kind;
+    if (!u || lvPending(u) <= 0 || !talOpen(u).includes(k)) return false;
+    const p = talProg(u)[k];
+    if (k === 'a') {
+      if (p < 2) u.lvA = (u.lvA || 0) + 1;
+      else u.tA3 = 1;
+    } else if (k === 'd') {
+      if (p < 2) {
+        u.lvD = (u.lvD || 0) + 1;
+        u.hp = maxHp(st, u);
+      } else u.tD3 = 1;
+    } else u.tM = p + 1;
     return true;
   }
+  // choix automatique (joueur automatique, mode test) : la branche ouverte la moins avancée, Attaque d'abord
+  function talAuto(u) {
+    const o = talOpen(u),
+      p = talProg(u);
+    return o.sort((x, y) => p[x] - p[y])[0] || null;
+  }
+  // l'unité a-t-elle la case n (1 à 3) de sa branche Métier ?
+  const tm = (u, n) => (u && u.tM >= n && talMetier(u) ? talMetier(u) : null);
   // énergie : chaque jour on a ENERGY points, chaque carte coûte de 0 à 3 selon sa puissance
   const ENERGY = 4,
     HAND_MAX = 8;
@@ -4526,9 +4594,16 @@ const Z = (() => {
       // mode test, progression simulée : le survivant arrive avec les niveaux d'une vraie partie (offensif d'abord pour ceux qui attaquent)
       if (st.testLv) {
         const L = st.testLv;
-        u.lvA = D.dmg ? Math.ceil(L / 2) : 0;
-        u.lvD = L - u.lvA;
         u.kills = lvKills(L);
+        // v373 : les points sont répartis dans l'arbre de talents comme le ferait le joueur automatique
+        for (let k = 0; k < L; k++) {
+          const b = talAuto(u);
+          if (!b) break;
+          const p = talProg(u)[b];
+          if (b === 'a') p < 2 ? (u.lvA = (u.lvA || 0) + 1) : (u.tA3 = 1);
+          else if (b === 'd') p < 2 ? (u.lvD = (u.lvD || 0) + 1) : (u.tD3 = 1);
+          else u.tM = p + 1;
+        }
       }
       u.hp = maxHp(st, u);
     }
@@ -4588,6 +4663,9 @@ const Z = (() => {
     u.kills = all.reduce((s, v) => s + (v.kills || 0), 0);
     u.lvA = Math.max(...all.map(v => v.lvA || 0));
     u.lvD = Math.max(...all.map(v => v.lvD || 0));
+    u.tA3 = all.some(v => v.tA3) ? 1 : 0;
+    u.tD3 = all.some(v => v.tD3) ? 1 : 0;
+    u.tM = Math.max(...all.map(v => v.tM || 0));
     u.leg = all.map(v => v.leg).find(Boolean);
     const e = u.ed || all.map(v => v.ed).find(Boolean);
     if (e) u.ed = e;
@@ -5081,7 +5159,8 @@ const Z = (() => {
   // la cible d'un zombie : le leurre (Sirène, Épouvantail) ou le Tank le plus proche à portée de provocation, sinon l'abri
   // v280 : un zombie provoqué garde sa cible (z.lk) tant qu'elle attire encore : sans ce verrou, un détour autour d'un mur
   // le faisait sortir de portée, il revisait l'abri, revenait, et faisait des allers-retours sans jamais attaquer.
-  const lureRange = u => (u ? U[u.t].lure || (roleOf(u.t) === 'tank' ? TAUNT : 0) : 0);
+  const lureRange = u =>
+    u ? (U[u.t].lure || (roleOf(u.t) === 'tank' ? TAUNT : 0)) + (tm(u, 1) === 'tank' && U[u.t].block ? 1 : 0) : 0;
   function lureTarget(st, p, z) {
     if (st.rush) return C;
     if (st.noise && st.noise.until >= st.tick && !(st.noise.lure && z && ZT[z.k].boss)) return st.noise.i;
@@ -5236,6 +5315,11 @@ const Z = (() => {
     }
   }
   function attack(st, i, u, D, rng, dmg, ev) {
+    // v373 : talent Coup critique, 1 attaque sur 4 au double
+    if (u.tA3 && (u.critN = (u.critN || 0) + 1) % 4 === 0) {
+      dmg *= 2;
+      ev.push({ i, k: 'skill', txt: _t('Critique !'), c: '#ffcf4a' });
+    }
     const inR = () => st.z.filter(z => z.hp > 0 && !isEdge(z.pos) && inRange(z.pos, i, rng));
     const got = k => {
       if (k) {
@@ -5243,6 +5327,7 @@ const Z = (() => {
         u.nk = (u.nk || 0) + 1;
         edKill(st, u);
         if (hasEq(u, 'bandage')) cure(st, u, 1, u);
+        if (tm(u, 2) === 'dps') cure(st, u, 1, u);
         if (D.cat === 'melee' && ally(st, 'fieldcare')) cure(st, u, 1, u);
         if (D.healKill)
           around(i).forEach(j => {
@@ -5408,6 +5493,10 @@ const Z = (() => {
     )
       d = Math.max(1, d - 1);
     if (!T.boss && isUnit(u.t) && st._encl && st._encl.has(n)) d = Math.max(1, d - 1);
+    // v373 : talents Peau dure (tank) et Ange gardien (soigneur voisin)
+    if (isUnit(u.t) && tm(u, 2) === 'tank') d = Math.max(1, d - 1);
+    if (isUnit(u.t) && around(n).some(j => j !== n && st.grid[j] && st.grid[j].hp > 0 && tm(st.grid[j], 3) === 'heal'))
+      d = Math.max(1, d - 1);
     // curée (v114) : une unité encerclée prend +1 dégât par autre zombie à son contact (+2 au plus). v132 : les Tanks l'ignorent (ils sont faits pour être encerclés)
     if (!T.boss && isUnit(u.t) && roleOf(u.t) !== 'tank')
       d += Math.min(
@@ -5427,6 +5516,12 @@ const Z = (() => {
     }
     ouch(st, tu, d, tu.hp);
     tu.hp -= d;
+    // v373 : talent Increvable, une fois par nuit
+    if (tu.hp <= 0 && tu.tD3 && tu.incN !== st.night) {
+      tu.incN = st.night;
+      tu.hp = 1;
+      ev.push({ i: tn, k: 'skill', txt: _t('Increvable !'), c: '#9fd86b' });
+    }
     ev.push({ i: tn, txt: '−' + d, k: ranged ? 'spit' : 'bite', zid: z.id, from: z.pos });
     tankRetort(st, z, tn, tu, D, ev, ranged);
     // v276 : matières. Un mur en feu enflamme le zombie qui le frappe ; un zombie en feu enflamme le bois ;
@@ -5667,7 +5762,8 @@ const Z = (() => {
           })
             ? 1
             : 0) +
-          (st.rushT > 0 ? 1 : 0);
+          (st.rushT > 0 ? 1 : 0) +
+          (tm(u, 1) === 'dps' && st.tick % (tm(u, 3) ? 2 : 3) === 0 ? 1 : 0);
         const F = famOf(u.t),
           rng = Math.max(
             1,
@@ -5690,7 +5786,9 @@ const Z = (() => {
           dmgF = D.every > 1 && bon > 0 ? D.dmg + bon * D.every : dmg;
         for (let r = 0; r < reps; r++) attack(st, i, u, D, rng, dmgF, ev);
       }
-      if (D.heal && (D.hfast || st.tick % 2 === 0)) {
+      // v373 : Inébranlable (tank), 1 PV tous les 2 tours
+      if (tm(u, 3) === 'tank' && st.tick % 2 === 0 && u.hp > 0 && u.hp < maxHp(st, u)) cure(st, u, 1, u);
+      if (D.heal && (D.hfast || tm(u, 2) === 'heal' || st.tick % 2 === 0)) {
         // les cases des blessés (pas les unités) : l'affichage relie le soigneur à sa cible
         const ns = (
           D.hrng > 1 ? st.grid.map((v, j) => j).filter(j => j !== i && inRange(j, i, D.hrng)) : around(i)
@@ -5701,7 +5799,12 @@ const Z = (() => {
           cure(
             st,
             st.grid[ns[0]],
-            D.heal + (fl.care ? 1 : 0) + (hasR(st, 'chirurgien') ? 1 : 0) + (u.gold || 0) + (squad(st, i) ? 1 : 0),
+            D.heal +
+              (fl.care ? 1 : 0) +
+              (hasR(st, 'chirurgien') ? 1 : 0) +
+              (u.gold || 0) +
+              (squad(st, i) ? 1 : 0) +
+              (tm(u, 1) === 'heal' ? 1 : 0),
             u,
           );
           ev.push({ i: ns[0], k: 'heal', src: i });
@@ -6502,6 +6605,14 @@ const Z = (() => {
     lvPending,
     lvReady,
     levelUp,
+    TALENTS,
+    TAL_MAX,
+    talProg,
+    talBranches,
+    talMetier,
+    talOpen,
+    talAuto,
+    strike,
     ENERGY,
     HAND_MAX,
     cost,

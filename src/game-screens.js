@@ -31,24 +31,10 @@ function dawnStep(ph, picks) {
     return show(_t`<h2 class="ok">Nuit ${G.night} survécue</h2>${dawnTxt()}<p>Dans les décombres, tu trouves un objet rare. Choisis une <b>relique</b> : elle reste active toute la partie.</p>
    <div class="relics">${picks.map(r => `<button type="button" class="relic" data-a="relic" data-v="${r}">${relicIc(r)}<span><b>${Z.RELICS[r].n}</b>${Z.RELICS[r].d}</span></button>`).join('')}</div>`);
   }
+  // ancienne sauvegarde arrêtée sur le choix de niveau (avant la v373) : les talents se prennent maintenant le jour
   if (ph === 'lvl') {
-    S.picks = picks;
-    save();
-    const u = G.grid[picks[0]];
-    if (!u || Z.lvPending(u) <= 0) {
-      S.phase = null;
-      return dawn();
-    }
-    const lv = (u.lvA || 0) + (u.lvD || 0) + 1;
-    SFX.play('lvl');
-    const lvNew = !seen('lvl');
-    META.hints = META.hints || {};
-    if (lvNew) {
-      META.hints.lvl = 1;
-      saveMeta(META);
-    }
-    return show(_t`<h2 class="ok">Niveau ${lv} !</h2>${dawnTxt()}<p><b>${u.name || cardName(u.t)}</b>${u.name ? ` (${cardName(u.t)})` : ''} a tué <b>${u.kills} zombies</b>. Choisis son amélioration, elle dure toute la partie :</p>${lvNew ? '<p class="newx">' + ii('star') + _t(' <b>Nouveau : les niveaux.</b> Plus un survivant tue de zombies, plus il monte en niveau. Son niveau s’affiche sur la carte (N1, N2…).</p>') : ''}
-   <div class="relics"><button type="button" class="relic" data-a="lvl" data-v="atk">${svg('shot')}<span><b>Offensive</b>+1 dégât à chaque coup</span></button><button type="button" class="relic" data-a="lvl" data-v="def">${svg('riot')}<span><b>Défensive</b>+3 PV max, et tous ses PV récupérés</span></button></div>`);
+    S.phase = null;
+    return dawn();
   }
   if (ph === 'event') {
     S.picks = picks;
@@ -142,6 +128,36 @@ function dawnTxt() {
       : '');
   return (
     mut + ligne + tombes + `<details class="ddet"><summary>${_t('Détail de la nuit')}</summary>${detail}</details>`
+  );
+}
+// v373 : l'arbre de talents d'une unité (3 branches de 3 cases, débloquées dans l'ordre)
+const TAL_NOMS = { a: () => _t('Attaque'), d: () => _t('Défense'), m: () => _t('Métier') };
+function talentScreen(i) {
+  const u = G.grid[i];
+  if (!u) return;
+  S.talI = i;
+  const pts = Z.lvPending(u),
+    prog = Z.talProg(u);
+  const colonne = k => {
+    const T = k === 'm' ? Z.TALENTS[Z.talMetier(u)] : Z.TALENTS[k];
+    const cases = T.map((c, n) => {
+      const pris = n < prog[k],
+        dispo = n === prog[k] && pts > 0;
+      const cls = pris ? 'tal pris' : dispo ? 'tal dispo' : 'tal';
+      const corps = `<b>${pris ? '✓ ' : ''}${c.n}</b><span>${c.d}</span>`;
+      return dispo
+        ? `<button type="button" class="${cls}" data-a="tal" data-v="${k}">${corps}</button>`
+        : `<div class="${cls}">${corps}</div>`;
+    }).join('<i class="tal-lien"></i>');
+    return `<div class="tal-col"><h3>${TAL_NOMS[k]()}</h3>${cases}</div>`;
+  };
+  const prochain = Z.lvKills(Z.lvOf(u.kills || 0) + 1);
+  show(
+    `<h2 class="ok">${_t`Talents de ${u.name || cardName(u.t)}`}</h2><p>${
+      pts
+        ? _t`<b>${plural(pts, _t('point'), _t('points'))} à dépenser.</b> Touche une case verte.`
+        : _t`Prochain point à ${prochain} zombies tués (${u.kills || 0} pour l’instant).`
+    }</p><div class="tal-arbre">${Z.talBranches(u).map(colonne).join('')}</div><button type="button" class="go" data-a="talclose">${_t('Fermer')}</button>`,
   );
 }
 // le troc (v372) : ouvert le jour par le bouton de ferraille, il ne touche pas aux phases de l'aube
@@ -1516,27 +1532,23 @@ const ACT = {
         .join('')}</div><button type="button" class="go" data-a="title">Retour</button>`,
     ),
   dawn: () => dawn(),
-  lvl: v => {
-    const i = S.picks && S.picks[0];
-    if (i != null && Z.levelUp(G, i, v === 'atk' ? 'atk' : 'def')) {
-      const p = tc(i);
-      floatTxt(p.x, p.y - 20, v === 'atk' ? _t('+1 dégât') : _t('+3 PV'), '#9fd86b', 15);
-      addFX({ type: 'ring', x: p.x, y: p.y, r: 44, c: '#9fd86b', dur: 500 });
-    }
-    S.phase = null;
-    save();
-    render();
-    dawn();
-  },
-  // v370 : le niveau se choisit le jour, depuis la fiche de l'unité touchée
-  lvup: v => {
-    const i = S.inspect != null ? S.inspect : S.moveFrom;
-    if (S.busy || i == null || !Z.levelUp(G, i, v === 'atk' ? 'atk' : 'def')) return;
+  // v373 : débloquer une case de l'arbre de talents
+  tal: v => {
+    const i = S.talI;
+    if (S.busy || i == null || !Z.levelUp(G, i, v)) return;
     const p = tc(i);
-    floatTxt(p.x, p.y - 20, v === 'atk' ? _t('+1 dégât') : _t('+3 PV'), '#9fd86b', 15);
+    const n = Z.talProg(G.grid[i])[v];
+    const T = v === 'm' ? Z.TALENTS[Z.talMetier(G.grid[i])] : Z.TALENTS[v];
+    floatTxt(p.x, p.y - 20, T[n - 1].n, '#9fd86b', 15);
     addFX({ type: 'ring', x: p.x, y: p.y, r: 44, c: '#9fd86b', dur: 500 });
     SFX.play('lvl');
     save();
+    render();
+    talentScreen(i);
+  },
+  talclose: () => {
+    S.talI = null;
+    hide();
     render();
   },
   relic: v => {

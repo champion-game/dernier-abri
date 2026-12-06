@@ -925,7 +925,7 @@ function render() {
   else if (G.oneNight)
     info.innerHTML = _t`<b>Défi du jour</b> : énergie illimitée. Pose tes cartes, puis affronte la horde. Touche une carte posée pour la déplacer.`;
   else if (!S.busy && Z.lvReady(G) >= 0)
-    info.innerHTML = _t`${ii('star')} <b>Un survivant peut monter de niveau</b> (badge vert) : touche-le pour choisir.`;
+    info.innerHTML = _t`${ii('star')} <b>Un survivant a un point de talent</b> (+ vert) : touche-le, puis « Talents ».`;
   else info.innerHTML = _t('Touche une carte posée pour la déplacer ou la rappeler.');
   if (TEST && !S.busy)
     info.insertAdjacentHTML(
@@ -1017,21 +1017,20 @@ $('#hand').addEventListener('click', e => {
 });
 // rappeler une unité dans la réserve (le jour) : elle garde tout et se repose gratuitement
 // boutons Annuler, Rappeler (et carte de test) : dans la bande d'info, ou en bas du plateau sur téléphone (#axAct)
-// v370 : niveau en attente (20, 40, 60… zombies tués) : le choix se fait le jour, depuis la fiche de l'unité
+// v373 : bouton de l'arbre de talents dans la fiche de l'unité (en vert quand un point est à dépenser)
 function boutonsNiveau(i) {
   const u = G.grid[i];
-  if (S.busy || !u || Z.lvPending(u) <= 0) return '';
-  const lv = (u.lvA || 0) + (u.lvD || 0) + 1;
-  return (
-    _t`<span class="uf-aide"> <b>Niveau ${lv} !</b> Choisis :</span>` +
-    ` <button type="button" class="recall lvb" data-a="lvup" data-v="atk">${_t('Offensive : +1 dégât')}</button>` +
-    ` <button type="button" class="recall lvb" data-a="lvup" data-v="def">${_t('Défensive : +3 PV, soin')}</button>`
-  );
+  if (S.busy || !u || !Z.U[u.t].block || !Z.talBranches(u).length) return '';
+  const pts = Z.lvPending(u);
+  if (!pts && !(u.lvA || u.lvD || u.tA3 || u.tD3 || u.tM)) return '';
+  return pts
+    ? ` <button type="button" class="recall lvb" data-a="talents">${_t`+ Talents (${plural(pts, _t('point'), _t('points'))})`}</button>`
+    : ` <button type="button" class="recall" data-a="talents">${_t('Talents')}</button>`;
 }
 function clicBoutonsAction(e) {
-  const lvb = e.target.closest('[data-a=lvup]');
-  if (lvb) {
-    ACT.lvup(lvb.dataset.v);
+  if (e.target.closest('[data-a=talents]')) {
+    const i = S.inspect != null ? S.inspect : S.moveFrom;
+    if (i != null && !S.busy) talentScreen(i);
     return;
   }
   if (e.target.closest('[data-a=undo]')) {
@@ -1465,7 +1464,7 @@ function unitLine(u) {
   const tr = Z.TRAITS[u.trait],
     D = Z.U[u.t],
     St = Z.stat(G, u.t),
-    lv = (u.lvA || 0) + (u.lvD || 0),
+    lv = (u.lvA || 0) + (u.lvD || 0) + (u.tA3 ? 1 : 0) + (u.tD3 ? 1 : 0) + (u.tM || 0),
     k = u.kills || 0,
     i = G.grid.indexOf(u),
     ro = Z.roleOf(u.t),
@@ -1510,7 +1509,7 @@ function unitLine(u) {
       ),
     );
   }
-  if (lv) r1.push(chip('lv', _t('N') + lv, _t`niveau ${lv} (+${u.lvA || 0} dégât, +${(u.lvD || 0) * 3} PV)`));
+  if (lv) r1.push(chip('lv', _t('N') + lv, _t`niveau ${lv} : ${lv} talent${lv > 1 ? 's' : ''}`));
   let r2 = '';
   if (di && di.bonus > 0)
     r2 =

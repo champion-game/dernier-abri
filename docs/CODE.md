@@ -133,3 +133,4 @@ Pour un **nouvel** effet visuel, préférer modifier directement la fonction d�
 | `tools/miniatures.py` | miniatures des illustrations de cartes (`assets/cards_min/`, `assets/art_min/cards/`) |
 | `tools/art-liste.js` | liste des images de l’artiste |
 | `tools/*.py` | génération ponctuelle d’images (textures, pack d’interface, agrandissement) |
+- **Arbre de talents (v373)** : moteur `TALENTS`, `talProg`, `talBranches`, `talOpen`, `lvPending`, `levelUp(st, i, 'a'|'d'|'m')`, `talAuto` ; stockage `u.lvA`/`u.lvD` (bonus de dégâts et PV, comme avant), `u.tA3`, `u.tD3`, `u.tM` ; effets via `tm(u, n)` dans `lureRange`, la boucle des unités de `turn`, `attack`, `strike`. Interface : `talentScreen` et actions `tal`/`talclose` (`game-screens.js`), bouton `boutonsNiveau` dans la fiche (`game-ui.js`), « + » vert dans `drawUnit` (`game-draw.js`).

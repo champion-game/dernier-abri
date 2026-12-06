@@ -320,7 +320,11 @@ Inspiré de *Super Auto Pets*, *Vampire Survivors* et *Rogue Tower* : les unité
 | Le Saint | Moine + Prêtre | 1 dégât en zone, protège ses voisins d'un coup fatal |
 | Traqueur | Arbalète + Chasseur | 2 dégâts à 2 zombies par tour, portée 4 |
 
-- **Niveaux** : tous les 20 zombies tués (20, 40, 60…), une unité gagne un niveau. À l'aube, le joueur choisit : offensif (+1 dégât) ou défensif (+3 PV max et soin complet). Le niveau est affiché sur l'unité (N1, N2…).
+- **Niveaux et arbre de talents (v373, remplace le choix Offensive / Défensive)** : un survivant gagne un niveau à 20 zombies tués, puis 45, 75, 110… (`lvKills`). Chaque niveau donne **1 point de talent**, dépensé le jour : un « + » vert pulse sur l’unité ; on la touche, puis « Talents ». L’arbre a 3 branches de 3 cases, débloquées dans l’ordre (`TALENTS`, `engine.js`) :
+  - **Attaque** (seulement pour qui fait des dégâts) : +1 dégât, +1 dégât, *Coup critique* (1 attaque sur 4 au double) ;
+  - **Défense** : +3 PV max et soin complet, encore +3 PV, *Increvable* (une fois par nuit, survit à un coup mortel avec 1 PV) ;
+  - **Métier** selon le rôle — DPS : *Rafale* (attaque deux fois 1 tour sur 3), *Sang-froid* (1 PV par zombie tué), *Furie* (deux fois 1 tour sur 2) ; Tank : *Provocation* (attire à 1 case de plus), *Peau dure* (−1 dégât par coup, 1 au moins), *Inébranlable* (1 PV tous les 2 tours) ; Soin : *Mains sûres* (+1 soin), *Premiers secours* (soigne à chaque tour), *Ange gardien* (voisins −1 dégât par coup). Les unités sans rôle n’ont pas de Métier.
+  Tout débloquer demande 360 victimes : il faut choisir. Les anciens niveaux (sauvegardes) comptent comme les deux premières cases d’Attaque ou de Défense. La fusion garde la meilleure progression de chaque branche.
 
 ## Les trois boss (v128)
 

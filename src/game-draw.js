@@ -3128,7 +3128,7 @@ const NC = Z.N * Z.N,
 let MERGE = null,
   dawnT = -1e9;
 const DAWN = 1500;
-const lvOf = u => (u ? (u.lvA || 0) + (u.lvD || 0) : 0);
+const lvOf = u => (u ? (u.lvA || 0) + (u.lvD || 0) + (u.tA3 ? 1 : 0) + (u.tD3 ? 1 : 0) + (u.tM || 0) : 0);
 function trackBoard(now) {
   const g = G.grid,
     n = g.length;
@@ -3480,16 +3480,17 @@ function drawUnit(i, u, now) {
   if (D0.up) safeTxt(p0.x + 19, p0.y - 17, '+', '#f2b33d');
   if (u.gold) safeTxt(p0.x - 19, p0.y - 17, u.gold > 1 ? u.gold + '★' : '★', '#f2c23d');
   else if (D0.evo) safeTxt(p0.x - 19, p0.y - 17, '✦', '#c58cff');
-  const lv = (u.lvA || 0) + (u.lvD || 0);
-  // v370 : niveau à choisir le jour : badge « N+ » qui pulse
+  const lv = lvOf(u);
+  // v373 : point de talent à dépenser le jour : un « + » vert qui pulse
   if (!S.busy && Z.lvPending(u) > 0) {
-    const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 220);
-    ctx.fillStyle = 'rgba(0,0,0,.8)';
-    ctx.fillRect(p0.x + 8, p0.y + 13, 24, 14);
+    const pulse = 0.65 + 0.35 * Math.sin(now / 220);
+    circ(p0.x + 20, p0.y + 20, 8, 'rgba(10,10,10,.85)');
     ctx.fillStyle = `rgba(159,216,107,${pulse})`;
-    ctx.font = '700 11px ' + FONT_CHIFFRE;
+    ctx.font = '700 15px ' + FONT_CHIFFRE;
     ctx.textAlign = 'center';
-    ctx.fillText(_t('N') + (lv + 1) + '+', p0.x + 20, p0.y + 24);
+    ctx.textBaseline = 'middle';
+    ctx.fillText('+', p0.x + 20, p0.y + 20.5);
+    ctx.textBaseline = 'alphabetic';
   } else if (lv) {
     ctx.fillStyle = 'rgba(0,0,0,.75)';
     ctx.fillRect(p0.x + 11, p0.y + 14, 18, 12);

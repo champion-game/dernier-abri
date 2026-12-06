@@ -310,7 +310,10 @@ function game(seed, ideal) {
     st.reached = 0;
     if (st.shelter <= 0 || st.night >= 60) return { night: st.night, fell: st.shelter <= 0, ...stats };
     // aube : niveaux (dégâts), mutation, relique, troc
-    for (let i = 0; i < 81; i++) while (st.grid[i] && Z.lvPending(st.grid[i]) > 0) Z.levelUp(st, i, 'atk');
+    for (let i = 0; i < 81; i++)
+      while (st.grid[i] && Z.lvPending(st.grid[i]) > 0) {
+        if (!Z.levelUp(st, i, Z.talAuto(st.grid[i]))) break;
+      }
     if (Z.mutNight(st.night)) Z.mutate(st, r);
     if (Z.relicNight(st.night)) {
       const c = Z.relicChoices(st, r);
