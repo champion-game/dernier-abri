@@ -17384,13 +17384,7 @@ html.artx .lc.sv-ban .lc-n.sv {
 }
 /* v376 : un seul arbre de talents : portrait en haut, branches en colonnes, cases illustrées (reliques et cartes du jeu) */
 .panel .tr-arbre {
-  padding: 12px 6px 14px;
-  border: 2px solid var(--ax-black, #000);
-  border-radius: 6px;
-  background: radial-gradient(120% 80% at 50% 0%, rgba(120, 90, 40, 0.35), transparent 70%), #15120e;
-  box-shadow:
-    inset 0 0 0 1px #5a4a2a,
-    inset 0 0 40px rgba(0, 0, 0, 0.75);
+  padding: 4px 0 6px; /* v377 : sans cadre, posé sur le fond du panneau */
 }
 .panel .tr-racine {
   display: flex;
@@ -17597,11 +17591,7 @@ html.artx .lc.sv-ban .lc-n.sv {
   align-items: center;
   gap: 10px;
   margin: 10px 0;
-  padding: 10px;
-  border: 2px solid var(--ax-black, #000);
-  border-radius: 6px;
-  background: linear-gradient(#25201a, #15120e);
-  box-shadow: inset 0 0 0 1px #5a4a2a;
+  padding: 4px 2px;
   color: var(--ax-cream, #f1e7cf);
   text-align: left;
 }
