@@ -677,7 +677,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v380 · 06/12';
+const VERSION = 'v381 · 06/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -796,12 +796,8 @@ let SPEED = 1;
 const tickMs = () => TICK / SPEED;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* v380 (essai) : ?vite=1.25 dans l'adresse accélère les gestes des personnages 3D (avec ?3d=1) pour comparer ;
-   sans le paramètre, rien ne change. */
-const VITE_3D = (() => {
-  const v = parseFloat(new URLSearchParams(location.search).get('vite'));
-  return v >= 0.5 && v <= 3 ? v : 1;
-})();
+// v381 : les gestes des personnages 3D sont joués 1,4 fois plus vite (choix d'Amine après essai, plus vivant)
+const VITE_3D = 1.4;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // v139 : pause du joueur (menu) ; RUN change quand on abandonne la nuit en cours, ce qui arrête sa boucle
 let USERP = false,

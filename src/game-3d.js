@@ -502,7 +502,7 @@
         if (ecranOuvert()) cumul = 0;
         return requestAnimationFrame(image);
       }
-      const dt = Math.min(0.15, cumul) * VITE_3D; // v380 : ?vite=1.25 accélère les gestes 3D (essai)
+      const dt = Math.min(0.15, cumul) * VITE_3D; // gestes 1,4 fois plus vite (VITE_3D, game.js)
       cumul = 0;
       creations = 0;
       try {
@@ -1011,7 +1011,7 @@
         if (ecranOuvert()) cumul = 0;
         return requestAnimationFrame(image);
       }
-      const dt = Math.min(0.15, cumul) * VITE_3D; // v380 : ?vite=1.25 accélère les gestes 3D (essai)
+      const dt = Math.min(0.15, cumul) * VITE_3D; // gestes 1,4 fois plus vite (VITE_3D, game.js)
       cumul = 0;
       creations = 0;
       try {
@@ -1326,7 +1326,7 @@
         if (ecranOuvert()) cumul = 0;
         return requestAnimationFrame(image);
       }
-      const dt = Math.min(0.15, cumul) * VITE_3D; // v380 : ?vite=1.25 accélère les gestes 3D (essai)
+      const dt = Math.min(0.15, cumul) * VITE_3D; // gestes 1,4 fois plus vite (VITE_3D, game.js)
       cumul = 0;
       creations = 0;
       try {
