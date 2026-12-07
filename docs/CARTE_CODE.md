@@ -12,7 +12,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 5. `src/art-liste.js` (3 lignes)
 6. `src/game.js` (1783 lignes)
 7. `src/game-draw.js` (7431 lignes)
-8. `src/game-ui.js` (2346 lignes)
+8. `src/game-ui.js` (2349 lignes)
 9. `src/game-screens.js` (1859 lignes)
 10. `src/game-menu.js` (867 lignes)
 11. `src/game-anim.js` (1328 lignes)
@@ -25,7 +25,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 18. `src/game-load.js` (195 lignes)
 19. `src/game-accueil.js` (272 lignes)
 20. `src/game-menufx.js` (308 lignes)
-21. `src/game-3d.js` (1592 lignes)
+21. `src/game-3d.js` (1679 lignes)
 
 ## Fonctions enveloppées
 
@@ -34,18 +34,18 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 
 | Fonction | Définie dans | Enveloppée ensuite par (ordre de chargement) |
 |---|---|---|
-| `render` | game-ui.js:786 | game-fx2.js:261, game-artx.js:101, game-artx.js:177, game-artx.js:396, game-artx.js:503, game-artx.js:997, game-artx.js:1060 |
+| `render` | game-ui.js:789 | game-fx2.js:261, game-artx.js:101, game-artx.js:177, game-artx.js:396, game-artx.js:503, game-artx.js:997, game-artx.js:1060 |
 | `applyArt` | game.js:340 | game-artx.js:84, game-artx.js:387, game-artx.js:1004, game-artx.js:1360 |
 | `frameInner` | game-draw.js:6823 | game-artx.js:696, game-artx.js:735, game-fx3.js:480, game-fx5.js:155 |
 | `playEvents` | game-ui.js:4 | game-anim.js:1018, game-fx2.js:329, game-fx3.js:78, game-fx5.js:106 |
 | `buildGround` | game-draw.js:1303 | game-artx.js:38, game-artx.js:751 |
 | `collectionScreen` | game-screens.js:1030 | game-anim.js:438, game-coll.js:1233 |
 | `deckEditor` | game-screens.js:998 | game-anim.js:446, game-coll.js:1243 |
-| `feltLayout` | game-ui.js:2178 | game-artx.js:985, game-artx.js:1128 |
+| `feltLayout` | game-ui.js:2181 | game-artx.js:985, game-artx.js:1128 |
 | `show` | game-screens.js:694 | game-anim.js:1305, game-menufx.js:276 |
 | `showAch` | game.js:931 | game-anim.js:1255, game-menufx.js:247 |
 | `syncZ` | game-draw.js:2385 | game-fx2.js:201, game-artx.js:1170 |
-| `unitAnim` | game-draw.js:3308 | game-fx3.js:327, game-3d.js:144 |
+| `unitAnim` | game-draw.js:3308 | game-fx3.js:327, game-3d.js:154 |
 | `axGlow` | game-artx.js:268 | game-accueil.js:253 |
 | `countUp` | game-screens.js:732 | game-anim.js:1264 |
 | `dawnStep` | game-screens.js:26 | game-anim.js:333 |
@@ -53,29 +53,29 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `drawFog` | game-draw.js:6517 | game-artx.js:570 |
 | `drawFX` | game-draw.js:6113 | game-fx5.js:636 |
 | `drawPlace` | game-draw.js:6711 | game-fx3.js:315 |
-| `drawRamparts` | game-draw.js:4968 | game-3d.js:171 |
+| `drawRamparts` | game-draw.js:4968 | game-3d.js:181 |
 | `drawShelter` | game-draw.js:5409 | game-fx5.js:506 |
 | `drawSky` | game-draw.js:6309 | game-artx.js:689 |
-| `drawSpr` | game.js:260 | game-3d.js:96 |
-| `drawUnit` | game-draw.js:3401 | game-3d.js:130 |
-| `drawUnitInner` | game-draw.js:3529 | game-3d.js:161 |
-| `drawWires` | game-draw.js:5152 | game-3d.js:176 |
-| `drawZombie` | game-draw.js:5541 | game-3d.js:115 |
+| `drawSpr` | game.js:260 | game-3d.js:106 |
+| `drawUnit` | game-draw.js:3401 | game-3d.js:140 |
+| `drawUnitInner` | game-draw.js:3529 | game-3d.js:171 |
+| `drawWires` | game-draw.js:5152 | game-3d.js:186 |
+| `drawZombie` | game-draw.js:5541 | game-3d.js:125 |
 | `giftScreen` | game-screens.js:402 | game-anim.js:771 |
 | `hglowFit` | game-menu.js:829 | game-artx.js:345 |
 | `hide` | game-screens.js:747 | game-menufx.js:29 |
 | `keepEnd` | game-menu.js:588 | game-fiche.js:206 |
 | `lights` | game-draw.js:6420 | game-fx3.js:378 |
-| `mergeFx` | game-ui.js:1691 | game-anim.js:854 |
+| `mergeFx` | game-ui.js:1694 | game-anim.js:854 |
 | `nightBanner` | game-menu.js:249 | game-fx2.js:286 |
 | `optionsScreen` | game-screens.js:608 | game-artx.js:1344 |
 | `pilesHtml` | game.js:1622 | game-artx.js:1041 |
 | `placeHints` | game-draw.js:7422 | game-fx2.js:246 |
-| `pushSpriteEyes` | game-draw.js:2845 | game-3d.js:125 |
-| `resumeWave` | game-ui.js:2033 | game-anim.js:1008 |
+| `pushSpriteEyes` | game-draw.js:2845 | game-3d.js:135 |
+| `resumeWave` | game-ui.js:2036 | game-anim.js:1008 |
 | `ringFog` | game-draw.js:2096 | game-artx.js:557 |
-| `shelHit` | game-ui.js:734 | game-fx2.js:353 |
-| `tapCell` | game-ui.js:1882 | game-ui.js:2334 |
+| `shelHit` | game-ui.js:737 | game-fx2.js:353 |
+| `tapCell` | game-ui.js:1885 | game-ui.js:2337 |
 | `title` | game-menu.js:458 | game-artx.js:354 |
 | `zoomCf` | game-menu.js:268 | game-anim.js:349 |
 
@@ -157,8 +157,8 @@ _t:19 _tPage:41
 
 > Dernier Abri : interface du jour et de la nuit (fiche, main, plateau, déroulé de la nuit).
 
-- **3** combat events → visuals : playEvents:4 weaponSoundByKind:611 sndPan:618 showHeal:626
-- **657** UI : ficheHtml:659 trackHtml:690 tagsHtml:707 shelHit:734 placerActionsTelephone:755 trocSync:774 render:786 boutonsNiveau:1021 clicBoutonsAction:1030 fireAmmo:1067 updatePreview:1091 curAt:1291 useBuild:1312 spentTrace:1320 countPlay:1328 placeLineUI:1339 dmgInfo:1389 dmgSnap:1403 bonusMsg:1411 ficheUnite:1455 unitLine:1463 hint:1630 showHint:1639 checkHints:1667 mergeFx:1691 chainFx:1731 lureFx:1744 lureReady:1752 lureBtn:1756 toggleLure:1770 playLure:1777 playReact:1790 snapUndo:1828 doUndo:1843 squadFx:1870 tapCell:1882 peekScreen:2009 wavePause:2022 resumeWave:2033 countBosses:2048 slowOnBoss:2051 night:2056 feltLayout:2178 ftPioche:2221 ftHorde:2245 ftJournal:2261 feltTabs:2289
+- **3** combat events → visuals : playEvents:4 weaponSoundByKind:614 sndPan:621 showHeal:629
+- **660** UI : ficheHtml:662 trackHtml:693 tagsHtml:710 shelHit:737 placerActionsTelephone:758 trocSync:777 render:789 boutonsNiveau:1024 clicBoutonsAction:1033 fireAmmo:1070 updatePreview:1094 curAt:1294 useBuild:1315 spentTrace:1323 countPlay:1331 placeLineUI:1342 dmgInfo:1392 dmgSnap:1406 bonusMsg:1414 ficheUnite:1458 unitLine:1466 hint:1633 showHint:1642 checkHints:1670 mergeFx:1694 chainFx:1734 lureFx:1747 lureReady:1755 lureBtn:1759 toggleLure:1773 playLure:1780 playReact:1793 snapUndo:1831 doUndo:1846 squadFx:1873 tapCell:1885 peekScreen:2012 wavePause:2025 resumeWave:2036 countBosses:2051 slowOnBoss:2054 night:2059 feltLayout:2181 ftPioche:2224 ftHorde:2248 ftJournal:2264 feltTabs:2292
 
 ### src/game-screens.js
 
@@ -267,11 +267,11 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 > v304 : aperçu des personnages en 3D dans le vrai jeu (essai, pas encore validé par Amine).
 
-- **377** Zombies en 3D en direct
-- **726** Survivants en 3D en direct (v316)
-- **819** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
-- **1271** v331 : défenses, postes et pièges en 3D (src/objets-3d.js)
-- **1435** rendu : les animations d'abord, puis les images à refaire
+- **387** Zombies en 3D en direct
+- **750** Survivants en 3D en direct (v316)
+- **843** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
+- **1333** v331 : défenses, postes et pièges en 3D (src/objets-3d.js)
+- **1521** rendu : les animations d'abord, puis les images à refaire
 
 ## src/style.css
 

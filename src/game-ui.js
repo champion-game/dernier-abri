@@ -210,6 +210,9 @@ function playEvents(ev, types, now) {
       splat(tp.x, tp.y, false);
       const t = types[e.src],
         sp = tc(e.src);
+      // direction du coup, pour le recul du zombie 3D (essai 5, game-3d.js) : seulement les tirs à distance
+      if (v && t && Math.hypot(tp.x - sp.x, tp.y - sp.y) > T * 1.5)
+        v.recul = { t: now, a: Math.atan2(tp.y - sp.y, tp.x - sp.x) };
       if (t) {
         facing[e.src] = Math.atan2(tp.y - sp.y, tp.x - sp.x);
         atkT[e.src] = now;

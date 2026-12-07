@@ -19,6 +19,16 @@
     modeCode = localStorage.getItem('abri-3d') === 'code';
   } catch (e) {}
   if (!actif) return;
+  // Essais des propositions 3D, à valider par Amine avant de les garder : ?essai=1,5,7 (mémorisé), ?essai=0 pour
+  // tout retirer. Sans essai, le jeu ne change pas.
+  const ESSAIS = new Set();
+  try {
+    const q = new URLSearchParams(location.search).get('essai');
+    if (q === '0') localStorage.removeItem('abri-essai3d');
+    else if (q) localStorage.setItem('abri-essai3d', q);
+    (localStorage.getItem('abri-essai3d') || '').split(',').forEach(n => n && ESSAIS.add(+n));
+  } catch (e) {}
+  const essai = n => ESSAIS.has(n);
 
   // Garde-fou partagé (v318) : moyenne des images/s sur des fenêtres de 3 s ; deux fenêtres de suite sous 22 images/s
   // → l'appareil ne suit pas. Les à-coups ne comptent pas : habillage d'un modèle (calmeJusqua), onglet en arrière-plan.
@@ -656,6 +666,19 @@
     }
     requestAnimationFrame(image);
 
+    // essai 5 : sous une balle, le zombie part un peu en arrière puis revient (image seulement, pas la position du
+    // jeu). Le geste « touché » du modèle donne la bascule du corps ; les gros bougent moins.
+    const RECUL_PX = 7,
+      RECUL_MS = 260;
+    function reculer(v, now, Zm) {
+      const r = v.recul;
+      if (!r || v.dying) return;
+      const t = (now - r.t) / RECUL_MS;
+      if (t < 0 || t > 1) return;
+      const lourd = Zm && Zm.taille > 1.1 ? 0.45 : 1,
+        d = RECUL_PX * lourd * Math.sin(Math.PI * Math.min(1, t * 1.6)) * (1 - t * 0.4);
+      ctx.translate(Math.cos(r.a) * d, Math.sin(r.a) * d);
+    }
     DIRECT = {
       // lueur des yeux posée sur les yeux du modèle 3D (même liste EYES que le jeu : couleur, clignement, nuit)
       yeux(v, p, now, alpha) {
@@ -703,6 +726,7 @@
           sz = z * (mul || 1) * inst.mod.echelle;
         ctx.save();
         ctx.translate(x, y);
+        if (essai(5)) reculer(e.zombie, e.now, inst.mod.Z);
         inst.rot = m === 'rot' ? a - (inst.mod.sansBase ? 0 : b) : 0;
         if (m === 'rot') ctx.rotate(inst.rot);
         ctx.imageSmoothingQuality = 'high';
@@ -964,6 +988,7 @@
       if (c < 0 || creations >= 1) return reservePack[u.t].push(it), null;
       creations++;
       it.racine.position.set(-DEMI + ((c % GRILLE) + 0.5) * MONDE, 0, -DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE);
+      if (essai(1)) NUIT.preparer(it.racine); // essai 1 : le pack prend aussi la lumière de la nuit
       scene.add(it.racine);
       const inst = {
         i,
@@ -1025,7 +1050,33 @@
         if (inst.geste !== 'pause') return 'pause';
         inst.pause = null;
       }
+      const r = essai(6) && rechargement(inst);
+      if (r) return r;
+      const k = essai(7) && aGenou(inst, nuit);
+      if (k) return k;
       return nuit ? 'viser' : 'attendre';
+    }
+    // essai 6 : après 4 tirs, le tireur recharge dans le calme qui suit (un nouveau tir l'interrompt : la cadence ne
+    // change pas). Fusil : fusilRecharge ; pistolet : pistoletRecharge, dès qu'il sera converti depuis Mixamo.
+    const RECHARGES = { fusilTir: 'fusilRecharge', pistoletTir: 'pistoletRecharge' };
+    function rechargement(inst) {
+      const clip = RECHARGES[MS.geste(inst.mod.Z, 'agir')[0]];
+      if (!clip || !CLIPS[clip]) return null;
+      if (enCoursDe(inst, 'recharge')) return 'recharge';
+      if (inst.geste === 'recharge') inst.tirs = 0; // rechargement fini
+      return (inst.tirs || 0) >= 4 ? 'recharge' : null;
+    }
+    // essai 7 : la nuit, les tireurs au pistolet passent à genou (Pistol Stand To Kneel) et y restent ; ils se
+    // relèvent au jour. Seulement ceux qui tirent avec le geste de pistolet ordinaire.
+    function aGenou(inst, nuit) {
+      if (!nuit || MS.geste(inst.mod.Z, 'agir')[0] !== 'pistoletTir' || !CLIPS.pistoletVersGenou) {
+        inst.aGenou = false;
+        return null;
+      }
+      if (inst.aGenou) return 'genou';
+      if (enCoursDe(inst, 'versGenou')) return 'versGenou';
+      if (inst.geste === 'versGenou') return (inst.aGenou = true), 'genou';
+      return 'versGenou';
     }
     // ce que le jeu impose (coup, touché, peur) ; rien au repos
     function gesteAction(inst, now, nuit) {
@@ -1035,13 +1086,15 @@
       if (enCoursDe(inst, 'agir', 'agir2')) return inst.geste;
       // touché : au plus une réaction toutes les 2,5 s (les porteurs de bouclier encaissent sans arrêt)
       if (enCoursDe(inst, 'toucher')) return 'toucher';
-      if (now - (ouchT[i] || -1e9) < 450 && now - (inst.toucheT || -1e9) > 2500) {
+      // essai 7 : à genou, le tireur encaisse sans se relever
+      if (now - (ouchT[i] || -1e9) < 450 && now - (inst.toucheT || -1e9) > 2500 && !inst.aGenou) {
         inst.toucheT = now;
         return 'toucher';
       }
       const ta = now - Math.max(atkT[i] || -1e9, castT[i] || -1e9);
       if (ta < 1100) {
         inst.nCoups = (inst.nCoups || 0) + 1;
+        inst.tirs = (inst.tirs || 0) + 1;
         return inst.nCoups % 2 ? 'agir' : 'agir2';
       }
       if (nuit && MS.priseDe(Z) === 'soin' && colossePres(i, now)) return 'peur';
@@ -1102,14 +1155,22 @@
         k = t < 0 || t > 2 ? 0 : t < 0.07 ? t / 0.07 : Math.exp(-(t - 0.07) * 5); // à-coup en arrière, retour en douceur
       inst.obj.position.z = inst.z0 - r * k; // le modèle regarde vers +z : le recul l'emmène vers -z
     }
+    // gestes des essais 6 et 7 (absents des tables de src/survivants-3d.js)
+    function gesteEssai(inst, geste) {
+      if (geste === 'recharge') return [RECHARGES[MS.geste(inst.mod.Z, 'agir')[0]], 1.1];
+      if (geste === 'versGenou') return ['pistoletVersGenou', 1];
+      if (geste === 'genou') return ['pistoletGenouRepos', 1];
+      if (inst.aGenou && (geste === 'agir' || geste === 'agir2')) return ['pistoletGenou', 1.3]; // tir à genou
+      return null;
+    }
     function jouer(inst, geste) {
       const relance = (geste === 'agir' || geste === 'agir2') && inst.geste === geste && !inst.action.isRunning();
       if (inst.geste === geste && !relance) return;
-      const g = geste === 'pause' ? inst.pause : MS.geste(inst.mod.Z, geste),
+      const g = geste === 'pause' ? inst.pause : gesteEssai(inst, geste) || MS.geste(inst.mod.Z, geste),
         clip = CLIPS[g[0]];
       if (!clip) return;
       const a = inst.mixer.clipAction(clip),
-        unique = ['toucher', 'victoire', 'agir', 'agir2', 'pause'].includes(geste);
+        unique = ['toucher', 'victoire', 'agir', 'agir2', 'pause', 'recharge', 'versGenou'].includes(geste);
       a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat);
       a.clampWhenFinished = unique;
       a.timeScale = g[1];
@@ -1168,6 +1229,7 @@
           if (inst.pack) {
             jouerPack(inst, gesteDe(inst, inst.nowJeu || now));
             animerPack(inst, now, dt);
+            if (essai(1)) eclairer(inst);
             continue;
           }
           jouer(inst, gesteDe(inst, inst.nowJeu || now));
@@ -1302,13 +1364,15 @@
     // deux scènes : les images fixes, sans effets, et les objets animés avec leurs effets (débris, fumée, flammes)
     function sceneEclairee() {
       const sc = new THREE.Scene();
-      sc.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.5));
+      const ciel = new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.5);
+      sc.add(ciel);
       const soleil = new THREE.DirectionalLight(0xfff0d8, 0.85);
       soleil.position.set(-6, 6, 4);
       sc.add(soleil);
       const contreJour = new THREE.DirectionalLight(0xa8c4ff, 0.35);
       contreJour.position.set(3, 6, -8);
       sc.add(contreJour);
+      sc.userData.ambiance = NUIT.ambiance(ciel, soleil, contreJour, { ciel: 0.5, soleil: 0.85, contre: 0.35 });
       // tout ce qui est posé dans `incline` est cisaillé : z' = z - HAUTEUR × y
       const incline = new THREE.Group();
       incline.matrixAutoUpdate = false;
@@ -1317,6 +1381,8 @@
       sc.userData.incline = incline;
       return sc;
     }
+    // essai 1 : lune et lumières de la nuit sur les objets, comme sur les personnages (v382)
+    const NUIT = lumiereNuit(THREE);
     const sceneFixe = sceneEclairee(),
       sceneAnim = sceneEclairee();
     const cam = new THREE.OrthographicCamera(-DEMI, DEMI, DEMI, -DEMI, 0.1, 50);
@@ -1383,7 +1449,7 @@
       inst.usureVoulue = n;
       inst.liensVoulus = liens;
       inst.angleVoulu = angle;
-      inst.cle = n + '|' + lk + '|' + (nuit ? 1 : 0) + '|' + angle.toFixed(2);
+      inst.cle = n + '|' + lk + '|' + (nuit ? 1 : 0) + '|' + angle.toFixed(2) + (essai(1) ? lumiereDe(inst) : '');
       inst.cleLiens = lk;
       // le jeu signale une riposte, un effet ou un piège déclenché (atkT), ou un coup reçu (UHIT, ouchT)
       const t = performance.now(),
@@ -1396,6 +1462,26 @@
         if (!inst.anim || inst.anim.act !== 'agir') inst.anim = { act: 'toucher', debut: t };
       }
       return inst;
+    }
+    // essai 1 : lumière de nuit de l'objet, résumée en clé grossière (couleur, direction en 8 secteurs, force de la
+    // nuit) pour ne refaire son image que quand elle change vraiment, au plus toutes les 1,5 s
+    function lumiereDe(inst) {
+      const t = performance.now();
+      if (inst.lumT && t - inst.lumT < 1500) return inst.lumCle;
+      inst.lumT = t;
+      NUIT.preparer(inst.it.racine);
+      const { x, y } = tc(inst.i);
+      NUIT.regler(inst.it.racine, x, y, 0, 0);
+      const u = inst.it.racine.userData.nuit,
+        c = u.couleur.value,
+        d = u.dir.value,
+        n = typeof nightAmt !== 'undefined' ? Math.round(Math.min(1, nightAmt) * 4) : 0;
+      inst.lumCle =
+        '|' +
+        n +
+        [c.x, c.y, c.z].map(v => Math.round(v * 4)).join('') +
+        Math.round((Math.atan2(d.z, d.x) / Math.PI) * 4);
+      return inst.lumCle;
     }
     // l'image de l'objet, posée à sa place (le pied de l'objet au centre de la case)
     function poser(inst, x, y, sz) {
@@ -1474,6 +1560,7 @@
       creations = 0;
       try {
         nuit = typeof S !== 'undefined' && !!S.busy;
+        if (essai(1)) sceneFixe.userData.ambiance(), sceneAnim.userData.ambiance();
         const base = nuit ? 'viser' : 'attendre',
           t = now / 1000;
         const animes = [],
