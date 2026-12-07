@@ -196,6 +196,121 @@
     const voulu = pxPlateau * ech * (TELEPHONE ? 1.2 : 1.05);
     return Math.round(Math.max(base, Math.min(max, voulu)) / 4) * 4;
   }
+  // v382 : nuit éclairée en 3D (maquette tools/3d/maquette-nuit.html). Les modèles vivent chacun dans une case d'une
+  // grille WebGL : de vraies lampes déborderaient sur les cases voisines. Chaque modèle reçoit donc SA lumière
+  // principale (direction, couleur), tirée des lumières de la nuit du jeu (LAST_LIGHTS), et un flash blanc quand il
+  // est touché ; le shader toon l'ajoute (onBeforeCompile), sans appel de dessin en plus. Ses matières sont copiées
+  // une fois par modèle (les programmes WebGL restent partagés). La lumière de base passe du soleil à la lune.
+  const COULEURS_NUIT = { warm: [1, 0.68, 0.36], cold: [0.72, 0.84, 1], red: [1, 0.25, 0.18], fire: [1, 0.5, 0.18] };
+  function lumiereNuit(THREE) {
+    const injecter = (shader, u) => {
+      shader.uniforms.nuitDir = u.dir;
+      shader.uniforms.nuitCouleur = u.couleur;
+      shader.uniforms.nuitFlash = u.flash;
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          'void main() {',
+          'uniform vec3 nuitDir;\nuniform vec3 nuitCouleur;\nuniform float nuitFlash;\nvoid main() {',
+        )
+        .replace(
+          '#include <aomap_fragment>',
+          // deux paliers, comme le dégradé toon : face éclairée, puis bord adouci
+          `{ vec3 dirVue = normalize((viewMatrix * vec4(nuitDir, 0.0)).xyz);
+            float nl = dot(normal, dirVue);
+            float palier = 0.75 * smoothstep(0.05, 0.15, nl) + 0.25 * smoothstep(-0.35, -0.2, nl);
+            reflectedLight.directDiffuse += diffuseColor.rgb * nuitCouleur * palier;
+            totalEmissiveRadiance += vec3(nuitFlash); }
+          #include <aomap_fragment>`,
+        );
+    };
+    function preparer(obj) {
+      if (obj.userData.nuit) return obj.userData.nuit;
+      const u = {
+        dir: { value: new THREE.Vector3(0, 1, 0) },
+        couleur: { value: new THREE.Vector3() },
+        flash: { value: 0 },
+      };
+      const copier = m => {
+        if (!m || !m.isMeshToonMaterial) return m;
+        const c = m.clone();
+        c.onBeforeCompile = shader => injecter(shader, u); // uniformes propres au modèle
+        return c;
+      };
+      obj.traverse(o => {
+        if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(copier) : copier(o.material);
+      });
+      return (obj.userData.nuit = u);
+    }
+    // x, y : position sur le plateau ; rot : rotation de l'image de la case quand le jeu la recopie ; flash de 0 à 1
+    const somme = new THREE.Vector3();
+    function regler(obj, x, y, rot, flash) {
+      const u = obj.userData.nuit;
+      if (!u) return;
+      const n = typeof nightAmt !== 'undefined' ? nightAmt : 0;
+      u.flash.value = flash * 0.85;
+      u.couleur.value.set(0, 0, 0);
+      if (n < 0.02 || typeof LAST_LIGHTS === 'undefined') return;
+      somme.set(0, 0, 0);
+      let r = 0,
+        g = 0,
+        b = 0;
+      for (const l of LAST_LIGHTS) {
+        const c = COULEURS_NUIT[l.c];
+        if (!c) continue; // petite lumière neutre de chaque unité : pas de couleur
+        const dx = l.x - x,
+          dy = l.y - y,
+          d = Math.hypot(dx, dy),
+          f = 1 - d / (l.r * 1.15);
+        if (f <= 0) continue;
+        const w = f * f * (l.a || 0.3) * 2.4;
+        // dans le repère de la case : l'image est tournée de rot à l'affichage
+        const lx = dx * Math.cos(rot) + dy * Math.sin(rot),
+          lz = -dx * Math.sin(rot) + dy * Math.cos(rot),
+          k = d > 1 ? w / d : 0;
+        somme.x += lx * k;
+        somme.z += lz * k;
+        somme.y += w * 0.7; // les lumières sont au-dessus du sol
+        r += c[0] * w;
+        g += c[1] * w;
+        b += c[2] * w;
+      }
+      const plafond = Math.max(1, Math.max(r, g, b) / 0.95); // jamais blanc brûlé
+      u.couleur.value.set(r / plafond, g / plafond, b / plafond).multiplyScalar(n);
+      if (somme.lengthSq() > 1e-6) u.dir.value.copy(somme).normalize();
+    }
+    // lumière de base d'une grille : soleil le jour, lune froide la nuit (seulement couleurs et forces : aucun
+    // programme WebGL à refaire)
+    function ambiance(ciel, soleil, contre, jour) {
+      const nuitCiel = new THREE.Color(0x8494c8),
+        nuitSol = new THREE.Color(0x2a2a30),
+        nuitSoleil = new THREE.Color(0x9fb4ff),
+        c = {
+          ciel: ciel.color.clone(),
+          sol: ciel.groundColor.clone(),
+          soleil: soleil.color.clone(),
+          contre: contre.color.clone(),
+        },
+        posJour = soleil.position.clone(),
+        posLune = new THREE.Vector3(5, 7, -5);
+      let avant = -1;
+      return () => {
+        const n = typeof nightAmt !== 'undefined' ? Math.min(1, nightAmt) : 0;
+        if (Math.abs(n - avant) < 0.01) return;
+        avant = n;
+        ciel.color.copy(c.ciel).lerp(nuitCiel, n);
+        ciel.groundColor.copy(c.sol).lerp(nuitSol, n);
+        ciel.intensity = jour.ciel * (1 - 0.15 * n);
+        soleil.color.copy(c.soleil).lerp(nuitSoleil, n);
+        soleil.intensity = jour.soleil * (1 - 0.3 * n);
+        soleil.position.copy(posJour).lerp(posLune, n);
+        contre.intensity = jour.contre * (1 + 1.2 * n); // liseré froid plus marqué la nuit
+      };
+    }
+    return { preparer, regler, ambiance };
+  }
+  // flash blanc au coup : 1 à l'instant du coup, 0 après 120 ms
+  const flashCoup = (now, t) => Math.max(0, 1 - (now - (t || -1e9)) / 120);
+
   let niveau3D = 0;
   const coupures = []; // une fonction par grille 3D, appelée si l'appareil ne suit vraiment pas
   // un écran ouvert par-dessus le plateau (choix de carte, aube, menus, mode test) ou l'onglet caché : le téléphone
@@ -335,7 +450,8 @@
     rendu.setSize(CASE * GRILLE, CASE * GRILLE, false);
     rendu.setClearColor(0x000000, 0);
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.75));
+    const ciel = new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.75);
+    scene.add(ciel);
     const soleil = new THREE.DirectionalLight(0xfff0d8, 0.8);
     soleil.position.set(-6, 6, 4); // v328 : soleil plus rasant, épaules et chapeaux prennent du volume vu du dessus
     scene.add(soleil);
@@ -413,6 +529,7 @@
       if (!mod || c < 0 || creations >= 2) return null; // pas plus de deux nouveaux par image, pour éviter les à-coups
       creations++;
       const obj = (reserve[v.k] && reserve[v.k].pop()) || THREE.SkeletonUtils.clone(mod.m);
+      NUIT.preparer(obj);
       obj.userData.mixer = obj.userData.mixer || new THREE.AnimationMixer(obj);
       obj.position.set(
         -DEMI + ((c % GRILLE) + 0.5) * MONDE,
@@ -493,6 +610,15 @@
       [...instances.values()].forEach(liberer);
       DIRECT = null;
     });
+    // v382 : lumière de nuit du zombie, depuis sa place sur le plateau et l'angle de son image (noté par dessiner)
+    const NUIT = lumiereNuit(THREE),
+      ambianceNuit = NUIT.ambiance(ciel, soleil, contreJour, { ciel: 0.75, soleil: 0.8, contre: 0.35 });
+    function eclairer(inst) {
+      try {
+        const p = zpos(inst.v, inst.nowJeu);
+        NUIT.regler(inst.obj, p.x, p.y, inst.rot || 0, flashCoup(inst.nowJeu, inst.v.flash));
+      } catch (e) {}
+    }
     function image(now) {
       if (coupe) return;
       const reel = Math.min(0.5, (now - prec) / 1000);
@@ -513,7 +639,9 @@
           }
           jouer(inst, gesteDe(inst));
           inst.mixer.update(dt);
+          eclairer(inst);
         }
+        ambianceNuit();
         if (instances.size) {
           rendu.render(scene, cam);
           instances.forEach(inst => {
@@ -575,7 +703,8 @@
           sz = z * (mul || 1) * inst.mod.echelle;
         ctx.save();
         ctx.translate(x, y);
-        if (m === 'rot') ctx.rotate(a - (inst.mod.sansBase ? 0 : b));
+        inst.rot = m === 'rot' ? a - (inst.mod.sansBase ? 0 : b) : 0;
+        if (m === 'rot') ctx.rotate(inst.rot);
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(
           toile,
@@ -634,7 +763,8 @@
     const scene = new THREE.Scene();
     // v338 : lumière baissée (0,7 → 0,55 et 1 → 0,8) : vus du dessus, les habits clairs (crème, rose) brûlaient en blanc
     // et perdaient leurs ombres, quand les sprites dessinés gardent leur modelé
-    scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.55));
+    const ciel = new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.55);
+    scene.add(ciel);
     const soleil = new THREE.DirectionalLight(0xfff0d8, 0.8);
     soleil.position.set(-6, 6, 4); // v328 : soleil plus rasant, épaules et chapeaux prennent du volume vu du dessus
     scene.add(soleil);
@@ -801,6 +931,7 @@
       creations++;
       if (!(reserve[u.t] && reserve[u.t].length)) calme(); // copier un modèle prend un instant
       const obj = (reserve[u.t] && reserve[u.t].pop()) || THREE.SkeletonUtils.clone(mod.m);
+      NUIT.preparer(obj);
       obj.userData.mixer = obj.userData.mixer || new THREE.AnimationMixer(obj);
       obj.position.set(
         -DEMI + ((c % GRILLE) + 0.5) * MONDE,
@@ -1002,6 +1133,16 @@
       [...instances.values()].forEach(liberer);
       SURV = null;
     });
+    // v382 : lumière de nuit du survivant (le pack garde la lumière commune : ses matières sont partagées)
+    const NUIT = lumiereNuit(THREE),
+      ambianceNuit = NUIT.ambiance(ciel, soleil, contreJour, { ciel: 0.55, soleil: 0.8, contre: 0.35 });
+    function eclairer(inst) {
+      try {
+        const { x, y } = tc(inst.i),
+          a = facing[inst.i] ?? Math.atan2(y - CEN.y, x - CEN.x);
+        NUIT.regler(inst.obj, x, y, a - Math.PI / 2, flashCoup(inst.nowJeu, ouchT[inst.i]));
+      } catch (e) {}
+    }
     function image(now) {
       if (coupe) return;
       const reel = Math.min(2, (now - prec) / 1000);
@@ -1033,7 +1174,9 @@
           inst.mixer.update(dt);
           MS.animerFlammes(inst.obj, now / 1000);
           armeEtRecul(inst, now, dt);
+          eclairer(inst);
         }
+        ambianceNuit();
         if (fxPack) fxPack.maj(dt);
         if (instances.size) {
           rendu.render(scene, cam);
