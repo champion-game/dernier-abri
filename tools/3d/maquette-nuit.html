@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barricard nuit 3D éclairée</title>
+<style>
+/* Maquette : la même scène de nuit, à gauche la 3D actuelle (éclairée de jour puis assombrie en 2D),
+   à droite la proposition (les lumières du jeu éclairent vraiment les modèles). */
+@font-face { font-family: 'Special Elite'; src: url('../../assets/fonts/special-elite.woff2') format('woff2'); }
+@font-face { font-family: 'Oswald'; src: url('../../assets/fonts/oswald-600.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson'; src: url('../../assets/fonts/atkinson-400.woff2') format('woff2'); }
+:root {
+  --fond: #16140f; --carton: #24201a; --encre: #ece3cf; --pale: #a99d84; --rouille: #c8562f; --trait: #3a3328;
+  --titre: 'Special Elite', 'Courier New', monospace; --chiffre: 'Oswald', 'Arial Narrow', sans-serif;
+  --texte: 'Atkinson', 'Atkinson Hyperlegible', Verdana, sans-serif; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--encre); font-family: var(--texte); padding: 16px 12px 40px; }
+.page { max-width: 1100px; margin: 0 auto; display: grid; gap: 10px; }
+h1 { font-family: var(--titre); font-weight: 400; font-size: 1.6rem; margin: 0; }
+p { margin: 0; color: var(--pale); line-height: 1.5; max-width: 70ch; }
+.cadre { position: relative; border-radius: 6px; overflow: hidden; background: #0b0d14; touch-action: none; }
+#vue { display: block; width: 100%; aspect-ratio: 16 / 10; }
+@media (max-width: 760px) { #vue { aspect-ratio: 3 / 4; } h1 { font-size: 1.3rem; } }
+#voile { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.etiq { position: absolute; top: 8px; font-family: var(--chiffre); text-transform: uppercase; letter-spacing: .06em;
+  font-size: .8rem; background: rgba(22,20,15,.75); padding: 3px 8px; border-radius: 3px; pointer-events: none; }
+#etG { left: 8px; } #etD { right: 8px; color: #ffcf8a; }
+#trait { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--encre); pointer-events: none; }
+#trait::after { content: '‹ ›'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: var(--encre); color: var(--fond); font-family: var(--chiffre); font-size: .8rem; padding: 4px 6px; border-radius: 3px; }
+#etat { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--chiffre); color: var(--pale); }
+.barre { display: flex; gap: 6px; flex-wrap: wrap; }
+.barre button { font-family: var(--chiffre); font-size: .9rem; text-transform: uppercase; letter-spacing: .03em;
+  background: var(--carton); color: var(--encre); border: 1px solid var(--trait); padding: 7px 11px; border-radius: 4px; cursor: pointer; }
+.barre button[aria-pressed="true"] { background: var(--rouille); border-color: var(--rouille); }
+.fiche { background: var(--carton); border: 1px solid var(--trait); border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; }
+.fiche h2 { font-family: var(--titre); font-weight: 400; font-size: 1.15rem; margin: 0; }
+.fiche ul { margin: 0; padding-left: 18px; color: var(--pale); line-height: 1.5; }
+.fiche b { color: var(--encre); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Proposition : la nuit éclairée en vraie 3D</h1>
+  <p>Aujourd’hui, les personnages 3D sont rendus sous un soleil de jour, puis le jeu pose son obscurité 2D par-dessus.
+    Proposition : ce sont les lumières du jeu (maison, brasero, coups de feu, lance-flammes, lune) qui éclairent les modèles.
+    Glisse le trait pour comparer.</p>
+  <div class="cadre" id="cadre">
+    <canvas id="vue"></canvas>
+    <canvas id="voile"></canvas>
+    <span class="etiq" id="etG">Actuel</span>
+    <span class="etiq" id="etD">Proposé</span>
+    <div id="trait"></div>
+    <div id="etat">Chargement des modèles…</div>
+  </div>
+  <div class="barre" id="vues">
+    <button data-v="comparer" aria-pressed="true">Comparer</button>
+    <button data-v="actuel" aria-pressed="false">Actuel seul</button>
+    <button data-v="propose" aria-pressed="false">Proposé seul</button>
+  </div>
+  <div class="barre" id="options">
+    <button data-o="lune" aria-pressed="true">Lune et ombres</button>
+    <button data-o="tirs" aria-pressed="true">Éclairs des tirs</button>
+    <button data-o="feu" aria-pressed="true">Feu (brasero, lance-flammes)</button>
+    <button data-o="contour" aria-pressed="true">Liseré froid</button>
+    <button data-o="coup" aria-pressed="true">Flash blanc au coup</button>
+  </div>
+  <div class="fiche">
+    <h2>Ce que ça change</h2>
+    <ul>
+      <li><b>Lumière qui vient de quelque part</b> : un zombie qui approche du brasero s’allume en orange du côté du feu, le reste du corps reste dans le bleu de la lune. Aujourd’hui il est juste « moins sombre ».</li>
+      <li><b>Les tirs éclairent</b> : chaque coup de feu illumine une fraction de seconde le tireur et les zombies proches. Ça donne du poids aux armes.</li>
+      <li><b>Liseré froid</b> sur le bord des silhouettes : on lit les zombies même dans le noir, sans éclaircir l’écran.</li>
+      <li><b>Flash blanc</b> au coup reçu : on voit tout de suite qui prend les balles.</li>
+    </ul>
+    <h2>Comment le brancher au jeu</h2>
+    <ul>
+      <li>Les modèles vivent chacun dans une case d’une grille WebGL : de vraies lampes déborderaient d’une case à l’autre. À la place, chaque case reçoit <b>sa</b> lumière principale (direction, couleur, force), calculée depuis la liste des lumières de la nuit déjà connue du jeu (<code>LAST_LIGHTS</code>).</li>
+      <li>Ces valeurs vont dans une petite texture 8 × 8 lue par le shader des matières toon (<code>onBeforeCompile</code>) : <b>aucun appel de dessin en plus</b>, juste une texture mise à jour à chaque image.</li>
+      <li>L’obscurité 2D reste, mais plus légère sur les personnages 3D (ils portent déjà leur ombre).</li>
+      <li>Coût estimé : quelques lignes de shader et une fonction par grille (zombies, survivants, objets). Le Mode économie garde le rendu actuel.</li>
+    </ul>
+  </div>
+</div>
+<script>
+const BASE = /\/tools\/3d\//.test(location.pathname) ? '../../' : '';
+const etat = document.getElementById('etat');
+const LIBS = ['assets/lib/three.min.js', 'assets/lib/fflate.min.js', 'assets/lib/FBXLoader.js', 'assets/lib/SkeletonUtils.js',
+  'assets/lib/BufferGeometryUtils.js', 'src/zombies-3d.js', 'src/survivants-3d.js'];
+(function charger(k) {
+  if (k >= LIBS.length) return demarrer();
+  const s = document.createElement('script');
+  s.src = BASE + LIBS[k];
+  s.onload = () => charger(k + 1);
+  s.onerror = () => (etat.textContent = 'Fichier introuvable : ' + LIBS[k]);
+  document.head.appendChild(s);
+})(0);
+
+function demarrer() {
+  const json = f => fetch(BASE + f).then(r => r.json());
+  Promise.all([
+    fetch(BASE + 'assets/3d/xbot.fbx').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }),
+    json('assets/3d/zombies-clips.json'),
+    json('assets/3d/survivants-clips-jeu.json'),
+  ]).then(a => scene3d(...a)).catch(e => { etat.textContent = 'Erreur : ' + e.message; console.error(e); });
+}
+
+function scene3d(base, jsonZ, jsonS) {
+  const MZ = zombiesMixamo(THREE), MS = survivantsMixamo(THREE, MZ), O = MZ.outils;
+  const clips = j => { const c = {}; for (const n in j) { c[n] = THREE.AnimationClip.parse(j[n]); c[n].uuid = THREE.MathUtils.generateUUID(); } return c; };
+  const CZ = clips(jsonZ), CS = clips(jsonS);
+  const corps = new THREE.FBXLoader().parse(base, '');
+
+  // ---------- Rendu et scène ----------
+  const toile = document.getElementById('vue'), voile = document.getElementById('voile'), vctx = voile.getContext('2d');
+  const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true });
+  rendu.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+  rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+  rendu.autoClear = false;
+  const scene = new THREE.Scene();
+
+  // jeu de lumières « actuel » : celui des grilles du jeu (game-3d.js)
+  const A = {
+    ciel: new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.55),
+    soleil: new THREE.DirectionalLight(0xfff0d8, 0.8),
+    contre: new THREE.DirectionalLight(0xa8c4ff, 0.35),
+  };
+  A.soleil.position.set(-6, 6, 4); A.contre.position.set(3, 4, -6);
+  // jeu de lumières « proposé » : lune froide, liseré, maison, brasero, tirs, lance-flammes
+  const P = {
+    ciel: new THREE.HemisphereLight(0x5f72aa, 0x1e1a12, 0.36),
+    lune: new THREE.DirectionalLight(0x8fa8ff, 0.5),
+    liseré: new THREE.DirectionalLight(0x7fa8ff, 0.9),
+    maison: new THREE.PointLight(0xffc27a, 0, 6, 2),
+    brasero: new THREE.PointLight(0xff8a3a, 0, 5, 2),
+    tir: new THREE.PointLight(0xffe2a0, 0, 5, 1.6),
+    flamme: new THREE.PointLight(0xff6a1a, 0, 5, 1.4),
+  };
+  P.lune.position.set(5, 7, -5); P.lune.castShadow = true;
+  P.lune.shadow.mapSize.set(1024, 1024); Object.assign(P.lune.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
+  P.liseré.position.set(0, 1.2, -8); // rasant, depuis le nord : il ourle le bord des silhouettes
+  Object.values(A).concat(Object.values(P)).forEach(l => scene.add(l));
+  const forces = { A: {}, P: {} };
+  for (const k in A) forces.A[k] = A[k].intensity;
+  for (const k in P) forces.P[k] = P[k].intensity;
+
+  // sol, maison, mur de planches, brasero : décor simple pour la maquette
+  const solTex = O.texture((g, S) => { O.fond(g, S, '#3b4630'); O.taches(g, S, 160, '#2c3524', 10, 40, .5); O.taches(g, S, 160, '#56653f', 8, 30, .35); }, 512);
+  solTex.repeat.set(4, 4);
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshPhongMaterial({ map: solTex, shininess: 0, specular: 0 }));
+  sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+  const boite = (w, h, d, c, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshPhongMaterial({ color: c, shininess: 0, specular: 0 }));
+    m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
+  };
+  // maison en bas, fenêtre allumée
+  boite(7, 2.4, 2, 0x5b4a3a, 0, 1.2, 4.6);
+  const toit = boite(7.4, 0.3, 2.4, 0x3d2f26, 0, 2.5, 4.6);
+  const fenetre = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.7), new THREE.MeshBasicMaterial({ color: 0xffc77a }));
+  fenetre.rotation.x = -Math.PI / 2; fenetre.position.set(-1.6, 2.66, 3.95); scene.add(fenetre);
+  P.maison.position.set(-1.6, 2.2, 3.3);
+  // mur de planches
+  for (let i = -5; i <= 5; i++) {
+    const p = boite(0.95, 0.7 + (i % 2) * 0.12, 0.18, i % 2 ? 0x7a5634 : 0x6a4a2c, i * 1.0, 0.38, 0.4);
+    p.rotation.y = (i % 3) * 0.04;
+  }
+  // brasero
+  boite(0.5, 0.45, 0.5, 0x2e2e33, 2.6, 0.22, 1.6);
+  const feuMat = new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+  const feu = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 8), feuMat); feu.position.set(2.6, 0.75, 1.6); scene.add(feu);
+  P.brasero.position.set(2.6, 1.1, 1.6);
+
+  // ---------- Modèles ----------
+  function habille(Z, survivant) {
+    const m = THREE.SkeletonUtils.clone(corps);
+    m.traverse(o => { if (o.isSkinnedMesh) o.geometry = o.geometry.clone(); });
+    (survivant ? MS : MZ).habiller(m, Z); (survivant ? MS : MZ).fusionner(m);
+    return m;
+  }
+  const MODELES = {};
+  function instance(Z, survivant) {
+    const cle = (survivant ? 's' : 'z') + Z.id;
+    if (!MODELES[cle]) MODELES[cle] = habille(Z, survivant);
+    const obj = THREE.SkeletonUtils.clone(MODELES[cle]);
+    // matières propres à chaque instance, pour le flash blanc au coup
+    const mats = [];
+    obj.traverse(o => {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      o.material = Array.isArray(o.material) ? o.material.map(x => x.clone()) : o.material.clone();
+      [].concat(o.material).forEach(x => { if (x.emissive) mats.push(x); });
+    });
+    obj.scale.setScalar(0.01 * (Z.taille || 1));
+    scene.add(obj);
+    return { obj, Z, mats, mixer: new THREE.AnimationMixer(obj), action: null, geste: null, flash: -9 };
+  }
+  function jouer(p, geste, survivant, une) {
+    if (p.geste === geste && !une) return;
+    const [nom, vit] = survivant ? MS.geste(p.Z, geste) : p.Z.roles[geste], c = (survivant ? CS : CZ)[nom];
+    if (!c) return;
+    const a = p.mixer.clipAction(c);
+    const unique = une || geste === 'mourir';
+    a.setLoop(unique ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = unique; a.timeScale = vit * 1.4;
+    a.reset().play();
+    if (p.action && p.action !== a) p.action.crossFadeTo(a, 0.2, false); else a.time = Math.random() * c.duration;
+    p.action = a; p.geste = geste;
+  }
+
+  const S = id => MS.ROSTER.find(z => z.id === id), ZZ = id => MZ.ROSTER.find(z => z.id === id);
+  const survivants = [['gun', -1.4, 1.5], ['flame', 1.4, 1.4], ['axe', 0.2, 0.95], ['med', -2.8, 2.4], ['snp', 3.9, 2.6]].map(([id, x, z], k) => {
+    const p = instance(S(id), true);
+    p.obj.position.set(x, 0, z); p.obj.rotation.y = Math.PI; p.k = k; p.prochain = 0.5 + k * 0.3;
+    jouer(p, 'viser', true);
+    return p;
+  });
+  const bout = survivants[0].obj.getObjectByName('bout');
+  const TYPES = ['walk', 'run', 'fat', 'walk', 'armor', 'spit'];
+  const zombies = TYPES.map((id, k) => { const z = instance(ZZ(id), false); naitre(z, k); return z; });
+  function naitre(z, k) {
+    z.obj.position.set(-4 + ((k * 1.7 + Math.random()) % 8), 0, -3.2 - Math.random() * 2.5);
+    z.obj.rotation.y = 0; z.pv = z.Z.id === 'fat' || z.Z.id === 'armor' ? 6 : 3; z.mort = -1; z.vit = z.Z.id === 'run' ? 1.2 : 0.45;
+    z.obj.visible = true; z.geste = null;
+    jouer(z, z.Z.id === 'run' ? 'courir' : 'marcher', false);
+  }
+  // éclair à la bouche du revolver et trait de la balle
+  const eclair = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  scene.add(eclair);
+  const balleGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+  const balle = new THREE.Line(balleGeo, new THREE.LineBasicMaterial({ color: 0xffe8a0, transparent: true, blending: THREE.AdditiveBlending }));
+  scene.add(balle);
+  // jet du lance-flammes
+  const jet = new THREE.Mesh(new THREE.ConeGeometry(0.35, 2.2, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xff7a20, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  jet.geometry.translate(0, -1.1, 0); jet.geometry.rotateX(-Math.PI / 2); scene.add(jet);
+
+  etat.textContent = '';
+
+  // ---------- Combat simplifié ----------
+  let tTir = -9, tFlamme = false, cible = null;
+  const v3 = new THREE.Vector3();
+  const vivants = () => zombies.filter(z => z.mort < 0);
+  function blesser(z, t, n) {
+    z.pv -= n; z.flash = t;
+    if (z.pv <= 0) { z.mort = t; jouer(z, 'mourir', false); }
+    else if (n >= 1) jouer(z, 'toucher', false, true);
+  }
+  function simuler(dt, t) {
+    for (const z of zombies) {
+      if (z.mort >= 0) { if (t - z.mort > 3) naitre(z, zombies.indexOf(z)); continue; }
+      const pos = z.obj.position;
+      if (pos.z < -0.05) {
+        pos.z += z.vit * dt;
+        if (z.geste !== 'toucher' || !z.action.isRunning()) jouer(z, z.Z.id === 'run' ? 'courir' : 'marcher', false);
+      } else if (z.geste !== 'toucher' || !z.action.isRunning()) jouer(z, 'attaquer', false);
+    }
+    const proches = vivants().filter(z => z.obj.position.z > -2.6).sort((a, b) => b.obj.position.z - a.obj.position.z);
+    // revolver : un tir toutes les 0,8 s sur le plus avancé
+    const tireur = survivants[0];
+    if (proches.length && t - tTir > 1.1) {
+      tTir = t; cible = proches[0]; blesser(cible, t, 1);
+      jouer(tireur, 'agir', true, true);
+      tireur.obj.rotation.y = Math.atan2(cible.obj.position.x - tireur.obj.position.x, cible.obj.position.z - tireur.obj.position.z);
+    }
+    // lance-flammes : brûle ce qui est à moins de 2,4 m devant lui
+    const cracheur = survivants[1], prés = proches.filter(z => z.obj.position.distanceTo(cracheur.obj.position) < 2.6);
+    tFlamme = prés.length > 0;
+    jouer(cracheur, tFlamme ? 'agir' : 'viser', true);
+    if (tFlamme) { cracheur.obj.rotation.y = Math.atan2(prés[0].obj.position.x - cracheur.obj.position.x, prés[0].obj.position.z - cracheur.obj.position.z); prés.forEach(z => blesser(z, t, dt * 1.2)); }
+    // bûcheron : frappe ce qui touche le mur devant lui
+    const buche = survivants[2], auMur = proches.find(z => z.obj.position.z > -0.4 && Math.abs(z.obj.position.x - buche.obj.position.x) < 1.6);
+    if (auMur && t > buche.prochain) { buche.prochain = t + 1.1; jouer(buche, 'agir', true, true); blesser(auMur, t, 1); }
+    else if (!auMur && t > buche.prochain) jouer(buche, 'viser', true);
+  }
+
+  // ---------- Effets et lumières par image ----------
+  const opt = { lune: true, tirs: true, feu: true, contour: true, coup: true };
+  function majEffets(t) {
+    const tir = Math.max(0, 1 - (t - tTir) / 0.09);
+    const tireur = survivants[0];
+    if (bout) bout.getWorldPosition(v3); else v3.copy(tireur.obj.position).setY(1.2);
+    eclair.position.copy(v3); eclair.visible = tir > 0; eclair.scale.setScalar(0.6 + tir);
+    P.tir.position.copy(v3).setY(1.4);
+    balle.visible = tir > 0 && !!cible;
+    if (cible) { const pos = balleGeo.attributes.position; pos.setXYZ(0, v3.x, v3.y, v3.z); pos.setXYZ(1, cible.obj.position.x, 1.1, cible.obj.position.z); pos.needsUpdate = true; }
+    const cr = survivants[1].obj;
+    jet.visible = tFlamme; jet.position.set(cr.position.x, 1.0, cr.position.z); jet.rotation.y = cr.rotation.y;
+    jet.material.opacity = 0.55 + Math.random() * 0.3; jet.scale.setScalar(0.9 + Math.random() * 0.2);
+    P.flamme.position.set(cr.position.x + Math.sin(cr.rotation.y) * 1.2, 1.2, cr.position.z + Math.cos(cr.rotation.y) * 1.2);
+    feu.scale.set(1, 0.85 + Math.sin(t * 17) * 0.12 + Math.random() * 0.08, 1);
+    return { tir, braise: 0.85 + Math.sin(t * 9) * 0.1 + Math.random() * 0.1 };
+  }
+  function lumieres(mode, fx, t) {
+    for (const k in A) A[k].intensity = mode === 'A' ? forces.A[k] : 0;
+    for (const k in P) P[k].intensity = mode === 'P' ? forces.P[k] : 0;
+    if (mode !== 'P') return;
+    if (!opt.lune) { P.lune.intensity = 0.15; P.ciel.intensity = 0.42; }
+    if (!opt.contour) P.liseré.intensity = 0;
+    P.maison.intensity = 1.3;
+    P.brasero.intensity = opt.feu ? 1.5 * fx.braise : 0;
+    P.tir.intensity = opt.tirs ? 3 * fx.tir : 0;
+    P.flamme.intensity = opt.feu && tFlamme ? 1.6 + Math.random() * 0.8 : 0;
+  }
+  const recepteurs = [];
+  function ombres(mode) {
+    if (!recepteurs.length) scene.traverse(o => o.isMesh && o.receiveShadow && recepteurs.push(o));
+    recepteurs.forEach(o => (o.receiveShadow = mode === 'P' && opt.lune));
+  }
+  function flashs(mode, t) {
+    for (const z of zombies) {
+      const f = mode === 'P' && opt.coup ? Math.max(0, 1 - (t - z.flash) / 0.12) : 0;
+      z.mats.forEach(m => m.emissive.setScalar(f * 0.9));
+    }
+  }
+
+  // ---------- Caméra (vue du dessus, comme le jeu) ----------
+  const cam = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 60);
+  cam.position.set(0, 20, 0.001); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
+  let vue = 'comparer', partage = 0.5;
+  function cadrer() {
+    const w = toile.clientWidth, h = toile.clientHeight, r = w / h;
+    rendu.setSize(w, h, false); voile.width = w; voile.height = h;
+    const H = r < 1 ? 9.2 / r * 0.75 : 7.6;
+    Object.assign(cam, { left: -H / 2 * r, right: H / 2 * r, top: H / 2, bottom: -H / 2 });
+    cam.position.set(0, 20, 0.9); cam.lookAt(0, 0, 0.9); cam.updateProjectionMatrix();
+  }
+  addEventListener('resize', cadrer); cadrer();
+  // point du monde -> pixel de l'écran (pour l'obscurité 2D de la version actuelle)
+  const ecran = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * voile.width, (1 - v3.y) / 2 * voile.height]; };
+  const pxParM = () => voile.width / (cam.right - cam.left);
+  // obscurité du jeu actuel : un voile sombre percé de disques de lumière (comme drawDark)
+  function obscurite(fx, xMax) {
+    vctx.clearRect(0, 0, voile.width, voile.height);
+    if (xMax <= 0) return;
+    vctx.save(); vctx.beginPath(); vctx.rect(0, 0, xMax, voile.height); vctx.clip();
+    vctx.fillStyle = 'rgba(8,12,30,0.66)'; vctx.fillRect(0, 0, voile.width, voile.height);
+    vctx.globalCompositeOperation = 'destination-out';
+    const trou = (x, z, r, f) => {
+      const [px, py] = ecran(x, 0, z), R = r * pxParM(), g = vctx.createRadialGradient(px, py, 0, px, py, R);
+      g.addColorStop(0, 'rgba(0,0,0,' + f + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      vctx.fillStyle = g; vctx.fillRect(px - R, py - R, R * 2, R * 2);
+    };
+    trou(-1.6, 3.3, 3.2, 0.8); trou(2.6, 1.6, 2.6 * fx.braise, 0.85);
+    if (fx.tir > 0) trou(P.tir.position.x, P.tir.position.z, 2.2, 0.7 * fx.tir);
+    if (tFlamme) trou(P.flamme.position.x, P.flamme.position.z, 2.4, 0.75);
+    vctx.globalCompositeOperation = 'source-over';
+    // teinte chaude des lumières 2D actuelles
+    vctx.globalCompositeOperation = 'lighter';
+    const halo = (x, z, r, c) => { const [px, py] = ecran(x, 0, z), R = r * pxParM(), g = vctx.createRadialGradient(px, py, 0, px, py, R); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); vctx.fillStyle = g; vctx.fillRect(px - R, py - R, R * 2, R * 2); };
+    halo(2.6, 1.6, 1.6, 'rgba(255,120,40,0.18)');
+    if (tFlamme) halo(P.flamme.position.x, P.flamme.position.z, 1.8, 'rgba(255,110,30,0.2)');
+    vctx.restore();
+  }
+
+  // ---------- Glisser le trait ----------
+  const cadre = document.getElementById('cadre'), trait = document.getElementById('trait');
+  let glisse = false;
+  const bouger = e => { const r = cadre.getBoundingClientRect(); partage = Math.min(0.95, Math.max(0.05, (e.clientX - r.left) / r.width)); };
+  cadre.addEventListener('pointerdown', e => { if (vue !== 'comparer') return; glisse = true; cadre.setPointerCapture(e.pointerId); bouger(e); });
+  cadre.addEventListener('pointermove', e => glisse && bouger(e));
+  cadre.addEventListener('pointerup', () => (glisse = false));
+  document.querySelectorAll('#vues button').forEach(b => (b.onclick = () => {
+    vue = b.dataset.v; document.querySelectorAll('#vues button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  document.querySelectorAll('#options button').forEach(b => (b.onclick = () => {
+    opt[b.dataset.o] = !opt[b.dataset.o]; b.setAttribute('aria-pressed', String(opt[b.dataset.o]));
+  }));
+
+  // ---------- Boucle ----------
+  const horloge = new THREE.Clock();
+  let t = 0;
+  function image() {
+    requestAnimationFrame(image);
+    const dt = Math.min(0.05, horloge.getDelta()); t += dt;
+    try {
+      simuler(dt, t);
+      survivants.concat(zombies).forEach(p => p.mixer.update(dt));
+      const fx = majEffets(t), w = toile.clientWidth, h = toile.clientHeight;
+      const coupe = vue === 'comparer' ? Math.round(w * partage) : vue === 'actuel' ? w : 0;
+      rendu.setScissorTest(true);
+      rendu.setScissor(0, 0, w, h); rendu.setClearColor(0x0b0d14); rendu.clear();
+      if (coupe > 0) { lumieres('A', fx, t); flashs('A', t); ombres('A'); rendu.setScissor(0, 0, coupe, h); rendu.setViewport(0, 0, w, h); rendu.render(scene, cam); }
+      if (coupe < w) { lumieres('P', fx, t); flashs('P', t); ombres('P'); rendu.setScissor(coupe, 0, w - coupe, h); rendu.setViewport(0, 0, w, h); rendu.render(scene, cam); }
+      rendu.setScissorTest(false);
+      obscurite(fx, coupe / w * voile.width);
+      trait.hidden = vue !== 'comparer'; trait.style.left = partage * 100 + '%';
+      document.getElementById('etG').hidden = vue === 'propose';
+      document.getElementById('etD').hidden = vue === 'actuel';
+    } catch (e) { console.error(e); }
+  }
+  image();
+}
+</script>
+</body>
+</html>
