@@ -1299,8 +1299,9 @@
       if (inst.siege) inst.siege.visible = /^assis/.test(g[0]); // fauteuil et chaise pliante seulement assis
     }
 
-    // essai 9 : personnage immobile depuis au moins 0,8 s, déjà affiché, sans geste en cours
-    let fige = false;
+    // essai 9 : personnage au repos depuis au moins 0,8 s, déjà affiché, sans geste en cours
+    let calmeJour = false;
+    const CADENCE_CALME = 12; // images 3D par seconde quand tout le monde attend le jour (ils respirent toujours)
     const estCalme = (inst, now) =>
       inst.pret && !inst.pause && inst.geste === 'attendre' && now - (inst.gesteT || 0) > 800;
     // cadence du rendu selon la qualité partagée (au plus 30 images 3D par seconde) ; coupure si l'appareil ne suit pas
@@ -1338,7 +1339,8 @@
       const reel = Math.min(2, (now - prec) / 1000);
       prec = now;
       cumul += reel;
-      if (cumul < 1 / (CADENCES[niveau3D] + 1) || ecranOuvert()) {
+      const cadence = calmeJour ? Math.min(CADENCE_CALME, CADENCES[niveau3D]) : CADENCES[niveau3D];
+      if (cumul < 1 / (cadence + 1) || ecranOuvert()) {
         if (ecranOuvert()) cumul = 0;
         return requestAnimationFrame(image);
       }
@@ -1350,12 +1352,11 @@
         if (nuitAvant && !nuit && typeof S !== 'undefined' && S.dawn) victoireT = now;
         nuitAvant = nuit;
         choisirPause(now);
-        // essai 9 : le jour, quand tous les personnages attendent sans bouger, la dernière image est gardée et la 3D
-        // ne tourne plus ; elle repart dès qu'un geste commence (pose, geste de repos, touché, aube)
-        const figer =
+        // essai 9 : le jour, quand tous les personnages attendent, la 3D tourne moins vite (CADENCE_CALME) ; elle
+        // repasse à pleine vitesse dès qu'un geste commence (pose, geste de repos, touché, aube). Une image figée
+        // cassait le réalisme (Amine).
+        calmeJour =
           essai(9) && !nuit && instances.size > 0 && [...instances.values()].every(inst => estCalme(inst, now));
-        const sauter = figer && fige;
-        fige = figer;
         for (const inst of [...instances.values()]) {
           if (now - inst.vu > 800) {
             liberer(inst);
@@ -1363,21 +1364,19 @@
           }
           if (inst.pack) {
             jouerPack(inst, gesteDe(inst, inst.nowJeu || now));
-            if (sauter) continue;
             animerPack(inst, now, dt);
             if (essai(1)) eclairer(inst);
             continue;
           }
           jouer(inst, gesteDe(inst, inst.nowJeu || now));
-          if (sauter) continue;
           inst.mixer.update(dt);
           MS.animerFlammes(inst.obj, now / 1000);
           armeEtRecul(inst, now, dt);
           eclairer(inst);
         }
         ambianceNuit();
-        if (fxPack && !sauter) fxPack.maj(dt);
-        if (instances.size && !sauter) {
+        if (fxPack) fxPack.maj(dt);
+        if (instances.size) {
           rendu.render(scene, cam);
           instances.forEach(inst => {
             inst.pret = true;
