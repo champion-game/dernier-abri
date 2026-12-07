@@ -126,6 +126,14 @@ function fx3Events(ev, types, now) {
     const boom = (t && FX3_BOOM.has(t)) || booms.some(b => Math.hypot(b.x - p.x, b.y - p.y) < T * 1.6);
     const ang = Math.random() * 6.28,
       sz = k === 'fat' ? 1.3 : e.boss ? 1.7 : k === 'crawl' ? 0.8 : 1;
+    // essai 4 (game-3d.js) : le zombie 3D tombe selon l'arme qui l'a tué, poussé dans le sens du coup
+    if (v) {
+      const sp = e.src >= 0 ? tc(e.src) : null;
+      v.mortArme = {
+        k: t && FX3_FIRE.has(t) ? 'feu' : boom ? 'boom' : t && FX3_BLADE.has(t) ? 'lame' : 'balle',
+        a: sp ? Math.atan2(p.y - sp.y, p.x - sp.x) : ang,
+      };
+    }
     if (t && FX3_FIRE.has(t)) {
       // brûlé : cendres qui montent et braises, corps calciné
       const n = OPT.eco ? 5 : 12;

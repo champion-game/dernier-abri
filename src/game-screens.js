@@ -601,6 +601,22 @@ const memorialHtml = () =>
   (G.fallen || []).length
     ? `<div class="deck">${G.fallen.map(f => _t`<div class="dk" style="--cc:var(--muted)">${svg(f.t)}<span><b>${ii('cross')} ${f.name}</b>${Z.U[f.t].n} · ${Z.TRAITS[f.trait] ? Z.TRAITS[f.trait].n + ' · ' : ''}${plural(f.kills, _t('zombie'), _t('zombies'))} · tombé la nuit ${f.night}</span></div>`).join('')}</div>`
     : `<p>${G.shelter > 0 ? _t('Personne n’est tombé. Pour l’instant.') : _t('Aucun survivant n’est tombé au combat.')}</p>`;
+// essai 3D n (?essai=…, mémorisé par game-3d.js) actif ? (avant le chargement de game-3d.js : lu dans l'adresse aussi)
+function essai3DActif(n) {
+  try {
+    const q = new URLSearchParams(location.search).get('essai');
+    const v = q === '0' ? '' : q || localStorage.getItem('abri-essai3d') || '';
+    return v.split(',').includes(String(n));
+  } catch (e) {
+    return false;
+  }
+}
+// essai 3 : case « 3D » des Options (abri-3d = 'non' quand elle est décochée)
+function caseOption3D() {
+  if (!essai3DActif(3)) return '';
+  const on = localStorage.getItem('abri-3d') !== 'non';
+  return _t`<label class="chk"><input type="checkbox" data-o="p3d" ${on ? 'checked' : ''}> Personnages et défenses en 3D (décoche si le téléphone chauffe ou rame)</label>`;
+}
 // écran d'options : volumes, vitesse de nuit, secousses, taille du texte, langue
 let optBack = null,
   onTitle = false,
@@ -627,7 +643,7 @@ function optionsScreen(back) {
       : ''
   }
   <label class="chk"><input type="checkbox" data-o="shake" ${OPT.shake ? 'checked' : ''}> Secousses de l’écran</label>
-  ${navigator.vibrate ? _t`<label class="chk"><input type="checkbox" data-o="vib" ${OPT.vib ? 'checked' : ''}> Vibrations du téléphone</label>` : ''}
+  ${(navigator.vibrate ? _t`<label class="chk"><input type="checkbox" data-o="vib" ${OPT.vib ? 'checked' : ''}> Vibrations du téléphone</label>` : '') + caseOption3D()}
   ${typeof META !== 'undefined' && META.wins > 0 ? _t`<label>Dos des cartes<select data-o="back"><option value="" ${OPT.back !== 'gold' ? 'selected' : ''}>Classique</option><option value="gold" ${OPT.back === 'gold' ? 'selected' : ''}>Doré (victoire)</option></select></label><label>Abri<select data-o="shelter"><option value="" ${OPT.shelter !== 'fort' ? 'selected' : ''}>Maison</option><option value="fort" ${OPT.shelter === 'fort' ? 'selected' : ''}>Maison fortifiée (victoire)</option></select></label>` : ''}
   <label class="chk"><input type="checkbox" data-o="all" ${OPT.all ? 'checked' : ''}> Tout afficher dès le départ (factions, niveaux, collection), pour les joueurs habitués</label>
   <label class="chk"><input type="checkbox" data-o="eco" ${OPT.eco ? 'checked' : ''}> Mode économie (petits téléphones : moins d’effets, plateau moins détaillé)</label>
@@ -1801,6 +1817,13 @@ panel.addEventListener('input', e => {
   } else if (k === 'lang') {
     OPT.lang = el.value;
     saveOpt();
+    location.reload();
+    return;
+  } else if (k === 'p3d') {
+    // essai 3 : la 3D se coupe ou revient au prochain chargement
+    try {
+      localStorage.setItem('abri-3d', el.checked ? '1' : 'non');
+    } catch (x) {}
     location.reload();
     return;
   } else if (k === 'fs') {

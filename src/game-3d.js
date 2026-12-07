@@ -14,11 +14,10 @@
     const q = new URLSearchParams(location.search).get('3d');
     if (q === '1' || q === 'force' || q === 'code') localStorage.setItem('abri-3d', q);
     if (q === '0') localStorage.removeItem('abri-3d');
-    actif = !!localStorage.getItem('abri-3d');
+    actif = ['1', 'force', 'code'].includes(localStorage.getItem('abri-3d'));
     force = localStorage.getItem('abri-3d') === 'force';
     modeCode = localStorage.getItem('abri-3d') === 'code';
   } catch (e) {}
-  if (!actif) return;
   // Essais des propositions 3D, à valider par Amine avant de les garder : ?essai=1,5,7 (mémorisé), ?essai=0 pour
   // tout retirer. Sans essai, le jeu ne change pas.
   const ESSAIS = new Set();
@@ -29,6 +28,13 @@
     (localStorage.getItem('abri-essai3d') || '').split(',').forEach(n => n && ESSAIS.add(+n));
   } catch (e) {}
   const essai = n => ESSAIS.has(n);
+  // essai 3 : la 3D sans ?3d=1, pour tout le monde (sauf Mode économie, ou case décochée dans les Options :
+  // abri-3d = 'non') ; le garde-fou ramène les dessins si l'appareil ne suit pas
+  try {
+    if (!actif && essai(3) && localStorage.getItem('abri-3d') !== 'non' && !(typeof OPT !== 'undefined' && OPT.eco))
+      actif = true;
+  } catch (e) {}
+  if (!actif) return;
 
   // Garde-fou partagé (v318) : moyenne des images/s sur des fenêtres de 3 s ; deux fenêtres de suite sous 22 images/s
   // → l'appareil ne suit pas. Les à-coups ne comptent pas : habillage d'un modèle (calmeJusqua), onglet en arrière-plan.
@@ -182,6 +188,28 @@
     if (OBJ && OBJ.remparts(ramp)) return;
     return drawRampartsDessin.apply(this, arguments);
   };
+  // essai 2 : les Nappes de feu en 3D remplacent le sol du brasier ; ses flammes 2D ne restent que sur les murs en
+  // bois qui brûlent (et les zombies en feu)
+  let feux3D = false;
+  const drawFireBedsDessin = drawFireBeds;
+  drawFireBeds = function (now) {
+    feux3D = !!(OBJ && OBJ.feux());
+    if (!feux3D) return drawFireBedsDessin.apply(this, arguments);
+  };
+  const drawFireFlamesDessin = drawFireFlames;
+  drawFireFlames = function (now) {
+    if (!feux3D) return drawFireFlamesDessin.apply(this, arguments);
+    const cases = FEU_CELLS,
+      regions = FEU_REGIONS;
+    FEU_CELLS = cases.filter(o => o.wall);
+    FEU_REGIONS = regions.map(r => r.filter(o => o.wall)).filter(r => r.length);
+    try {
+      return drawFireFlamesDessin.apply(this, arguments);
+    } finally {
+      FEU_CELLS = cases;
+      FEU_REGIONS = regions;
+    }
+  };
   const drawWiresDessin = drawWires;
   drawWires = function () {
     if (OBJ && OBJ.barbeles()) return;
@@ -213,10 +241,42 @@
   // une fois par modèle (les programmes WebGL restent partagés). La lumière de base passe du soleil à la lune.
   const COULEURS_NUIT = { warm: [1, 0.68, 0.36], cold: [0.72, 0.84, 1], red: [1, 0.25, 0.18], fire: [1, 0.5, 0.18] };
   function lumiereNuit(THREE) {
-    const injecter = (shader, u) => {
+    // essai 8 : taches de sang et habits ternis sur le corps d'un survivant blessé (nuitBlesse de 0 à 1). Les taches
+    // suivent la position du corps au repos (vRepos, en cm sur le X Bot) : elles restent collées aux habits.
+    const TACHES = `
+      float bruit3(vec3 p) {
+        vec3 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float n = dot(i, vec3(1.0, 57.0, 113.0));
+        vec4 a = fract(sin(vec4(n, n + 1.0, n + 57.0, n + 58.0)) * 43758.5453);
+        vec4 b = fract(sin(vec4(n + 113.0, n + 114.0, n + 170.0, n + 171.0)) * 43758.5453);
+        vec4 c = mix(a, b, f.z);
+        vec2 d = mix(c.xy, c.zw, f.y);
+        return mix(d.x, d.y, f.x);
+      }`;
+    const injecter = (shader, u, corps) => {
       shader.uniforms.nuitDir = u.dir;
       shader.uniforms.nuitCouleur = u.couleur;
       shader.uniforms.nuitFlash = u.flash;
+      shader.uniforms.nuitBlesse = u.blesse;
+      if (corps) {
+        shader.vertexShader = shader.vertexShader.replace(
+          'void main() {',
+          'varying vec3 vRepos;\nvoid main() {\n  vRepos = position;',
+        );
+        shader.fragmentShader = shader.fragmentShader
+          .replace('void main() {', 'varying vec3 vRepos;\nuniform float nuitBlesse;\n' + TACHES + '\nvoid main() {')
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
+            if (nuitBlesse > 0.001) {
+              float n = bruit3(vRepos / 6.0) * 0.65 + bruit3(vRepos / 2.5) * 0.35;
+              float tache = smoothstep(0.66, 0.7, n) * nuitBlesse;
+              diffuseColor.rgb *= 1.0 - 0.22 * nuitBlesse;
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.38, 0.04, 0.03), tache * 0.9);
+            }`,
+          );
+      }
       shader.fragmentShader = shader.fragmentShader
         .replace(
           'void main() {',
@@ -239,11 +299,14 @@
         dir: { value: new THREE.Vector3(0, 1, 0) },
         couleur: { value: new THREE.Vector3() },
         flash: { value: 0 },
+        blesse: { value: 0 },
       };
       const copier = m => {
         if (!m || !m.isMeshToonMaterial) return m;
         const c = m.clone();
-        c.onBeforeCompile = shader => injecter(shader, u); // uniformes propres au modèle
+        const corps = essai(8) && m.skinning;
+        c.onBeforeCompile = shader => injecter(shader, u, corps); // uniformes propres au modèle
+        if (corps) c.customProgramCacheKey = () => 'nuit-corps'; // programme à part : le corps a les taches
         return c;
       };
       obj.traverse(o => {
@@ -531,12 +594,14 @@
       reserve = {};
     let creations = 0;
     // le zombie du jeu reçoit une case et un modèle 3D (repris de la réserve s'il y en a un)
-    function instancePour(v) {
+    function instancePour(v, dist) {
       let inst = instances.get(v);
       if (inst) return inst;
-      const mod = MODELES[v.k],
-        c = cases.indexOf(null);
-      if (!mod || c < 0 || creations >= 2) return null; // pas plus de deux nouveaux par image, pour éviter les à-coups
+      const mod = MODELES[v.k];
+      let c = cases.indexOf(null);
+      if (!mod || creations >= 2) return null; // pas plus de deux nouveaux par image, pour éviter les à-coups
+      if (c < 0 && essai(10) && !v.dying) c = libererLePlusLoin(dist);
+      if (c < 0) return null;
       creations++;
       const obj = (reserve[v.k] && reserve[v.k].pop()) || THREE.SkeletonUtils.clone(mod.m);
       NUIT.preparer(obj);
@@ -561,6 +626,19 @@
       cases[c] = inst;
       instances.set(v, inst);
       return inst;
+    }
+    // essai 10 : grille pleine (64 zombies en 3D) : le zombie le plus loin de la maison rend sa case (il passe en
+    // planche) à un zombie plus proche d'au moins une case ; rend la case libérée, ou -1
+    function libererLePlusLoin(dist) {
+      if (dist == null) return -1;
+      let loin = null;
+      instances.forEach(inst => {
+        if (!inst.v.dying && inst.dist != null && (!loin || inst.dist > loin.dist)) loin = inst;
+      });
+      if (!loin || loin.dist < dist + T) return -1;
+      const c = loin.case;
+      liberer(loin);
+      return c;
     }
     function liberer(inst) {
       scene.remove(inst.obj);
@@ -671,13 +749,46 @@
     const RECUL_PX = 7,
       RECUL_MS = 260;
     function reculer(v, now, Zm) {
-      const r = v.recul;
+      const r = v.reculTir;
       if (!r || v.dying) return;
       const t = (now - r.t) / RECUL_MS;
       if (t < 0 || t > 1) return;
       const lourd = Zm && Zm.taille > 1.1 ? 0.45 : 1,
         d = RECUL_PX * lourd * Math.sin(Math.PI * Math.min(1, t * 1.6)) * (1 - t * 0.4);
       ctx.translate(Math.cos(r.a) * d, Math.sin(r.a) * d);
+    }
+    // essai 4 : la même animation de mort, mais le corps tombe selon l'arme (game-fx3.js pose v.mortArme) :
+    // balle → glisse en arrière ; explosion → projeté loin en tournoyant, soulevé puis retombé ; lame → s'affaisse
+    // sur place en vacillant ; feu → se débat (secousses) avant de tomber. En attendant les animations Mixamo.
+    function mortSelonArme(v, now, Zm) {
+      const m = v.mortArme;
+      if (!m || !v.dying) return;
+      const t = (now - v.dying) / 1000;
+      if (t < 0) return;
+      const lourd = Zm && Zm.taille > 1.3 ? 0.35 : Zm && Zm.taille > 1.1 ? 0.7 : 1,
+        sortie = u => 1 - (1 - Math.min(1, u)) ** 3,
+        ca = Math.cos(m.a),
+        sa = Math.sin(m.a);
+      if (m.k === 'balle') {
+        const d = 11 * lourd * sortie(t / 0.35);
+        ctx.translate(ca * d, sa * d);
+      } else if (m.k === 'boom') {
+        const u = Math.min(1, t / 0.55),
+          d = 26 * lourd * sortie(u),
+          saut = 1 + 0.22 * lourd * Math.sin(Math.PI * u); // soulevé : plus près de la caméra
+        ctx.translate(ca * d, sa * d);
+        ctx.rotate((m.a > 0 ? 1 : -1) * 1.6 * lourd * sortie(u));
+        ctx.scale(saut, saut);
+      } else if (m.k === 'lame') {
+        const u = Math.min(1, t / 0.5),
+          s = 1 - 0.12 * sortie(u);
+        ctx.rotate(Math.sin(t * 18) * 0.12 * (1 - u));
+        ctx.scale(s, s);
+      } else if (m.k === 'feu' && t < 0.7) {
+        const f = 2.2 * (1 - t / 0.7);
+        ctx.translate(Math.sin(t * 61) * f, Math.cos(t * 47) * f);
+        ctx.rotate(Math.sin(t * 23) * 0.18 * (1 - t / 0.7));
+      }
     }
     DIRECT = {
       // lueur des yeux posée sur les yeux du modèle 3D (même liste EYES que le jeu : couleur, clignement, nuit)
@@ -715,8 +826,10 @@
       // dessine le zombie depuis sa case de la grille ; faux s'il n'a pas (encore) de modèle 3D
       dessiner(e, k, x, y, a, mul) {
         if (typeof OPT !== 'undefined' && OPT.eco) return false; // Mode économie : images préparées
-        const inst = instancePour(e.zombie);
+        const dist = Math.hypot(x - CEN.x, y - CEN.y),
+          inst = instancePour(e.zombie, dist);
         if (!inst) return false;
+        inst.dist = dist;
         inst.vu = performance.now();
         inst.nowJeu = e.now;
         if (!inst.pret) return false;
@@ -727,6 +840,7 @@
         ctx.save();
         ctx.translate(x, y);
         if (essai(5)) reculer(e.zombie, e.now, inst.mod.Z);
+        if (essai(4)) mortSelonArme(e.zombie, e.now, inst.mod.Z);
         inst.rot = m === 'rot' ? a - (inst.mod.sansBase ? 0 : b) : 0;
         if (m === 'rot') ctx.rotate(inst.rot);
         ctx.imageSmoothingQuality = 'high';
@@ -926,6 +1040,7 @@
       const relance = (geste === 'agir' || geste === 'agir2') && inst.geste === geste && !inst.action.isRunning();
       if (inst.geste === geste && !relance) return;
       inst.geste = geste;
+      inst.gesteT = performance.now();
       inst.depuis = 0;
       inst.it.persos.forEach(p => jouerPerso(p, geste));
       const p0 = inst.it.persos[0];
@@ -1179,10 +1294,15 @@
       else if (!unique) a.time = Math.random() * clip.duration;
       inst.action = a;
       inst.geste = geste;
+      inst.gesteT = performance.now();
       if (geste === 'agir' || geste === 'agir2') inst.reculT = performance.now();
       if (inst.siege) inst.siege.visible = /^assis/.test(g[0]); // fauteuil et chaise pliante seulement assis
     }
 
+    // essai 9 : personnage immobile depuis au moins 0,8 s, déjà affiché, sans geste en cours
+    let fige = false;
+    const estCalme = (inst, now) =>
+      inst.pret && !inst.pause && inst.geste === 'attendre' && now - (inst.gesteT || 0) > 800;
     // cadence du rendu selon la qualité partagée (au plus 30 images 3D par seconde) ; coupure si l'appareil ne suit pas
     let coupe = false,
       prec = performance.now(),
@@ -1202,7 +1322,16 @@
         const { x, y } = tc(inst.i),
           a = facing[inst.i] ?? Math.atan2(y - CEN.y, x - CEN.x);
         NUIT.regler(inst.obj, x, y, a - Math.PI / 2, flashCoup(inst.nowJeu, ouchT[inst.i]));
+        if (essai(8)) blessure(inst);
       } catch (e) {}
+    }
+    // essai 8 : sous 35 % de PV (comme le socle fissuré), le corps se salit en une demi-seconde ; soigné, il redevient propre
+    function blessure(inst) {
+      const u = inst.obj.userData.nuit,
+        unite = typeof G !== 'undefined' && G.grid ? G.grid[inst.i] : null;
+      if (!u || !unite) return;
+      const voulu = unite.hp / Math.max(1, Z.maxHp(G, unite)) < 0.35 ? 1 : 0;
+      u.blesse.value += Math.sign(voulu - u.blesse.value) * Math.min(Math.abs(voulu - u.blesse.value), 0.06);
     }
     function image(now) {
       if (coupe) return;
@@ -1221,6 +1350,12 @@
         if (nuitAvant && !nuit && typeof S !== 'undefined' && S.dawn) victoireT = now;
         nuitAvant = nuit;
         choisirPause(now);
+        // essai 9 : le jour, quand tous les personnages attendent sans bouger, la dernière image est gardée et la 3D
+        // ne tourne plus ; elle repart dès qu'un geste commence (pose, geste de repos, touché, aube)
+        const figer =
+          essai(9) && !nuit && instances.size > 0 && [...instances.values()].every(inst => estCalme(inst, now));
+        const sauter = figer && fige;
+        fige = figer;
         for (const inst of [...instances.values()]) {
           if (now - inst.vu > 800) {
             liberer(inst);
@@ -1228,19 +1363,21 @@
           }
           if (inst.pack) {
             jouerPack(inst, gesteDe(inst, inst.nowJeu || now));
+            if (sauter) continue;
             animerPack(inst, now, dt);
             if (essai(1)) eclairer(inst);
             continue;
           }
           jouer(inst, gesteDe(inst, inst.nowJeu || now));
+          if (sauter) continue;
           inst.mixer.update(dt);
           MS.animerFlammes(inst.obj, now / 1000);
           armeEtRecul(inst, now, dt);
           eclairer(inst);
         }
         ambianceNuit();
-        if (fxPack) fxPack.maj(dt);
-        if (instances.size) {
+        if (fxPack && !sauter) fxPack.maj(dt);
+        if (instances.size && !sauter) {
           rendu.render(scene, cam);
           instances.forEach(inst => {
             inst.pret = true;
@@ -1350,7 +1487,7 @@
       ZOOM_PIECES = 1.45, // drawUnit grossit les pièces : annulé pour rester à l'échelle du plateau
       CASE = caseNette(160, MONDE * PX_M, 256), // pixels d'une case de la grille 3D
       DUREES = { agir: 1500, toucher: 650 },
-      TOUJOURS = { brasero: true }; // objets animés en permanence
+      TOUJOURS = { brasero: true, fire: essai(2) }; // objets animés en permanence
     const toile = document.createElement('canvas');
     const rendu = new THREE.WebGLRenderer({
       canvas: toile,
@@ -1502,7 +1639,7 @@
     function liensDuPlateau() {
       const cases = [];
       G.grid.forEach((v, k) => {
-        const w = Z.wallAt(G, k) || (v && v.t === 'wire' ? v : null);
+        const w = Z.wallAt(G, k) || (v && (v.t === 'wire' || (v.t === 'fire' && essai(2))) ? v : null);
         if (w && OB.FAMILLE[w.t]) {
           const [lig, col] = Z.rc(k);
           cases.push({ id: w.t, col, lig, k });
@@ -1658,6 +1795,20 @@
             f = Math.max(0, w.hp) / Z.maxHp(G, w);
           hpBar(p.x, p.y - 24, f, f > 0.4 ? HPC().ok : HPC().low);
         });
+        return true;
+      },
+      // essai 2 : Nappes de feu en 3D (raccordées en croix), à la place du brasier 2D ; faux tant qu'une case n'a pas
+      // son image
+      feux() {
+        if (!essai(2) || eco() || !DEF.fire) return false;
+        const liens = liensDuPlateau(),
+          cases = [];
+        G.grid.forEach((u, k) => {
+          const l = liens.get(k) || [];
+          if (u && u.t === 'fire') cases.push([k, suivre(k, u, l, 0)]);
+        });
+        if (!cases.length || cases.some(c => !c[1] || !c[1].img)) return false;
+        cases.forEach(([k, inst]) => poser(inst, tc(k).x, tc(k).y, MONDE * PX_M));
         return true;
       },
       // barbelés raccordés en une ligne de rouleaux, à la place du dessin 2D
