@@ -621,10 +621,23 @@ const KEYWORDS = {
   metal: [_t('Métal'), _t('conduit le courant d’un Grillage électrifié à tous les murs de métal reliés')],
   pierre: [_t('Pierre'), _t('ne brûle pas, un Sapeur ne lui fait que 5 dégâts')],
   perch: [_t('Grimpe'), _t('peut monter sur un mur simple : +1 portée, le mur encaisse les coups au contact')],
+  // v386 : pièges durables et techniciens
+  tech: [
+    _t('Technicien'),
+    _t('à l’aube, réarme 3 pièges bloqués ; +1 dégât et +1 nuit de service à tous les pièges (3 techniciens au plus)'),
+  ],
+  piege: [
+    _t('Durable'),
+    _t('reste posé : bloqué après usage, réarmé à l’aube par un technicien (ou 1 énergie), cassé après quelques nuits'),
+  ],
 };
 const cardKeyword = t => {
   const B = Z.baseOf(t),
-    k = Z.matOf(B) || (Z.canPerch(B) ? 'perch' : null);
+    k =
+      Z.matOf(B) ||
+      (Z.canPerch(B) ? 'perch' : null) ||
+      ((Z.U[B] || {}).tech ? 'tech' : null) ||
+      (Z.trapKind(B) ? 'piege' : null);
   return k ? KEYWORDS[k] : null;
 };
 // la ligne d'explication d'un mot-clé, pour la fiche et l'aide
@@ -677,7 +690,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v385 · 07/12';
+const VERSION = 'v386 · 08/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo

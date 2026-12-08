@@ -140,8 +140,7 @@ I18N.en = {
   'Le premier zombie qui marche dessus subit 5 dégâts': 'The first zombie to step on it takes 5 damage',
   Essence: 'Gasoline',
   '1/tour': '1/turn',
-  "Flaque enflammée : 1 dégât par tour aux zombies dessus, s'éteint à l'aube":
-    'Burning puddle: 1 damage per turn to zombies on it, goes out at dawn',
+  'Flaque enflammée : 1 dégât par tour aux zombies dessus': 'Burning puddle: 1 damage per turn to zombies on it',
   Mine: 'Mine',
   '6 zone': '6 area',
   'Explose au passage : 6 dégâts sur la case et autour': 'Explodes when crossed: 6 damage on the tile and around it',
@@ -231,7 +230,8 @@ I18N.en = {
     'Explodes when crossed: 4 damage around it and zombies burn for 3 turns',
   Filet: 'Net',
   Immobilise: 'Immobilizes',
-  'Le zombie qui passe est pris 4 tours, sert 2 fois': 'The zombie passing through is caught for 4 turns, works twice',
+  'Le zombie qui passe est pris 4 tours, 2 fois par nuit':
+    'The zombie passing through is caught for 4 turns, twice per night',
   'Piège à ours': 'Bear trap',
   'Le premier zombie qui marche dessus subit 10 dégâts': 'The first zombie to step on it takes 10 damage',
   Chasseur: 'Hunter',
@@ -2455,8 +2455,8 @@ I18N.en = {
   'Explose au passage : 7 dégâts sur la case et autour': 'Explodes when crossed: 7 damage on the tile and around it',
   'Des rochers tombent au passage : 7 dégâts sur la case et autour':
     'Rocks fall as zombies pass: 7 damage on the tile and around it',
-  '4 dégâts à chaque zombie qui tombe dedans, casse après 4 zombies':
-    '4 damage to each zombie that falls in, breaks after 4 zombies',
+  '4 dégâts à chaque zombie qui tombe dedans, 4 fois par nuit':
+    '4 damage to each zombie that falls in, 4 times per night',
   '6 · recul ×3': '6 · knockback ×3',
   '6 dégâts et repousse de 2 cases, 3 fois par nuit': '6 damage and pushes back 2 tiles, 3 times per night',
   'Le premier zombie qui marche dessus subit 11 dégâts': 'The first zombie to step on it takes 11 damage',
@@ -2620,4 +2620,24 @@ I18N.en = {
   'Niveau {0}': 'Level {0}',
   '{0} à dépenser': '{0} to spend',
   'Prochain point : {0} zombies': 'Next point: {0} zombies',
+  // v386 : pièges durables
+  '<b class="trap-off">bloqué</b> : réarme-le, ou place un technicien':
+    '<b class="trap-off">jammed</b>: rearm it, or place a technician',
+  '<b>armé</b>': '<b>armed</b>',
+  'usure {0}/{1} passages': 'wear {0}/{1} passes',
+  'usure {0}/{1} nuits': 'wear {0}/{1} nights',
+  ' · techniciens : +{0} aux dégâts': ' · technicians: +{0} damage',
+  'Réarmer ({0})': 'Rearm ({0})',
+  Désamorcer: 'Disarm',
+  Réarmé: 'Rearmed',
+  Désamorcé: 'Disarmed',
+  'réarmés par les techniciens : <b>{0}</b>': 'rearmed by technicians: <b>{0}</b>',
+  'bloqués : <b>{0}</b> (touche-les pour les réarmer)': 'jammed: <b>{0}</b> (tap them to rearm)',
+  'cassés : <b>{0}</b> (carte en défausse)': 'broken: <b>{0}</b> (card to discard)',
+  Technicien: 'Technician',
+  'à l’aube, réarme 3 pièges bloqués ; +1 dégât et +1 nuit de service à tous les pièges (3 techniciens au plus)':
+    'at dawn, rearms 3 jammed traps; +1 damage and +1 night of service for all traps (3 technicians max)',
+  Durable: 'Durable',
+  'reste posé : bloqué après usage, réarmé à l’aube par un technicien (ou 1 énergie), cassé après quelques nuits':
+    'stays placed: jams after use, rearmed at dawn by a technician (or 1 energy), breaks after a few nights',
 };

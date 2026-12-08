@@ -917,14 +917,16 @@ function render() {
       `<span class="uf-aide">${_t(' Touche une case libre en bleu pour la déplacer.')}</span>` +
       (Z.canRecall(G, S.moveFrom)
         ? ' <button type="button" class="recall" data-a="recall">' + ii('back') + _t(' Rappeler</button>')
-        : '');
+        : '') +
+      boutonsPiege(S.moveFrom);
   else if (S.inspect !== null && G.grid[S.inspect])
     info.innerHTML =
       ficheUnite(G.grid[S.inspect]) +
       boutonsNiveau(S.inspect) +
       (Z.canRecall(G, S.inspect)
         ? ' <button type="button" class="recall" data-a="recall">' + ii('back') + _t(' Rappeler</button>')
-        : '');
+        : '') +
+      boutonsPiege(S.inspect);
   else if (G.oneNight)
     info.innerHTML = _t`<b>Défi du jour</b> : énergie illimitée. Pose tes cartes, puis affronte la horde. Touche une carte posée pour la déplacer.`;
   else if (!S.busy && Z.lvReady(G) >= 0)
@@ -1038,6 +1040,11 @@ function clicBoutonsAction(e) {
   }
   if (e.target.closest('[data-a=undo]')) {
     doUndo();
+    return;
+  }
+  const piege = e.target.closest('[data-a=rearm],[data-a=disarm]');
+  if (piege) {
+    actionPiege(piege.dataset.a);
     return;
   }
   if (e.target.closest('[data-a=tcards]')) {
@@ -1540,6 +1547,8 @@ function unitLine(u) {
       _t`<b>rempart de ${g.length} murs</b> : ${g.reduce((a, k) => a + G.grid[k].hp, 0)}/${g.reduce((a, k) => a + Z.maxHp(G, G.grid[k]), 0)} PV en commun`,
     );
   if (u.scar) x.push(_t('<b>cicatrice</b> : la prochaine chute sera fatale'));
+  // v386 : piège durable, son état et son usure
+  if (Z.isDurableTrap(u)) x.push(trapStateLine(u));
   if (Z.eqOf(u).length)
     x.push(
       Z.eqOf(u)
@@ -1547,6 +1556,48 @@ function unitLine(u) {
         .join(', '),
     );
   return `<div class="uf"><div class="uf-r">${head}</div><div class="uf-r">${r1.join('')}</div>${r2}${x.length ? `<div class="uf-x">${x.join(' · ')}</div>` : ''}</div>`;
+}
+// v386 : ligne d'état d'un piège durable dans sa fiche (bloqué ou armé, usure, bonus des techniciens)
+function trapStateLine(u) {
+  const life = Z.trapLife(G, u),
+    wear = u.wear || 0,
+    flow = Z.trapKind(u.t) === 'flow',
+    tech = Z.techBonus(G);
+  const etat = u.off ? _t('<b class="trap-off">bloqué</b> : réarme-le, ou place un technicien') : _t('<b>armé</b>');
+  const usure = flow ? _t`usure ${wear}/${life} passages` : _t`usure ${wear}/${life} nuits`;
+  return etat + ' · ' + usure + (tech ? _t` · techniciens : +${tech} aux dégâts` : '');
+}
+// v386 : boutons d'un piège posé, le jour : réarmer (s'il est bloqué) et désamorcer
+function boutonsPiege(i) {
+  if (S.busy || i == null || !G.grid[i]) return '';
+  let h = '';
+  if (Z.isDurableTrap(G.grid[i]) && G.grid[i].off)
+    h += ` <button type="button" class="recall" data-a="rearm"${Z.canRearm(G, i) ? '' : ' disabled'}>${_t`Réarmer (${Z.REARM_COST})`}</button>`;
+  if (Z.canDisarm(G, i)) h += ` <button type="button" class="recall" data-a="disarm">${_t('Désamorcer')}</button>`;
+  return h;
+}
+// v386 : réarmer ou désamorcer le piège choisi (le désamorcer renvoie sa carte en défausse)
+function actionPiege(quoi) {
+  const i = S.moveFrom ?? S.inspect;
+  if (i == null || S.busy) return;
+  snapUndo();
+  const fait = quoi === 'rearm' ? Z.rearm(G, i) : Z.disarm(G, i);
+  if (!fait) {
+    UNDO.pop();
+    return;
+  }
+  const p = tc(i);
+  addFX({ type: 'ring', x: p.x, y: p.y, r: 30, c: quoi === 'rearm' ? '#9ee08a' : '#e0b44a', dur: 350 });
+  floatTxt(p.x, p.y - 14, quoi === 'rearm' ? _t('Réarmé') : _t('Désamorcé'), quoi === 'rearm' ? '#9ee08a' : '#e0b44a');
+  SFX.play('back');
+  if (quoi === 'disarm') {
+    facing[i] = null;
+    S.moveFrom = null;
+    S.inspect = null;
+  }
+  syncBoard();
+  save();
+  render();
 }
 /* conseils au bon moment : une bulle, une seule fois par joueur, la première fois qu'une situation se présente */
 const HINTS = {

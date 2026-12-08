@@ -4733,6 +4733,38 @@ function feuTongue(x, y, w, h, sway) {
 }
 const feuPulse = t => 0.5 + 0.5 * Math.sin(t);
 // sous les zombies : halo de chaleur, lit de cendres, braises qui respirent
+// v386 : pièges durables — voile sombre et croix sur un piège bloqué, petits crans d'usure sous le piège
+function drawTrapStates() {
+  G.grid.forEach((u, i) => {
+    if (!Z.isDurableTrap(u)) return;
+    const p = tc(i);
+    if (u.off) {
+      circ(p.x, p.y, 20, 'rgba(12,12,14,.55)');
+      ctx.strokeStyle = 'rgba(235,190,90,.9)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(p.x - 7, p.y - 7);
+      ctx.lineTo(p.x + 7, p.y + 7);
+      ctx.moveTo(p.x + 7, p.y - 7);
+      ctx.lineTo(p.x - 7, p.y + 7);
+      ctx.stroke();
+    }
+    if (Z.trapKind(u.t) === 'flow' || S.busy) return;
+    // une encoche par nuit de service : pleine = déjà servie
+    const life = Z.trapLife(G, u),
+      wear = u.wear || 0,
+      w = 5,
+      gap = 2,
+      x0 = p.x - (life * (w + gap) - gap) / 2,
+      y = p.y + 20;
+    for (let k = 0; k < life; k++) {
+      ctx.fillStyle = 'rgba(0,0,0,.7)';
+      ctx.fillRect(x0 + k * (w + gap) - 1, y - 1, w + 2, 5);
+      ctx.fillStyle = k < wear ? '#e5484d' : '#d8cfa8';
+      ctx.fillRect(x0 + k * (w + gap), y, w, 3);
+    }
+  });
+}
 function drawFireBeds(now) {
   feuLayout();
   if (!FEU_CELLS.length) return;
@@ -6969,6 +7001,7 @@ function frameInner(now) {
   G.grid.forEach((u, i) => {
     if (u && !Z.U[u.t].block && u.t !== 'wire' && u.t !== 'fire') safe(() => drawUnit(i, u, now));
   });
+  safe(() => drawTrapStates());
   const zs = [...V.values()].sort((a, b) => zpos(a, now).y - zpos(b, now).y);
   zs.forEach(v =>
     safe(() => {

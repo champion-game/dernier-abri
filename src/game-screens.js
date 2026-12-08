@@ -133,8 +133,22 @@ function dawnTxt() {
       ? _t`<p class="rip">${ii('cross')} Tombés cette nuit : ${d.fallen.map(f => `<b>${f.name}</b> (${Z.U[f.t].n}, ${plural(f.kills, _t('zombie'), _t('zombies'))})`).join(', ')}.</p>`
       : '');
   return (
-    mut + ligne + tombes + `<details class="ddet"><summary>${_t('Détail de la nuit')}</summary>${detail}</details>`
+    mut +
+    ligne +
+    tombes +
+    piegesAube() +
+    `<details class="ddet"><summary>${_t('Détail de la nuit')}</summary>${detail}</details>`
   );
+}
+// v386 : bilan des pièges à l'aube (réarmés par les techniciens, restés bloqués, cassés)
+function piegesAube() {
+  const t = G.trapDawn;
+  if (!t || !(t.rearmed || t.blocked || t.broke)) return '';
+  const morceaux = [];
+  if (t.rearmed) morceaux.push(_t`réarmés par les techniciens : <b>${t.rearmed}</b>`);
+  if (t.blocked) morceaux.push(_t`bloqués : <b>${t.blocked}</b> (touche-les pour les réarmer)`);
+  if (t.broke) morceaux.push(_t`cassés : <b>${t.broke}</b> (carte en défausse)`);
+  return `<p class="dline">${_t('Pièges')} : ${morceaux.join(' · ')}</p>`;
 }
 // v376 : un seul arbre de talents : le survivant en haut, ses branches (Attaque, Défense, Métier) en dessous
 const TAL_NOMS = { a: () => _t('Attaque'), d: () => _t('Défense'), m: () => _t('Métier') };

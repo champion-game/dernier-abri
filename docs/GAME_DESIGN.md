@@ -39,7 +39,7 @@ Score : nombre de nuits survécues, avec un record sauvegardé (et le nombre de 
 - La case centrale est la maison : 10 PV maximum.
 - Les 80 cases intérieures restantes sont les emplacements du joueur.
 - **Murs tracés en ligne** : Barricade, Épave, Clôture, Sacs de sable, Mur de pneus, Barrage de police et Mur modulaire se tracent en glissant sur 1 à 4 cases en ligne droite. La 1ʳᵉ case coûte le prix de la carte, chaque case en plus 1 énergie. Une seule carte pour tout le mur. Les murs ne fusionnent plus (un mur tracé fusionnerait sur lui-même), et l'évolution Fortin demande désormais Épave + Bunker.
-- **Cartes de construction** (tous les murs et tous les pièges) : après la 1ʳᵉ pose, la carte reste en main toute la journée (marquée « Encore ») et se repose par clic ou par tracé. Réutiliser un mur coûte 1 énergie par case, un piège son prix normal. Le soir, la carte part à la défausse ; les constructions restent sur la carte et ne rendent plus de carte en tombant. La défausse n'est remélangée que quand la pioche est vide.
+- **Cartes de construction** (les murs à tracer et les Ronces de fer ; depuis la v386, une carte de piège = un piège) : après la 1ʳᵉ pose, la carte reste en main toute la journée (marquée « Encore ») et se repose par clic ou par tracé. Réutiliser un mur coûte 1 énergie par case, un piège son prix normal. Le soir, la carte part à la défausse ; les constructions restent sur la carte et ne rendent plus de carte en tombant. La défausse n'est remélangée que quand la pioche est vide.
 - **Glisser-déposer** : toute carte de la main peut être glissée jusqu'à sa case (en plus du choix puis clic).
 - **Portée en losange** (v36) : au-delà du contact, la portée se compte en pas droits (|lignes| + |colonnes|). À portée 2, un tireur couvre 12 cases au lieu de 24 avec l'ancien carré. Le corps à corps (portée 1) garde les 8 cases autour. Les portées longues passent de 5 à 4. Toucher une unité qui tire affiche sa zone de tir. Depuis la v303, la zone (tir en jaune, soin en vert) s’affiche au-dessus de tout : le reste du plateau s’assombrit, un contour en pointillés l’entoure, une croix verte marque chaque allié que le soigneur atteint et un viseur chaque case où le tireur peut tirer.
 - **Portées réduites** pour compenser la carte plus grande (les zombies marchent plus longtemps sous le feu) : portée 3 → 2, portée 4 → 3, portée illimitée → 5 (Sniper, Mortier, Tireur de nuit). La portée 2 ne change pas.
@@ -109,7 +109,13 @@ Règles détaillées :
 - La portée est mesurée en cases, diagonales comprises.
 - Les tireurs visent le zombie le plus proche de la maison, puis le plus blessé.
 - Les pièges ne bloquent pas le passage, sauf la Bonbonne de gaz.
-- L'essence disparaît à l'aube. Le piège, la mine, le fumigène et la dynamite disparaissent après usage. La fosse et l'appât s'usent.
+- **Pièges durables (v386, proposition d'Amine)** : un piège posé reste sur le plateau et sa carte ne part à la défausse que s'il est détruit, cassé ou désamorcé.
+  - Il sert un certain nombre de fois par nuit (1 fois pour les pièges à usage unique, ses charges pour la Gueule de pieux, le Filet, le Steak, le Bélier pendu et le Champ de mines), puis il est **bloqué** jusqu'à l'aube.
+  - À l'aube, chaque **technicien** sur le plateau réarme jusqu'à 3 pièges bloqués. Techniciens : Mécano stock-car, Soudeuse masquée, Mamie Bielle, Professeur Volts, Le Roi de la casse, Bricoleur du dimanche (mot-clé « Technicien »). Sans technicien, le joueur réarme un piège le jour pour 1 énergie (toucher le piège, « Réarmer »).
+  - Chaque technicien (3 au plus) donne à tous les pièges +1 dégât et +1 nuit de service.
+  - **Usure** : un piège casse après 4 nuits où il a servi (3 pour les pièges à charges), plus 1 par technicien ; sa carte part à la défausse. La Nappe de feu et les Tessons agissent en continu : ils s'usent au passage des zombies (15 passages, +3 par technicien). Des crans sous le piège montrent l'usure, une croix montre un piège bloqué.
+  - **Désamorcer** : le jour, toucher un piège puis « Désamorcer » le retire (carte en défausse) pour libérer la case.
+  - Restent à part : le Butane (il bloque et saute quand on le frappe : détruit), les Ronces de fer (mur tracé) et les flaques offertes (Brasier, pneus en feu), qui s'éteignent à l'aube. L'Orage éteint la Nappe de feu posée (bloquée jusqu'à l'aube).
 - Les objets se jouent sur la maison (la Trousse sur une unité blessée) et ont un effet immédiat.
 - Le feu (essence, lance-flammes, cocktails, explosions) ignore le blindage.
 

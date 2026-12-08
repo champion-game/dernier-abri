@@ -132,7 +132,7 @@ check('réaction en chaîne : une explosion fait sauter les pièges explosifs vo
   st.z.push({ id: 1, k: 'walk', pos: a + 3, hp: 50, max: 50, cd: 9, style: 0 });
   const ev = Z.react(st, 'grenade', a);
   ok(ev, 'grenade refusée');
-  eq(st.grid[a + 1], null);
+  ok(st.grid[a + 1] && st.grid[a + 1].off, 'la Galette soufflée doit être bloquée (v386)');
   eq(st.grid[a + 2], null);
   ok(st.z[0].hp < 50, 'le zombie au bout de la chaîne n’a rien pris');
   ok(ev.filter(e => e.k === 'chain').length === 2, 'il faut 2 maillons');
@@ -202,8 +202,49 @@ check('tank Hercule : le zombie projeté sur un piège le déclenche', () => {
   const z = zAt(st, at(M - 2, M));
   Z.step(st);
   eq(z.pos, at(M - 4, M));
-  eq(st.grid[at(M - 4, M)], null);
+  ok(st.grid[at(M - 4, M)].off, 'le piège déclenché doit être bloqué');
   ok(z.hp <= 60 - 6, 'le piège n’a pas frappé');
+});
+// v386 : pièges durables, réarmés par les techniciens
+check('piège durable : bloqué après usage, réarmé à l’aube par un technicien, cassé après sa durée de service', () => {
+  const st = tankNight();
+  const i = at(M - 4, M);
+  const p = put(st, i, 'trap');
+  zAt(st, at(M - 5, M), 60, 0);
+  for (let k = 0; k < 4 && !p.off; k++) Z.step(st);
+  ok(p.off, 'le Croc-de-loup doit être bloqué après usage');
+  ok(st.grid[i] === p, 'il doit rester sur le plateau');
+  Z.endNight(st);
+  ok(p.off, 'sans technicien, il reste bloqué');
+  eq(p.wear, 1);
+  st.energy = 4;
+  ok(Z.rearm(st, i), 'réarmement à la main refusé');
+  eq(st.energy, 4 - Z.REARM_COST);
+  ok(!p.off, 'il doit être réarmé');
+  put(st, at(M + 2, M + 2), 'mech');
+  p.off = 1;
+  p.fired = 1;
+  Z.endNight(st);
+  ok(!p.off, 'le technicien doit le réarmer à l’aube');
+  eq(Z.trapLife(st, p), 5);
+  p.wear = 4;
+  p.fired = 1;
+  Z.endNight(st);
+  eq(st.grid[i], null);
+});
+check('piège durable : désamorcer le jour libère la case ; un technicien ajoute 1 dégât', () => {
+  const st = fresh();
+  const i = 2 * Z.N + 2;
+  st.grid[i] = { t: 'mine', hp: 1 };
+  ok(Z.canDisarm(st, i), 'désamorçage refusé');
+  ok(Z.disarm(st, i), 'désamorçage refusé');
+  eq(st.grid[i], null);
+  eq(Z.techBonus(st), 0);
+  st.grid[3 * Z.N + 3] = { t: 'welder', hp: 3 };
+  eq(Z.techBonus(st), 1);
+  eq(Z.trapKind('bait'), 'charge');
+  eq(Z.trapKind('fire'), 'flow');
+  eq(Z.trapKind('gas'), null);
 });
 check('tank Moine : Méditation monte en combat et retombe quand il est touché', () => {
   const st = tankNight();
