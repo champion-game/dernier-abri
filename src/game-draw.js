@@ -4749,6 +4749,18 @@ function drawTrapStates() {
       ctx.lineTo(p.x - 7, p.y + 7);
       ctx.stroke();
     }
+    // v387 : puissance actuelle d'un piège qui s'émousse, en orange quand il a déjà servi
+    if (Z.trapKind(u.t) === 'decay' && !u.off) {
+      const pw = Z.trapPower(G, u),
+        neuf = pw >= Z.trapBase(G, u);
+      ctx.font = '600 11px ' + FONT_CHIFFRE;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      circ(p.x + 15, p.y - 15, 8, 'rgba(10,10,10,.82)');
+      ctx.fillStyle = neuf ? '#f2e6c2' : '#ffad4d';
+      ctx.fillText(String(pw), p.x + 15, p.y - 14.5);
+      ctx.textBaseline = 'alphabetic';
+    }
     if (Z.trapKind(u.t) === 'flow' || S.busy) return;
     // une encoche par nuit de service : pleine = déjà servie
     const life = Z.trapLife(G, u),

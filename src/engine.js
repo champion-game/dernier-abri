@@ -287,9 +287,9 @@ const Z = (() => {
       cat: 'trap',
       hp: 1,
       block: 0,
-      trap: 5,
-      v: '5',
-      d: _t('Le premier zombie qui marche dessus subit 5 dégâts'),
+      trap: 12,
+      v: _t('12'),
+      d: _t('Chaque zombie qui marche dessus subit 12 dégâts, puis le piège s’émousse'),
     },
     fire: {
       n: _t('Nappe de feu'),
@@ -305,9 +305,9 @@ const Z = (() => {
       cat: 'trap',
       hp: 1,
       block: 0,
-      mine: 7,
-      v: _t('7 zone'),
-      d: _t('Explose au passage : 7 dégâts sur la case et autour'),
+      mine: 12,
+      v: _t('12 zone'),
+      d: _t('Explose au passage : 12 dégâts sur la case et autour, puis s’émousse'),
     },
     wire: {
       n: _t('Ronces de fer'),
@@ -323,9 +323,9 @@ const Z = (() => {
       cat: 'trap',
       hp: 4,
       block: 0,
-      spike: 4,
-      v: '4 ×4',
-      d: _t('4 dégâts à chaque zombie qui tombe dedans, 4 fois par nuit'),
+      spike: 7,
+      v: _t('7'),
+      d: _t('7 dégâts à chaque zombie qui tombe dedans, puis le piège s’émousse'),
     },
     gas: {
       n: _t('Butane'),
@@ -343,7 +343,9 @@ const Z = (() => {
       block: 0,
       smoke: 3,
       v: _t('Étourdit'),
-      d: _t('Le premier zombie qui passe libère la fumée : les zombies autour sont désorientés 3 tours'),
+      d: _t(
+        'Chaque zombie qui passe libère la fumée : les zombies autour sont désorientés 3 tours, puis le piège s’émousse',
+      ),
     },
     bait: {
       n: _t('Steak pendu'),
@@ -352,16 +354,16 @@ const Z = (() => {
       block: 0,
       bait: 3,
       v: _t('Retient'),
-      d: _t('Viande crue : 3 zombies s’arrêtent 3 tours pour manger'),
+      d: _t('Viande crue : chaque zombie qui passe s’arrête 3 tours pour manger, puis le steak s’émousse'),
     },
     dyn: {
       n: _t('Réveil-matin'),
       cat: 'trap',
       hp: 1,
       block: 0,
-      dyn: 8,
-      v: _t('8 zone'),
-      d: _t('Explose au 8ᵉ tour de la nuit : 8 dégâts sur la case et autour'),
+      dyn: 12,
+      v: _t('12 zone'),
+      d: _t('Explose au 8ᵉ tour de la nuit : 12 dégâts sur la case et autour'),
     },
     // objets
     food: {
@@ -481,9 +483,9 @@ const Z = (() => {
       cat: 'trap',
       hp: 1,
       block: 0,
-      clay: 5,
-      v: _t('5 grande zone'),
-      d: _t('Explose au passage : 5 dégâts sur toutes les cases à 2 cases ou moins'),
+      clay: 9,
+      v: _t('9 grande zone'),
+      d: _t('Explose au passage : 9 dégâts sur toutes les cases à 2 cases ou moins, puis s’émousse'),
     },
     bunker: {
       n: _t('Bunker de jardin'),
@@ -538,9 +540,9 @@ const Z = (() => {
       cat: 'trap',
       hp: 1,
       block: 0,
-      firetrap: 4,
-      v: _t('4 zone + feu'),
-      d: _t('Explose au passage : 4 dégâts autour et les zombies brûlent 3 tours'),
+      firetrap: 8,
+      v: _t('8 zone + feu'),
+      d: _t('Explose au passage : 8 dégâts autour et les zombies brûlent 3 tours, puis s’émousse'),
     },
     net: {
       n: _t('Filet de capture'),
@@ -549,16 +551,16 @@ const Z = (() => {
       block: 0,
       net: 4,
       v: _t('Immobilise'),
-      d: _t('Le zombie qui passe est pris 4 tours, 2 fois par nuit'),
+      d: _t('Le zombie qui passe est pris 4 tours, puis le filet s’émousse'),
     },
     bear: {
       n: _t("Croc-d'ours"),
       cat: 'trap',
       hp: 1,
       block: 0,
-      trap: 11,
-      v: '11',
-      d: _t('Le premier zombie qui marche dessus subit 11 dégâts'),
+      trap: 25,
+      v: _t('25'),
+      d: _t('Chaque zombie qui marche dessus subit 25 dégâts, puis le piège s’émousse'),
     },
     hunter: {
       n: _t('Écureuil-Vif'),
@@ -1199,9 +1201,9 @@ const Z = (() => {
       cat: 'trap',
       hp: 1,
       block: 0,
-      log: 6,
-      v: _t('6 · recul ×3'),
-      d: _t('6 dégâts et repousse de 2 cases, 3 fois par nuit'),
+      log: 10,
+      v: _t('10 · recul'),
+      d: _t('10 dégâts et repousse de 2 cases, puis le piège s’émousse'),
     },
     pit: {
       n: _t('Trou de loup'),
@@ -1226,9 +1228,9 @@ const Z = (() => {
       cat: 'trap',
       hp: 1,
       block: 0,
-      rocks: 7,
-      v: _t('7 zone'),
-      d: _t('Des rochers tombent au passage : 7 dégâts sur la case et autour'),
+      rocks: 12,
+      v: _t('12 zone'),
+      d: _t('Des rochers tombent au passage : 12 dégâts sur la case et autour, puis s’émousse'),
     },
     // objets
     supply: {
@@ -1761,7 +1763,9 @@ const Z = (() => {
       block: 0,
       feud: 3,
       v: _t('Discorde'),
-      d: _t('Le premier zombie qui passe libère la fumée : les zombies autour s’attaquent entre eux pendant 3 actions'),
+      d: _t(
+        'Chaque zombie qui passe libère la fumée : les zombies autour s’attaquent entre eux pendant 3 actions, puis le piège s’émousse',
+      ),
     },
     shell2: {
       n: _t('Obus anti-Colosse V2'),
@@ -5271,6 +5275,11 @@ const Z = (() => {
   // la chaîne pour l'affichage) et, si elle touche du feu (Nappe de feu, mur en feu), enflamme les zombies soufflés.
   const CHAIN_BURN = 3;
   function explode(st, i, d, ev, dp = 0) {
+    // v387 : une chaîne ne fait sauter chaque piège qu'une fois (un piège émoussé reste armé)
+    if (!dp) {
+      st.chainId = (st.chainId || 0) + 1;
+      if (st.grid[i]) st.grid[i].chainId = st.chainId;
+    }
     const cells = [i, ...around(i)];
     const fiery = cells.some(j => {
       const u = st.grid[j],
@@ -5288,7 +5297,7 @@ const Z = (() => {
     for (const j of around(i)) if (isBlastTrap(st, st.grid[j])) blastTrap(st, j, ev, dp + 1);
   }
   const isBlastTrap = (st, u) => {
-    if (!u || u.off) return false;
+    if (!u || u.off || u.chainId === st.chainId) return false;
     const D = stat(st, u.t);
     return !!(D.mine || D.gas || D.dyn || D.clay || D.rocks || D.firetrap);
   };
@@ -5300,8 +5309,11 @@ const Z = (() => {
       tb = trapBonus(st),
       mil = fl.mil >= 2 ? 3 : 0,
       su = st._su;
-    if (D.multi) useTrapCharge(st, j, u);
-    else if (D.gas) st.grid[j] = null;
+    // puissance lue avant que le piège s'émousse (le Réveil-matin et le Butane gardent leurs dégâts fixes)
+    const pw = trapKind(u.t) === 'decay' ? trapPower(st, u) : 0;
+    u.chainId = st.chainId;
+    if (D.gas) st.grid[j] = null;
+    else if (pw) dullTrap(st, j, u, 0);
     else spendTrap(st, j, u);
     st._su = u;
     st.chainN = (st.chainN || 0) + 1;
@@ -5311,12 +5323,12 @@ const Z = (() => {
       st.z
         .filter(o => o.hp > 0 && cheb(o.pos, j) <= r)
         .forEach(o => {
-          hit(st, o, (D.clay || D.firetrap) + tb + (D.clay ? mil : 0), ev, j, 1);
+          hit(st, o, pw + tb + (D.clay ? mil : 0), ev, j, 1);
           if (D.firetrap) o.burnT = Math.max(o.burnT || 0, 3);
         });
       ev.push({ i: j, k: 'boom', dp });
       for (const k of around(j)) if (isBlastTrap(st, st.grid[k])) blastTrap(st, k, ev, dp + 1);
-    } else explode(st, j, D.mine ? D.mine + tb + mil : D.gas ? D.gas : D.dyn ? D.dyn + tb + mil : D.rocks + tb, ev, dp);
+    } else explode(st, j, D.mine ? pw + tb + mil : D.gas ? D.gas : D.dyn ? D.dyn + tb + mil : pw + tb, ev, dp);
     st._su = su;
   }
   // v347 : un zombie qui brûle fort (au moins 2 tours de feu restants) enflamme les zombies de sa case et des cases
@@ -5789,19 +5801,28 @@ const Z = (() => {
   // v386 : pièges durables (décision d'Amine). Un piège déclenché se bloque au lieu de disparaître. À l'aube, chaque
   // technicien (réparateurs : Mécano, Soudeuse, Bielle, Volts, Roi de la casse, Bricoleur) en réarme 3 ; sinon le joueur
   // le réarme pour 1 énergie. Après quelques nuits de service, le piège casse et sa carte part à la défausse.
-  // Chaque technicien (3 au plus) donne +1 dégât aux pièges et +1 nuit de service.
+  // Chaque technicien (3 au plus) donne +1 nuit de service.
+  // v387 : les pièges s'émoussent (idée d'Amine). Le 1er zombie prend toute la puissance du piège ; ensuite, chaque
+  // passage la fait tomber au hasard entre la moitié (deux tiers avec un technicien) et la valeur précédente moins 1.
+  // Sous le quart de sa puissance de départ, le piège se bloque. Le réarmement le remet à neuf.
   const TECH_REARM = 3,
     TECH_MAX = 3,
     REARM_COST = 1,
-    TRAP_LIFE = { once: 4, charge: 3, flow: 15 },
-    FLOW_PER_TECH = 3;
-  // genre de piège durable : 'once' (sert une fois par nuit), 'charge' (plusieurs fois par nuit), 'flow' (agit en continu,
-  // s'use au passage des zombies). Butane (il bloque et saute) et Ronces de fer (mur tracé) restent à part.
+    TRAP_LIFE = { once: 4, decay: 4, flow: 15 },
+    FLOW_PER_TECH = 3,
+    DULL_FLOOR = 1 / 2,
+    TECH_DULL_FLOOR = 2 / 3,
+    JAM_AT = 1 / 4;
+  // la valeur qui s'émousse : dégâts (pièges qui blessent ou explosent) ou durée (pièges de contrôle)
+  const TRAP_POWER = ['trap', 'spike', 'log', 'mine', 'rocks', 'clay', 'firetrap', 'net', 'smoke', 'feud', 'bait'];
+  const powerField = t => TRAP_POWER.find(f => U[t][f]);
+  // genre de piège durable : 'decay' (s'émousse à chaque zombie), 'once' (une fois par nuit : Réveil-matin, Trou de loup),
+  // 'flow' (agit en continu, s'use au passage des zombies). Butane (il bloque et saute) et Ronces de fer (mur tracé) restent à part.
   function trapKind(t) {
     const D = U[t];
     if (!D || D.cat !== 'trap' || D.gas || D.wire || D.alarm) return null;
     if (D.burn || D.bleed) return 'flow';
-    if (D.spike || D.net || D.bait || D.log || D.multi) return 'charge';
+    if (powerField(t)) return 'decay';
     return 'once';
   }
   // les flaques offertes (Brasier, pneus en feu) restent comme avant : elles s'éteignent à l'aube
@@ -5809,17 +5830,25 @@ const Z = (() => {
   const isTechU = u => !!u && u.hp > 0 && !!(U[u.t] || {}).tech;
   const techCount = st => st.grid.filter(isTechU).length;
   const techBonus = st => Math.min(TECH_MAX, techCount(st));
-  // bonus de dégâts des pièges : faction Trappeurs + techniciens
-  const trapBonus = st => [0, 2, 4][(st._fl || {}).trap || 0] + (st._tech ?? techBonus(st));
-  // utilisations par nuit d'un piège à charges (le Bélier pendu frappe 3 fois)
-  const trapCharges = (st, u) => (U[u.t].log ? 3 : stat(st, u.t).hp);
-  // durée de service : nuits pour 'once' et 'charge', passages de zombies pour 'flow'
+  // bonus de dégâts des pièges : faction Trappeurs
+  const trapBonus = st => [0, 2, 4][(st._fl || {}).trap || 0];
+  // puissance d'un piège qui s'émousse : de départ (améliorations comprises), puis actuelle
+  const trapBase = (st, u) => stat(st, u.t)[powerField(u.t)];
+  const trapPower = (st, u) => (isDurableTrap(u) && u.pow != null ? u.pow : trapBase(st, u));
+  // durée de service : nuits pour 'once' et 'decay', passages de zombies pour 'flow'
   function trapLife(st, u) {
     const k = trapKind(u.t),
       b = techBonus(st);
     return k === 'flow' ? TRAP_LIFE.flow + FLOW_PER_TECH * b : TRAP_LIFE[k] + b;
   }
-  // un piège à usage unique se déclenche : bloqué s'il est durable, retiré sinon
+  // tirage sans Math.random : une nuit se rejoue à l'identique (défi du jour, reprise de sauvegarde)
+  function trapRoll(st, n, zid) {
+    let h = ((st.night || 0) * 374761393 + (st.tick || 0) * 668265263 + n * 2246822519 + (zid || 0) * 3266489917) >>> 0;
+    h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0;
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  // un piège qui ne s'émousse pas se déclenche : bloqué s'il est durable, retiré sinon
   function spendTrap(st, n, u) {
     if (!isDurableTrap(u)) {
       if (st.grid[n] === u) st.grid[n] = null;
@@ -5828,15 +5857,24 @@ const Z = (() => {
     u.off = 1;
     u.fired = 1;
   }
-  // un piège à charges sert une fois : bloqué quand ses charges de la nuit sont épuisées
-  function useTrapCharge(st, n, u) {
+  // un piège vient de servir : il s'émousse, et se bloque quand il est trop faible
+  function dullTrap(st, n, u, zid) {
     if (!isDurableTrap(u)) {
-      if (--u.hp <= 0 && st.grid[n] === u) st.grid[n] = null;
+      // pièges offerts : comme avant la v386 (charges sur les PV, sinon retiré)
+      if (U[u.t].log) return;
+      if (stat(st, u.t).hp > 1 && --u.hp > 0) return;
+      if (st.grid[n] === u) st.grid[n] = null;
       return;
     }
+    const cur = trapPower(st, u),
+      lo = Math.ceil(cur * (techCount(st) ? TECH_DULL_FLOOR : DULL_FLOOR)),
+      hi = cur - 1,
+      next = hi <= lo ? hi : lo + Math.floor(trapRoll(st, n, zid) * (hi - lo + 1));
     u.fired = 1;
-    u.use = (u.use || 0) + 1;
-    if (u.use >= trapCharges(st, u)) u.off = 1;
+    if (next <= 0 || next < trapBase(st, u) * JAM_AT) {
+      u.off = 1;
+      delete u.pow;
+    } else u.pow = next;
   }
   // un zombie passe sur un piège continu : il s'use, et casse tout de suite quand il est usé
   function wearFlowTrap(st, n, u) {
@@ -5846,7 +5884,7 @@ const Z = (() => {
   }
   function rearmTrap(u) {
     delete u.off;
-    delete u.use;
+    delete u.pow;
   }
   // à l'aube : usure des pièges qui ont servi, casse des pièges usés, puis réarmement par les techniciens
   function serviceTraps(st) {
@@ -5893,69 +5931,70 @@ const Z = (() => {
   function enter(st, z, n, u, ev) {
     if (!u || U[u.t].block) return;
     const D = stat(st, u.t),
-      tb = trapBonus(st);
+      tb = trapBonus(st),
+      mil = (st._fl || {}).mil >= 2 ? 3 : 0;
     // un piège bloqué ne fait plus rien (le Trou de loup ouvert ralentit encore)
     if (u.off && !D.pit) return;
     if (trapKind(u.t) === 'flow') wearFlowTrap(st, n, u);
+    // puissance du piège à ce passage (dégâts ou durée), lue avant qu'il s'émousse
+    const pw = trapKind(u.t) === 'decay' ? trapPower(st, u) : 0;
     if (D.cat === 'trap' && ally(st, 'incend')) z.burnT = Math.max(z.burnT || 0, 3);
     if (D.trap) {
-      hit(st, z, D.trap + tb, ev, n);
-      spendTrap(st, n, u);
+      hit(st, z, pw + tb, ev, n);
+      dullTrap(st, n, u, z.id);
     }
     if (D.mine) {
-      if (D.multi) useTrapCharge(st, n, u);
-      else spendTrap(st, n, u);
-      explode(st, n, D.mine + tb + ((st._fl || {}).mil >= 2 ? 3 : 0), ev);
+      dullTrap(st, n, u, z.id);
+      explode(st, n, pw + tb + mil, ev);
     }
     if (D.spike) {
-      hit(st, z, D.spike + tb, ev, n);
-      useTrapCharge(st, n, u);
+      hit(st, z, pw + tb, ev, n);
+      dullTrap(st, n, u, z.id);
     }
     if (D.wire) {
       hit(st, z, D.wire + tb, ev, n);
       z.cd += ZT[z.k].spd;
     }
     if (D.clay) {
-      spendTrap(st, n, u);
-      st.z
-        .filter(o => o.hp > 0 && cheb(o.pos, n) <= 2)
-        .forEach(o => hit(st, o, D.clay + tb + ((st._fl || {}).mil >= 2 ? 3 : 0), ev, n, 1));
+      dullTrap(st, n, u, z.id);
+      st.z.filter(o => o.hp > 0 && cheb(o.pos, n) <= 2).forEach(o => hit(st, o, pw + tb + mil, ev, n, 1));
       ev.push({ i: n, k: 'boom' });
     }
     if (D.firetrap) {
-      spendTrap(st, n, u);
+      dullTrap(st, n, u, z.id);
       st.z
         .filter(o => o.hp > 0 && cheb(o.pos, n) <= 1)
         .forEach(o => {
-          hit(st, o, D.firetrap + tb, ev, n, 1);
+          hit(st, o, pw + tb, ev, n, 1);
           o.burnT = Math.max(o.burnT || 0, 3);
         });
       ev.push({ i: n, k: 'boom' });
     }
     if (D.net) {
-      z.cd += D.net;
+      z.cd += pw;
       ev.push({ i: n, k: 'eat', zid: z.id });
-      useTrapCharge(st, n, u);
+      dullTrap(st, n, u, z.id);
     }
     if (D.feud) {
-      st.z.filter(o => o.hp > 0 && cheb(o.pos, n) <= 1).forEach(o => (o.feudT = D.feud));
+      st.z.filter(o => o.hp > 0 && cheb(o.pos, n) <= 1).forEach(o => (o.feudT = pw));
       ev.push({ i: n, k: 'smoke' });
-      spendTrap(st, n, u);
+      dullTrap(st, n, u, z.id);
     }
     if (D.smoke) {
-      st.z.filter(o => o.hp > 0 && cheb(o.pos, n) <= 1).forEach(o => (o.cd += D.smoke));
+      st.z.filter(o => o.hp > 0 && cheb(o.pos, n) <= 1).forEach(o => (o.cd += pw));
       ev.push({ i: n, k: 'smoke' });
-      spendTrap(st, n, u);
+      dullTrap(st, n, u, z.id);
     }
     if (D.bait) {
-      z.cd += D.bait;
+      z.cd += pw;
       ev.push({ i: n, k: 'eat', zid: z.id });
-      useTrapCharge(st, n, u);
+      dullTrap(st, n, u, z.id);
     }
-    if (D.log && (u.lu || 0) < 3) {
+    // le Bélier offert garde sa limite de 3 coups par nuit ; le Bélier posé s'émousse
+    if (D.log && (isDurableTrap(u) || (u.lu || 0) < 3)) {
       u.lu = (u.lu || 0) + 1;
-      if (isDurableTrap(u)) useTrapCharge(st, n, u);
-      hit(st, z, D.log + tb, ev, n);
+      dullTrap(st, n, u, z.id);
+      hit(st, z, pw + tb, ev, n);
       if (z.hp > 0 && !ZT[z.k].boss)
         for (let k = 0; k < 2; k++) {
           const b = back(z.pos),
@@ -5978,8 +6017,8 @@ const Z = (() => {
       ev.push({ i: n, k: 'howl' });
     }
     if (D.rocks) {
-      spendTrap(st, n, u);
-      explode(st, n, D.rocks + tb, ev);
+      dullTrap(st, n, u, z.id);
+      explode(st, n, pw + tb, ev);
     }
   }
   function step(st) {
@@ -5992,7 +6031,6 @@ const Z = (() => {
     const e = st.event.id,
       pow = power(st),
       fl = (st._fl = famLevels(st));
-    st._tech = techBonus(st);
     st._al = new Set(allies(st));
     if (st.rushT > 0) st.rushT--;
     st.pending = st.pending.filter(p => {
@@ -6189,7 +6227,7 @@ const Z = (() => {
           .filter(z => z.pos === i)
           .forEach(z => {
             z.inFire = 1;
-            hit(st, z, D.burn + (fl.pyro ? 1 : 0) + (isDurableTrap(u) ? st._tech || 0 : 0), ev, i, 1);
+            hit(st, z, D.burn + (fl.pyro ? 1 : 0), ev, i, 1);
           });
       if (D.whistle && st.tick % D.whistle === 0) {
         const zs = alive().filter(z => onRoad(z.pos) && !ZT[z.k].boss);
@@ -6944,6 +6982,8 @@ const Z = (() => {
     trapKind,
     isDurableTrap,
     trapLife,
+    trapPower,
+    trapBase,
     techBonus,
     REARM_COST,
     TECH_REARM,

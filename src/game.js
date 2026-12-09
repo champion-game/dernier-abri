@@ -624,11 +624,15 @@ const KEYWORDS = {
   // v386 : pièges durables et techniciens
   tech: [
     _t('Technicien'),
-    _t('à l’aube, réarme 3 pièges bloqués ; +1 dégât et +1 nuit de service à tous les pièges (3 techniciens au plus)'),
+    _t(
+      'à l’aube, réarme 3 pièges bloqués ; les pièges s’émoussent moins vite et durent 1 nuit de plus (3 techniciens au plus)',
+    ),
   ],
   piege: [
     _t('Durable'),
-    _t('reste posé : bloqué après usage, réarmé à l’aube par un technicien (ou 1 énergie), cassé après quelques nuits'),
+    _t(
+      'reste posé : s’émousse à chaque zombie puis se bloque, réarmé à neuf à l’aube par un technicien (ou 1 énergie), cassé après quelques nuits',
+    ),
   ],
 };
 const cardKeyword = t => {
@@ -690,7 +694,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v386 · 08/12';
+const VERSION = 'v387 · 09/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo

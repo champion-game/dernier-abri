@@ -2626,7 +2626,6 @@ I18N.en = {
   '<b>armé</b>': '<b>armed</b>',
   'usure {0}/{1} passages': 'wear {0}/{1} passes',
   'usure {0}/{1} nuits': 'wear {0}/{1} nights',
-  ' · techniciens : +{0} aux dégâts': ' · technicians: +{0} damage',
   'Réarmer ({0})': 'Rearm ({0})',
   Désamorcer: 'Disarm',
   Réarmé: 'Rearmed',
@@ -2635,9 +2634,43 @@ I18N.en = {
   'bloqués : <b>{0}</b> (touche-les pour les réarmer)': 'jammed: <b>{0}</b> (tap them to rearm)',
   'cassés : <b>{0}</b> (carte en défausse)': 'broken: <b>{0}</b> (card to discard)',
   Technicien: 'Technician',
-  'à l’aube, réarme 3 pièges bloqués ; +1 dégât et +1 nuit de service à tous les pièges (3 techniciens au plus)':
-    'at dawn, rearms 3 jammed traps; +1 damage and +1 night of service for all traps (3 technicians max)',
+  'à l’aube, réarme 3 pièges bloqués ; les pièges s’émoussent moins vite et durent 1 nuit de plus (3 techniciens au plus)':
+    'at dawn, rearms 3 jammed traps; traps dull more slowly and last 1 more night (3 technicians max)',
   Durable: 'Durable',
-  'reste posé : bloqué après usage, réarmé à l’aube par un technicien (ou 1 énergie), cassé après quelques nuits':
-    'stays placed: jams after use, rearmed at dawn by a technician (or 1 energy), breaks after a few nights',
+  'reste posé : s’émousse à chaque zombie puis se bloque, réarmé à neuf à l’aube par un technicien (ou 1 énergie), cassé après quelques nuits':
+    'stays placed: dulls with each zombie then jams, fully rearmed at dawn by a technician (or 1 energy), breaks after a few nights',
+  'puissance <b>{0}</b>/{1}': 'power <b>{0}</b>/{1}',
+  // v387 : pièges qui s’émoussent
+  12: '12',
+  'Chaque zombie qui marche dessus subit 12 dégâts, puis le piège s’émousse':
+    'Each zombie that steps on it takes 12 damage, then the trap dulls',
+  25: '25',
+  'Chaque zombie qui marche dessus subit 25 dégâts, puis le piège s’émousse':
+    'Each zombie that steps on it takes 25 damage, then the trap dulls',
+  '12 zone': '12 area',
+  'Explose au passage : 12 dégâts sur la case et autour, puis s’émousse':
+    'Explodes when crossed: 12 damage on the tile and around it, then dulls',
+  'Des rochers tombent au passage : 12 dégâts sur la case et autour, puis s’émousse':
+    'Rocks fall when crossed: 12 damage on the tile and around it, then dulls',
+  '9 grande zone': '9 wide area',
+  'Explose au passage : 9 dégâts sur toutes les cases à 2 cases ou moins, puis s’émousse':
+    'Explodes when crossed: 9 damage on every tile within 2 tiles, then dulls',
+  '8 zone + feu': '8 area + fire',
+  'Explose au passage : 8 dégâts autour et les zombies brûlent 3 tours, puis s’émousse':
+    'Explodes when crossed: 8 damage around it and zombies burn for 3 turns, then dulls',
+  7: '7',
+  '7 dégâts à chaque zombie qui tombe dedans, puis le piège s’émousse':
+    '7 damage to each zombie that falls in, then the trap dulls',
+  '10 · recul': '10 · knockback',
+  '10 dégâts et repousse de 2 cases, puis le piège s’émousse': '10 damage and pushes back 2 tiles, then the trap dulls',
+  'Explose au 8ᵉ tour de la nuit : 12 dégâts sur la case et autour':
+    'Explodes on turn 8 of the night: 12 damage on the tile and around it',
+  'Le zombie qui passe est pris 4 tours, puis le filet s’émousse':
+    'The zombie passing through is caught for 4 turns, then the net dulls',
+  'Chaque zombie qui passe libère la fumée : les zombies autour sont désorientés 3 tours, puis le piège s’émousse':
+    'Each zombie passing through releases the smoke: zombies around are disoriented for 3 turns, then the trap dulls',
+  'Chaque zombie qui passe libère la fumée : les zombies autour s’attaquent entre eux pendant 3 actions, puis le piège s’émousse':
+    'Each zombie passing through releases the smoke: zombies around attack each other for 3 actions, then the trap dulls',
+  'Viande crue : chaque zombie qui passe s’arrête 3 tours pour manger, puis le steak s’émousse':
+    'Raw meat: each zombie passing by stops for 3 turns to eat, then the steak dulls',
 };

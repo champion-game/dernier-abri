@@ -1557,15 +1557,16 @@ function unitLine(u) {
     );
   return `<div class="uf"><div class="uf-r">${head}</div><div class="uf-r">${r1.join('')}</div>${r2}${x.length ? `<div class="uf-x">${x.join(' · ')}</div>` : ''}</div>`;
 }
-// v386 : ligne d'état d'un piège durable dans sa fiche (bloqué ou armé, usure, bonus des techniciens)
+// v386 : ligne d'état d'un piège durable dans sa fiche (bloqué ou armé, puissance actuelle, usure)
 function trapStateLine(u) {
   const life = Z.trapLife(G, u),
     wear = u.wear || 0,
-    flow = Z.trapKind(u.t) === 'flow',
-    tech = Z.techBonus(G);
+    kind = Z.trapKind(u.t);
   const etat = u.off ? _t('<b class="trap-off">bloqué</b> : réarme-le, ou place un technicien') : _t('<b>armé</b>');
-  const usure = flow ? _t`usure ${wear}/${life} passages` : _t`usure ${wear}/${life} nuits`;
-  return etat + ' · ' + usure + (tech ? _t` · techniciens : +${tech} aux dégâts` : '');
+  // v387 : un piège qui s'émousse montre sa puissance actuelle sur sa puissance de départ
+  const force = kind === 'decay' && !u.off ? ' · ' + _t`puissance <b>${Z.trapPower(G, u)}</b>/${Z.trapBase(G, u)}` : '';
+  const usure = kind === 'flow' ? _t`usure ${wear}/${life} passages` : _t`usure ${wear}/${life} nuits`;
+  return etat + force + ' · ' + usure;
 }
 // v386 : boutons d'un piège posé, le jour : réarmer (s'il est bloqué) et désamorcer
 function boutonsPiege(i) {

@@ -132,7 +132,10 @@ check('réaction en chaîne : une explosion fait sauter les pièges explosifs vo
   st.z.push({ id: 1, k: 'walk', pos: a + 3, hp: 50, max: 50, cd: 9, style: 0 });
   const ev = Z.react(st, 'grenade', a);
   ok(ev, 'grenade refusée');
-  ok(st.grid[a + 1] && st.grid[a + 1].off, 'la Galette soufflée doit être bloquée (v386)');
+  ok(
+    st.grid[a + 1] && st.grid[a + 1].pow < Z.trapBase(st, st.grid[a + 1]),
+    'la Galette soufflée doit s’émousser (v387)',
+  );
   eq(st.grid[a + 2], null);
   ok(st.z[0].hp < 50, 'le zombie au bout de la chaîne n’a rien pris');
   ok(ev.filter(e => e.k === 'chain').length === 2, 'il faut 2 maillons');
@@ -202,37 +205,54 @@ check('tank Hercule : le zombie projeté sur un piège le déclenche', () => {
   const z = zAt(st, at(M - 2, M));
   Z.step(st);
   eq(z.pos, at(M - 4, M));
-  ok(st.grid[at(M - 4, M)].off, 'le piège déclenché doit être bloqué');
+  ok(st.grid[at(M - 4, M)].pow < 12, 'le piège déclenché doit s’émousser');
   ok(z.hp <= 60 - 6, 'le piège n’a pas frappé');
 });
-// v386 : pièges durables, réarmés par les techniciens
-check('piège durable : bloqué après usage, réarmé à l’aube par un technicien, cassé après sa durée de service', () => {
-  const st = tankNight();
-  const i = at(M - 4, M);
-  const p = put(st, i, 'trap');
-  zAt(st, at(M - 5, M), 60, 0);
-  for (let k = 0; k < 4 && !p.off; k++) Z.step(st);
-  ok(p.off, 'le Croc-de-loup doit être bloqué après usage');
-  ok(st.grid[i] === p, 'il doit rester sur le plateau');
-  Z.endNight(st);
-  ok(p.off, 'sans technicien, il reste bloqué');
-  eq(p.wear, 1);
-  st.energy = 4;
-  ok(Z.rearm(st, i), 'réarmement à la main refusé');
-  eq(st.energy, 4 - Z.REARM_COST);
-  ok(!p.off, 'il doit être réarmé');
-  put(st, at(M + 2, M + 2), 'mech');
-  p.off = 1;
-  p.fired = 1;
-  Z.endNight(st);
-  ok(!p.off, 'le technicien doit le réarmer à l’aube');
-  eq(Z.trapLife(st, p), 5);
-  p.wear = 4;
-  p.fired = 1;
-  Z.endNight(st);
-  eq(st.grid[i], null);
-});
-check('piège durable : désamorcer le jour libère la case ; un technicien ajoute 1 dégât', () => {
+// v386 : pièges durables, réarmés par les techniciens ; v387 : ils s'émoussent à chaque zombie
+check(
+  'piège durable : s’émousse à chaque zombie, se bloque sous le quart, réarmé à neuf, cassé après sa durée de service',
+  () => {
+    const st = tankNight();
+    const i = at(M - 4, M);
+    const p = put(st, i, 'bear');
+    const base = Z.trapBase(st, p);
+    eq(base, 25);
+    // un zombie à la fois traverse le piège
+    const vus = [];
+    for (let k = 0; k < 12 && !p.off; k++) {
+      st.z = [];
+      zAt(st, at(M - 5, M), 200, 0);
+      for (let t = 0; t < 4; t++) Z.step(st);
+      if (p.pow != null) vus.push(p.pow);
+    }
+    ok(p.off, 'le Croc-d’ours doit finir bloqué');
+    ok(st.grid[i] === p, 'il doit rester sur le plateau');
+    ok(vus.length >= 2, 'il doit servir plusieurs fois avant de se bloquer : ' + vus.join(','));
+    let prev = base;
+    for (const v of vus) {
+      ok(v < prev && v >= Math.ceil(prev / 2) && v >= base / 4, 'baisse hors règle : ' + prev + ' → ' + v);
+      prev = v;
+    }
+    Z.endNight(st);
+    ok(p.off, 'sans technicien, il reste bloqué');
+    eq(p.wear, 1);
+    st.energy = 4;
+    ok(Z.rearm(st, i), 'réarmement à la main refusé');
+    eq(st.energy, 4 - Z.REARM_COST);
+    ok(!p.off && Z.trapPower(st, p) === base, 'il doit être réarmé à neuf');
+    put(st, at(M + 2, M + 2), 'mech');
+    p.off = 1;
+    p.fired = 1;
+    Z.endNight(st);
+    ok(!p.off, 'le technicien doit le réarmer à l’aube');
+    eq(Z.trapLife(st, p), 5);
+    p.wear = 4;
+    p.fired = 1;
+    Z.endNight(st);
+    eq(st.grid[i], null);
+  },
+);
+check('piège durable : désamorcer le jour libère la case ; genres de pièges', () => {
   const st = fresh();
   const i = 2 * Z.N + 2;
   st.grid[i] = { t: 'mine', hp: 1 };
@@ -242,7 +262,8 @@ check('piège durable : désamorcer le jour libère la case ; un technicien ajou
   eq(Z.techBonus(st), 0);
   st.grid[3 * Z.N + 3] = { t: 'welder', hp: 3 };
   eq(Z.techBonus(st), 1);
-  eq(Z.trapKind('bait'), 'charge');
+  eq(Z.trapKind('bait'), 'decay');
+  eq(Z.trapKind('dyn'), 'once');
   eq(Z.trapKind('fire'), 'flow');
   eq(Z.trapKind('gas'), null);
 });
