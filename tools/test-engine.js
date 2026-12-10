@@ -1262,11 +1262,17 @@ check('améliorations de l’abri : sur l’abri seulement, 2 emplacements puis 
   ok(Z.canPlace(st, 'flood', Z.C), '3ᵉ emplacement à la nuit 5');
   st.night = 10;
   eq(Z.abriSlots(st), 4);
+  Z.place(st, 'flood', Z.C, rng(1), false, { slot: 3 });
+  eq(st.abri[3].t, 'flood', 'côté choisi');
   eq(Z.abriRemove(st, 0), 'pump');
   ok(Z.canPlace(st, 'pump', Z.C), 'démonter libère la place');
 });
 check('cartes Poste uniques : 1 exemplaire par deck', () => {
-  ok(Object.keys(Z.U).filter(t => Z.U[t].cat === 'post').every(t => Z.copyMax(t) === 1));
+  ok(
+    Object.keys(Z.U)
+      .filter(t => Z.U[t].cat === 'post')
+      .every(t => Z.copyMax(t) === 1),
+  );
   const deck = [...Z.STARTER_DECK.filter(t => Z.U[t].cat !== 'post'), 'tower', 'tower'];
   ok((Z.deckError(deck) || '').includes(Z.U.tower.n + ' : 1 exemplaire'), Z.deckError(deck));
 });

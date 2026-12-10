@@ -2069,6 +2069,13 @@ function tapCell(i) {
     } catch (e) {}
     return;
   }
+  // v390 : un poste porté sur l'abri ouvre l'écran de l'abri, carte choisie : le joueur choisit le côté
+  if (D.cat === 'post' && S.sel >= 0) {
+    S.abriSel = S.sel;
+    S.sel = null;
+    render();
+    return abriScreen();
+  }
   snapUndo(re ? null : t);
   tuto(1);
   if (!re) countPlay(t);
@@ -2112,7 +2119,6 @@ function tapCell(i) {
       }
     });
   if (t === 'kit') floatTxt(p.x, p.y, _t('Soigné'), '#9fd86b');
-  if (D.cat === 'post') floatTxt(CEN.x, CEN.y - 30, _t('Installé sur l’abri'), '#7cc7ff', 15);
   if (t === 'coffee') floatTxt(CEN.x, CEN.y, _t('+2 énergie'), '#f2b33d');
   if (t === 'flare') floatTxt(CEN.x, CEN.y, _t('Fusée !'), '#ff8a5a');
   mergeFx(mg);

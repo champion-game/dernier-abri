@@ -2716,4 +2716,21 @@ I18N.en = {
   Démonter: 'Remove',
   'Les postes s’installent ici, un par côté. Un zombie qui frappe l’abri coupe l’amélioration de son côté jusqu’à l’aube.':
     'Posts are installed here, one per side. A zombie hitting the shelter cuts off the upgrade on its side until dawn.',
+  Coupé: 'Cut off',
+  Permanent: 'Permanent',
+  'Coup · coupé': 'Strike · cut off',
+  'Coup · utilisé': 'Strike · used',
+  'Coup · prêt': 'Strike · ready',
+  Libre: 'Free',
+  'Rien pour l’instant : installe une carte Poste.': 'Nothing yet: install a Post card.',
+  '{0} choisie : touche un emplacement libre pour l’installer.': '{0} selected: tap a free slot to install it.',
+  'Choisis un poste, puis le côté où l’installer.': 'Pick a post, then the side to install it on.',
+  'Tous les emplacements sont pris : démonte une amélioration pour libérer sa place.':
+    'All slots are taken: remove an upgrade to free its place.',
+  'Nuit {0} · {1} emplacements sur 4. Un zombie qui frappe un côté coupe son amélioration jusqu’à l’aube.':
+    'Night {0} · {1} slots out of 4. A zombie hitting a side cuts off its upgrade until dawn.',
+  'L’abri t’apporte': 'Your shelter gives you',
+  'Postes en main': 'Posts in hand',
+  'Coupée jusqu’à l’aube : l’abri a été frappé de ce côté.': 'Cut off until dawn: the shelter was hit on this side.',
+  'Démonter (la carte part à la défausse)': 'Remove (the card goes to the discard pile)',
 };

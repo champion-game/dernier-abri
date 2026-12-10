@@ -4769,7 +4769,9 @@ const Z = (() => {
     }
     // v388 : un poste s'installe sur l'abri ; sa carte y reste (c) et revient à la défausse quand on le démonte
     if (D.cat === 'post') {
-      const k = abriFree(st);
+      // v390 : le joueur choisit le côté (opt.slot) dans l'écran de l'abri ; sinon le premier emplacement libre
+      const want = opt && opt.slot,
+        k = want != null && want < abriSlots(st) && !abriOf(st)[want] ? want : abriFree(st);
       if (k >= 0) abriOf(st)[k] = { t, c: card };
       return null;
     }

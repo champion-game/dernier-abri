@@ -1893,39 +1893,127 @@ function nextUnlockTxt() {
   nx.sort((a, b) => a[0] - b[0]);
   return nx.length ? _t`<p>Prochain déblocage : ${nx[0][1]}.</p>` : '';
 }
-// v388 : l'abri et ses améliorations (anciens postes), une par côté. Le jour, on peut démonter une amélioration :
-// sa carte part à la défausse et l'emplacement se libère.
+// v390 : écran de l'abri (maquette validée par Amine) : la maison au centre, une petite carte par côté,
+// le résumé des bonus, et les cartes Poste de la main à installer sur le côté choisi.
+// S.abriSel : carte de la main choisie pour être installée ; abriView : emplacement ouvert en grand.
 const ABRI_SIDES = () => [_t('Nord'), _t('Sud'), _t('Est'), _t('Ouest')];
 const ABRI_OPEN_NIGHT = [1, 1, 5, 10];
-function abriSlotHtml(s, k, open) {
-  const side = ABRI_SIDES()[k];
-  if (!s)
-    return open
-      ? `<div class="dk abri-slot"><span><b>${side} : ${_t('libre')}</b>${_t('Joue une carte Poste et touche l’abri pour l’installer.')}</span></div>`
-      : `<div class="dk abri-slot off"><span><b>${side} : ${_t('fermé')}</b>${_t`S’ouvre à la nuit ${ABRI_OPEN_NIGHT[k]}.`}</span></div>`;
-  const etat = s.off ? _t(' Coupée jusqu’à l’aube : l’abri a été frappé de ce côté.') : '';
-  const kind = Z.isCoup(s.t) ? _t('Coup de nuit') : _t('Permanente');
-  return `<div class="dk abri-slot" style="--cc:${cc(s.t)}">${svg(s.t)}<span><b>${side} : ${cardName(s.t)}</b><i>${kind}</i> · ${Z.U[s.t].d}.${etat}</span>${
-    S.busy ? '' : `<button type="button" class="skip" data-a="abriOff" data-v="${k}">${_t('Démonter')}</button>`
-  }</div>`;
+let abriView = null;
+function abriTag(s) {
+  if (!Z.isCoup(s.t)) return s.off ? _t('Coupé') : _t('Permanent');
+  if (s.off) return _t('Coup · coupé');
+  return s.usedN === G.night && S.busy ? _t('Coup · utilisé') : _t('Coup · prêt');
 }
+function abriSlotHtml(s, k, open, picking) {
+  const side = `<i class="ab-side">${ABRI_SIDES()[k]}</i>`;
+  if (s)
+    return `<button type="button" class="ab-slot ab-${k} ab-card${Z.isCoup(s.t) ? ' coup' : ''}${s.off ? ' cut' : ''}" data-a="abriSee" data-v="${k}">${art(s.t)}<em class="ab-tag">${abriTag(s)}</em><b>${cardName(s.t)}</b>${side}</button>`;
+  if (!open)
+    return `<div class="ab-slot ab-${k} ab-lock">${ii('lock')}<b>${_t`Nuit ${ABRI_OPEN_NIGHT[k]}`}</b>${side}</div>`;
+  return `<button type="button" class="ab-slot ab-${k} ab-free${picking ? ' on' : ''}" data-a="abriPut" data-v="${k}"${picking ? '' : ' disabled'}><b>${_t('Libre')}</b>${side}</button>`;
+}
+// les cartes Poste de la main, avec leur indice dans la main
+const abriHand = () => (S.busy ? [] : S.hand.map((t, k) => [t, k]).filter(([t]) => Z.U[t] && Z.U[t].cat === 'post'));
 function abriScreen() {
   if (!G) return;
+  if (abriView != null) return abriDetail(abriView);
   const n = Z.abriSlots(G),
-    slots = [0, 1, 2, 3].map(k => abriSlotHtml((G.abri || [])[k], k, k < n)).join('');
+    hand = abriHand(),
+    selT = S.abriSel != null ? S.hand[S.abriSel] : null;
+  if (!selT || !Z.U[selT] || Z.U[selT].cat !== 'post' || !Z.canPlace(G, selT, Z.C)) S.abriSel = null;
+  const picking = S.abriSel != null,
+    slots = [0, 1, 2, 3].map(k => abriSlotHtml((G.abri || [])[k], k, k < n, picking)).join(''),
+    on = (G.abri || []).filter(s => s && !s.off),
+    pills = on.length
+      ? on.map(s => `<span class="ab-pill">${cardName(s.t)} · ${Z.U[s.t].v}</span>`).join('')
+      : `<span class="ab-none">${_t('Rien pour l’instant : installe une carte Poste.')}</span>`;
+  const handHtml = hand
+    .map(([t, k]) => {
+      const cost = Z.buildCost(G, t),
+        ok = Z.canPlace(G, t, Z.C) && cost <= (G.energy ?? 0);
+      return `<button type="button" class="ab-hc${S.abriSel === k ? ' on' : ''}" data-a="abriPick" data-v="${k}"${ok ? '' : ' disabled'}>${art(t)}<em class="ab-cost">${cost}</em><b>${cardName(t)}</b></button>`;
+    })
+    .join('');
+  const hint = picking
+    ? _t`${cardName(selT)} choisie : touche un emplacement libre pour l’installer.`
+    : hand.length
+      ? Z.abriSlots(G) > (G.abri || []).filter(Boolean).length
+        ? _t('Choisis un poste, puis le côté où l’installer.')
+        : _t('Tous les emplacements sont pris : démonte une amélioration pour libérer sa place.')
+      : '';
   SFX.play('ui');
-  show(`<h2>${_t('L’abri')}</h2>
-  <p>${_t('Les postes s’installent ici, un par côté. Un zombie qui frappe l’abri coupe l’amélioration de son côté jusqu’à l’aube.')}</p>
-  <div class="deck abri-slots">${slots}</div>
-  <button type="button" class="go" data-a="close">${_t('Fermer')}</button>`);
+  show(
+    `<h2>${_t('L’abri')}</h2>
+  <p class="ab-sub">${_t`Nuit ${G.night} · ${n} emplacements sur 4. Un zombie qui frappe un côté coupe son amélioration jusqu’à l’aube.`}</p>
+  <div class="ab-zone"><i class="ab-road h"></i><i class="ab-road v"></i><i class="ab-house"></i>${slots}</div>
+  <div class="ab-sum"><b>${_t('L’abri t’apporte')}</b><div>${pills}</div></div>
+  ${hand.length ? `<h3 class="ab-h3">${_t('Postes en main')}</h3><div class="ab-hand">${handHtml}</div>` : ''}
+  ${hint ? `<p class="ab-hint">${hint}</p>` : ''}
+  <button type="button" class="go" data-a="abriClose">${_t('Fermer')}</button>`,
+    true,
+  );
 }
-ACT.abriOff = v => {
-  if (!G || S.busy) return;
-  snapUndo();
-  const card = Z.abriRemove(G, +v);
-  if (!card) return UNDO.pop();
-  S.discard.push(card);
-  save();
-  render();
-  abriScreen();
-};
+// une amélioration en grand, avec « Démonter » le jour
+function abriDetail(k) {
+  const s = (G.abri || [])[k];
+  if (!s) {
+    abriView = null;
+    return abriScreen();
+  }
+  const etat = s.off ? `<p class="ab-cut">${_t('Coupée jusqu’à l’aube : l’abri a été frappé de ce côté.')}</p>` : '';
+  show(
+    `<h2>${ABRI_SIDES()[k]} : ${cardName(s.t)}</h2>
+  <div class="ab-big">${cardFace(s.c || s.t)}</div>${etat}
+  ${S.busy ? '' : `<button type="button" class="skip" data-a="abriOff" data-v="${k}">${_t('Démonter (la carte part à la défausse)')}</button>`}
+  <button type="button" class="go" data-a="abriBack">${_t('Retour')}</button>`,
+  );
+}
+Object.assign(ACT, {
+  abriClose: () => {
+    S.abriSel = null;
+    abriView = null;
+    hide();
+    render();
+  },
+  abriPick: v => {
+    S.abriSel = S.abriSel === +v ? null : +v;
+    abriScreen();
+  },
+  abriSee: v => {
+    abriView = +v;
+    abriScreen();
+  },
+  abriBack: () => {
+    abriView = null;
+    abriScreen();
+  },
+  abriPut: v => {
+    const k = S.abriSel,
+      t = k != null ? S.hand[k] : null;
+    if (!G || S.busy || !t || !Z.canPlace(G, t, Z.C) || Z.buildCost(G, t) > (G.energy ?? 0)) return;
+    snapUndo(t);
+    countPlay(t);
+    markCardSeen(t);
+    S.hand.splice(k, 1);
+    S.abriSel = null;
+    S.sel = null;
+    Z.place(G, t, Z.C, R, false, { slot: +v });
+    SFX.play(PLACE_SOUND.post || 'place');
+    floatTxt(CEN.x, CEN.y - 30, _t('Installé sur l’abri'), '#7cc7ff', 15);
+    save();
+    render();
+    abriScreen();
+    achCheck();
+  },
+  abriOff: v => {
+    if (!G || S.busy) return;
+    snapUndo();
+    const card = Z.abriRemove(G, +v);
+    if (!card) return UNDO.pop();
+    S.discard.push(card);
+    abriView = null;
+    save();
+    render();
+    abriScreen();
+  },
+});
