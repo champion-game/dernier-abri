@@ -672,13 +672,22 @@ for (const t of PLAY) {
   check(`pose de ${t}`, () => {
     const st = fresh();
     st.grid[2 * Z.N + 4] = { t: D.melee ? 'axe' : 'gun', hp: 1, gold: D.gold ? 1 : 0 };
-    const i = D.onUnit ? 2 * Z.N + 4 : D.instant ? Z.C : freeCells(st).find(j => Z.canPlace(st, t, j));
+    const i = D.onUnit
+      ? 2 * Z.N + 4
+      : D.instant || D.cat === 'post'
+        ? Z.C
+        : freeCells(st).find(j => Z.canPlace(st, t, j));
     ok(i != null, 'aucune case valide');
     ok(Z.canPlace(st, t, i), 'canPlace refuse');
     const e0 = st.energy;
     Z.place(st, t, i, rng(3));
     ok(t === 'coffee' || t === 'v_heli' || st.energy <= e0, 'énergie augmentée');
-    if (!D.instant) {
+    if (D.cat === 'post')
+      ok(
+        st.abri.some(s => s && s.t === t),
+        'pas installé sur l’abri',
+      );
+    else if (!D.instant) {
       const u = st.grid[i];
       ok(u, 'rien sur la case');
       if (D.block) ok(fin(u.hp) && u.hp > 0, 'PV ' + u.hp);
@@ -1238,12 +1247,85 @@ check('Clés : l’unité ne compte plus dans la limite', () => {
   Z.place(st, 'keys', 2 * Z.N + 4, rng(1));
   eq(Z.unitCount(st), 0);
 });
-check('postes de soutien : hors limite et non cumulables', () => {
+check('améliorations de l’abri : sur l’abri seulement, 2 emplacements puis 3 et 4, pas en double', () => {
   const st = fresh();
   ['gun', 'axe', 'med', 'snp', 'dog'].forEach((t, k) => Z.place(st, t, 2 * Z.N + 2 + k, rng(1)));
-  ok(Z.canPlace(st, 'pump', 6 * Z.N + 4));
-  ok(Z.canPlace(st, 'flood', 6 * Z.N + 5));
+  ok(!Z.canPlace(st, 'pump', 6 * Z.N + 4), 'pas sur le plateau');
+  ok(Z.canPlace(st, 'pump', Z.C), 'hors limite d’unités');
   ok(!Z.isUnit('hospital'));
+  eq(Z.abriSlots(st), 2);
+  Z.place(st, 'pump', Z.C, rng(1));
+  ok(!Z.canPlace(st, 'pump', Z.C), 'pas deux fois la même');
+  Z.place(st, 'tower', Z.C, rng(1));
+  ok(!Z.canPlace(st, 'flood', Z.C), 'emplacements pleins');
+  st.night = 5;
+  ok(Z.canPlace(st, 'flood', Z.C), '3ᵉ emplacement à la nuit 5');
+  st.night = 10;
+  eq(Z.abriSlots(st), 4);
+  eq(Z.abriRemove(st, 0), 'pump');
+  ok(Z.canPlace(st, 'pump', Z.C), 'démonter libère la place');
+});
+check('Nid de pie sur l’abri : +1 portée à tous les tireurs', () => {
+  const st = fresh();
+  Z.place(st, 'gun', 1 * Z.N + 1, rng(1));
+  const r0 = Z.stat(st, 'gun').rng;
+  Z.place(st, 'tower', Z.C, rng(1));
+  Z.startNight(st, rng(1));
+  st.pending = [];
+  st.z = [{ id: 1, k: 'walk', pos: 1 * Z.N + 1 + r0 + 1, hp: 50, max: 50, cd: 9, style: 0 }];
+  Z.step(st);
+  ok(st.z[0].hp < 50, 'le tireur porte une case plus loin');
+});
+check('abri frappé : l’amélioration de ce côté est coupée jusqu’à l’aube', () => {
+  const st = fresh();
+  Z.place(st, 'market', Z.C, rng(1));
+  Z.startNight(st, rng(1));
+  st.pending = [];
+  st.z = [{ id: 1, k: 'walk', pos: Z.C - Z.N, hp: 5, max: 5, cd: 0, style: 0 }];
+  for (let k = 0; k < 3; k++) Z.step(st);
+  ok(st.abri[0].off, 'coupée (côté nord)');
+  ok(!Z.abriOn(st, 'market'));
+  const s0 = st.scrap;
+  Z.endNight(st);
+  ok(!st.abri[0].off, 'rétablie à l’aube');
+  ok(st.scrap >= s0 + 2, 'Vide-grenier à l’aube');
+});
+check('coups de l’abri : une fois par nuit, Leurre de paille retiré à l’aube', () => {
+  const st = fresh();
+  Z.place(st, 'scare', Z.C, rng(1));
+  Z.place(st, 'siren', Z.C, rng(1));
+  Z.startNight(st, rng(1));
+  const i = 2 * Z.N + 2;
+  ok(Z.canCoup(st, 'scare', i));
+  ok(Z.coup(st, 'scare', i));
+  ok(st.grid[i] && st.grid[i].leurre, 'épouvantail posé');
+  ok(!Z.coup(st, 'scare', i + 1), 'une seule fois par nuit');
+  ok(Z.coup(st, 'siren', 3 * Z.N + 3), 'Porte-voix');
+  eq(st.noise.i, 3 * Z.N + 3);
+  Z.endNight(st);
+  ok(!st.grid[i], 'épouvantail retiré');
+});
+check('Leurre de paille à côté d’un Fermier à la fourche : Bal de paille', () => {
+  const st = fresh();
+  Z.place(st, 'pitch', 2 * Z.N + 3, rng(1));
+  Z.place(st, 'scare', Z.C, rng(1));
+  Z.startNight(st, rng(1));
+  const ev = Z.coup(st, 'scare', 2 * Z.N + 2);
+  ok(
+    ev.some(e => e.k === 'evo'),
+    'évolution',
+  );
+  eq(st.grid[2 * Z.N + 2].t, 'balpaille');
+  ok(!st.grid[2 * Z.N + 2].leurre, 'reste après l’aube');
+});
+check('anciennes sauvegardes : les postes du plateau passent sur l’abri', () => {
+  const st = fresh();
+  st.grid[2 * Z.N + 2] = { t: 'pump', hp: 5 };
+  st.grid[2 * Z.N + 3] = { t: 'pump', hp: 5 };
+  const back = Z.abriMigrate(st);
+  ok(!st.grid[2 * Z.N + 2] && !st.grid[2 * Z.N + 3]);
+  eq(st.abri[0].t, 'pump');
+  eq(back.join(), 'pump');
 });
 check('Opérateur radio : +1 à la limite, une seule fois', () => {
   const st = fresh();
@@ -1370,10 +1452,10 @@ check('les soigneurs ne soignent pas les murs', () => {
   eq(st.grid[2 * Z.N + 3].hp, 1);
 });
 
-check('les réparateurs réparent les postes de soutien', () => {
+check('les réparateurs réparent l’épouvantail (Leurre de paille)', () => {
   const st = fresh();
   st.grid[2 * Z.N + 2] = { t: 'mech', hp: 3 };
-  st.grid[2 * Z.N + 3] = { t: 'flood', hp: 1 };
+  st.grid[2 * Z.N + 3] = { t: 'scare', hp: 1, gen: 1, leurre: 1 };
   Z.startNight(st, rng(1));
   st.pending = [];
   st.z = [];

@@ -2673,4 +2673,47 @@ I18N.en = {
     'Each zombie passing through releases the smoke: zombies around attack each other for 3 actions, then the trap dulls',
   'Viande crue : chaque zombie qui passe s’arrête 3 tours pour manger, puis le steak s’émousse':
     'Raw meat: each zombie passing by stops for 3 turns to eat, then the steak dulls',
+  Appel: 'Call',
+  'Coup de l’abri, une fois par nuit : la horde, boss compris, marche 4 tours vers la case touchée':
+    'Shelter strike, once per night: the horde, bosses included, walks toward the tapped square for 4 turns',
+  'Soigne 1 PV à chaque tour à l’unité la plus blessée du plateau':
+    'Heals 1 HP each turn to the most wounded unit on the board',
+  Leurre: 'Decoy',
+  'Coup de l’abri, une fois par nuit : pose un épouvantail de 6 PV sur une case libre jusqu’à l’aube. Il attire les zombies à 2 cases ou moins':
+    'Shelter strike, once per night: places a 6 HP scarecrow on a free square until dawn. It draws zombies within 2 squares',
+  'Répare 1 PV à chaque tour à la défense la plus abîmée du plateau':
+    'Repairs 1 HP each turn to the most damaged defense on the board',
+  'Tous les tireurs font +1 dégât': 'All shooters deal +1 damage',
+  'Tous les tireurs à distance ont +1 portée': 'All ranged shooters get +1 range',
+  'Les unités perdent 1 PV de moins par coup (au moins 1, sauf contre les boss)':
+    'Units lose 1 less HP per hit (at least 1, except against bosses)',
+  'À l’aube, toutes les unités récupèrent la moitié de leurs PV': 'At dawn, all units recover half their HP',
+  'Coup de projo': 'Spotlight',
+  'Coup de l’abri, une fois par nuit : la zone touchée est éclairée 5 tours, les zombies à 2 cases ou moins y prennent +1 dégât de chaque coup. Inactif pendant une coupure':
+    'Shelter strike, once per night: the tapped area is lit for 5 turns, zombies within 2 squares take +1 damage from every hit. Inactive during a blackout',
+  '+1 Cheminots': '+1 Railworkers',
+  'Tous les Cheminots font +1 dégât': 'All Railworkers deal +1 damage',
+  '+1 mêlée': '+1 melee',
+  'Les unités de corps à corps font +1 dégât': 'Melee units deal +1 damage',
+  ' <b>Amélioration de l’abri.</b> Les postes s’installent sur l’abri (touche-le pour les voir) : 2 emplacements, puis 3 à la nuit 5 et 4 à la nuit 10. Porte-voix, Monsieur Paille et Projo donnent un coup par nuit : leur bouton apparaît sur le plateau.':
+    ' <b>Shelter upgrade.</b> Posts are installed on the shelter (tap it to see them): 2 slots, then 3 on night 5 and 4 on night 10. Loudhailer, Mister Straw and Site Floodlight give one strike per night: their button appears on the board.',
+  ' : une fois par nuit': ': once per night',
+  ' : déjà utilisé ou coupé': ': already used or cut off',
+  'Éclairé !': 'Lit up!',
+  'Monsieur Paille !': 'Mister Straw!',
+  'Installé sur l’abri': 'Installed on the shelter',
+  Nord: 'North',
+  Sud: 'South',
+  Est: 'East',
+  Ouest: 'West',
+  libre: 'free',
+  'Joue une carte Poste et touche l’abri pour l’installer.': 'Play a Post card and tap the shelter to install it.',
+  fermé: 'locked',
+  'S’ouvre à la nuit {0}.': 'Opens on night {0}.',
+  ' Coupée jusqu’à l’aube : l’abri a été frappé de ce côté.': ' Cut off until dawn: the shelter was hit on this side.',
+  'Coup de nuit': 'Night strike',
+  Permanente: 'Permanent',
+  Démonter: 'Remove',
+  'Les postes s’installent ici, un par côté. Un zombie qui frappe l’abri coupe l’amélioration de son côté jusqu’à l’aube.':
+    'Posts are installed here, one per side. A zombie hitting the shelter cuts off the upgrade on its side until dawn.',
 };

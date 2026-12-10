@@ -5450,6 +5450,70 @@ function drawBossRoute(now) {
 // abri fortifié (récompense de victoire, réglable dans les Options)
 const FORT = new Image();
 FORT.src = 'assets/ui/shelter_fort.webp';
+// v388 : améliorations de l'abri (anciens postes), un médaillon par côté : nord, sud, est, ouest.
+// Coupée (abri frappé de ce côté) : grisée et barrée jusqu'à l'aube. Coup déjà joué cette nuit : pâlie.
+const ABRI_SIDE_XY = [
+  [0, -1],
+  [0, 1],
+  [1, 0],
+  [-1, 0],
+];
+function drawAbriUpgrades(now) {
+  if (!G || !G.abri) return;
+  const n = Z.abriSlots(G);
+  G.abri.forEach((s, k) => {
+    if (!s && (k >= n || S.busy)) return;
+    const [dx, dy] = ABRI_SIDE_XY[k],
+      x = CEN.x + dx * T * 0.5,
+      y = CEN.y + dy * T * 0.5,
+      r = 17;
+    ctx.save();
+    if (!s) {
+      // emplacement libre, le jour : un cercle en pointillés
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(242,179,61,.75)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, r - 2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    const spent = Z.isCoup(s.t) && s.usedN === G.night && S.busy;
+    ctx.globalAlpha = s.off ? 0.5 : spent ? 0.65 : 1;
+    ctx.fillStyle = '#1b1610';
+    ctx.strokeStyle = s.off ? '#8a3a2a' : Z.isCoup(s.t) ? '#ff9b4a' : '#7cc7ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y, r - 1.5, 0, Math.PI * 2);
+    ctx.clip();
+    if (!drawSpr(s.t, x, y, 0, 0, 0.6)) {
+      // pas de sprite : l'initiale du poste
+      ctx.fillStyle = '#f3e6c8';
+      ctx.font = `700 16px ${FONT_CHIFFRE}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(Z.U[s.t].n.replace(/^(L[’'e]s? ?|Le |La )/, '').charAt(0), x, y + 1);
+    }
+    ctx.restore();
+    if (s.off) {
+      ctx.save();
+      ctx.strokeStyle = '#e0503a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y - 10);
+      ctx.lineTo(x + 10, y + 10);
+      ctx.moveTo(x + 10, y - 10);
+      ctx.lineTo(x - 10, y + 10);
+      ctx.stroke();
+      ctx.restore();
+    }
+  });
+}
 function drawShelter(now) {
   const x = CEN.x,
     y = CEN.y,
@@ -7005,6 +7069,7 @@ function frameInner(now) {
     drawShelter(now);
     ctx.restore();
   });
+  safe(() => drawAbriUpgrades(now));
   safe(() => drawBossRoute(now));
   safe(() => drawGuide(now));
   safe(() => drawWires());

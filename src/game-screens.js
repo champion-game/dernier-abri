@@ -1893,3 +1893,39 @@ function nextUnlockTxt() {
   nx.sort((a, b) => a[0] - b[0]);
   return nx.length ? _t`<p>Prochain déblocage : ${nx[0][1]}.</p>` : '';
 }
+// v388 : l'abri et ses améliorations (anciens postes), une par côté. Le jour, on peut démonter une amélioration :
+// sa carte part à la défausse et l'emplacement se libère.
+const ABRI_SIDES = () => [_t('Nord'), _t('Sud'), _t('Est'), _t('Ouest')];
+const ABRI_OPEN_NIGHT = [1, 1, 5, 10];
+function abriSlotHtml(s, k, open) {
+  const side = ABRI_SIDES()[k];
+  if (!s)
+    return open
+      ? `<div class="dk abri-slot"><span><b>${side} : ${_t('libre')}</b>${_t('Joue une carte Poste et touche l’abri pour l’installer.')}</span></div>`
+      : `<div class="dk abri-slot off"><span><b>${side} : ${_t('fermé')}</b>${_t`S’ouvre à la nuit ${ABRI_OPEN_NIGHT[k]}.`}</span></div>`;
+  const etat = s.off ? _t(' Coupée jusqu’à l’aube : l’abri a été frappé de ce côté.') : '';
+  const kind = Z.isCoup(s.t) ? _t('Coup de nuit') : _t('Permanente');
+  return `<div class="dk abri-slot" style="--cc:${cc(s.t)}">${svg(s.t)}<span><b>${side} : ${cardName(s.t)}</b><i>${kind}</i> · ${Z.U[s.t].d}.${etat}</span>${
+    S.busy ? '' : `<button type="button" class="skip" data-a="abriOff" data-v="${k}">${_t('Démonter')}</button>`
+  }</div>`;
+}
+function abriScreen() {
+  if (!G) return;
+  const n = Z.abriSlots(G),
+    slots = [0, 1, 2, 3].map(k => abriSlotHtml((G.abri || [])[k], k, k < n)).join('');
+  SFX.play('ui');
+  show(`<h2>${_t('L’abri')}</h2>
+  <p>${_t('Les postes s’installent ici, un par côté. Un zombie qui frappe l’abri coupe l’amélioration de son côté jusqu’à l’aube.')}</p>
+  <div class="deck abri-slots">${slots}</div>
+  <button type="button" class="go" data-a="close">${_t('Fermer')}</button>`);
+}
+ACT.abriOff = v => {
+  if (!G || S.busy) return;
+  snapUndo();
+  const card = Z.abriRemove(G, +v);
+  if (!card) return UNDO.pop();
+  S.discard.push(card);
+  save();
+  render();
+  abriScreen();
+};

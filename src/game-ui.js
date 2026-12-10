@@ -857,7 +857,10 @@ function render() {
   const info = $('#info');
   info.className = 'info';
   lureBtn();
-  if (S.busy && S.lure)
+  coupBtns();
+  if (S.busy && S.coup)
+    info.innerHTML = `<b>${cardName(S.coup)}</b> : ${Z.U[S.coup].d}. ` + _t('Touche une case de la carte.');
+  else if (S.busy && S.lure)
     info.innerHTML = _t`<b>Leurre</b> : touche une case, la horde y marche pendant ${Z.LURE_TICKS} tours. Une fois par nuit.`;
   else if (S.busy && S.sel !== null && S.sel >= 0) {
     const t = S.hand[S.sel];
@@ -1633,7 +1636,7 @@ const HINTS = {
   post:
     ii('post') +
     _t(
-      ' <b>Poste de soutien.</b> Les postes (projecteur, hôpital, atelier…) aident sans combattre et ne comptent pas dans la limite d’unités. Les réparateurs les réparent.',
+      ' <b>Amélioration de l’abri.</b> Les postes s’installent sur l’abri (touche-le pour les voir) : 2 emplacements, puis 3 à la nuit 5 et 4 à la nuit 10. Porte-voix, Monsieur Paille et Projo donnent un coup par nuit : leur bouton apparaît sur le plateau.',
     ),
   equip:
     ii('pack') +
@@ -1727,7 +1730,7 @@ function checkHints() {
     if (fl.some(l => l >= 2)) hint('fam2');
     if (G.grid.some((u, i) => u && Z.squad(G, i))) hint('squad');
     if (Z.unitCount(G) >= Z.unitCap(G)) hint('cap');
-    if (G.grid.some(u => u && Z.U[u.t].cat === 'post')) hint('post');
+    if ((G.abri || []).some(Boolean)) hint('post');
     if (G.grid.some(u => u && Z.eqOf(u).length)) hint('equip');
     if ((G.bench || []).some(u => u.koUntil)) hint('ko');
     if (G.muts && G.muts.length) hint('mut');
@@ -1841,6 +1844,70 @@ function playLure(i) {
   render();
 }
 $('#lure').addEventListener('click', toggleLure);
+// v388 : coups de l'abri (Porte-voix, Monsieur Paille, Projo de chantier) : un bouton chacun, la nuit, une fois par nuit
+function coupReady(t) {
+  return !!(G && S.busy && !S.pause && !S.dawnWait && Z.coupReady(G, t));
+}
+function coupBtns() {
+  const box = $('#coups');
+  if (!box) return;
+  const night = !!(G && S.busy && !S.pause && !S.dawnWait),
+    list = night ? (G.abri || []).filter(s => s && Z.isCoup(s.t)).map(s => s.t) : [];
+  if (S.coup && !coupReady(S.coup)) S.coup = null;
+  box.hidden = !list.length;
+  const html = list
+    .map(t => {
+      const ok = coupReady(t),
+        name = cardName(t);
+      return `<button type="button" class="coup${S.coup === t ? ' on' : ''}" data-coup="${t}"${ok ? '' : ' disabled'} aria-pressed="${S.coup === t}" aria-label="${name}" title="${ok ? name + _t(' : une fois par nuit') : name + _t(' : déjà utilisé ou coupé')}">${svg(t)}</button>`;
+    })
+    .join('');
+  if (box.innerHTML !== html) box.innerHTML = html;
+}
+$('#coups').addEventListener('click', e => {
+  const b = e.target.closest('[data-coup]');
+  if (!b || b.disabled) return;
+  const t = b.dataset.coup;
+  S.coup = S.coup === t ? null : t;
+  if (S.coup) {
+    S.sel = null;
+    S.lure = false;
+  }
+  SFX.play('ui');
+  render();
+});
+function playCoup(i) {
+  const t = S.coup,
+    types = G.grid.map(u => u && u.t);
+  const ev = Z.coup(G, t, i);
+  if (!ev) {
+    try {
+      refuseFx(i);
+    } catch (e) {}
+    return;
+  }
+  S.coup = null;
+  syncBoard();
+  const now = performance.now(),
+    p = tc(i),
+    evo = ev.find(e => e.k === 'evo');
+  playEvents(
+    ev.filter(e => e.k === 'lure'),
+    types,
+    now,
+  );
+  if (t === 'flood') {
+    floatTxt(p.x, p.y - 20, _t('Éclairé !'), '#ffe08a', 18);
+    addFX({ type: 'ring', x: p.x, y: p.y, r: T * 2.4, c: '#ffe08a', dur: 900 });
+  }
+  if (t === 'scare') {
+    floatTxt(p.x, p.y - 20, _t('Monsieur Paille !'), '#f2b33d', 18);
+    addFX({ type: 'ring', x: p.x, y: p.y, r: 40, c: '#f2b33d', dur: 600 });
+  }
+  if (evo) mergeFx(evo);
+  SFX.play('place');
+  render();
+}
 // jouer une réaction pendant la nuit
 function playReact(k, i) {
   const t = S.hand[k];
@@ -1939,6 +2006,7 @@ function tapCell(i) {
   const gd = guideStep();
   if (gd && !guideOk(gd, i)) return;
   if (S.busy && !(S.pause && S.sel === null)) {
+    if (S.coup && !S.pause) return playCoup(i);
     if (S.lure && !S.pause) return playLure(i);
     if (S.sel !== null && S.sel >= 0 && Z.U[S.hand[S.sel]].react) playReact(S.sel, i);
     return;
@@ -1986,6 +2054,7 @@ function tapCell(i) {
       return;
     }
     S.inspect = null;
+    if (i === Z.C && !S.busy) return abriScreen();
     if (G.grid[i]) S.moveFrom = i;
     render();
     return;
@@ -2043,6 +2112,7 @@ function tapCell(i) {
       }
     });
   if (t === 'kit') floatTxt(p.x, p.y, _t('Soigné'), '#9fd86b');
+  if (D.cat === 'post') floatTxt(CEN.x, CEN.y - 30, _t('Installé sur l’abri'), '#7cc7ff', 15);
   if (t === 'coffee') floatTxt(CEN.x, CEN.y, _t('+2 énergie'), '#f2b33d');
   if (t === 'flare') floatTxt(CEN.x, CEN.y, _t('Fusée !'), '#ff8a5a');
   mergeFx(mg);

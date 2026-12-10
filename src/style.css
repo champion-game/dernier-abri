@@ -17162,6 +17162,52 @@ html.artx.ax3 .axboard > #lure.on {
   background: #f2b33d;
   color: #1a1408;
 }
+/* v388 : coups de l'abri (Porte-voix, Monsieur Paille, Projo), empilés au-dessus du leurre */
+.coups {
+  display: flex;
+  gap: 8px;
+}
+.coups[hidden] {
+  display: none;
+}
+.coups .coup {
+  width: 46px;
+  height: 46px;
+  padding: 9px;
+  border-radius: 50%;
+  border: 2px solid #ff9b4a;
+  background: rgba(14, 12, 9, 0.88);
+  color: #ffd9b0;
+  cursor: pointer;
+}
+.coups .coup svg {
+  width: 100%;
+  height: 100%;
+}
+.coups .coup.on {
+  background: #ff9b4a;
+  color: #1a1408;
+}
+.coups .coup:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+html.artx.ax3 .axboard > #coups {
+  position: absolute;
+  left: calc(var(--axB) * 0.015);
+  bottom: calc(var(--axB) * 0.035 + 54px);
+  z-index: 6;
+  flex-direction: column;
+}
+/* v388 : écran de l'abri */
+.abri-slot.off {
+  opacity: 0.55;
+}
+.abri-slot .skip {
+  margin-left: auto;
+  align-self: center;
+  flex: none;
+}
 /* v359 : « Rappeler » et « Annuler » sur téléphone, posés sur le mur du bas du plateau (toujours visibles) */
 #axAct {
   display: none;

@@ -38,6 +38,25 @@ const out = s => {
 
 /* ---------- outils communs ---------- */
 // joue une nuit complète et renvoie les dégâts infligés par case d'unité, les zombies tués, les PV perdus par l'abri
+// v388 : coups de l'abri, règle simple : dès que 4 zombies sont groupés (2 cases), le coup part sur ce groupe
+function autoCoups(st) {
+  for (const t of Z.COUPS) {
+    if (!Z.coupReady(st, t)) continue;
+    const zs = st.z.filter(z => z.hp > 0 && !Z.isEdge(z.pos));
+    let best = -1,
+      bestN = 3;
+    for (const z of zs) {
+      const n = zs.filter(o => Z.cheb(o.pos, z.pos) <= 2).length;
+      if (n > bestN) {
+        bestN = n;
+        best = z.pos;
+      }
+    }
+    if (best < 0) continue;
+    const cell = t === 'scare' ? [best, ...Z.around(best)].find(j => Z.canCoup(st, t, j)) : best;
+    if (cell != null) Z.coup(st, t, cell);
+  }
+}
 function playNight(st, r) {
   const dmg = {},
     s0 = st.shelter;
@@ -48,6 +67,7 @@ function playNight(st, r) {
   do {
     res = Z.step(st);
     t++;
+    autoCoups(st);
     if (res.pause) Z.nextWave(st);
     for (const e of res.ev || [])
       if (e.k === 'hit' && e.src >= 0 && e.txt) {

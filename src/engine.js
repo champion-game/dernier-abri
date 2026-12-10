@@ -260,8 +260,8 @@ const Z = (() => {
       hp: 4,
       block: 1,
       lure: 2,
-      v: _t('Attire'),
-      d: _t('Les zombies à 2 cases ou moins marchent vers elle au lieu de l’abri'),
+      v: _t('Appel'),
+      d: _t('Coup de l’abri, une fois par nuit : la horde, boss compris, marche 4 tours vers la case touchée'),
     },
     lead: {
       n: _t('Le Coach'),
@@ -514,8 +514,8 @@ const Z = (() => {
       hp: 6,
       block: 1,
       healAll: 1,
-      v: _t('Soin zone'),
-      d: _t('Soin au contact : tous les 2 tours, toutes les unités sur les 8 cases autour récupèrent 1 PV'),
+      v: _t('Soin'),
+      d: _t('Soigne 1 PV à chaque tour à l’unité la plus blessée du plateau'),
     },
     priest: {
       n: _t("L'Exorciste"),
@@ -606,8 +606,10 @@ const Z = (() => {
       hp: 6,
       block: 1,
       lure: 2,
-      v: _t('Attire'),
-      d: _t('Les zombies à 2 cases ou moins marchent vers lui au lieu de l’abri, 6 PV'),
+      v: _t('Leurre'),
+      d: _t(
+        'Coup de l’abri, une fois par nuit : pose un épouvantail de 6 PV sur une case libre jusqu’à l’aube. Il attire les zombies à 2 cases ou moins',
+      ),
     },
     turret: {
       n: _t('Tourelle à jante'),
@@ -627,8 +629,8 @@ const Z = (() => {
       block: 1,
       mech: 1,
       mechAll: 1,
-      v: _t('Répare tout'),
-      d: _t('Répare 1 PV à toutes les défenses et tous les postes voisins à chaque tour'),
+      v: _t('Répare'),
+      d: _t('Répare 1 PV à chaque tour à la défense la plus abîmée du plateau'),
     },
     modwall: {
       n: _t('Mur de portières'),
@@ -996,7 +998,7 @@ const Z = (() => {
       block: 1,
       vic: 2,
       v: _t('Tireurs +1'),
-      d: _t('Les tireurs à 2 cases ou moins font +1 dégât'),
+      d: _t('Tous les tireurs font +1 dégât'),
     },
     v_medic: {
       n: _t('Toubib des secours'),
@@ -1140,8 +1142,8 @@ const Z = (() => {
       cat: 'post',
       hp: 8,
       block: 1,
-      v: _t('+2 portée'),
-      d: _t('Les tireurs voisins ont +2 portée'),
+      v: _t('+1 portée'),
+      d: _t('Tous les tireurs à distance ont +1 portée'),
     },
     trench: {
       n: _t('Le Boyau'),
@@ -1149,7 +1151,7 @@ const Z = (() => {
       hp: 6,
       block: 1,
       v: _t('Abri'),
-      d: _t('Les unités voisines perdent 1 PV de moins par coup (au moins 1)'),
+      d: _t('Les unités perdent 1 PV de moins par coup (au moins 1, sauf contre les boss)'),
     },
     pump: {
       n: _t('Pompe du puits'),
@@ -1157,15 +1159,17 @@ const Z = (() => {
       hp: 5,
       block: 1,
       v: _t('Soin à l’aube'),
-      d: _t('À l’aube, les unités voisines récupèrent tous leurs PV'),
+      d: _t('À l’aube, toutes les unités récupèrent la moitié de leurs PV'),
     },
     flood: {
       n: _t('Projo de chantier'),
       cat: 'post',
       hp: 3,
       block: 1,
-      v: _t('Éclaire'),
-      d: _t('Les zombies à 2 cases ou moins prennent +1 dégât de chaque coup. Inactif pendant une coupure'),
+      v: _t('Coup de projo'),
+      d: _t(
+        'Coup de l’abri, une fois par nuit : la zone touchée est éclairée 5 tours, les zombies à 2 cases ou moins y prennent +1 dégât de chaque coup. Inactif pendant une coupure',
+      ),
     },
     // défenses
     palis: {
@@ -1477,16 +1481,16 @@ const Z = (() => {
       cat: 'post',
       hp: 8,
       block: 1,
-      v: _t('+1 · +1 portée'),
-      d: _t('Les Cheminots à 2 cases ou moins font +1 dégât et ont +1 portée'),
+      v: _t('+1 Cheminots'),
+      d: _t('Tous les Cheminots font +1 dégât'),
     },
     draisine: {
       n: _t('L’Œil de la draisine'),
       cat: 'post',
       hp: 5,
       block: 1,
-      v: _t('+1'),
-      d: _t('Les unités autour font +1 dégât, même sans courant'),
+      v: _t('+1 mêlée'),
+      d: _t('Les unités de corps à corps font +1 dégât'),
     },
     billets: {
       n: _t('Vos billets !'),
@@ -1898,8 +1902,24 @@ const Z = (() => {
     const [r, c] = rc(j);
     return (r === MID || c === MID) && !isEdge(j) && j !== C;
   };
-  const nearNid = (st, i) => st.grid.some((v, j) => v && v.t === 'nid' && j !== i && cheb(j, i) <= 2);
-  const nearPost = (st, i, t) => around(i).some(j => st.grid[j] && st.grid[j].t === t);
+  // v388 : les postes ne se posent plus sur le plateau : ce sont des améliorations de l'abri, une par côté
+  // (0 nord, 1 sud, 2 est, 3 ouest). 2 emplacements au départ, le 3ᵉ à la nuit 5, le 4ᵉ à la nuit 10.
+  // Une amélioration est coupée jusqu'à l'aube quand un zombie frappe l'abri de son côté.
+  const ABRI_SIDES = 4;
+  const abriSlots = st => Math.min(ABRI_SIDES, 2 + (st.night >= 5 ? 1 : 0) + (st.night >= 10 ? 1 : 0));
+  const abriOf = st => st.abri || (st.abri = [null, null, null, null]);
+  const abriOn = (st, t) => (st.abri || []).some(s => s && s.t === t && !s.off);
+  const abriFree = st => abriOf(st).findIndex((s, k) => !s && k < abriSlots(st));
+  const canInstall = (st, t) => abriFree(st) >= 0 && !abriOf(st).some(s => s && s.t === t);
+  // améliorations actives : un coup par nuit, gratuit, lancé sur une case choisie
+  const COUPS = ['siren', 'scare', 'flood'];
+  const isCoup = t => COUPS.includes(t);
+  const abriSideOf = p => {
+    const [r, c] = rc(p),
+      dr = r - MID,
+      dc = c - MID;
+    return Math.abs(dr) >= Math.abs(dc) ? (dr < 0 ? 0 : 1) : dc > 0 ? 2 : 3;
+  };
   // unités (survivants, chiens, machines, chefs, évolutions) : limitées sur le terrain. Les murs et les pièges ne comptent pas.
   const isUnit = t => !!(U[t] && U[t].block && (U[t].cat === 'shoot' || U[t].cat === 'melee' || U[t].cat === 'help'));
   const DOGS = ['dog', 'dogs', 'k9', 'k9squad', 'laughdog', 'farceurs'];
@@ -4133,7 +4153,7 @@ const Z = (() => {
       st.tier = 'base';
     }
   }
-  const has = (st, t) => st.grid.some(u => u && u.t === t);
+  const has = (st, t) => st.grid.some(u => u && u.t === t) || abriOn(st, t);
   // Communauté au palier 2 : la 1ʳᵉ carte jouée chaque jour coûte 1 énergie de moins (minimum 0)
   const commDisc = st => !!(st && st.grid && !st.disc && famLevels(st).comm >= 2);
   const costOf = (st, t) =>
@@ -4713,6 +4733,7 @@ const Z = (() => {
   function canPlace(st, t, i, moving) {
     const D = U[t];
     if (D.react) return false;
+    if (D.cat === 'post') return !moving && i === C && canInstall(st, baseOf(t));
     if (!moving && capFull(st, t, i)) return false;
     if (D.equip) {
       if (t === 'keys' && st.keysUsed) return false; // v283 : une seule fois par partie
@@ -4736,13 +4757,20 @@ const Z = (() => {
     return true;
   }
   function place(st, t, i, rnd = Math.random, free, opt) {
-    const ed = edOf(t);
+    const ed = edOf(t),
+      card = t;
     const D = stat(st, t);
     if (ed) t = baseOf(t);
     if (!free) {
       st.energy = (st.energy ?? ENERGY) - buildCost(st, t, opt && opt.reuse);
       useCharges(st, t, 1, opt && opt.reuse);
       if (!(opt && opt.reuse)) st.disc = 1;
+    }
+    // v388 : un poste s'installe sur l'abri ; sa carte y reste (c) et revient à la défausse quand on le démonte
+    if (D.cat === 'post') {
+      const k = abriFree(st);
+      if (k >= 0) abriOf(st)[k] = { t, c: card };
+      return null;
     }
     if (D.instant) {
       applyItem(st, t, i, rnd);
@@ -5431,23 +5459,12 @@ const Z = (() => {
       const L = cells(v => v.t === 'lamp');
       if (L.length) add('lamp', lampB(st, i, pow), U.lamp.n, L);
     }
-    if (D.cat === 'shoot') {
-      const rd = st.grid
-        .map((v, j) => (v && v.t === 'v_radio' && j !== i && cheb(j, i) <= 2 ? j : -1))
-        .filter(j => j >= 0);
-      if (rd.length) add('radio', 1, U.v_radio.n, rd);
-    }
+    if (D.cat === 'shoot' && abriOn(st, 'v_radio')) add('radio', 1, U.v_radio.n);
     add('sol', sol(st, i, u), _t('Bonus'));
     if (fl.mil && F === 'mil') add('fam', 1, FAM.mil.n);
     if (fl.rail && F === 'rail' && onRoad(i)) add('fam', 1, FAM.rail.n);
-    if (F === 'rail') {
-      const Nn = st.grid.map((v, j) => (v && v.t === 'nid' && j !== i && cheb(j, i) <= 2 ? j : -1)).filter(j => j >= 0);
-      if (Nn.length) add('fam', 1, U.nid.n, Nn);
-    }
-    {
-      const Dr = cells(v => v.t === 'draisine');
-      if (Dr.length) add('lamp', 1, U.draisine.n, Dr);
-    }
+    if (F === 'rail' && abriOn(st, 'nid')) add('fam', 1, U.nid.n);
+    if (D.cat === 'melee' && abriOn(st, 'draisine')) add('lamp', 1, U.draisine.n);
     if (D.cat === 'melee' && fl.farm) add('fam', 1, FAM.farm.n);
     if (fl.tech && F === 'tech') add('fam', 1, FAM.tech.n);
     if (fl.care && F === 'care') add('fam', 1, FAM.care.n);
@@ -5689,7 +5706,7 @@ const Z = (() => {
     if (
       !T.boss &&
       isUnit(u.t) &&
-      (nearPost(st, n, 'trench') || st.grid.some((v, j) => v && U[v.t].ward && j !== n && cheb(j, n) <= U[v.t].ward))
+      (abriOn(st, 'trench') || st.grid.some((v, j) => v && U[v.t].ward && j !== n && cheb(j, n) <= U[v.t].ward))
     )
       d = Math.max(1, d - 1);
     if (!T.boss && isUnit(u.t) && st._encl && st._encl.has(n)) d = Math.max(1, d - 1);
@@ -6044,7 +6061,8 @@ const Z = (() => {
     for (const z of alive()) {
       z.inFire = 0;
     }
-    st._flood = pow ? st.grid.map((u, j) => (u && u.t === 'flood' ? j : -1)).filter(j => j >= 0) : [];
+    // v388 : le Projo de chantier éclaire la case visée par son coup, pendant quelques tours
+    st._flood = pow && st.spot && st.spot.until >= st.tick ? [st.spot.i] : [];
     st._encl = new Set(enclosed(st));
     st._elec = pow ? electrified(st) : null;
     burnWalls(st, ev);
@@ -6055,6 +6073,7 @@ const Z = (() => {
         hit(st, z, 1 + (fl.pyro ? 1 : 0), ev, -1, 1);
       }
     spreadFire(st, ev);
+    abriTick(st, ev, fl);
     st._su = { t: 'x_bleed' };
     for (const z of alive())
       if (z.bleedT > 0) {
@@ -6107,11 +6126,10 @@ const Z = (() => {
               (fl.police >= 2 && F === 'police' ? 1 : 0) +
               (fl.comm && F === 'comm' && D.rng > 1 ? 1 : 0) +
               (D.rng > 1 && hasEq(u, 'binoc') ? 1 : 0) +
-              (D.cat === 'shoot' && D.rng > 1 && nearPost(st, i, 'tower') ? 2 : 0) +
+              (D.cat === 'shoot' && D.rng > 1 && abriOn(st, 'tower') ? 1 : 0) +
               (D.railRng && onRoad(i) ? 1 : 0) +
               (u.perch && D.rng > 1 ? 1 : 0) +
               (D.rng > 1 ? talR(u, 'lynx') : 0) +
-              (F === 'rail' && D.rng > 1 && nearNid(st, i) ? 1 : 0) +
               (e === 'brume' && D.cat === 'shoot' && hasEq(u, 'torch') ? 1 : 0),
           ),
           dmg = D.dmg + dmgParts(st, i, fl, pow).reduce((a, p) => a + (p.s ? 0 : p.v), 0);
@@ -6314,6 +6332,7 @@ const Z = (() => {
         mtr(st, { t: 'x_shelter' }, 'tak', dm);
         st.shelter -= dm;
         ev.push({ i: C, txt: '−' + dm, k: 'bite', zid: z.id });
+        cutAbri(st, z.pos, ev);
         if (!T.boss) {
           z.hp = 0;
           z.bit = 1;
@@ -6336,6 +6355,7 @@ const Z = (() => {
           mtr(st, { t: 'x_shelter' }, 'tak', dm);
           st.shelter -= dm;
           ev.push({ i: C, txt: '−' + dm, k: 'spit', zid: z.id, from: z.pos });
+          cutAbri(st, z.pos, ev);
           continue;
         }
         // après 3 crachats sur la même défense, il avance au contact (sinon il reste hors de portée et bloque la vague)
@@ -6445,6 +6465,7 @@ const Z = (() => {
       if (w) w.fireT = 0; // v276 : le feu des murs s'éteint à l'aube
     });
     st.z = [];
+    abriDawn(st);
     serviceTraps(st);
     st.side = -1;
     st.rush = 0;
@@ -6494,9 +6515,11 @@ const Z = (() => {
           if (v) v.hp = Math.min(maxHp(st, v), v.hp + U[u.t].carp + woodRep(v));
         });
     });
-    st.grid.forEach((u, i) => {
-      if (u && isUnit(u.t) && nearPost(st, i, 'pump')) u.hp = maxHp(st, u);
-    });
+    // v388 : la Pompe du puits (amélioration de l'abri) rend la moitié de leurs PV à toutes les unités
+    if (abriOn(st, 'pump'))
+      st.grid.forEach(u => {
+        if (u && isUnit(u.t)) u.hp = Math.min(maxHp(st, u), u.hp + Math.ceil(maxHp(st, u) / 2));
+      });
     const bh = st.grid.reduce((a, u) => a + ((u && U[u.t].benchHeal) || 0), 0);
     if (bh)
       (st.bench || []).forEach(u => {
@@ -6505,6 +6528,7 @@ const Z = (() => {
     const s =
       (st.relics.includes('aimant') ? 3 : 0) +
       (T.scrap || 0) +
+      (abriOn(st, 'market') ? U.market.market : 0) +
       st.grid.reduce((a, u) => a + ((u && U[u.t].market) || 0) + (u && hasEq(u, 'pack') ? u.nk || 0 : 0), 0);
     st.scrap += s;
     return { heal: st.shelter - before, scrap: s, card: T.card || null, relic: !!T.relic, tier: st.tier || 'base' };
@@ -6533,6 +6557,118 @@ const Z = (() => {
     st.lureN = st.night;
     st.noise = { i, until: st.tick + LURE_TICKS, lure: 1 };
     return [{ i, k: 'lure' }];
+  }
+  // v388 : améliorations de l'abri, suite. Un zombie qui frappe l'abri coupe l'amélioration de son côté jusqu'à l'aube.
+  function cutAbri(st, from, ev) {
+    const k = abriSideOf(from),
+      s = (st.abri || [])[k];
+    if (!s || s.off) return;
+    s.off = 1;
+    ev.push({ i: C, k: 'abriCut', side: k, t: s.t });
+  }
+  // à l'aube : améliorations rétablies, leurres de paille retirés, projecteur éteint
+  function abriDawn(st) {
+    (st.abri || []).forEach(s => s && delete s.off);
+    st.grid.forEach((u, i) => {
+      if (u && u.leurre) st.grid[i] = null;
+    });
+    st.spot = null;
+  }
+  // soins et réparations de l'abri, à chaque tour : l'unité la plus blessée, la défense la plus abîmée
+  function abriTick(st, ev, fl) {
+    if (abriOn(st, 'hospital')) {
+      const j = mostHurt(
+        st,
+        j => isUnit(st.grid[j].t) && wantsHeal(st, st.grid[j]),
+        j => st.grid[j],
+      );
+      if (j >= 0) {
+        cure(st, st.grid[j], 1 + (fl.care ? 1 : 0) + (hasR(st, 'chirurgien') ? 1 : 0), { t: 'hospital' });
+        ev.push({ i: j, k: 'heal', src: C });
+      }
+    }
+    if (abriOn(st, 'workshop')) {
+      const j = mostHurt(
+        st,
+        j => !!repTarget(st, j) && repOK(st, j),
+        j => repTarget(st, j),
+      );
+      if (j >= 0) {
+        repDone(st, j);
+        const w = repTarget(st, j);
+        cure(st, w, 1 + (fl.tech >= 2 ? 1 : 0) + woodRep(w), { t: 'workshop' });
+        ev.push({ i: j, k: 'heal', src: C, rep: 1 });
+      }
+    }
+  }
+  // la case dont la pièce a perdu la plus grande part de ses PV (-1 si aucune)
+  function mostHurt(st, ok, pieceAt) {
+    let best = -1,
+      bestLack = 0;
+    st.grid.forEach((u, j) => {
+      if (!u || !ok(j)) return;
+      const w = pieceAt(j),
+        m = maxHp(st, w),
+        lack = (m - w.hp) / m;
+      if (lack > bestLack) {
+        bestLack = lack;
+        best = j;
+      }
+    });
+    return best;
+  }
+  const COUP_TICKS = { siren: 4, flood: 5 };
+  const abriSlot = (st, t) => (st.abri || []).find(s => s && s.t === t);
+  const coupReady = (st, t) => {
+    const s = abriSlot(st, t);
+    return !!s && isCoup(t) && !s.off && s.usedN !== st.night && (t !== 'flood' || power(st));
+  };
+  function canCoup(st, t, i) {
+    if (!coupReady(st, t) || !(i >= 0 && i < N * N) || i === C) return false;
+    if (t === 'scare') return !isEdge(i) && !st.grid[i];
+    return true;
+  }
+  // Porte-voix : la horde, boss compris, marche vers la case 4 tours. Monsieur Paille : un épouvantail jusqu'à l'aube
+  // (à côté d'un Fermier à la fourche, ils deviennent Bal de paille). Projo : la zone est éclairée 5 tours, +1 dégât.
+  function coup(st, t, i) {
+    if (!canCoup(st, t, i)) return null;
+    abriSlot(st, t).usedN = st.night;
+    if (t === 'siren') {
+      st.noise = { i, until: st.tick + COUP_TICKS.siren };
+      return [{ i, k: 'lure', coup: t }];
+    }
+    if (t === 'flood') {
+      st.spot = { i, until: st.tick + COUP_TICKS.flood };
+      return [{ i, k: 'spot', coup: t }];
+    }
+    st.grid[i] = { t: 'scare', hp: U.scare.hp, gen: 1, leurre: 1 };
+    const ev = [{ i, k: 'leurre', coup: t }];
+    const mg = merge(st, i);
+    if (mg) {
+      delete st.grid[i].leurre;
+      ev.push(mg);
+    }
+    return ev;
+  }
+  // démonter une amélioration (le jour) : renvoie sa carte, qui part à la défausse
+  function abriRemove(st, k) {
+    const s = (st.abri || [])[k];
+    if (!s) return null;
+    st.abri[k] = null;
+    return s.c || s.t;
+  }
+  // anciennes sauvegardes : les postes posés sur le plateau passent sur l'abri ; ceux qui ne trouvent pas de place
+  // rendent leur carte (renvoyée pour la défausse)
+  function abriMigrate(st) {
+    const back = [];
+    st.grid.forEach((u, i) => {
+      if (!u || u.leurre || !U[u.t] || U[u.t].cat !== 'post') return;
+      st.grid[i] = null;
+      const k = abriOf(st).findIndex(s => !s);
+      if (k >= 0 && !abriOf(st).some(s => s && s.t === u.t)) st.abri[k] = { t: u.t, c: (u.src || [])[0] || ck(u) };
+      else if (!u.gen) back.push(...(u.src || [ck(u)]));
+    });
+    return back;
   }
   function react(st, t, i) {
     if (!canReact(st, t, i)) return null;
@@ -6906,6 +7042,17 @@ const Z = (() => {
     canReact,
     react,
     canLure,
+    abriSlots,
+    abriOn,
+    canInstall,
+    isCoup,
+    COUPS,
+    COUP_TICKS,
+    coupReady,
+    canCoup,
+    coup,
+    abriRemove,
+    abriMigrate,
     lure,
     LURE_TICKS,
     TRAITS,

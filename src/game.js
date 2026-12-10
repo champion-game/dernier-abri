@@ -694,7 +694,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v387 · 09/12';
+const VERSION = 'v388 · 10/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1464,7 +1464,9 @@ const boardUnits = () => G.grid.flatMap(u => (!u ? [] : u.perch ? [u, u.perch] :
 // les cartes d'une unité posée : une évolution porte ses 2 cartes d'origine (u.src), une unité offerte (gen) aucune
 // v378 : plus les cartes d'équipement qu'elle porte (u.eqC)
 const cardsOf = u => [...(u.src || (u.gen ? [] : [Z.ck(u)])), ...(u.eqC || [])];
-const deckList = () => [...pileList(), ...(S.board || []).flatMap(cardsOf)];
+// v388 : plus les cartes installées sur l'abri
+const abriCards = () => ((G && G.abri) || []).filter(Boolean).map(s => s.c || s.t);
+const deckList = () => [...pileList(), ...(S.board || []).flatMap(cardsOf), ...abriCards()];
 // une unité posée qui a disparu de la carte (détruite, piège déclenché, fusionnée…) : sa carte revient dans la défausse.
 // Une unité absorbée par une évolution ne revient pas : ses cartes reviendront quand l'évolution tombera.
 // Un mur tracé en ligne n'a qu'une carte : si la case qui la porte tombe, une autre case du même mur la reprend.
@@ -1781,6 +1783,8 @@ function resume(d) {
   setBiome(G.biome);
   RS = d.g.rs || RS;
   Object.assign(S, d.s, { sel: null, busy: false });
+  // v388 : les postes d'une ancienne sauvegarde passent sur l'abri
+  S.discard = (S.discard || []).concat(Z.abriMigrate(G));
   if (G.ammo > 0) {
     for (let k = 0; k < G.ammo; k++) S.hand.push('shell');
     G.ammo = 0;
