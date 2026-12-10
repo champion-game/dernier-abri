@@ -694,7 +694,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v388 · 10/12';
+const VERSION = 'v389 · 10/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -866,6 +866,15 @@ const capF = t => t.charAt(0).toUpperCase() + t.slice(1);
 /* ---------- state ---------- */
 let S, G;
 /* ---------- progression entre les parties (localStorage) ---------- */
+// v389 : retire d'un deck les exemplaires en trop (les postes sont devenus uniques)
+function trimCopies(deck) {
+  const n = {};
+  return deck.filter(t => {
+    const b = Z.baseOf(t);
+    n[b] = (n[b] || 0) + 1;
+    return n[b] <= Z.copyMax(b);
+  });
+}
 function loadMeta() {
   let m = {};
   try {
@@ -873,7 +882,8 @@ function loadMeta() {
   } catch (e) {}
   if (m.cards) m.cards = m.cards.filter(t => Z.U[t]);
   if (m.eds) m.eds = m.eds.filter(t => Z.U[t] && Z.edOf(t));
-  if (m.decks) for (const k in m.decks) if (Array.isArray(m.decks[k])) m.decks[k] = m.decks[k].filter(t => Z.U[t]);
+  if (m.decks)
+    for (const k in m.decks) if (Array.isArray(m.decks[k])) m.decks[k] = trimCopies(m.decks[k].filter(t => Z.U[t]));
   if (!m.best) {
     try {
       m.best = +localStorage.getItem('abri-best-nuits') || 0;

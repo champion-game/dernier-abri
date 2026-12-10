@@ -7,10 +7,10 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 
 1. `src/i18n.js` (57 lignes)
 2. `src/lang-en.js` (2720 lignes)
-3. `src/engine.js` (7144 lignes)
+3. `src/engine.js` (7145 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
-6. `src/game.js` (1804 lignes)
+6. `src/game.js` (1814 lignes)
 7. `src/game-draw.js` (7541 lignes)
 8. `src/game-ui.js` (2471 lignes)
 9. `src/game-screens.js` (1932 lignes)
@@ -43,7 +43,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `deckEditor` | game-screens.js:1028 | game-anim.js:446, game-coll.js:1243 |
 | `feltLayout` | game-ui.js:2303 | game-artx.js:985, game-artx.js:1128 |
 | `show` | game-screens.js:724 | game-anim.js:1305, game-menufx.js:276 |
-| `showAch` | game.js:948 | game-anim.js:1255, game-menufx.js:247 |
+| `showAch` | game.js:958 | game-anim.js:1255, game-menufx.js:247 |
 | `syncZ` | game-draw.js:2385 | game-fx2.js:201, game-artx.js:1170 |
 | `unitAnim` | game-draw.js:3308 | game-fx3.js:335, game-3d.js:160 |
 | `axGlow` | game-artx.js:268 | game-accueil.js:253 |
@@ -71,7 +71,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `mergeFx` | game-ui.js:1749 | game-anim.js:854 |
 | `nightBanner` | game-menu.js:249 | game-fx2.js:286 |
 | `optionsScreen` | game-screens.js:638 | game-artx.js:1344 |
-| `pilesHtml` | game.js:1641 | game-artx.js:1041 |
+| `pilesHtml` | game.js:1651 | game-artx.js:1041 |
 | `placeHints` | game-draw.js:7532 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2845 | game-3d.js:141 |
 | `resumeWave` | game-ui.js:2158 | game-anim.js:1008 |
@@ -115,12 +115,12 @@ _t:19 _tPage:41
 - **1061** v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et ré : roleOf:1839 vacate:1976 dogsAround:1997 baseOf:2027 edOf:2030 ck:2034 talNorm:2182 talTabs:2201 talList:2211 talLock:2226 talReq:2236 talTake:2245 levelUp:2252 talAuto:2260 waveCount:2513 famCounts:2714 famLevel:2723 famLevels:2730 allies:2744 wallGroup:2750 enclosed:2770 electrified:2789 igniteWall:2814 breakWall:2821 burnWalls:2832 sol:2852 nightOffers:2866 hurt:2884 recruit:2895 dawnEvent:3477 resolveDawn:3489 testProgress:3526 mutate:3541 zhit:3569 moves:3703
 - **3722** chemins des zombies : blockCosts:3728 field:3760 abriteParUnMur:3794 sapBlast:3802 pathStep:3821 killZones:3839 back:3880 shuffle:3889
 - **3897** état d'une partie : newState:3911 unlocks:3997
-- **4007** collection et deck (entre les parties) : giftOffer:4017 edKill:4053 killScrap:4059 applyMenace:4098 deckError:4108 newDay:4129
-- **4167** améliorations et reliques : statistiques réelles d'une carte : upgDesc:4169 stat:4186 upgrade:4236 addRelic:4240 relicChoices:4250 draftChoices:4256
-- **4274** mode Survie (v364) : le deck se construit pendant la partie : survieKit:4301 svTitWhy:4347 svError:4362 svDefault:4370 survieOffer:4382 dailyPlan:4496 dailyState:4527 storeOffer:4548 buyStore:4561 pay:4567 fireAmmo:4579
-- **4599** pose des cartes : frees:4615 canMove:4628 move:4632 wallLinks:4644 fixLinks:4651 recall:4659 placeBench:4670 useCharges:4692 lineCells:4704 placeLine:4720 canPlace:4733 place:4759
-- **4845** fusion et évolutions : absorb:4861 merge:4886 mkey:4939 mtr:4945 cure:4958 blessWave:4977 lose:4990 applyItem:5062
-- **5094** la nuit : waveList:5105 broodDeath:5153 zMaxHp:5159 newcomers:5169 spawn:5174 bigNight:5184 nextWave:5188 resetTankNight:5194 startNight:5199 hit:5258 explode:5305 blastTrap:5333 spreadFire:5365 lureTarget:5387 nearestLure:5396 squad:5420 dmgParts:5432 pushZombie:5500 attack:5529 strike:5641 tankRetort:5801 trapKind:5838 trapLife:5856 trapRoll:5862 spendTrap:5869 dullTrap:5878 wearFlowTrap:5897 rearmTrap:5902 serviceTraps:5907 rearm:5935 disarm:5942 enter:5948 step:6041 endNight:6454 canReact:6537 lure:6555 cutAbri:6562 abriDawn:6570 abriTick:6578 mostHurt:6605 canCoup:6626 coup:6633 abriRemove:6654 abriMigrate:6662 react:6673 runNight:6834
+- **4007** collection et deck (entre les parties) : giftOffer:4017 edKill:4054 killScrap:4060 applyMenace:4099 deckError:4109 newDay:4130
+- **4168** améliorations et reliques : statistiques réelles d'une carte : upgDesc:4170 stat:4187 upgrade:4237 addRelic:4241 relicChoices:4251 draftChoices:4257
+- **4275** mode Survie (v364) : le deck se construit pendant la partie : survieKit:4302 svTitWhy:4348 svError:4363 svDefault:4371 survieOffer:4383 dailyPlan:4497 dailyState:4528 storeOffer:4549 buyStore:4562 pay:4568 fireAmmo:4580
+- **4600** pose des cartes : frees:4616 canMove:4629 move:4633 wallLinks:4645 fixLinks:4652 recall:4660 placeBench:4671 useCharges:4693 lineCells:4705 placeLine:4721 canPlace:4734 place:4760
+- **4846** fusion et évolutions : absorb:4862 merge:4887 mkey:4940 mtr:4946 cure:4959 blessWave:4978 lose:4991 applyItem:5063
+- **5095** la nuit : waveList:5106 broodDeath:5154 zMaxHp:5160 newcomers:5170 spawn:5175 bigNight:5185 nextWave:5189 resetTankNight:5195 startNight:5200 hit:5259 explode:5306 blastTrap:5334 spreadFire:5366 lureTarget:5388 nearestLure:5397 squad:5421 dmgParts:5433 pushZombie:5501 attack:5530 strike:5642 tankRetort:5802 trapKind:5839 trapLife:5857 trapRoll:5863 spendTrap:5870 dullTrap:5879 wearFlowTrap:5898 rearmTrap:5903 serviceTraps:5908 rearm:5936 disarm:5943 enter:5949 step:6042 endNight:6455 canReact:6538 lure:6556 cutAbri:6563 abriDawn:6571 abriTick:6579 mostHurt:6606 canCoup:6627 coup:6634 abriRemove:6655 abriMigrate:6663 react:6674 runNight:6835
 
 ### src/audio.js
 
@@ -140,8 +140,8 @@ _t:19 _tPage:41
 
 - **1** (début) : signalerErreur:114 loadSprites:237 sprK:254 drawSpr:260 hdArt:326 applyArt:340 cardStats:383 ajouterDefsCartouches:463 cartoucheSvg:467 seen:493 novice:500 cardLook:525 bonusCoins:583 isNewCard:604 markCardSeen:611 cardFace:652 saveOpt:758 applyOpt:766 applyCur:786 toggleFs:805 unpause:827 R:835
 - **866** state
-- **868** progression entre les parties (localStorage) : loadMeta:869 endTest:890 saveMeta:895 ach:936 showAch:948 deckCanAdd:981 svDeck:990 edGain:1011 edCommit:1020 edDrop:1050 achCheck:1076 achNight:1101 achScreen:1109 tuto:1128 guideStep:1159 guideOk:1303 tutoTip:1324 tutoHand:1336 tutoPicks:1359 tutoEnd:1364 newGame:1379 fillHand:1426 drawCards:1441 syncBoard:1473 rebuildPos:1505 cellRect:1516 fly:1521 animPiles:1583 pilesHtml:1641
-- **1711** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1714 loadSave:1739 clearSave:1766 resume:1772
+- **868** progression entre les parties (localStorage) : trimCopies:870 loadMeta:878 endTest:900 saveMeta:905 ach:946 showAch:958 deckCanAdd:991 svDeck:1000 edGain:1021 edCommit:1030 edDrop:1060 achCheck:1086 achNight:1111 achScreen:1119 tuto:1138 guideStep:1169 guideOk:1313 tutoTip:1334 tutoHand:1346 tutoPicks:1369 tutoEnd:1374 newGame:1389 fillHand:1436 drawCards:1451 syncBoard:1483 rebuildPos:1515 cellRect:1526 fly:1531 animPiles:1593 pilesHtml:1651
+- **1721** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1724 loadSave:1749 clearSave:1776 resume:1782
 
 ### src/game-draw.js
 

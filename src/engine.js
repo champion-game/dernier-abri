@@ -4046,7 +4046,8 @@ const Z = (() => {
     'grenade',
     'grenade',
   ];
-  const copyMax = t => COPY_MAX[RAR[t] || 'com'];
+  // v389 : une carte Poste est unique (1 exemplaire par deck) : elle s'installe une fois pour toutes sur l'abri
+  const copyMax = t => (U[t] && U[t].cat === 'post' ? 1 : COPY_MAX[RAR[t] || 'com']);
   const runPoints = (nights, kills) => nights * 10 + Math.floor(kills / 4);
   // ferraille d'un zombie tué : 15 pour le Colosse, 1 sinon ; en Menace 4, un zombie ordinaire sur deux seulement en rapporte
   // v181 : un zombie tué par une unité. Compte pour la Dorée (500 victimes par type, toutes parties) ; Holographique : +1 ferraille ; Ensanglantée : +1 PV

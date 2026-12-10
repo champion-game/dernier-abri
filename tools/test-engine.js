@@ -1265,6 +1265,11 @@ check('améliorations de l’abri : sur l’abri seulement, 2 emplacements puis 
   eq(Z.abriRemove(st, 0), 'pump');
   ok(Z.canPlace(st, 'pump', Z.C), 'démonter libère la place');
 });
+check('cartes Poste uniques : 1 exemplaire par deck', () => {
+  ok(Object.keys(Z.U).filter(t => Z.U[t].cat === 'post').every(t => Z.copyMax(t) === 1));
+  const deck = [...Z.STARTER_DECK.filter(t => Z.U[t].cat !== 'post'), 'tower', 'tower'];
+  ok((Z.deckError(deck) || '').includes(Z.U.tower.n + ' : 1 exemplaire'), Z.deckError(deck));
+});
 check('Nid de pie sur l’abri : +1 portée à tous les tireurs', () => {
   const st = fresh();
   Z.place(st, 'gun', 1 * Z.N + 1, rng(1));
