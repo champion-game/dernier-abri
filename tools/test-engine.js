@@ -1852,6 +1852,95 @@ for (let g = 0; g < NIGHTS; g++) {
     Z.endNight(st);
   });
 }
+/* ---------- 4 bis. campagnes de plusieurs nuits (v392) : abri, coups de nuit, pièges durables ----------
+   Les nuits aléatoires ci-dessus ne posent jamais de carte Poste (elles ne vont que sur l'abri) et ne jouent aucun coup.
+   Ici, chaque campagne enchaîne 25 nuits avec améliorations de l'abri, coups lancés au hasard pendant la nuit,
+   réarmement et désamorçage des pièges, démontage d'améliorations, et passe par l'aube à chaque fois. */
+const POSTS = PLACE.filter(t => Z.U[t].cat === 'post'),
+  CAMPAIGNS = +process.env.CAMPAIGNS || 12;
+for (let g = 0; g < CAMPAIGNS; g++) {
+  check(`campagne aléatoire n°${g} (25 nuits, abri et pièges)`, () => {
+    const r = rng(5000 + g),
+      st = Z.newState('surv', ['bois', 'ferme', 'station', 'centre'][g % 4], r);
+    st.grid.fill(null);
+    const installPost = t => Z.canPlace(st, t, Z.C) && Z.place(st, t, Z.C, r, true, { slot: Math.floor(r() * 4) });
+    for (let night = 1; night <= 25; night++) {
+      st.night = night;
+      st.energy = 99;
+      for (let k = 0; k < 6; k++) {
+        const t = PLACE[Math.floor(r() * PLACE.length)];
+        if (Z.U[t].cat === 'post') {
+          installPost(t);
+          continue;
+        }
+        const cs = freeCells(st).filter(j => Z.canPlace(st, t, j));
+        if (cs.length) Z.place(st, t, cs[Math.floor(r() * cs.length)], r, true);
+      }
+      for (let k = 0; k < 3; k++) installPost(POSTS[Math.floor(r() * POSTS.length)]);
+      st.grid.forEach((u, i) => {
+        if (u && Z.isDurableTrap(u) && u.off && r() < 0.5) Z.rearm(st, i);
+        if (u && r() < 0.03 && Z.canDisarm(st, i)) Z.disarm(st, i);
+      });
+      if (r() < 0.2) Z.abriRemove(st, Math.floor(r() * 4));
+      st.shelter = st.maxS = 1e6;
+      Z.startNight(st, r);
+      let res,
+        ticks = 0;
+      do {
+        for (const c of Z.COUPS)
+          if (Z.coupReady(st, c) && r() < 0.05) {
+            const cs = [...Array(Z.N * Z.N).keys()].filter(i => Z.canCoup(st, c, i));
+            if (cs.length) Z.coup(st, c, cs[Math.floor(r() * cs.length)]);
+          }
+        res = Z.step(st);
+        if (res.pause) Z.nextWave(st);
+        for (const z of st.z) {
+          if (z.hp <= 0) continue;
+          ok(fin(z.hp) && fin(z.pos), `nuit ${night} : zombie ${z.k} sans position`);
+          ok(!Z.isForest(z.pos), `nuit ${night} : zombie ${z.k} dans la forêt (case ${z.pos})`);
+        }
+        ok(++ticks < 3000, `nuit ${night} : la nuit ne se termine pas`);
+      } while (!res.done);
+      st.grid.forEach(u => {
+        if (!u) return;
+        ok(Z.U[u.t], 'type inconnu ' + u.t);
+        if (Z.U[u.t].block) ok(fin(u.hp), u.t + ' PV ' + u.hp);
+        if (u.pow != null) {
+          ok(Number.isInteger(u.pow) && u.pow > 0, `piège ${u.t} : puissance ${u.pow}`);
+          ok(u.pow <= Z.trapBase(st, u), `piège ${u.t} plus fort que neuf`);
+        }
+      });
+      const types = (st.abri || []).filter(Boolean).map(s => s.t);
+      ok(new Set(types).size === types.length, 'poste en double sur l’abri');
+      ok(
+        (st.abri || []).every((s, k) => !s || k < Z.abriSlots(st)),
+        'emplacement verrouillé occupé',
+      );
+      Z.endNight(st);
+      ok(fin(st.shelter), 'PV abri ' + st.shelter);
+      ok(!st.grid.some(u => u && u.leurre), 'épouvantail resté après l’aube');
+      ok(!st.spot, 'projo resté allumé après l’aube');
+      ok(!(st.abri || []).some(s => s && s.off), 'amélioration encore coupée à l’aube');
+    }
+  });
+}
+check('Monsieur Paille ne se pose pas sur un zombie', () => {
+  const st = fresh();
+  st.night = 3;
+  Z.place(st, 'scare', Z.C, rng(1), true);
+  Z.startNight(st, rng(4));
+  const i = freeCells(st)[0];
+  st.z.push({ id: 999, k: 'walk', pos: i, hp: 10, max: 10, cd: 2 });
+  ok(!Z.canCoup(st, 'scare', i), 'case avec zombie acceptée');
+  ok(
+    Z.canCoup(
+      st,
+      'scare',
+      freeCells(st).find(j => j !== i && !Z.isEdge(j)),
+    ),
+    'case libre refusée',
+  );
+});
 check('couloirs de mort : case du chemin couverte par 2 tireurs', () => {
   const st = fresh();
   ok(!Object.keys(Z.killZones(st)).length, 'aucune zone sans unité');

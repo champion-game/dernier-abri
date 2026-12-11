@@ -16,16 +16,59 @@ const ROOT = path.join(__dirname, '..'),
   OUT = path.join(__dirname, 'test-out');
 fs.mkdirSync(OUT, { recursive: true });
 const GN = require(path.join(__dirname, '../src/engine.js')).N;
-const URL = 'file://' + path.join(ROOT, 'index.html'),
+// v392 : le jeu est servi par un petit serveur local, comme en ligne. En file://, Chrome refuse les masques CSS
+// des images du plateau (plateau-mur, plateau-herbe) et le test signalait de fausses erreurs.
+const PORT = +process.env.PORT || 8642,
+  BASE = `http://127.0.0.1:${PORT}`,
+  URL = BASE + '/index.html',
   NIGHTS = +process.env.NIGHTS || 5;
 const exe = fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined;
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.fbx': 'application/octet-stream',
+  '.glb': 'model/gltf-binary',
+};
+// serveur de fichiers minimal : sert le dossier du jeu, rien d'autre
+function startServer() {
+  const http = require('http');
+  const srv = http.createServer((req, res) => {
+    const rel = decodeURIComponent(req.url.split('?')[0]),
+      f = path.join(ROOT, rel === '/' ? 'index.html' : rel);
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
+      res.writeHead(404);
+      return res.end();
+    }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' });
+    fs.createReadStream(f).pipe(res);
+  });
+  return new Promise(ok => srv.listen(PORT, '127.0.0.1', () => ok(srv)));
+}
 const problems = [];
 let shots = 0;
 
 async function run(vp, label, lang = 'fr') {
   const b = await pw.chromium.launch(exe ? { executablePath: exe } : {});
   // animations réduites : le bouton « Jouer » de l’accueil respire sans arrêt, Playwright refuserait de cliquer un bouton qui bouge
-  const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+  // sans service worker : chaque essai charge les fichiers du dépôt, jamais une copie gardée
+  const ctx = await b.newContext({
+    viewport: vp,
+    deviceScaleFactor: 1,
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block',
+  });
   await ctx.addInitScript(LG => {
     try {
       if (!localStorage.getItem('abri-tuto')) localStorage.setItem('abri-tuto', '5');
@@ -45,11 +88,15 @@ async function run(vp, label, lang = 'fr') {
   p.on('console', m => {
     if (m.type() === 'error') errs.push('console : ' + m.text());
   });
+  // un fichier absent du dépôt : le serveur répond 404
+  p.on('response', r => {
+    if (r.status() >= 400) errs.push('fichier manquant : ' + r.url().replace(BASE, '').split('?')[0]);
+  });
   // un téléchargement interrompu (rechargement de la page pendant qu’un son charge) n’est pas un fichier manquant
   p.on('requestfailed', r => {
     const f = r.failure();
     if (f && /ERR_ABORTED/.test(f.errorText)) return;
-    errs.push('fichier manquant : ' + r.url().replace('file://' + ROOT, ''));
+    errs.push('fichier manquant : ' + r.url().replace(BASE, '').split('?')[0]);
   });
   // en anglais : tout texte visible qui ressemble à du français est signalé
   const FRW =
@@ -503,6 +550,7 @@ async function run(vp, label, lang = 'fr') {
 }
 
 (async () => {
+  const srv = await startServer();
   const only = process.env.ONLY;
   const r1 = !only || only === 'telephone' ? await run({ width: 390, height: 844 }, 'telephone') : '-',
     r2 = !only || only === 'ordinateur' ? await run({ width: 1280, height: 800 }, 'ordinateur') : '-',
@@ -521,4 +569,5 @@ async function run(vp, label, lang = 'fr') {
     );
     process.exitCode = 1;
   } else console.log('  Aucun problème : pas d’erreur console, pas de fichier manquant, pas de défilement horizontal.');
+  srv.close();
 })();

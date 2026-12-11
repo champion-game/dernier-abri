@@ -7,7 +7,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 
 1. `src/i18n.js` (57 lignes)
 2. `src/lang-en.js` (2742 lignes)
-3. `src/engine.js` (7147 lignes)
+3. `src/engine.js` (7154 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
 6. `src/game.js` (1814 lignes)
@@ -113,14 +113,14 @@ _t:19 _tPage:41
 - **908** v89 : 6 nouveaux survivants
 - **972** v120 : cartes de victoire (vic = niveau de Mutation à vaincre pour la débloquer ; jamais e
 - **1061** v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et ré : roleOf:1839 vacate:1976 dogsAround:1997 baseOf:2027 edOf:2030 ck:2034 talNorm:2182 talTabs:2201 talList:2211 talLock:2226 talReq:2236 talTake:2245 levelUp:2252 talAuto:2260 waveCount:2513 famCounts:2714 famLevel:2723 famLevels:2730 allies:2744 wallGroup:2750 enclosed:2770 electrified:2789 igniteWall:2814 breakWall:2821 burnWalls:2832 sol:2852 nightOffers:2866 hurt:2884 recruit:2895 dawnEvent:3477 resolveDawn:3489 testProgress:3526 mutate:3541 zhit:3569 moves:3703
-- **3722** chemins des zombies : blockCosts:3728 field:3760 abriteParUnMur:3794 sapBlast:3802 pathStep:3821 killZones:3839 back:3880 shuffle:3889
-- **3897** état d'une partie : newState:3911 unlocks:3997
-- **4007** collection et deck (entre les parties) : giftOffer:4017 edKill:4054 killScrap:4060 applyMenace:4099 deckError:4109 newDay:4130
-- **4168** améliorations et reliques : statistiques réelles d'une carte : upgDesc:4170 stat:4187 upgrade:4237 addRelic:4241 relicChoices:4251 draftChoices:4257
-- **4275** mode Survie (v364) : le deck se construit pendant la partie : survieKit:4302 svTitWhy:4348 svError:4363 svDefault:4371 survieOffer:4383 dailyPlan:4497 dailyState:4528 storeOffer:4549 buyStore:4562 pay:4568 fireAmmo:4580
-- **4600** pose des cartes : frees:4616 canMove:4629 move:4633 wallLinks:4645 fixLinks:4652 recall:4660 placeBench:4671 useCharges:4693 lineCells:4705 placeLine:4721 canPlace:4734 place:4760
-- **4848** fusion et évolutions : absorb:4864 merge:4889 mkey:4942 mtr:4948 cure:4961 blessWave:4980 lose:4993 applyItem:5065
-- **5097** la nuit : waveList:5108 broodDeath:5156 zMaxHp:5162 newcomers:5172 spawn:5177 bigNight:5187 nextWave:5191 resetTankNight:5197 startNight:5202 hit:5261 explode:5308 blastTrap:5336 spreadFire:5368 lureTarget:5390 nearestLure:5399 squad:5423 dmgParts:5435 pushZombie:5503 attack:5532 strike:5644 tankRetort:5804 trapKind:5841 trapLife:5859 trapRoll:5865 spendTrap:5872 dullTrap:5881 wearFlowTrap:5900 rearmTrap:5905 serviceTraps:5910 rearm:5938 disarm:5945 enter:5951 step:6044 endNight:6457 canReact:6540 lure:6558 cutAbri:6565 abriDawn:6573 abriTick:6581 mostHurt:6608 canCoup:6629 coup:6636 abriRemove:6657 abriMigrate:6665 react:6676 runNight:6837
+- **3727** chemins des zombies : blockCosts:3733 field:3765 abriteParUnMur:3799 sapBlast:3807 pathStep:3826 killZones:3844 back:3885 shuffle:3894
+- **3902** état d'une partie : newState:3916 unlocks:4002
+- **4012** collection et deck (entre les parties) : giftOffer:4022 edKill:4059 killScrap:4065 applyMenace:4104 deckError:4114 newDay:4135
+- **4173** améliorations et reliques : statistiques réelles d'une carte : upgDesc:4175 stat:4192 upgrade:4242 addRelic:4246 relicChoices:4256 draftChoices:4262
+- **4280** mode Survie (v364) : le deck se construit pendant la partie : survieKit:4307 svTitWhy:4353 svError:4368 svDefault:4376 survieOffer:4388 dailyPlan:4502 dailyState:4533 storeOffer:4554 buyStore:4567 pay:4573 fireAmmo:4585
+- **4605** pose des cartes : frees:4621 canMove:4634 move:4638 wallLinks:4650 fixLinks:4657 recall:4665 placeBench:4676 useCharges:4698 lineCells:4710 placeLine:4726 canPlace:4739 place:4765
+- **4853** fusion et évolutions : absorb:4869 merge:4894 mkey:4947 mtr:4953 cure:4966 blessWave:4985 lose:4998 applyItem:5070
+- **5102** la nuit : waveList:5113 broodDeath:5161 zMaxHp:5167 newcomers:5177 spawn:5182 bigNight:5192 nextWave:5196 resetTankNight:5202 startNight:5207 hit:5266 explode:5313 blastTrap:5341 spreadFire:5373 lureTarget:5395 nearestLure:5404 squad:5428 dmgParts:5440 pushZombie:5508 attack:5537 strike:5649 tankRetort:5809 trapKind:5846 trapLife:5864 trapRoll:5870 spendTrap:5877 dullTrap:5886 wearFlowTrap:5905 rearmTrap:5910 serviceTraps:5915 rearm:5943 disarm:5950 enter:5956 step:6049 endNight:6463 canReact:6546 lure:6564 cutAbri:6571 abriDawn:6579 abriTick:6587 mostHurt:6614 canCoup:6635 coup:6643 abriRemove:6664 abriMigrate:6672 react:6683 runNight:6844
 
 ### src/audio.js
 
