@@ -3719,6 +3719,11 @@ const Z = (() => {
     return order.filter((m, k) => m >= 0 && order.indexOf(m) === k);
   }
   const next = (p, t, style) => moves(p, t, style)[0];
+  // pas d'un boss : en ligne droite, sans entrer dans la forêt
+  const bossStep = (p, t, style) => {
+    const m = moves(p, t, style);
+    return m.find(j => !isForest(j)) ?? m[0];
+  };
   /* ---------- chemins des zombies ----------
     Chaque tour, une carte des distances jusqu'à la cible (l'abri ou un leurre) est calculée pour toute la carte.
     Entrer sur une case libre coûte 1 ; une case occupée par un obstacle coûte en plus ses PV (pour un rempart, les PV de tout le rempart).
@@ -6317,7 +6322,8 @@ const Z = (() => {
         }
       }
       const tgt = lureTarget(st, z.pos, z);
-      let n = T.boss ? moves(z.pos, tgt, z.style)[0] : pathStep(st, z.pos, tgt, zmode(T), z.style);
+      // un boss attiré par un leurre près de l'entrée ne coupe pas par la forêt
+      let n = T.boss ? bossStep(z.pos, tgt, z.style) : pathStep(st, z.pos, tgt, zmode(T), z.style);
       if (n === C) {
         if (!z.reach) {
           z.reach = 1;
@@ -6628,7 +6634,8 @@ const Z = (() => {
   };
   function canCoup(st, t, i) {
     if (!coupReady(st, t) || !(i >= 0 && i < N * N) || i === C) return false;
-    if (t === 'scare') return !isEdge(i) && !st.grid[i];
+    // l'épouvantail se pose sur une case vide : ni pièce, ni zombie (un zombie pris dessous perdait sa position)
+    if (t === 'scare') return !isEdge(i) && !st.grid[i] && !st.z.some(z => z.hp > 0 && z.pos === i);
     return true;
   }
   // Porte-voix : la horde, boss compris, marche vers la case 4 tours. Monsieur Paille : un épouvantail jusqu'à l'aube
