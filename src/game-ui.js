@@ -794,7 +794,7 @@ $('#troc').addEventListener('click', () => {
   SFX.play('ui');
   shopScreen();
 });
-// v396 : la nuit, render repasse à chaque tick : un bloc dont le contenu n'a pas changé n'est pas reconstruit
+// v397 : la nuit, render repasse à chaque tick : un bloc dont le contenu n'a pas changé n'est pas reconstruit
 function majHtml(el, html) {
   if (S.busy && el._html === html && el.firstChild) return;
   el.innerHTML = html;
@@ -853,7 +853,7 @@ function renderBase() {
         return `<button type="button" class="card reuse${on ? ' sel' : ''}${gcard === t ? ' guide' : ''}" data-u="${k}" ${S.busy || Z.buildCost(G, t, true) > (G.energy ?? 0) || (tr && !ch) || glock(t) ? 'disabled' : ''}>${cardFace(t, { mini: 1, cost: Z.buildCost(G, t, true), tag: tr ? _t`Encore ${ch} case${ch > 1 ? 's' : ''}` : _t('Encore') + (n > 1 ? ' ×' + n : '') })}</button>`;
       })
       .join('');
-  // v396 : la nuit, render repasse à chaque tick ; si la main n'a pas changé, on garde ses cartes au lieu de les
+  // v397 : la nuit, render repasse à chaque tick ; si la main n'a pas changé, on garde ses cartes au lieu de les
   // reconstruire (recalcul de toute la page à chaque fois)
   const mainIdentique = S.busy && hand.firstChild && hand._html === htmlMain;
   if (!mainIdentique) {

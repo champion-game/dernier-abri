@@ -196,7 +196,7 @@
     const voulu = pxPlateau * ech * (TELEPHONE ? 1.2 : 1.05);
     return Math.round(Math.max(base, Math.min(max, voulu)) / 4) * 4;
   }
-  // v396 : compteur de fluidité, avec ?perf=1 dans l'adresse (mémorisé, ?perf=0 pour l'enlever) : images/s du jeu,
+  // v397 : compteur de fluidité, avec ?perf=1 dans l'adresse (mémorisé, ?perf=0 pour l'enlever) : images/s du jeu,
   // pire image, cadence de la 3D et temps passé à rendre chaque grille 3D, pour mesurer sur un vrai appareil.
   const COMPTEUR = (function () {
     const temps = {};
@@ -245,7 +245,7 @@
     })(prec);
     return { ajouter };
   })();
-  // v396 : chaque grille 3D est recopiée UNE fois dans une toile 2D juste après son rendu ; le plateau puise ensuite
+  // v397 : chaque grille 3D est recopiée UNE fois dans une toile 2D juste après son rendu ; le plateau puise ensuite
   // dans cette copie. Le navigateur n'a plus à garder l'image WebGL entre deux rendus (preserveDrawingBuffer coupé)
   // ni à la reprendre à chaque personnage dessiné.
   function creerCopie2D() {
@@ -872,7 +872,7 @@
         mortSelonArme(e.zombie, e.now, inst.mod.Z);
         inst.rot = m === 'rot' ? a - (inst.mod.sansBase ? 0 : b) : 0;
         if (m === 'rot') ctx.rotate(inst.rot);
-        ctx.imageSmoothingQuality = 'low'; // v396 : case rendue à sa taille d'affichage, pas besoin du lissage fin
+        ctx.imageSmoothingQuality = 'low'; // v397 : case rendue à sa taille d'affichage, pas besoin du lissage fin
         ctx.drawImage(
           copie,
           (inst.case % GRILLE) * CASE,
@@ -1478,7 +1478,7 @@
         ctx.translate(x, y);
         ombrePortee(sz);
         ctx.rotate(a - Math.PI / 2); // le modèle regarde vers le bas de sa case
-        ctx.imageSmoothingQuality = 'low'; // v396 : case rendue à sa taille d'affichage, pas besoin du lissage fin
+        ctx.imageSmoothingQuality = 'low'; // v397 : case rendue à sa taille d'affichage, pas besoin du lissage fin
         ctx.drawImage(
           copie,
           (inst.case % GRILLE) * CASE,

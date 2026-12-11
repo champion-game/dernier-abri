@@ -21,7 +21,7 @@ const dark = document.createElement('canvas'),
   dctx = dark.getContext('2d');
 let SC = 1,
   DPR = 1;
-// v396 : largeur du plateau suivie par un ResizeObserver. Lire cv.clientWidth à chaque image forçait le navigateur à
+// v397 : largeur du plateau suivie par un ResizeObserver. Lire cv.clientWidth à chaque image forçait le navigateur à
 // recalculer toute la mise en page (la main et la fiche changent à chaque tick de la nuit).
 let LARGEUR_CV = 0;
 try {
