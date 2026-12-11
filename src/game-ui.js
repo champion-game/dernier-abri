@@ -794,6 +794,12 @@ $('#troc').addEventListener('click', () => {
   SFX.play('ui');
   shopScreen();
 });
+// v396 : la nuit, render repasse à chaque tick : un bloc dont le contenu n'a pas changé n'est pas reconstruit
+function majHtml(el, html) {
+  if (S.busy && el._html === html && el.firstChild) return;
+  el.innerHTML = html;
+  el._html = html;
+}
 // render lance aussi les ajouts inscrits par avant('render', …) et apres('render', …)
 function render() {
   return avecAjouts('render', renderBase, this, arguments);
@@ -805,17 +811,19 @@ function renderBase() {
   try {
     trocSync();
   } catch (e) {}
-  $('#round').innerHTML =
+  majHtml(
+    $('#round'),
     (G.oneNight ? _t('Défi') : S.busy ? _t`Nuit ${G.night}` : _t`Jour ${G.night}`) +
-    (G.menace ? `<small class="mtag">M${G.menace}</small>` : '');
+      (G.menace ? `<small class="mtag">M${G.menace}</small>` : ''),
+  );
   $('#shelT').textContent = `${Math.max(0, G.shelter)}/${Z.maxS(G)}`;
   const sb = $('#shelB');
   sb.style.width = (Math.max(0, G.shelter) / Z.maxS(G)) * 100 + '%';
   sb.className = G.shelter <= 3 ? 'low' : '';
-  $('#event').innerHTML = ficheHtml();
+  majHtml($('#event'), ficheHtml());
   const mN = G.muts.length,
     soon = Z.mutNight(G.night);
-  $('#horde').innerHTML = trackHtml();
+  majHtml($('#horde'), trackHtml());
   const left = G.energy ?? Z.ENERGY;
   const hand = $('#hand'),
     nH = S.hand.length + new Set(S.used || []).size;
@@ -828,7 +836,7 @@ function renderBase() {
   const gst = guideStep() || {},
     gcard = gst.card,
     glock = t => !!guideStep() && gst.lock !== t;
-  hand.innerHTML =
+  const htmlMain =
     S.hand
       .map(
         (t, k) =>
@@ -845,8 +853,15 @@ function renderBase() {
         return `<button type="button" class="card reuse${on ? ' sel' : ''}${gcard === t ? ' guide' : ''}" data-u="${k}" ${S.busy || Z.buildCost(G, t, true) > (G.energy ?? 0) || (tr && !ch) || glock(t) ? 'disabled' : ''}>${cardFace(t, { mini: 1, cost: Z.buildCost(G, t, true), tag: tr ? _t`Encore ${ch} case${ch > 1 ? 's' : ''}` : _t('Encore') + (n > 1 ? ' ×' + n : '') })}</button>`;
       })
       .join('');
+  // v396 : la nuit, render repasse à chaque tick ; si la main n'a pas changé, on garde ses cartes au lieu de les
+  // reconstruire (recalcul de toute la page à chaque fois)
+  const mainIdentique = S.busy && hand.firstChild && hand._html === htmlMain;
+  if (!mainIdentique) {
+    hand.innerHTML = htmlMain;
+    hand._html = htmlMain;
+  }
   try {
-    if (typeof handFx === 'function') handFx(hand);
+    if (typeof handFx === 'function' && !mainIdentique) handFx(hand);
   } catch (e) {}
   try {
     pilesHtml();
@@ -856,16 +871,18 @@ function renderBase() {
     fl = Z.famLevels(G);
   const nU = Z.unitCount(G),
     cap = Z.unitCap(G);
-  $('#fams').innerHTML =
+  majHtml(
+    $('#fams'),
     _t`<span class="fam cap${nU >= cap ? ' full' : ''}" title="Unités sur le terrain (murs et pièges illimités)">${ink('cap')} ${nU}/${cap}</span>` +
-    Object.keys(Z.FAM)
-      .filter(f => fc[f] && seen('fam1'))
-      .map(
-        f =>
-          `<span class="fam l${fl[f]}" title="${Z.FAM[f].n}">${ink(f)} ${fc[f]}${fl[f] ? ' ' + '★'.repeat(fl[f]) : '/' + Z.FAM[f].lv[0]}</span>`,
-      )
-      .join('') +
-    tagsHtml();
+      Object.keys(Z.FAM)
+        .filter(f => fc[f] && seen('fam1'))
+        .map(
+          f =>
+            `<span class="fam l${fl[f]}" title="${Z.FAM[f].n}">${ink(f)} ${fc[f]}${fl[f] ? ' ' + '★'.repeat(fl[f]) : '/' + Z.FAM[f].lv[0]}</span>`,
+        )
+        .join('') +
+      tagsHtml(),
+  );
   const info = $('#info');
   info.className = 'info';
   lureBtn();
