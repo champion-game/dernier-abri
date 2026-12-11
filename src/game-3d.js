@@ -189,11 +189,11 @@
   function caseNette(base, pxPlateau, max) {
     let ech = 1.3;
     try {
-      const dpr = Math.min(TELEPHONE ? 1.5 : 2, devicePixelRatio || 1), // v399 : comme le plateau (fit, game-draw.js)
+      const dpr = Math.min(2, devicePixelRatio || 1), // v400 : retour à 2 après l'essai à 1,5 de la v399 (pixelisé)
         large = cv.clientWidth || Math.min(innerWidth, innerHeight);
       ech = (dpr * large) / (L + 2 * PADU);
     } catch (e) {}
-    const voulu = pxPlateau * ech * 1.05; // v399 : plus de suréchantillonnage sur téléphone
+    const voulu = pxPlateau * ech * (TELEPHONE ? 1.2 : 1.05);
     return Math.round(Math.max(base, Math.min(max, voulu)) / 4) * 4;
   }
   // v397 : compteur de fluidité, avec ?perf=1 dans l'adresse (mémorisé, ?perf=0 pour l'enlever) : images/s du jeu,
@@ -876,7 +876,7 @@
         mortSelonArme(e.zombie, e.now, inst.mod.Z);
         inst.rot = m === 'rot' ? a - (inst.mod.sansBase ? 0 : b) : 0;
         if (m === 'rot') ctx.rotate(inst.rot);
-        ctx.imageSmoothingQuality = 'low'; // v397 : case rendue à sa taille d'affichage, pas besoin du lissage fin
+        ctx.imageSmoothingQuality = 'medium'; // v400 : lissage moyen (v397 'low' : bords plus durs ; 'high' : plus coûteux)
         ctx.drawImage(
           copie,
           (inst.case % GRILLE) * CASE,
@@ -1483,7 +1483,7 @@
         ctx.translate(x, y);
         ombrePortee(sz);
         ctx.rotate(a - Math.PI / 2); // le modèle regarde vers le bas de sa case
-        ctx.imageSmoothingQuality = 'low'; // v397 : case rendue à sa taille d'affichage, pas besoin du lissage fin
+        ctx.imageSmoothingQuality = 'medium'; // v400 : lissage moyen (v397 'low' : bords plus durs ; 'high' : plus coûteux)
         ctx.drawImage(
           copie,
           (inst.case % GRILLE) * CASE,

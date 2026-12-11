@@ -21,7 +21,6 @@ const dark = document.createElement('canvas'),
   dctx = dark.getContext('2d');
 let SC = 1,
   DPR = 1;
-const TACTILE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 // v397 : largeur du plateau suivie par un ResizeObserver. Lire cv.clientWidth à chaque image forçait le navigateur à
 // recalculer toute la mise en page (la main et la fiche changent à chaque tick de la nuit).
 let LARGEUR_CV = 0;
@@ -34,9 +33,8 @@ function fit() {
     fit.w0 = w;
     setTimeout(drawWoods, 0);
   }
-  // v399 : téléphone limité à 1,5 pixel par point (au lieu de 2) : presque aussi net, et près de deux fois moins de
-  // pixels à peindre à chaque image
-  DPR = Math.min(OPT.eco ? 1 : TACTILE ? 1.5 : 2, devicePixelRatio || 1);
+  // v400 : 2 pixels par point partout (l'essai à 1,5 sur téléphone, v399, se voyait : image pixelisée)
+  DPR = Math.min(OPT.eco ? 1 : 2, devicePixelRatio || 1);
   const px = Math.round(w * DPR);
   if (cv.width !== px) {
     cv.width = cv.height = px;

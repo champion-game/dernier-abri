@@ -14,7 +14,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 7. `src/audio.js` (969 lignes)
 8. `src/art-liste.js` (3 lignes)
 9. `src/game.js` (1853 lignes)
-10. `src/game-draw.js` (7552 lignes)
+10. `src/game-draw.js` (7550 lignes)
 11. `src/game-ui.js` (2665 lignes)
 12. `src/game-screens.js` (1821 lignes)
 13. `src/game-menu.js` (893 lignes)
@@ -37,26 +37,26 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 
 | Fonction | Définie dans | Enveloppée ensuite par (ordre de chargement) |
 |---|---|---|
-| `frameInner` | game-draw.js:6942 | game-artx.js:445, game-fx3.js:483, game-fx5.js:150 |
+| `frameInner` | game-draw.js:6940 | game-artx.js:445, game-fx3.js:483, game-fx5.js:150 |
 | `collectionScreen` | game-screens.js:1064 | game-anim.js:433, game-coll.js:1233 |
 | `deckEditor` | game-screens.js:1033 | game-anim.js:441, game-coll.js:1242 |
-| `syncZ` | game-draw.js:2394 | game-fx2.js:201, game-artx.js:698 |
-| `unitAnim` | game-draw.js:3317 | game-fx3.js:330, game-3d.js:144 |
-| `buildGround` | game-draw.js:1312 | game-artx.js:38 |
-| `drawFloats` | game-draw.js:6335 | game-fx5.js:741 |
-| `drawFX` | game-draw.js:6230 | game-fx5.js:631 |
-| `drawPlace` | game-draw.js:6830 | game-fx3.js:318 |
-| `drawRamparts` | game-draw.js:5021 | game-3d.js:171 |
-| `drawShelter` | game-draw.js:5526 | game-fx5.js:501 |
+| `syncZ` | game-draw.js:2392 | game-fx2.js:201, game-artx.js:698 |
+| `unitAnim` | game-draw.js:3315 | game-fx3.js:330, game-3d.js:144 |
+| `buildGround` | game-draw.js:1310 | game-artx.js:38 |
+| `drawFloats` | game-draw.js:6333 | game-fx5.js:741 |
+| `drawFX` | game-draw.js:6228 | game-fx5.js:631 |
+| `drawPlace` | game-draw.js:6828 | game-fx3.js:318 |
+| `drawRamparts` | game-draw.js:5019 | game-3d.js:171 |
+| `drawShelter` | game-draw.js:5524 | game-fx5.js:501 |
 | `drawSpr` | game.js:287 | game-3d.js:96 |
-| `drawUnit` | game-draw.js:3410 | game-3d.js:130 |
-| `drawUnitInner` | game-draw.js:3538 | game-3d.js:161 |
-| `drawWires` | game-draw.js:5205 | game-3d.js:176 |
-| `drawZombie` | game-draw.js:5658 | game-3d.js:115 |
-| `lights` | game-draw.js:6537 | game-fx3.js:381 |
-| `placeHints` | game-draw.js:7543 | game-fx2.js:246 |
-| `pushSpriteEyes` | game-draw.js:2854 | game-3d.js:125 |
-| `ringFog` | game-draw.js:2105 | game-artx.js:405 |
+| `drawUnit` | game-draw.js:3408 | game-3d.js:130 |
+| `drawUnitInner` | game-draw.js:3536 | game-3d.js:161 |
+| `drawWires` | game-draw.js:5203 | game-3d.js:176 |
+| `drawZombie` | game-draw.js:5656 | game-3d.js:115 |
+| `lights` | game-draw.js:6535 | game-fx3.js:381 |
+| `placeHints` | game-draw.js:7541 | game-fx2.js:246 |
+| `pushSpriteEyes` | game-draw.js:2852 | game-3d.js:125 |
+| `ringFog` | game-draw.js:2103 | game-artx.js:405 |
 
 ## Ajouts aux fonctions (avant / après)
 
@@ -169,13 +169,13 @@ _t:19 _tPage:41
 
 > Dernier Abri : dessin de la carte (canvas), effets visuels et boucle d’affichage.
 
-- **3** canvas setup : fit:31 rng:52 leafTree:216 pineTree:269 rockDeco:310 logDeco:333 cactus:361 deadBush:389 carWreck:409 concreteBlock:436 barrel:453 rubble:478 deadTree:494 roofDeco:508 lampPost:585 puddle:606 manhole:616 mushroom:634 tumbleweed:651 skull:660 pumpkin:682 hayBale:707 snowdrift:730 snowman:744 boulderBig:774 buildCity:785 cityRing:802 proj:886 poly:890 tone:898 building3d:903 cactus3d:975 rock3d:1043 ringItem:1108 dirtRoad:1139 drawWoods:1231 setBiome:1304 buildGround:1312 boardEdge:1766 boardFrame:1950 ringFog:2105 drawEdgeNight:2130 clearDecals:2173 splat:2176
-- **2188** v274 : idée 8, le plateau garde les traces des nuits : resetMarks:2199 sampleHordeTrail:2207 buildTrail:2223 drawHordeTrail:2241 drawBloodMark:2254 addBloodMark:2289 redrawDecals:2296
-- **2304** live visual state : vib:2324 camZoom:2339 shake:2344 jit:2354 zFacing:2360 zpos:2377 syncZ:2394
-- **2445** dessin : un seul style pour tout le jeu (contour sombre, ombre portée, ombrage, petits dét : ell:2447 circ:2454 line:2461 oEll:2471 oCirc:2475 oLine:2479 oRect:2483 rrect:2489 oRound:2493 shade:2502 person:2670 dogShape:2795 zombieBlinkOpen:2837 lightAt:2843 pushSpriteEyes:2854 hpBar:2889 shieldBar:2894 drawBars:2897 socle:2918 etatDuSocle:2973 cheminSocle:2979 fissuresSocle:2991 peindreSocleMetal:3017 socleMetal:3097 refletEvolution:3114 trackBoard:3148 cracks:3239 crater:3260 groundCrack:3285 wallJit:3309 unitAnim:3317 drawUnit:3410 drawUnitInner:3538 wallSect:4306 wallPost:4538 drawPerched:4616 feuLayout:4632 feuPoint:4699 feuCellPath:4714 feuTongue:4735 drawTrapStates:4746 drawFireBeds:4789 feuFlame:4839 drawFireFlames:4846 drawCurrent:4966 drawEnclosure:4994 murRelief:5012 drawRamparts:5021 wireSect:5178 wirePost:5201 drawWires:5205 drawGuide:5282 guideHand:5312 drawKillZones:5381 drawBossRoute:5415 drawAbriUpgrades:5470 drawShelter:5526 zAnim:5629 drawZombie:5658
-- **5810** effects : addFX:5811
-- **5816** v336 : les tirs partent de la bouche de l'arme : debutBouche:5828 noterBouche:5836 pointeImage:5846 noterBoucheImage:5887 boucheArme:5896 drawTir:5907 drawEclairBouche:5953 drawGrassBlade:5981 tapScale:5996 tapZoom:6007 boardTapFx:6016 risePuff:6064 pieceTapReact:6080 poseImpactFx:6106 drawPoseFx:6131 burst:6162 drawHealBolt:6181 drawHealGlow:6205 drawFX:6230 floatTxt:6332 drawFloats:6335 mkGlow:6405 drawSky:6426 drawGlow:6507 lights:6537 drawFog:6634 drawAmbient:6648 drawSpriteEyes:6726 drawDark:6757 frame:6812 drawPlace:6830 titleDeco:6889 frameInner:6942 safeTxt:7199
-- **7209** portée d'une unité touchée (v303, proposition C) : reachCells:7213 reachOutlinePath:7219 drawHealCross:7232 drawReticle:7241 drawReachZone:7263 edAura:7307 dmgCached:7398 bTag:7404 dmgBadge:7422 dmgLinks:7443 placeGain:7508 placeHints:7543
+- **3** canvas setup : fit:30 rng:50 leafTree:214 pineTree:267 rockDeco:308 logDeco:331 cactus:359 deadBush:387 carWreck:407 concreteBlock:434 barrel:451 rubble:476 deadTree:492 roofDeco:506 lampPost:583 puddle:604 manhole:614 mushroom:632 tumbleweed:649 skull:658 pumpkin:680 hayBale:705 snowdrift:728 snowman:742 boulderBig:772 buildCity:783 cityRing:800 proj:884 poly:888 tone:896 building3d:901 cactus3d:973 rock3d:1041 ringItem:1106 dirtRoad:1137 drawWoods:1229 setBiome:1302 buildGround:1310 boardEdge:1764 boardFrame:1948 ringFog:2103 drawEdgeNight:2128 clearDecals:2171 splat:2174
+- **2186** v274 : idée 8, le plateau garde les traces des nuits : resetMarks:2197 sampleHordeTrail:2205 buildTrail:2221 drawHordeTrail:2239 drawBloodMark:2252 addBloodMark:2287 redrawDecals:2294
+- **2302** live visual state : vib:2322 camZoom:2337 shake:2342 jit:2352 zFacing:2358 zpos:2375 syncZ:2392
+- **2443** dessin : un seul style pour tout le jeu (contour sombre, ombre portée, ombrage, petits dét : ell:2445 circ:2452 line:2459 oEll:2469 oCirc:2473 oLine:2477 oRect:2481 rrect:2487 oRound:2491 shade:2500 person:2668 dogShape:2793 zombieBlinkOpen:2835 lightAt:2841 pushSpriteEyes:2852 hpBar:2887 shieldBar:2892 drawBars:2895 socle:2916 etatDuSocle:2971 cheminSocle:2977 fissuresSocle:2989 peindreSocleMetal:3015 socleMetal:3095 refletEvolution:3112 trackBoard:3146 cracks:3237 crater:3258 groundCrack:3283 wallJit:3307 unitAnim:3315 drawUnit:3408 drawUnitInner:3536 wallSect:4304 wallPost:4536 drawPerched:4614 feuLayout:4630 feuPoint:4697 feuCellPath:4712 feuTongue:4733 drawTrapStates:4744 drawFireBeds:4787 feuFlame:4837 drawFireFlames:4844 drawCurrent:4964 drawEnclosure:4992 murRelief:5010 drawRamparts:5019 wireSect:5176 wirePost:5199 drawWires:5203 drawGuide:5280 guideHand:5310 drawKillZones:5379 drawBossRoute:5413 drawAbriUpgrades:5468 drawShelter:5524 zAnim:5627 drawZombie:5656
+- **5808** effects : addFX:5809
+- **5814** v336 : les tirs partent de la bouche de l'arme : debutBouche:5826 noterBouche:5834 pointeImage:5844 noterBoucheImage:5885 boucheArme:5894 drawTir:5905 drawEclairBouche:5951 drawGrassBlade:5979 tapScale:5994 tapZoom:6005 boardTapFx:6014 risePuff:6062 pieceTapReact:6078 poseImpactFx:6104 drawPoseFx:6129 burst:6160 drawHealBolt:6179 drawHealGlow:6203 drawFX:6228 floatTxt:6330 drawFloats:6333 mkGlow:6403 drawSky:6424 drawGlow:6505 lights:6535 drawFog:6632 drawAmbient:6646 drawSpriteEyes:6724 drawDark:6755 frame:6810 drawPlace:6828 titleDeco:6887 frameInner:6940 safeTxt:7197
+- **7207** portée d'une unité touchée (v303, proposition C) : reachCells:7211 reachOutlinePath:7217 drawHealCross:7230 drawReticle:7239 drawReachZone:7261 edAura:7305 dmgCached:7396 bTag:7402 dmgBadge:7420 dmgLinks:7441 placeGain:7506 placeHints:7541
 
 ### src/game-ui.js
 
