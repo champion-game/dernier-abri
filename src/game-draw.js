@@ -6807,8 +6807,26 @@ function drawDark(now) {
       ctx.restore();
     } catch (e) {}
 }
+// v403 : états de la page pour le style (html.nuit-active, html.ecran-ouvert) : les reflets animés des cartes se
+// figent quand on ne peut pas les jouer, au lieu de faire repeindre la page à chaque image
+let etatPage = '';
+function suivreEtatPage(ecranOuvert) {
+  const etat = (S.busy ? 'n' : '') + (ecranOuvert ? 'o' : '');
+  if (etat === etatPage) return;
+  etatPage = etat;
+  document.documentElement.classList.toggle('nuit-active', !!S.busy);
+  document.documentElement.classList.toggle('ecran-ouvert', ecranOuvert);
+}
 function frame(now) {
   requestAnimationFrame(frame);
+  // v403 : un écran ouvert par-dessus le plateau (aube, choix de carte, menus) le cache presque entièrement : on ne le
+  // redessine que 10 fois par seconde, ce qui soulage aussi le flou de l'écran (recalculé quand le plateau change)
+  const ecranOuvert = typeof ov !== 'undefined' && !!ov && !ov.hidden;
+  try {
+    suivreEtatPage(ecranOuvert);
+  } catch (e) {}
+  if (ecranOuvert && now - (frame.derniere || 0) < 100) return;
+  frame.derniere = now;
   try {
     const debutImage = performance.now();
     frameInner(now);

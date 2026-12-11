@@ -17582,3 +17582,13 @@ html.artx .lc.sv-ban .lc-n.sv {
   flex: 1;
   margin: 0;
 }
+
+/* v403 : fluidité sur PC. La nuit (sauf cartes jouables) ou sous un écran ouvert, les reflets animés des cartes de la
+   main se figent : chacun faisait repeindre sa carte et son ombre à chaque image. Le liseré vert des cartes jouables
+   reste animé. */
+html.nuit-active .hand .card:not(.play) :is(.cf, .cf *)::before,
+html.nuit-active .hand .card:not(.play) :is(.cf, .cf *)::after,
+html.ecran-ouvert .hand :is(.cf, .cf *)::before,
+html.ecran-ouvert .hand :is(.cf, .cf *)::after {
+  animation-play-state: paused;
+}
