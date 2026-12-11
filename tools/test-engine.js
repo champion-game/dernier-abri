@@ -2100,6 +2100,9 @@ for (let d = 0; d < 40; d++) {
   const EN = ctx.I18N.en || {};
   const ph = s => new Set(s.match(/\{\d+\}/g) || []);
   for (const f of [
+    'data-cartes.js',
+    'data-horde.js',
+    'data-partie.js',
     'engine.js',
     'game.js',
     'game-draw.js',
@@ -2155,7 +2158,7 @@ for (let d = 0; d < 40; d++) {
   };
   g.globalThis = g;
   vm.createContext(g);
-  for (const f of ['i18n.js', 'lang-en.js', 'engine.js'])
+  for (const f of ['i18n.js', 'lang-en.js', 'data-cartes.js', 'data-horde.js', 'data-partie.js', 'engine.js'])
     vm.runInContext(
       fs.readFileSync(path.join(ROOT, 'src', f), 'utf8') + (f === 'engine.js' ? ';globalThis.Z=Z;' : ''),
       g,

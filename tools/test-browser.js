@@ -478,7 +478,7 @@ async function run(vp, label, lang = 'fr') {
           // ordinateur : le style artiste (officiel depuis la v246) dessine le plateau entier, son éclairage et sa brume ;
           // sans carte graphique, le navigateur de test tient 21 à 23 images/s. Seuil abaissé à 20 en attendant d'alléger la nuit sur PC.
           const fpsMin = label === 'ordinateur' ? 20 : 25;
-          // v393 : la 3D est la seule version. Sans carte graphique, le navigateur de test la calcule en logiciel
+          // v394 : la 3D est la seule version. Sans carte graphique, le navigateur de test la calcule en logiciel
           // (SwiftShader) : ses images/s ne disent rien d'un vrai téléphone, on les note sans les juger.
           const gl3dLogiciel = await p.evaluate(() => {
             try {

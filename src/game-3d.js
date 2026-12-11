@@ -1,4 +1,4 @@
-/* v304 : personnages en 3D dans le vrai jeu. v393 : la 3D est la seule version (sauf Mode économie).
+/* v304 : personnages en 3D dans le vrai jeu. v394 : la 3D est la seule version (sauf Mode économie).
    v307 : les personnages 3D sont photographiés à l'avance (node tools/export-3d.js) en planches d'images vues du dessus
    (assets/3d/planches/, index assets/3d/planches.js). Le jeu les affiche comme des dessins : aucun calcul 3D en jeu.
    v309 : les zombies sont rendus en vraie 3D en direct (corps Mixamo, src/zombies-3d.js), comme dans la maquette :
@@ -6,7 +6,7 @@
    recopie chaque case à sa place. Les planches servent de repli (trop de zombies, appareil trop lent, chargement).
    Maquettes : artifacts « Barricard test 3D » et « Barricard roster zombies 3D ». */
 (function () {
-  // v393 : la 3D est la seule version du jeu (décision d'Amine). Seul le Mode économie garde les dessins.
+  // v394 : la 3D est la seule version du jeu (décision d'Amine). Seul le Mode économie garde les dessins.
   // Pour les tests : ?3d=force (3D même si l'appareil est lent, mémorisé ; ?3d=1 l'efface).
   let actif = true,
     force = false; // ?3d=force : 3D en direct sans garde-fou (pour comparer)
@@ -15,7 +15,7 @@
     if (q === 'force') localStorage.setItem('abri-3d', q);
     else if (q) localStorage.removeItem('abri-3d');
     force = localStorage.getItem('abri-3d') === 'force';
-    localStorage.removeItem('abri-essai3d'); // anciens essais ?essai= (v383), tous gardés ou abandonnés en v393
+    localStorage.removeItem('abri-essai3d'); // anciens essais ?essai= (v383), tous gardés ou abandonnés en v394
     if (typeof OPT !== 'undefined' && OPT.eco) actif = false;
   } catch (e) {}
   if (!actif) return;

@@ -7,25 +7,28 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 
 1. `src/i18n.js` (57 lignes)
 2. `src/lang-en.js` (2740 lignes)
-3. `src/engine.js` (7154 lignes)
-4. `src/audio.js` (969 lignes)
-5. `src/art-liste.js` (3 lignes)
-6. `src/game.js` (1814 lignes)
-7. `src/game-draw.js` (7541 lignes)
-8. `src/game-ui.js` (2620 lignes)
-9. `src/game-screens.js` (1917 lignes)
-10. `src/game-menu.js` (877 lignes)
-11. `src/game-anim.js` (1328 lignes)
-12. `src/game-fiche.js` (695 lignes)
-13. `src/game-fx2.js` (363 lignes)
-14. `src/game-artx.js` (1372 lignes)
-15. `src/game-coll.js` (1253 lignes)
-16. `src/game-fx3.js` (543 lignes)
-17. `src/game-fx5.js` (754 lignes)
-18. `src/game-load.js` (195 lignes)
-19. `src/game-accueil.js` (272 lignes)
-20. `src/game-menufx.js` (308 lignes)
-21. `src/game-3d.js` (1775 lignes)
+3. `src/data-cartes.js` (2205 lignes)
+4. `src/data-horde.js` (133 lignes)
+5. `src/data-partie.js` (75 lignes)
+6. `src/engine.js` (4773 lignes)
+7. `src/audio.js` (969 lignes)
+8. `src/art-liste.js` (3 lignes)
+9. `src/game.js` (1814 lignes)
+10. `src/game-draw.js` (7541 lignes)
+11. `src/game-ui.js` (2620 lignes)
+12. `src/game-screens.js` (1917 lignes)
+13. `src/game-menu.js` (877 lignes)
+14. `src/game-anim.js` (1328 lignes)
+15. `src/game-fiche.js` (695 lignes)
+16. `src/game-fx2.js` (363 lignes)
+17. `src/game-artx.js` (1372 lignes)
+18. `src/game-coll.js` (1253 lignes)
+19. `src/game-fx3.js` (543 lignes)
+20. `src/game-fx5.js` (754 lignes)
+21. `src/game-load.js` (195 lignes)
+22. `src/game-accueil.js` (272 lignes)
+23. `src/game-menufx.js` (308 lignes)
+24. `src/game-3d.js` (1775 lignes)
 
 ## Fonctions enveloppées
 
@@ -103,22 +106,40 @@ _t:19 _tPage:41
 
 (aucune fonction nommée)
 
+### src/data-cartes.js
+
+> Données des cartes : cartes jouables (U), évolutions, traits des survivants nommés, coûts 
+
+- **389** extension : nouvelles cartes de faction
+- **889** v89 : 6 nouveaux survivants
+- **953** v120 : cartes de victoire (vic = niveau de Mutation à vaincre pour la débloquer ; jamais e
+- **1042** v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et ré
+
+### src/data-horde.js
+
+> Données de la horde : types de zombies, événements de la nuit, mutations, niveaux de Menac
+
+(aucune fonction nommée)
+
+### src/data-partie.js
+
+> Données de la partie : reliques, personnages, boutique.
+
+(aucune fonction nommée)
+
 ### src/engine.js
 
 > Moteur du jeu : règles pures, sans DOM. Utilisé par le jeu (navigateur) et par les outils 
 
-- **408** extension : nouvelles cartes de faction
-- **908** v89 : 6 nouveaux survivants
-- **972** v120 : cartes de victoire (vic = niveau de Mutation à vaincre pour la débloquer ; jamais e
-- **1061** v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et ré : roleOf:1839 vacate:1976 dogsAround:1997 baseOf:2027 edOf:2030 ck:2034 talNorm:2182 talTabs:2201 talList:2211 talLock:2226 talReq:2236 talTake:2245 levelUp:2252 talAuto:2260 waveCount:2513 famCounts:2714 famLevel:2723 famLevels:2730 allies:2744 wallGroup:2750 enclosed:2770 electrified:2789 igniteWall:2814 breakWall:2821 burnWalls:2832 sol:2852 nightOffers:2866 hurt:2884 recruit:2895 dawnEvent:3477 resolveDawn:3489 testProgress:3526 mutate:3541 zhit:3569 moves:3703
-- **3727** chemins des zombies : blockCosts:3733 field:3765 abriteParUnMur:3799 sapBlast:3807 pathStep:3826 killZones:3844 back:3885 shuffle:3894
-- **3902** état d'une partie : newState:3916 unlocks:4002
-- **4012** collection et deck (entre les parties) : giftOffer:4022 edKill:4059 killScrap:4065 applyMenace:4104 deckError:4114 newDay:4135
-- **4173** améliorations et reliques : statistiques réelles d'une carte : upgDesc:4175 stat:4192 upgrade:4242 addRelic:4246 relicChoices:4256 draftChoices:4262
-- **4280** mode Survie (v364) : le deck se construit pendant la partie : survieKit:4307 svTitWhy:4353 svError:4368 svDefault:4376 survieOffer:4388 dailyPlan:4502 dailyState:4533 storeOffer:4554 buyStore:4567 pay:4573 fireAmmo:4585
-- **4605** pose des cartes : frees:4621 canMove:4634 move:4638 wallLinks:4650 fixLinks:4657 recall:4665 placeBench:4676 useCharges:4698 lineCells:4710 placeLine:4726 canPlace:4739 place:4765
-- **4853** fusion et évolutions : absorb:4869 merge:4894 mkey:4947 mtr:4953 cure:4966 blessWave:4985 lose:4998 applyItem:5070
-- **5102** la nuit : waveList:5113 broodDeath:5161 zMaxHp:5167 newcomers:5177 spawn:5182 bigNight:5192 nextWave:5196 resetTankNight:5202 startNight:5207 hit:5266 explode:5313 blastTrap:5341 spreadFire:5373 lureTarget:5395 nearestLure:5404 squad:5428 dmgParts:5440 pushZombie:5508 attack:5537 strike:5649 tankRetort:5809 trapKind:5846 trapLife:5864 trapRoll:5870 spendTrap:5877 dullTrap:5886 wearFlowTrap:5905 rearmTrap:5910 serviceTraps:5915 rearm:5943 disarm:5950 enter:5956 step:6049 endNight:6463 canReact:6546 lure:6564 cutAbri:6571 abriDawn:6579 abriTick:6587 mostHurt:6614 canCoup:6635 coup:6643 abriRemove:6664 abriMigrate:6672 react:6683 runNight:6844
+- **1** (début) : roleOf:47 vacate:136 dogsAround:157 baseOf:187 edOf:190 ck:194 talNorm:213 talTabs:232 talList:242 talLock:257 talReq:267 talTake:276 levelUp:283 talAuto:291 waveCount:387 famCounts:409 famLevel:418 famLevels:425 allies:439 wallGroup:445 enclosed:465 electrified:484 igniteWall:509 breakWall:516 burnWalls:527 sol:547 nightOffers:561 hurt:579 recruit:590 dawnEvent:1172 resolveDawn:1184 testProgress:1203 mutate:1218 zhit:1246 moves:1339
+- **1363** chemins des zombies : blockCosts:1369 field:1401 abriteParUnMur:1435 sapBlast:1443 pathStep:1462 killZones:1480 back:1521 shuffle:1530
+- **1538** état d'une partie : newState:1552 unlocks:1638
+- **1648** collection et deck (entre les parties) : giftOffer:1658 edKill:1695 killScrap:1701 applyMenace:1723 deckError:1733 newDay:1754
+- **1792** améliorations et reliques : statistiques réelles d'une carte : upgDesc:1794 stat:1811 upgrade:1861 addRelic:1865 relicChoices:1875 draftChoices:1881
+- **1899** mode Survie (v364) : le deck se construit pendant la partie : survieKit:1926 svTitWhy:1972 svError:1987 svDefault:1995 survieOffer:2007 dailyPlan:2121 dailyState:2152 storeOffer:2173 buyStore:2186 pay:2192 fireAmmo:2204
+- **2224** pose des cartes : frees:2240 canMove:2253 move:2257 wallLinks:2269 fixLinks:2276 recall:2284 placeBench:2295 useCharges:2317 lineCells:2329 placeLine:2345 canPlace:2358 place:2384
+- **2472** fusion et évolutions : absorb:2488 merge:2513 mkey:2566 mtr:2572 cure:2585 blessWave:2604 lose:2617 applyItem:2689
+- **2721** la nuit : waveList:2732 broodDeath:2780 zMaxHp:2786 newcomers:2796 spawn:2801 bigNight:2811 nextWave:2815 resetTankNight:2821 startNight:2826 hit:2885 explode:2932 blastTrap:2960 spreadFire:2992 lureTarget:3014 nearestLure:3023 squad:3047 dmgParts:3059 pushZombie:3127 attack:3156 strike:3268 tankRetort:3428 trapKind:3465 trapLife:3483 trapRoll:3489 spendTrap:3496 dullTrap:3505 wearFlowTrap:3524 rearmTrap:3529 serviceTraps:3534 rearm:3562 disarm:3569 enter:3575 step:3668 endNight:4082 canReact:4165 lure:4183 cutAbri:4190 abriDawn:4198 abriTick:4206 mostHurt:4233 canCoup:4254 coup:4262 abriRemove:4283 abriMigrate:4291 react:4302 runNight:4463
 
 ### src/audio.js
 
@@ -265,7 +286,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ### src/game-3d.js
 
-> v304 : personnages en 3D dans le vrai jeu. v393 : la 3D est la seule version (sauf Mode éc
+> v304 : personnages en 3D dans le vrai jeu. v394 : la 3D est la seule version (sauf Mode éc
 
 - **412** Zombies en 3D en direct
 - **825** Survivants en 3D en direct (v316)

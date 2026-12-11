@@ -11,7 +11,7 @@ Plateformes visées : Steam (PC) puis mobile.
 
 ## L’état actuel en bref (v392)
 
-Ce document s’est construit version après version : les sections plus bas gardent l’historique des décisions. **En cas de doute, cette section et le code font foi** (données des cartes : `U` dans `src/engine.js`).
+Ce document s’est construit version après version : les sections plus bas gardent l’historique des décisions. **En cas de doute, cette section et le code font foi** (données des cartes : `U` dans `src/data-cartes.js`).
 
 - **Mode** : Survie seul (v368). Victoire en survivant à la nuit 30 (`WIN_NIGHT`), puis départ ou mode infini. 10 niveaux de Menace débloqués en gagnant (`MENACES`).
 - **Contenu** : 166 cartes (18 murs, 29 tireurs, 28 corps à corps, 18 soutiens, 14 postes, 19 pièges, 24 objets, 16 coups de nuit), 12 types de zombies, 22 reliques, 16 évolutions, 7 mutations, 4 personnages, 4 lieux. Compter à nouveau : `node -e "const Z=require('./src/engine.js');console.log(Object.keys(Z.U).length)"`.
@@ -61,7 +61,7 @@ Score : nombre de nuits survécues, avec un record sauvegardé (et le nombre de 
 
 ## Les cartes
 
-Il y a aujourd’hui 166 cartes (voir « L’état actuel en bref ») ; les listes de coûts ci-dessous datent des 85 premières cartes et ne sont plus complètes : le coût de chaque carte est dans `U` (`src/engine.js`). Le deck de départ ne contient que les 8 cartes du personnage : les autres se gagnent à l'aube ou s'achètent au troc. Les unités posées restent en place d'une nuit à l'autre et gardent leurs dégâts. Poser une carte sur une case occupée remplace l'unité.
+Il y a aujourd’hui 166 cartes (voir « L’état actuel en bref ») ; les listes de coûts ci-dessous datent des 85 premières cartes et ne sont plus complètes : le coût de chaque carte est dans `COST` (`src/data-cartes.js`). Le deck de départ ne contient que les 8 cartes du personnage : les autres se gagnent à l'aube ou s'achètent au troc. Les unités posées restent en place d'une nuit à l'autre et gardent leurs dégâts. Poser une carte sur une case occupée remplace l'unité.
 
 Coût en énergie :
 
@@ -840,7 +840,7 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 - Très grosses nuits en 3 vagues avec pause, alliances entre factions, murs reliés, héritage des survivants tombés (demande d'Amine).
 - Solidarité entre voisins de même faction, riposte et renfort du corps à corps, combattants pour les Soignants, les Bricoleurs et la Communauté (Amine : des factions ne pouvaient pas se défendre, le corps à corps était injouable).
 - Frénésie meurtrière dès la nuit 8 et fusions à plusieurs étoiles (demande d'Amine : difficulté toujours croissante, mais le joueur garde une chance dans les longues parties).
-- **La 3D devient la seule version du jeu (v393, décision d’Amine, 11/12/2026)** : personnages, zombies, défenses, postes et pièges en 3D pour tout le monde ; le Mode économie garde les dessins en attendant des images 3D préparées à l’avance. Des 10 essais de la v383, 9 sont gardés ; les Nappes de feu en 3D sont abandonnées (trop coûteuses, les flammes dessinées restent).
+- **La 3D devient la seule version du jeu (v394, décision d’Amine, 11/12/2026)** : personnages, zombies, défenses, postes et pièges en 3D pour tout le monde ; le Mode économie garde les dessins en attendant des images 3D préparées à l’avance. Des 10 essais de la v383, 9 sont gardés ; les Nappes de feu en 3D sont abandonnées (trop coûteuses, les flammes dessinées restent).
 
 ## Les questions ouvertes
 
