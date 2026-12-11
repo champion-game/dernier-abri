@@ -1,5 +1,4 @@
-/* v304 : aperçu des personnages en 3D dans le vrai jeu (essai, pas encore validé par Amine).
-   Actif seulement avec ?3d=1 dans l'adresse (mémorisé ; ?3d=0 pour revenir aux dessins ; ?3d=force : 3D en direct sans garde-fou ; ?3d=code : zombies faits en code).
+/* v304 : personnages en 3D dans le vrai jeu. v394 : la 3D est la seule version (sauf Mode économie).
    v307 : les personnages 3D sont photographiés à l'avance (node tools/export-3d.js) en planches d'images vues du dessus
    (assets/3d/planches/, index assets/3d/planches.js). Le jeu les affiche comme des dessins : aucun calcul 3D en jeu.
    v309 : les zombies sont rendus en vraie 3D en direct (corps Mixamo, src/zombies-3d.js), comme dans la maquette :
@@ -7,32 +6,17 @@
    recopie chaque case à sa place. Les planches servent de repli (trop de zombies, appareil trop lent, chargement).
    Maquettes : artifacts « Barricard test 3D » et « Barricard roster zombies 3D ». */
 (function () {
-  let actif = false,
-    force = false, // ?3d=force : 3D en direct même si l'appareil est lent (pour comparer)
-    modeCode = false; // ?3d=code : zombies faits en code (première maquette) au lieu des zombies Mixamo
+  // v394 : la 3D est la seule version du jeu (décision d'Amine). Seul le Mode économie garde les dessins.
+  // Pour les tests : ?3d=force (3D même si l'appareil est lent, mémorisé ; ?3d=1 l'efface).
+  let actif = true,
+    force = false; // ?3d=force : 3D en direct sans garde-fou (pour comparer)
   try {
     const q = new URLSearchParams(location.search).get('3d');
-    if (q === '1' || q === 'force' || q === 'code') localStorage.setItem('abri-3d', q);
-    if (q === '0') localStorage.removeItem('abri-3d');
-    actif = ['1', 'force', 'code'].includes(localStorage.getItem('abri-3d'));
+    if (q === 'force') localStorage.setItem('abri-3d', q);
+    else if (q) localStorage.removeItem('abri-3d');
     force = localStorage.getItem('abri-3d') === 'force';
-    modeCode = localStorage.getItem('abri-3d') === 'code';
-  } catch (e) {}
-  // Essais des propositions 3D, à valider par Amine avant de les garder : ?essai=1,5,7 (mémorisé), ?essai=0 pour
-  // tout retirer. Sans essai, le jeu ne change pas.
-  const ESSAIS = new Set();
-  try {
-    const q = new URLSearchParams(location.search).get('essai');
-    if (q === '0') localStorage.removeItem('abri-essai3d');
-    else if (q) localStorage.setItem('abri-essai3d', q);
-    (localStorage.getItem('abri-essai3d') || '').split(',').forEach(n => n && ESSAIS.add(+n));
-  } catch (e) {}
-  const essai = n => ESSAIS.has(n);
-  // essai 3 : la 3D sans ?3d=1, pour tout le monde (sauf Mode économie, ou case décochée dans les Options :
-  // abri-3d = 'non') ; le garde-fou ramène les dessins si l'appareil ne suit pas
-  try {
-    if (!actif && essai(3) && localStorage.getItem('abri-3d') !== 'non' && !(typeof OPT !== 'undefined' && OPT.eco))
-      actif = true;
+    localStorage.removeItem('abri-essai3d'); // anciens essais ?essai= (v383), tous gardés ou abandonnés en v394
+    if (typeof OPT !== 'undefined' && OPT.eco) actif = false;
   } catch (e) {}
   if (!actif) return;
 
@@ -111,7 +95,7 @@
   const drawSprDessin = drawSpr;
   drawSpr = function (k, x, y, a, out, mul) {
     if (DIRECT && enCours && enCours.zombie && DIRECT.dessiner(enCours, k, x, y, a, mul)) return true;
-    const A = (modeCode && ATLAS['code_' + k]) || ATLAS[k];
+    const A = ATLAS[k];
     if (!A) return drawSprDessin.apply(this, arguments);
     const d = sprK(k)[1];
     if (!d) return drawSprDessin.apply(this, arguments);
@@ -188,28 +172,6 @@
     if (OBJ && OBJ.remparts(ramp)) return;
     return drawRampartsDessin.apply(this, arguments);
   };
-  // essai 2 : les Nappes de feu en 3D remplacent le sol du brasier ; ses flammes 2D ne restent que sur les murs en
-  // bois qui brûlent (et les zombies en feu)
-  let feux3D = false;
-  const drawFireBedsDessin = drawFireBeds;
-  drawFireBeds = function (now) {
-    feux3D = !!(OBJ && OBJ.feux());
-    if (!feux3D) return drawFireBedsDessin.apply(this, arguments);
-  };
-  const drawFireFlamesDessin = drawFireFlames;
-  drawFireFlames = function (now) {
-    if (!feux3D) return drawFireFlamesDessin.apply(this, arguments);
-    const cases = FEU_CELLS,
-      regions = FEU_REGIONS;
-    FEU_CELLS = cases.filter(o => o.wall);
-    FEU_REGIONS = regions.map(r => r.filter(o => o.wall)).filter(r => r.length);
-    try {
-      return drawFireFlamesDessin.apply(this, arguments);
-    } finally {
-      FEU_CELLS = cases;
-      FEU_REGIONS = regions;
-    }
-  };
   const drawWiresDessin = drawWires;
   drawWires = function () {
     if (OBJ && OBJ.barbeles()) return;
@@ -241,7 +203,7 @@
   // une fois par modèle (les programmes WebGL restent partagés). La lumière de base passe du soleil à la lune.
   const COULEURS_NUIT = { warm: [1, 0.68, 0.36], cold: [0.72, 0.84, 1], red: [1, 0.25, 0.18], fire: [1, 0.5, 0.18] };
   function lumiereNuit(THREE) {
-    // essai 8 : taches de sang et habits ternis sur le corps d'un survivant blessé (nuitBlesse de 0 à 1). Les taches
+    // ex-essai 8 : taches de sang et habits ternis sur le corps d'un survivant blessé (nuitBlesse de 0 à 1). Les taches
     // suivent la position du corps au repos (vRepos, en cm sur le X Bot) : elles restent collées aux habits.
     const TACHES = `
       float bruit3(vec3 p) {
@@ -304,7 +266,7 @@
       const copier = m => {
         if (!m || !m.isMeshToonMaterial) return m;
         const c = m.clone();
-        const corps = essai(8) && m.skinning;
+        const corps = m.skinning;
         c.onBeforeCompile = shader => injecter(shader, u, corps); // uniformes propres au modèle
         if (corps) c.customProgramCacheKey = () => 'nuit-corps'; // programme à part : le corps a les taches
         return c;
@@ -466,10 +428,9 @@
   // état de la 3D affiché au lancement, pour savoir pourquoi on verrait encore les dessins
   setTimeout(() => {
     if (typeof OPT !== 'undefined' && OPT.eco) annoncer(_t('Mode économie : personnages 3D coupés'));
-    else if (!modeCode) annoncer(_t('Personnages 3D : chargement…'));
+    else annoncer(_t('Personnages 3D : chargement…'));
   }, 0);
   (function charger(k) {
-    if (modeCode) return; // zombies faits en code : planches seulement, pas de 3D en direct
     if (k >= LIBS.length) {
       // zombies et survivants chargés chacun de leur côté : si l'un échoue, l'autre s'affiche quand même
       const corps = fetch('assets/3d/xbot.fbx').then(r => r.arrayBuffer());
@@ -600,7 +561,7 @@
       const mod = MODELES[v.k];
       let c = cases.indexOf(null);
       if (!mod || creations >= 2) return null; // pas plus de deux nouveaux par image, pour éviter les à-coups
-      if (c < 0 && essai(10) && !v.dying) c = libererLePlusLoin(dist);
+      if (c < 0 && !v.dying) c = libererLePlusLoin(dist);
       if (c < 0) return null;
       creations++;
       const obj = (reserve[v.k] && reserve[v.k].pop()) || THREE.SkeletonUtils.clone(mod.m);
@@ -627,7 +588,7 @@
       instances.set(v, inst);
       return inst;
     }
-    // essai 10 : grille pleine (64 zombies en 3D) : le zombie le plus loin de la maison rend sa case (il passe en
+    // ex-essai 10 : grille pleine (64 zombies en 3D) : le zombie le plus loin de la maison rend sa case (il passe en
     // planche) à un zombie plus proche d'au moins une case ; rend la case libérée, ou -1
     function libererLePlusLoin(dist) {
       if (dist == null) return -1;
@@ -744,7 +705,7 @@
     }
     requestAnimationFrame(image);
 
-    // essai 5 : sous une balle, le zombie part un peu en arrière puis revient (image seulement, pas la position du
+    // ex-essai 5 : sous une balle, le zombie part un peu en arrière puis revient (image seulement, pas la position du
     // jeu). Le geste « touché » du modèle donne la bascule du corps ; les gros bougent moins.
     const RECUL_PX = 7,
       RECUL_MS = 260;
@@ -757,7 +718,7 @@
         d = RECUL_PX * lourd * Math.sin(Math.PI * Math.min(1, t * 1.6)) * (1 - t * 0.4);
       ctx.translate(Math.cos(r.a) * d, Math.sin(r.a) * d);
     }
-    // essai 4 : la même animation de mort, mais le corps tombe selon l'arme (game-fx3.js pose v.mortArme) :
+    // ex-essai 4 : la même animation de mort, mais le corps tombe selon l'arme (game-fx3.js pose v.mortArme) :
     // balle → glisse en arrière ; explosion → projeté loin en tournoyant, soulevé puis retombé ; lame → s'affaisse
     // sur place en vacillant ; feu → se débat (secousses) avant de tomber. En attendant les animations Mixamo.
     function mortSelonArme(v, now, Zm) {
@@ -839,8 +800,8 @@
           sz = z * (mul || 1) * inst.mod.echelle;
         ctx.save();
         ctx.translate(x, y);
-        if (essai(5)) reculer(e.zombie, e.now, inst.mod.Z);
-        if (essai(4)) mortSelonArme(e.zombie, e.now, inst.mod.Z);
+        reculer(e.zombie, e.now, inst.mod.Z);
+        mortSelonArme(e.zombie, e.now, inst.mod.Z);
         inst.rot = m === 'rot' ? a - (inst.mod.sansBase ? 0 : b) : 0;
         if (m === 'rot') ctx.rotate(inst.rot);
         ctx.imageSmoothingQuality = 'high';
@@ -1103,7 +1064,7 @@
       if (c < 0 || creations >= 1) return reservePack[u.t].push(it), null;
       creations++;
       it.racine.position.set(-DEMI + ((c % GRILLE) + 0.5) * MONDE, 0, -DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE);
-      if (essai(1)) NUIT.preparer(it.racine); // essai 1 : le pack prend aussi la lumière de la nuit
+      NUIT.preparer(it.racine); // ex-essai 1 : le pack prend aussi la lumière de la nuit
       scene.add(it.racine);
       const inst = {
         i,
@@ -1165,13 +1126,13 @@
         if (inst.geste !== 'pause') return 'pause';
         inst.pause = null;
       }
-      const r = essai(6) && rechargement(inst);
+      const r = rechargement(inst);
       if (r) return r;
-      const k = essai(7) && aGenou(inst, nuit);
+      const k = aGenou(inst, nuit);
       if (k) return k;
       return nuit ? 'viser' : 'attendre';
     }
-    // essai 6 : après 4 tirs, le tireur recharge dans le calme qui suit (un nouveau tir l'interrompt : la cadence ne
+    // ex-essai 6 : après 4 tirs, le tireur recharge dans le calme qui suit (un nouveau tir l'interrompt : la cadence ne
     // change pas). Fusil : fusilRecharge ; pistolet : pistoletRecharge, dès qu'il sera converti depuis Mixamo.
     const RECHARGES = { fusilTir: 'fusilRecharge', pistoletTir: 'pistoletRecharge' };
     function rechargement(inst) {
@@ -1181,7 +1142,7 @@
       if (inst.geste === 'recharge') inst.tirs = 0; // rechargement fini
       return (inst.tirs || 0) >= 4 ? 'recharge' : null;
     }
-    // essai 7 : la nuit, les tireurs au pistolet passent à genou (Pistol Stand To Kneel) et y restent ; ils se
+    // ex-essai 7 : la nuit, les tireurs au pistolet passent à genou (Pistol Stand To Kneel) et y restent ; ils se
     // relèvent au jour. Seulement ceux qui tirent avec le geste de pistolet ordinaire.
     function aGenou(inst, nuit) {
       if (!nuit || MS.geste(inst.mod.Z, 'agir')[0] !== 'pistoletTir' || !CLIPS.pistoletVersGenou) {
@@ -1201,7 +1162,7 @@
       if (enCoursDe(inst, 'agir', 'agir2')) return inst.geste;
       // touché : au plus une réaction toutes les 2,5 s (les porteurs de bouclier encaissent sans arrêt)
       if (enCoursDe(inst, 'toucher')) return 'toucher';
-      // essai 7 : à genou, le tireur encaisse sans se relever
+      // ex-essai 7 : à genou, le tireur encaisse sans se relever
       if (now - (ouchT[i] || -1e9) < 450 && now - (inst.toucheT || -1e9) > 2500 && !inst.aGenou) {
         inst.toucheT = now;
         return 'toucher';
@@ -1270,7 +1231,7 @@
         k = t < 0 || t > 2 ? 0 : t < 0.07 ? t / 0.07 : Math.exp(-(t - 0.07) * 5); // à-coup en arrière, retour en douceur
       inst.obj.position.z = inst.z0 - r * k; // le modèle regarde vers +z : le recul l'emmène vers -z
     }
-    // gestes des essais 6 et 7 (absents des tables de src/survivants-3d.js)
+    // gestes des ex-essais 6 et 7 (absents des tables de src/survivants-3d.js)
     function gesteEssai(inst, geste) {
       if (geste === 'recharge') return [RECHARGES[MS.geste(inst.mod.Z, 'agir')[0]], 1.1];
       if (geste === 'versGenou') return ['pistoletVersGenou', 1];
@@ -1299,7 +1260,7 @@
       if (inst.siege) inst.siege.visible = /^assis/.test(g[0]); // fauteuil et chaise pliante seulement assis
     }
 
-    // essai 9 : personnage au repos depuis au moins 0,8 s, déjà affiché, sans geste en cours
+    // ex-essai 9 : personnage au repos depuis au moins 0,8 s, déjà affiché, sans geste en cours
     let calmeJour = false;
     const CADENCE_CALME = 12; // images 3D par seconde quand tout le monde attend le jour (ils respirent toujours)
     const estCalme = (inst, now) =>
@@ -1323,10 +1284,10 @@
         const { x, y } = tc(inst.i),
           a = facing[inst.i] ?? Math.atan2(y - CEN.y, x - CEN.x);
         NUIT.regler(inst.obj, x, y, a - Math.PI / 2, flashCoup(inst.nowJeu, ouchT[inst.i]));
-        if (essai(8)) blessure(inst);
+        blessure(inst);
       } catch (e) {}
     }
-    // essai 8 : sous 35 % de PV (comme le socle fissuré), le corps se salit en une demi-seconde ; soigné, il redevient propre
+    // ex-essai 8 : sous 35 % de PV (comme le socle fissuré), le corps se salit en une demi-seconde ; soigné, il redevient propre
     function blessure(inst) {
       const u = inst.obj.userData.nuit,
         unite = typeof G !== 'undefined' && G.grid ? G.grid[inst.i] : null;
@@ -1352,11 +1313,10 @@
         if (nuitAvant && !nuit && typeof S !== 'undefined' && S.dawn) victoireT = now;
         nuitAvant = nuit;
         choisirPause(now);
-        // essai 9 : le jour, quand tous les personnages attendent, la 3D tourne moins vite (CADENCE_CALME) ; elle
+        // ex-essai 9 : le jour, quand tous les personnages attendent, la 3D tourne moins vite (CADENCE_CALME) ; elle
         // repasse à pleine vitesse dès qu'un geste commence (pose, geste de repos, touché, aube). Une image figée
         // cassait le réalisme (Amine).
-        calmeJour =
-          essai(9) && !nuit && instances.size > 0 && [...instances.values()].every(inst => estCalme(inst, now));
+        calmeJour = !nuit && instances.size > 0 && [...instances.values()].every(inst => estCalme(inst, now));
         for (const inst of [...instances.values()]) {
           if (now - inst.vu > 800) {
             liberer(inst);
@@ -1365,7 +1325,7 @@
           if (inst.pack) {
             jouerPack(inst, gesteDe(inst, inst.nowJeu || now));
             animerPack(inst, now, dt);
-            if (essai(1)) eclairer(inst);
+            eclairer(inst);
             continue;
           }
           jouer(inst, gesteDe(inst, inst.nowJeu || now));
@@ -1486,7 +1446,7 @@
       ZOOM_PIECES = 1.45, // drawUnit grossit les pièces : annulé pour rester à l'échelle du plateau
       CASE = caseNette(160, MONDE * PX_M, 256), // pixels d'une case de la grille 3D
       DUREES = { agir: 1500, toucher: 650 },
-      TOUJOURS = { brasero: true, fire: essai(2) }; // objets animés en permanence
+      TOUJOURS = { brasero: true }; // objets animés en permanence
     const toile = document.createElement('canvas');
     const rendu = new THREE.WebGLRenderer({
       canvas: toile,
@@ -1517,7 +1477,7 @@
       sc.userData.incline = incline;
       return sc;
     }
-    // essai 1 : lune et lumières de la nuit sur les objets, comme sur les personnages (v382)
+    // ex-essai 1 : lune et lumières de la nuit sur les objets, comme sur les personnages (v382)
     const NUIT = lumiereNuit(THREE);
     const sceneFixe = sceneEclairee(),
       sceneAnim = sceneEclairee();
@@ -1585,7 +1545,7 @@
       inst.usureVoulue = n;
       inst.liensVoulus = liens;
       inst.angleVoulu = angle;
-      inst.cle = n + '|' + lk + '|' + (nuit ? 1 : 0) + '|' + angle.toFixed(2) + (essai(1) ? lumiereDe(inst) : '');
+      inst.cle = n + '|' + lk + '|' + (nuit ? 1 : 0) + '|' + angle.toFixed(2) + lumiereDe(inst);
       inst.cleLiens = lk;
       // le jeu signale une riposte, un effet ou un piège déclenché (atkT), ou un coup reçu (UHIT, ouchT)
       const t = performance.now(),
@@ -1599,7 +1559,7 @@
       }
       return inst;
     }
-    // essai 1 : lumière de nuit de l'objet, résumée en clé grossière (couleur, direction en 8 secteurs, force de la
+    // ex-essai 1 : lumière de nuit de l'objet, résumée en clé grossière (couleur, direction en 8 secteurs, force de la
     // nuit) pour ne refaire son image que quand elle change vraiment, au plus toutes les 1,5 s
     function lumiereDe(inst) {
       const t = performance.now();
@@ -1638,7 +1598,7 @@
     function liensDuPlateau() {
       const cases = [];
       G.grid.forEach((v, k) => {
-        const w = Z.wallAt(G, k) || (v && (v.t === 'wire' || (v.t === 'fire' && essai(2))) ? v : null);
+        const w = Z.wallAt(G, k) || (v && v.t === 'wire' ? v : null);
         if (w && OB.FAMILLE[w.t]) {
           const [lig, col] = Z.rc(k);
           cases.push({ id: w.t, col, lig, k });
@@ -1696,7 +1656,7 @@
       creations = 0;
       try {
         nuit = typeof S !== 'undefined' && !!S.busy;
-        if (essai(1)) sceneFixe.userData.ambiance(), sceneAnim.userData.ambiance();
+        sceneFixe.userData.ambiance(), sceneAnim.userData.ambiance();
         const base = nuit ? 'viser' : 'attendre',
           t = now / 1000;
         const animes = [],
@@ -1794,20 +1754,6 @@
             f = Math.max(0, w.hp) / Z.maxHp(G, w);
           hpBar(p.x, p.y - 24, f, f > 0.4 ? HPC().ok : HPC().low);
         });
-        return true;
-      },
-      // essai 2 : Nappes de feu en 3D (raccordées en croix), à la place du brasier 2D ; faux tant qu'une case n'a pas
-      // son image
-      feux() {
-        if (!essai(2) || eco() || !DEF.fire) return false;
-        const liens = liensDuPlateau(),
-          cases = [];
-        G.grid.forEach((u, k) => {
-          const l = liens.get(k) || [];
-          if (u && u.t === 'fire') cases.push([k, suivre(k, u, l, 0)]);
-        });
-        if (!cases.length || cases.some(c => !c[1] || !c[1].img)) return false;
-        cases.forEach(([k, inst]) => poser(inst, tc(k).x, tc(k).y, MONDE * PX_M));
         return true;
       },
       // barbelés raccordés en une ligne de rouleaux, à la place du dessin 2D

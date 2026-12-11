@@ -840,6 +840,7 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 - Très grosses nuits en 3 vagues avec pause, alliances entre factions, murs reliés, héritage des survivants tombés (demande d'Amine).
 - Solidarité entre voisins de même faction, riposte et renfort du corps à corps, combattants pour les Soignants, les Bricoleurs et la Communauté (Amine : des factions ne pouvaient pas se défendre, le corps à corps était injouable).
 - Frénésie meurtrière dès la nuit 8 et fusions à plusieurs étoiles (demande d'Amine : difficulté toujours croissante, mais le joueur garde une chance dans les longues parties).
+- **La 3D devient la seule version du jeu (v394, décision d’Amine, 11/12/2026)** : personnages, zombies, défenses, postes et pièges en 3D pour tout le monde ; le Mode économie garde les dessins en attendant des images 3D préparées à l’avance. Des 10 essais de la v383, 9 sont gardés ; les Nappes de feu en 3D sont abandonnées (trop coûteuses, les flammes dessinées restent).
 
 ## Les questions ouvertes
 

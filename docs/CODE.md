@@ -85,7 +85,7 @@ Pour un **nouvel** effet visuel, préférer modifier directement la fonction d�
 - **Nouveau bouton** : `<button data-a="nom">` et une entrée `nom:()=>{…}` dans `ACT` (`game-screens.js`).
 - **Nouvel effet de nuit** : `playEvents` (`game-ui.js`) reçoit les événements du moteur ; le dessin se fait dans `frameInner` / `drawFX` (`game-draw.js`).
 - **Systèmes détaillés** (accueil, menus, chargement, effets des cartes, traces, murs, combos, tanks, abri, talents…) : `docs/CODE_SYSTEMES.md`.
-- **3D** (`?3d=1`) : `docs/CODE_3D.md`.
+- **3D** (seule version depuis la v394) : `docs/CODE_3D.md`.
 - **Dessin** : chaque élément dans un `try{}catch(e){}` pour que la boucle d’affichage ne s’arrête jamais.
 - **Mise en ligne** : voir `CLAUDE.md` (numéro de version à trois endroits, `node tools/test.js`).
 
