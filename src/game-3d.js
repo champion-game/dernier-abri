@@ -212,12 +212,76 @@
   }
   // v397 : compteur de fluidité, avec ?perf=1 dans l'adresse (mémorisé, ?perf=0 pour l'enlever) : images/s du jeu,
   // pire image, cadence de la 3D et temps passé à rendre chaque grille 3D, pour mesurer sur un vrai appareil.
+  // v404 : ?perf=diag — pendant une nuit, coupe un à un les effets suspects (2,5 s chacun) et mesure les images/s,
+  // pour trouver ce qui ralentit un appareil précis. Le résultat reste affiché ; recharger la page remet tout.
+  function diagnosticNuit() {
+    const ESSAIS = [
+      ['tel quel', ''],
+      ['sans pluie ni brume (#axWx)', '#axWx{display:none!important}'],
+      ['sans forêt animée (#axFar)', '#axFar{display:none!important}'],
+      ['sans cartes en main', '#hand,#axBac{visibility:hidden!important}'],
+      ['sans animations CSS', '*,*::before,*::after{animation-play-state:paused!important;transition:none!important}'],
+      ['sans filtres ni flous', '*,*::before,*::after{filter:none!important;backdrop-filter:none!important}'],
+      ['sans ombres CSS', '*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}'],
+      ['sans fusions (blend)', '*,*::before,*::after{mix-blend-mode:normal!important}'],
+      [
+        'sans décor de fond',
+        'body,html,#app{background:#000!important}html.artx body::before,html.artx body::after{display:none!important}',
+      ],
+      ['sans plateau (#map)', '#map{visibility:hidden!important}'],
+      [
+        'tout coupé',
+        '*,*::before,*::after{animation-play-state:paused!important;transition:none!important;filter:none!important;backdrop-filter:none!important;box-shadow:none!important;mix-blend-mode:normal!important}#axWx,#axFar{display:none!important}',
+      ],
+    ];
+    const style = document.createElement('style'),
+      boite = document.createElement('div'),
+      lignes = [];
+    document.head.appendChild(style);
+    boite.style.cssText =
+      'position:fixed;right:4px;top:4px;z-index:99999;padding:6px 8px;border-radius:4px;background:rgba(0,0,0,.85);' +
+      'color:#ff9;font:13px/1.35 var(--ax-head);pointer-events:none;white-space:pre';
+    document.body.appendChild(boite);
+    const afficher = t =>
+      (boite.textContent = 'Diagnostic (pendant une nuit)\n' + lignes.join('\n') + (t ? '\n' + t : ''));
+    const mesurer = ms =>
+      new Promise(fin => {
+        let n = 0;
+        const debut = performance.now();
+        (function f(now) {
+          n++;
+          if (now - debut < ms) requestAnimationFrame(f);
+          else fin((n * 1000) / (now - debut));
+        })(debut);
+      });
+    const attendre = ms => new Promise(r => setTimeout(r, ms));
+    (async function () {
+      afficher('lance une nuit…');
+      while (!(typeof S !== 'undefined' && S.busy && !S.pause)) await attendre(500);
+      await attendre(3000);
+      for (const [nom, css] of ESSAIS) {
+        style.textContent = css;
+        afficher(nom + ' : mesure…');
+        await attendre(1000);
+        const ips = await mesurer(1500);
+        if (!S.busy) {
+          // la nuit s'est finie pendant la mesure : les chiffres ne seraient plus comparables
+          style.textContent = '';
+          return afficher('nuit finie trop tôt : recharge et relance une nuit plus longue');
+        }
+        lignes.push(Math.round(ips) + ' i/s · ' + nom);
+      }
+      style.textContent = '';
+      afficher('terminé : envoie une capture');
+    })();
+  }
   const COMPTEUR = (function () {
     const temps = {};
     let visible = false;
     try {
       const q = new URLSearchParams(location.search).get('perf');
-      if (q === '1') localStorage.setItem('abri-perf', '1');
+      if (q === '1' || q === 'diag') localStorage.setItem('abri-perf', '1');
+      if (q === 'diag') setTimeout(diagnosticNuit, 0);
       if (q === '0') localStorage.removeItem('abri-perf');
       visible = localStorage.getItem('abri-perf') === '1';
     } catch (e) {}
