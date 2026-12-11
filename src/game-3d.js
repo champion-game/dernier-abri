@@ -189,11 +189,11 @@
   function caseNette(base, pxPlateau, max) {
     let ech = 1.3;
     try {
-      const dpr = Math.min(2, devicePixelRatio || 1),
+      const dpr = Math.min(TELEPHONE ? 1.5 : 2, devicePixelRatio || 1), // v399 : comme le plateau (fit, game-draw.js)
         large = cv.clientWidth || Math.min(innerWidth, innerHeight);
       ech = (dpr * large) / (L + 2 * PADU);
     } catch (e) {}
-    const voulu = pxPlateau * ech * (TELEPHONE ? 1.2 : 1.05);
+    const voulu = pxPlateau * ech * 1.05; // v399 : plus de suréchantillonnage sur téléphone
     return Math.round(Math.max(base, Math.min(max, voulu)) / 4) * 4;
   }
   // v397 : compteur de fluidité, avec ?perf=1 dans l'adresse (mémorisé, ?perf=0 pour l'enlever) : images/s du jeu,
@@ -208,7 +208,10 @@
       visible = localStorage.getItem('abri-perf') === '1';
     } catch (e) {}
     const ajouter = (nom, ms) => (temps[nom] = (temps[nom] || 0) + ms);
-    if (!visible) return { ajouter };
+    const appels = {}; // appels de dessin du dernier rendu de chaque grille (coût processeur de la 3D)
+    const noterAppels = (nom, n) => (appels[nom] = n);
+    if (!visible) return { ajouter, noterAppels };
+    window.MESURE_PLATEAU = ms => ajouter('plateau', ms);
     const boite = document.createElement('div');
     boite.style.cssText =
       'position:fixed;left:4px;top:4px;z-index:99999;padding:4px 6px;border-radius:4px;background:rgba(0,0,0,.75);' +
@@ -243,7 +246,7 @@
       }
       requestAnimationFrame(boucle);
     })(prec);
-    return { ajouter };
+    return { ajouter, noterAppels };
   })();
   // v397 : chaque grille 3D est recopiée UNE fois dans une toile 2D juste après son rendu ; le plateau puise ensuite
   // dans cette copie. Le navigateur n'a plus à garder l'image WebGL entre deux rendus (preserveDrawingBuffer coupé)
@@ -761,6 +764,7 @@
           rendu.render(scene, cam);
           copie.recopier(toile);
           COMPTEUR.ajouter('zombies', performance.now() - t3d);
+          COMPTEUR.noterAppels('zombies', rendu.info.render.calls);
           instances.forEach(inst => {
             inst.pret = true;
             reperesYeux(inst);
@@ -1410,6 +1414,7 @@
           rendu.render(scene, cam);
           copie.recopier(toile);
           COMPTEUR.ajouter('survivants', performance.now() - t3d);
+          COMPTEUR.noterAppels('survivants', rendu.info.render.calls);
           instances.forEach(inst => {
             inst.pret = true;
             reperesBout(inst);
