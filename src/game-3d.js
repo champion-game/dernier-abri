@@ -196,6 +196,70 @@
     const voulu = pxPlateau * ech * (TELEPHONE ? 1.2 : 1.05);
     return Math.round(Math.max(base, Math.min(max, voulu)) / 4) * 4;
   }
+  // v397 : compteur de fluidité, avec ?perf=1 dans l'adresse (mémorisé, ?perf=0 pour l'enlever) : images/s du jeu,
+  // pire image, cadence de la 3D et temps passé à rendre chaque grille 3D, pour mesurer sur un vrai appareil.
+  const COMPTEUR = (function () {
+    const temps = {};
+    let visible = false;
+    try {
+      const q = new URLSearchParams(location.search).get('perf');
+      if (q === '1') localStorage.setItem('abri-perf', '1');
+      if (q === '0') localStorage.removeItem('abri-perf');
+      visible = localStorage.getItem('abri-perf') === '1';
+    } catch (e) {}
+    const ajouter = (nom, ms) => (temps[nom] = (temps[nom] || 0) + ms);
+    if (!visible) return { ajouter };
+    const boite = document.createElement('div');
+    boite.style.cssText =
+      'position:fixed;left:4px;top:4px;z-index:99999;padding:4px 6px;border-radius:4px;background:rgba(0,0,0,.75);' +
+      'color:#9f9;font:12px/1.3 var(--ax-head);pointer-events:none;white-space:pre';
+    document.body.appendChild(boite);
+    let images = 0,
+      pire = 0,
+      prec = performance.now(),
+      debut = prec;
+    (function boucle(now) {
+      images++;
+      pire = Math.max(pire, now - prec);
+      prec = now;
+      if (now - debut >= 1000) {
+        const s = (now - debut) / 1000,
+          ms = nom => ((temps[nom] || 0) / s / (images / s)).toFixed(1);
+        boite.textContent =
+          Math.round(images / s) +
+          ' images/s · pire ' +
+          Math.round(pire) +
+          ' ms\n3D à ' +
+          CADENCES[niveau3D] +
+          ' i/s · ms par image : zombies ' +
+          ms('zombies') +
+          ' · survivants ' +
+          ms('survivants') +
+          ' · objets ' +
+          ms('objets');
+        for (const k in temps) temps[k] = 0;
+        images = pire = 0;
+        debut = now;
+      }
+      requestAnimationFrame(boucle);
+    })(prec);
+    return { ajouter };
+  })();
+  // v397 : chaque grille 3D est recopiée UNE fois dans une toile 2D juste après son rendu ; le plateau puise ensuite
+  // dans cette copie. Le navigateur n'a plus à garder l'image WebGL entre deux rendus (preserveDrawingBuffer coupé)
+  // ni à la reprendre à chaque personnage dessiné.
+  function creerCopie2D() {
+    const copie = document.createElement('canvas'),
+      g = copie.getContext('2d');
+    copie.recopier = toile => {
+      if (copie.width !== toile.width || copie.height !== toile.height) {
+        copie.width = toile.width;
+        copie.height = toile.height;
+      } else g.clearRect(0, 0, copie.width, copie.height);
+      g.drawImage(toile, 0, 0);
+    };
+    return copie;
+  }
   // v382 : nuit éclairée en 3D (maquette tools/3d/maquette-nuit.html). Les modèles vivent chacun dans une case d'une
   // grille WebGL : de vraies lampes déborderaient sur les cases voisines. Chaque modèle reçoit donc SA lumière
   // principale (direction, couleur), tirée des lumières de la nuit du jeu (LAST_LIGHTS), et un flash blanc quand il
@@ -473,12 +537,13 @@
       GRILLE = 8,
       MONDE = 1.24,
       DEMI = (MONDE * GRILLE) / 2;
-    const toile = document.createElement('canvas');
+    const toile = document.createElement('canvas'),
+      copie = creerCopie2D();
     const rendu = new THREE.WebGLRenderer({
       canvas: toile,
       antialias: !TELEPHONE,
       alpha: true,
-      preserveDrawingBuffer: true,
+      preserveDrawingBuffer: false,
     });
     rendu.setPixelRatio(1);
     rendu.setSize(CASE * GRILLE, CASE * GRILLE, false);
@@ -692,7 +757,10 @@
         }
         ambianceNuit();
         if (instances.size) {
+          const t3d = performance.now();
           rendu.render(scene, cam);
+          copie.recopier(toile);
+          COMPTEUR.ajouter('zombies', performance.now() - t3d);
           instances.forEach(inst => {
             inst.pret = true;
             reperesYeux(inst);
@@ -804,9 +872,9 @@
         mortSelonArme(e.zombie, e.now, inst.mod.Z);
         inst.rot = m === 'rot' ? a - (inst.mod.sansBase ? 0 : b) : 0;
         if (m === 'rot') ctx.rotate(inst.rot);
-        ctx.imageSmoothingQuality = 'high';
+        ctx.imageSmoothingQuality = 'low'; // v397 : case rendue à sa taille d'affichage, pas besoin du lissage fin
         ctx.drawImage(
-          toile,
+          copie,
           (inst.case % GRILLE) * CASE,
           Math.floor(inst.case / GRILLE) * CASE,
           CASE,
@@ -849,12 +917,13 @@
       PX_M = (T / M_PAR_CASE) * GROSSIR_SURVIVANTS,
       ZOOM_PIECES = 1.45; // drawUnit grossit toutes les pièces de 1,45 : on l'annule pour rester à l'échelle du plateau // pixels du plateau par mètre (avant le grossissement des pièces), réglé sur la taille des sprites
     const CASE = caseNette(140, MONDE * PX_M, 256); // une case fait MONDE × PX_M unités du plateau une fois affichée
-    const toile = document.createElement('canvas');
+    const toile = document.createElement('canvas'),
+      copie = creerCopie2D();
     const rendu = new THREE.WebGLRenderer({
       canvas: toile,
       antialias: !TELEPHONE,
       alpha: true,
-      preserveDrawingBuffer: true,
+      preserveDrawingBuffer: false,
     });
     rendu.setPixelRatio(1);
     rendu.setSize(CASE * GRILLE, CASE * GRILLE, false);
@@ -1337,7 +1406,10 @@
         ambianceNuit();
         if (fxPack) fxPack.maj(dt);
         if (instances.size) {
+          const t3d = performance.now();
           rendu.render(scene, cam);
+          copie.recopier(toile);
+          COMPTEUR.ajouter('survivants', performance.now() - t3d);
           instances.forEach(inst => {
             inst.pret = true;
             reperesBout(inst);
@@ -1406,9 +1478,9 @@
         ctx.translate(x, y);
         ombrePortee(sz);
         ctx.rotate(a - Math.PI / 2); // le modèle regarde vers le bas de sa case
-        ctx.imageSmoothingQuality = 'high';
+        ctx.imageSmoothingQuality = 'low'; // v397 : case rendue à sa taille d'affichage, pas besoin du lissage fin
         ctx.drawImage(
-          toile,
+          copie,
           (inst.case % GRILLE) * CASE,
           Math.floor(inst.case / GRILLE) * CASE,
           CASE,
@@ -1698,7 +1770,9 @@
           });
           fx.maj(dt);
           effetsActifs = false;
+          const t3d = performance.now();
           rendu.render(sceneAnim, cam);
+          COMPTEUR.ajouter('objets', performance.now() - t3d);
           enCases.forEach(inst => copier(inst, inst.caseAnim));
         } else if (fx.vider) fx.vider();
         // images fixes à refaire : jusqu'à une grille par image
@@ -1709,7 +1783,9 @@
             inst.it.maj(0.016, t, base, 0);
             inst.it.maj(0.016, t, base, 5);
           });
+          const t3d = performance.now();
           rendu.render(sceneFixe, cam);
+          COMPTEUR.ajouter('objets', performance.now() - t3d);
           lot.forEach((inst, c) => {
             copier(inst, c);
             inst.cleImg = inst.cle;

@@ -21,8 +21,14 @@ const dark = document.createElement('canvas'),
   dctx = dark.getContext('2d');
 let SC = 1,
   DPR = 1;
+// v397 : largeur du plateau suivie par un ResizeObserver. Lire cv.clientWidth à chaque image forçait le navigateur à
+// recalculer toute la mise en page (la main et la fiche changent à chaque tick de la nuit).
+let LARGEUR_CV = 0;
+try {
+  new ResizeObserver(() => (LARGEUR_CV = cv.clientWidth)).observe(cv);
+} catch (e) {}
 function fit() {
-  const w = cv.clientWidth || 320;
+  const w = (window.ResizeObserver && LARGEUR_CV) || cv.clientWidth || 320;
   if (!fit.w0 || fit.w0 !== w) {
     fit.w0 = w;
     setTimeout(drawWoods, 0);
