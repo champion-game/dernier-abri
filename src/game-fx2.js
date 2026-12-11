@@ -257,9 +257,7 @@ placeHints = function (now) {
 };
 
 // ---------- 5 : bouton de la nuit ----------
-const _render = render;
-render = function () {
-  _render();
+apres('render', function () {
   try {
     const go = $('#go');
     if (!go || !G) return;
@@ -279,12 +277,10 @@ render = function () {
     go.classList.toggle('ready', ready);
     go.classList.toggle('idle', !S.busy && !S.pause && !ready);
   } catch (e) {}
-};
+});
 
 // ---------- 6 : nuit rouge ----------
-const _nightBanner = nightBanner;
-nightBanner = function () {
-  _nightBanner();
+apres('nightBanner', function () {
   try {
     if (!G || !Z.pressure(G.night) || !AOK()) return;
     const now = performance.now();
@@ -321,13 +317,11 @@ nightBanner = function () {
       }
     }
   } catch (e) {}
-};
+});
 
 // ---------- 7 : gros zombie abattu ----------
 let BIGK = 0;
-const _playEvents2 = playEvents;
-playEvents = function (ev, types, now) {
-  _playEvents2(ev, types, now);
+apres('playEvents', function (ev, types, now) {
   try {
     if (!S.busy || !AOK()) return;
     for (const e of ev) {
@@ -346,12 +340,10 @@ playEvents = function (ev, types, now) {
       camZoom(now, p.x, p.y, 0.11, 1100);
     }
   } catch (x) {}
-};
+});
 
 // ---------- 8 : maison touchée ----------
-const _shelHit = shelHit;
-shelHit = function () {
-  _shelHit();
+apres('shelHit', function () {
   try {
     let h = document.querySelector('.hurtv');
     if (!h) h = aEl('hurtv');
@@ -359,4 +351,4 @@ shelHit = function () {
     void h.offsetWidth;
     h.classList.add('on');
   } catch (e) {}
-};
+});

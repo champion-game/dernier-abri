@@ -1,7 +1,11 @@
 /* Dernier Abri : interface du jour et de la nuit (fiche, main, plateau, déroulé de la nuit).
    Les fichiers src/game*.js partagent leurs variables (scripts classiques chargés dans l’ordre par index.html). */
 /* ---------- combat events → visuals ---------- */
+// playEvents lance aussi les ajouts inscrits par avant('playEvents', …) et apres('playEvents', …)
 function playEvents(ev, types, now) {
+  return avecAjouts('playEvents', playEventsBase, this, arguments);
+}
+function playEventsBase(ev, types, now) {
   const shots = new Set(),
     dead = ev.filter(e => e.k === 'die');
   // victimes : compteur ; v166 : multi-éliminations par attaque (une même source tue plusieurs zombies dans le tour) (jamais de ralenti : la nuit ne s'arrête pas)
@@ -734,7 +738,11 @@ const rarTag = t => (rar(t) === 'com' ? '' : `<span class="rt ${rar(t)}">${Z.RAR
 const WIDE = matchMedia('(min-width:760px)');
 const left0 = () => Math.max(0, G.energy ?? 0);
 // v161 : l’abri touché fait trembler sa barre de vie et rougir le bord de l’écran
+// shelHit lance aussi les ajouts inscrits par avant('shelHit', …) et apres('shelHit', …)
 function shelHit() {
+  return avecAjouts('shelHit', shelHitBase, this, arguments);
+}
+function shelHitBase() {
   try {
     const el = document.querySelector('.shel');
     if (el && !reduce) {
@@ -786,7 +794,11 @@ $('#troc').addEventListener('click', () => {
   SFX.play('ui');
   shopScreen();
 });
+// render lance aussi les ajouts inscrits par avant('render', …) et apres('render', …)
 function render() {
+  return avecAjouts('render', renderBase, this, arguments);
+}
+function renderBase() {
   try {
     meterSync();
   } catch (e) {}
@@ -1753,7 +1765,11 @@ function checkHints() {
   } catch (e) {}
 }
 // fusion ou évolution juste après une pose ou un déplacement : effets, son, et découverte enregistrée dans la collection
+// mergeFx lance aussi les ajouts inscrits par avant('mergeFx', …) et apres('mergeFx', …)
 function mergeFx(m) {
+  return avecAjouts('mergeFx', mergeFxBase, this, arguments);
+}
+function mergeFxBase(m) {
   if (!m || typeof m !== 'object') return;
   const p = tc(m.i),
     now = performance.now();
@@ -2149,7 +2165,11 @@ function squadFx() {
   vib(60);
   save();
 }
+// tapCell lance aussi les ajouts inscrits par avant('tapCell', …) et apres('tapCell', …)
 function tapCell(i) {
+  return avecAjouts('tapCell', tapCellBase, this, arguments);
+}
+function tapCellBase(i) {
   if (S.dawnWait) return; // fin de nuit, l'aube arrive : plus rien ne se pose
   const gd = guideStep();
   if (gd && !guideOk(gd, i)) return;
@@ -2304,7 +2324,11 @@ function wavePause(n) {
     render();
   });
 }
+// resumeWave lance aussi les ajouts inscrits par avant('resumeWave', …) et apres('resumeWave', …)
 function resumeWave() {
+  return avecAjouts('resumeWave', resumeWaveBase, this, arguments);
+}
+function resumeWaveBase() {
   if (!S.pause) return;
   S.pause = 0;
   S.moveFrom = null;
@@ -2449,7 +2473,11 @@ async function night() {
   dawn();
 }
 // v179 : sur grand écran PC, la fiche de nuit et les piles passent sur le tapis vert de gauche (le CSS place ce tapis)
+// feltLayout lance aussi les ajouts inscrits par avant('feltLayout', …) et apres('feltLayout', …)
 function feltLayout() {
+  return avecAjouts('feltLayout', feltLayoutBase, this, arguments);
+}
+function feltLayoutBase() {
   try {
     const f = $('#felt'),
       fp = $('#fpiles'),
@@ -2603,17 +2631,17 @@ function feltTabs() {
   } catch (e) {}
 }
 // v189 : après chaque pose ou déplacement, un message montre les bonus de dégâts gagnés ou perdus
-{
-  const t0 = tapCell;
-  tapCell = function (i) {
-    let b = null;
-    try {
-      b = dmgSnap();
-    } catch (e) {}
-    const r = t0.apply(this, arguments);
-    try {
-      bonusMsg(b);
-    } catch (e) {}
-    return r;
-  };
-}
+const degatsAvantPose = []; // une pile : tapCell peut être rappelé pendant qu'il s'exécute
+avant('tapCell', function () {
+  let b = null;
+  try {
+    b = dmgSnap();
+  } catch (e) {}
+  degatsAvantPose.push(b);
+});
+apres('tapCell', function () {
+  const b = degatsAvantPose.pop();
+  try {
+    bonusMsg(b);
+  } catch (e) {}
+});

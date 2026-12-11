@@ -101,16 +101,11 @@ function fx5Say(i, txt, o) {
 }
 
 // lecture des événements de la nuit
-{
-  const p0 = playEvents;
-  playEvents = function (ev, types, now) {
-    const r = p0.apply(this, arguments);
-    try {
-      fx5Events(ev);
-    } catch (e) {}
-    return r;
-  };
-}
+apres('playEvents', function (ev, types, now) {
+  try {
+    fx5Events(ev);
+  } catch (e) {}
+});
 function fx5Events(ev) {
   if (!fx5On()) return;
   for (const e of ev) {

@@ -246,7 +246,11 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && S && S.busy && !USERP && ov.hidden) pauseMenu();
 });
 // v139 : bandeau « Nuit N » au début de la nuit
+// nightBanner lance aussi les ajouts inscrits par avant('nightBanner', …) et apres('nightBanner', …)
 function nightBanner() {
+  return avecAjouts('nightBanner', nightBannerBase, this, arguments);
+}
+function nightBannerBase() {
   try {
     const red = Z.pressure(G.night),
       el = document.createElement('div');
@@ -265,7 +269,11 @@ zoomEl.hidden = true;
 document.body.appendChild(zoomEl);
 let lpAt = 0,
   LP = null;
+// zoomCf lance aussi les ajouts inscrits par avant('zoomCf', …) et apres('zoomCf', …)
 function zoomCf(cf, lp) {
+  return avecAjouts('zoomCf', zoomCfBase, this, arguments);
+}
+function zoomCfBase(cf, lp) {
   if (!cf) return;
   if (lp) lpAt = performance.now();
   if (HD && HD.g) HD.g.remove();
@@ -465,7 +473,11 @@ addEventListener('keydown', e => {
 });
 // v147 : logo du jeu (illustration d’Amine)
 const LOGO = '<img src="' + uiUrl('barricard.webp') + '" alt="Barricard" width="840" height="420">';
+// title lance aussi les ajouts inscrits par avant('title', …) et apres('title', …)
 function title() {
+  return avecAjouts('title', titleBase, this, arguments);
+}
+function titleBase() {
   endTest();
   musEnd = false;
   if (META.gift) {
@@ -595,7 +607,11 @@ const detBtn = () =>
   G && G.mtR && Object.keys(G.mtR).length
     ? _t`<button type="button" class="skip" data-a="mdet">${ii('chart')} Détails de la partie</button>`
     : '';
+// keepEnd lance aussi les ajouts inscrits par avant('keepEnd', …) et apres('keepEnd', …)
 function keepEnd() {
+  return avecAjouts('keepEnd', keepEndBase, this, arguments);
+}
+function keepEndBase() {
   S.endHtml = panel.innerHTML;
 }
 function detScreen() {

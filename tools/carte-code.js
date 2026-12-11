@@ -81,6 +81,27 @@ for (const n of Object.keys(wraps).sort((a, b) => wraps[b].length - wraps[a].len
 }
 p('');
 
+// 2 bis. ajouts inscrits avec avant('nom', …) / apres('nom', …) (v394, à la place des enveloppes)
+const ajouts = {}; // nom -> [{f, l, quand}]
+for (const f of files)
+  src[f].forEach((line, i) => {
+    const m = line.match(/^\s*(avant|apres)\('([A-Za-z_$][\w$]*)'/);
+    if (m) (ajouts[m[2]] = ajouts[m[2]] || []).push({ f, l: i + 1, quand: m[1] === 'avant' ? 'avant' : 'après' });
+  });
+p('## Ajouts aux fonctions (avant / après)');
+p('');
+p(
+  "Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de l’interface avec `avant('nom', fn)` ou `apres('nom', fn)` (`src/game.js`) ; la fonction de base `nom` lance `nomBase` entre les deux. Les « avant » tournent du dernier inscrit au premier, les « après » dans l’ordre ci-dessous.",
+);
+p('');
+p('| Fonction | Base | Ajouts (ordre de chargement) |');
+p('|---|---|---|');
+for (const n of Object.keys(ajouts).sort((a, b) => ajouts[b].length - ajouts[a].length || a.localeCompare(b))) {
+  const base = defs[n + 'Base'] ? rel(defs[n + 'Base'][0]) : '?';
+  p(`| \`${n}\` | ${base} | ${ajouts[n].map(x => `${x.quand} ${rel(x)}`).join(', ')} |`);
+}
+p('');
+
 // 3. actions des boutons (data-a="…" → ACT.nom)
 const scr = 'src/game-screens.js';
 const a0 = src[scr].findIndex(l => /^const ACT\s*=\s*\{/.test(l));
@@ -159,5 +180,5 @@ p('');
 
 fs.writeFileSync(path.join(ROOT, 'docs/CARTE_CODE.md'), out.join('\n'));
 console.log(
-  `docs/CARTE_CODE.md : ${Object.keys(defs).length} fonctions, ${Object.keys(wraps).length} enveloppées, ${acts.length} actions.`,
+  `docs/CARTE_CODE.md : ${Object.keys(defs).length} fonctions, ${Object.keys(wraps).length} enveloppées, ${Object.keys(ajouts).length} avec ajouts, ${acts.length} actions.`,
 );

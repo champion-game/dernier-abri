@@ -1,5 +1,32 @@
 // Rendu canvas, interface et boucle de jeu. Dépend de src/engine.js (global Z).
 _tPage();
+// Ajouts aux fonctions de l'interface (v394). Un fichier chargé plus tard ne recouvre plus une fonction
+// (const f0 = f; f = function…) : il inscrit son ajout avec avant('nom', fn) ou apres('nom', fn), et la fonction
+// de base les lance avec avecAjouts. Les « avant » tournent du dernier inscrit au premier, les « après » du premier
+// au dernier : le même ordre que les anciennes enveloppes. Liste : docs/CARTE_CODE.md, « Ajouts ».
+const AJOUTS_AVANT = {},
+  AJOUTS_APRES = {};
+function avant(nom, ajout) {
+  (AJOUTS_AVANT[nom] = AJOUTS_AVANT[nom] || []).unshift(ajout);
+}
+function apres(nom, ajout) {
+  (AJOUTS_APRES[nom] = AJOUTS_APRES[nom] || []).push(ajout);
+}
+// une erreur dans un ajout ne bloque ni la fonction de base, ni les autres ajouts
+function lancerAjouts(liste, self, args) {
+  for (const ajout of liste || [])
+    try {
+      ajout.apply(self, args);
+    } catch (e) {
+      console.error(e);
+    }
+}
+function avecAjouts(nom, base, self, args) {
+  lancerAjouts(AJOUTS_AVANT[nom], self, args);
+  const r = base.apply(self, args);
+  lancerAjouts(AJOUTS_APRES[nom], self, args);
+  return r;
+}
 const ICON = {
   bar: '<path d="M4 6l16 4M4 14l16 4M7 4v17M17 4v17"/>',
   car: '<path d="M3 15l2-5h12l3 5v3H3zM6 10l1.5-3h8l1.5 3"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
@@ -337,7 +364,11 @@ function hdArt(root) {
   } catch (e) {}
 }
 // applique le style choisi : fonds et cadres (variables CSS --ui-<nom>), sprites du plateau, maison fortifiée, puis redessine l'écran
+// applyArt lance aussi les ajouts inscrits par avant('applyArt', …) et apres('applyArt', …)
 function applyArt() {
+  return avecAjouts('applyArt', applyArtBase, this, arguments);
+}
+function applyArtBase() {
   try {
     const on = ART_DEV && OPT.art,
       DE = document.documentElement; // applyArt tourne dès le chargement de game.js, avant la définition de DE (game-menu.js)
@@ -694,7 +725,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v393 · 11/12';
+const VERSION = 'v394 · 11/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -955,7 +986,11 @@ function ach(id) {
     showAch();
   } catch (e) {}
 }
+// showAch lance aussi les ajouts inscrits par avant('showAch', …) et apres('showAch', …)
 function showAch() {
+  return avecAjouts('showAch', showAchBase, this, arguments);
+}
+function showAchBase() {
   if (achEl && !achEl.hidden) return;
   const a = ACHQ.shift();
   if (!a) return;
@@ -1648,7 +1683,11 @@ function animPiles() {
   LASTRECT = null;
 }
 const backHtml = n => `<span class="pb"><b>${n}</b></span>`;
+// pilesHtml lance aussi les ajouts inscrits par avant('pilesHtml', …) et apres('pilesHtml', …)
 function pilesHtml() {
+  return avecAjouts('pilesHtml', pilesHtmlBase, this, arguments);
+}
+function pilesHtmlBase() {
   const pd = $('#pDraw'),
     px = $('#pDisc'),
     pr = $('#pRes');

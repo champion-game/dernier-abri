@@ -202,13 +202,11 @@ function ficheInsert() {
   else panel.insertAdjacentHTML('afterbegin', rapportHtml(d));
 }
 let FDATA = null;
-const _keepEnd = keepEnd;
-keepEnd = function () {
+avant('keepEnd', function () {
   try {
     ficheInsert();
   } catch (e) {}
-  _keepEnd();
-};
+});
 ['end', 'leaveWin', 'demoEnd'].forEach(n => {
   const f = window[n];
   if (typeof f !== 'function') return;

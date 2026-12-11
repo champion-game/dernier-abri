@@ -24,15 +24,11 @@ function closeGhost() {
   }
   setTimeout(() => ghost.remove(), 260);
 }
-{
-  const hide0 = hide;
-  hide = function () {
-    try {
-      closeGhost();
-    } catch (e) {}
-    return hide0.apply(this, arguments);
-  };
-}
+avant('hide', function () {
+  try {
+    closeGhost();
+  } catch (e) {}
+});
 
 /* ---------- 3 : vague au toucher et lueur qui suit la souris ---------- */
 const FX_BTN = '.panel :is(.go, .skip, .tab, .shopi, button.char, .rchip), #ov .go';
@@ -242,22 +238,17 @@ function sparksAround(el, n) {
     aDone(a, () => s.remove());
   }
 }
-{
-  const showAch0 = showAch;
-  showAch = function () {
-    const r = showAch0.apply(this, arguments);
-    try {
-      const icon = !menuFxOff() && achEl && !achEl.hidden && achEl.querySelector('.ach-ic');
-      if (icon) {
-        icon.classList.remove('mfx-medal');
-        void icon.offsetWidth;
-        icon.classList.add('mfx-medal');
-        setTimeout(() => sparksAround(icon, 12), 480);
-      }
-    } catch (e) {}
-    return r;
-  };
-}
+apres('showAch', function () {
+  try {
+    const icon = !menuFxOff() && achEl && !achEl.hidden && achEl.querySelector('.ach-ic');
+    if (icon) {
+      icon.classList.remove('mfx-medal');
+      void icon.offsetWidth;
+      icon.classList.add('mfx-medal');
+      setTimeout(() => sparksAround(icon, 12), 480);
+    }
+  } catch (e) {}
+});
 // un succès verrouillé secoue son cadenas quand on le touche
 document.addEventListener('click', e => {
   try {
@@ -271,37 +262,37 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- show : tout ce qui joue quand un écran s'affiche ---------- */
-{
-  const show0 = show;
-  show = function (h, keep) {
-    const opening = ov.hidden;
-    const screenTitle = () => panel.querySelector('h2')?.textContent || '';
-    let tabsBefore = [],
-      titleBefore = '';
-    try {
-      if (!opening && !menuFxOff()) {
-        tabsBefore = activeTabRects();
-        titleBefore = screenTitle();
-      }
-    } catch (e) {}
-    const r = show0.apply(this, arguments);
-    try {
-      // 6 : la pause floute le plateau derrière
-      ov.classList.toggle('mfx-pause', typeof h === 'string' && h.includes('data-a="presume"'));
-      if (menuFxOff()) return r;
-      // même écran redessiné (clic sur un onglet) : pas de cascade, l'onglet glisse
-      const sameScreen = !opening && titleBefore && titleBefore === screenTitle();
-      if (sameScreen) {
-        panel.classList.remove('pin');
-        slideTabs(tabsBefore);
-      } else if (!keep) {
-        // 2 : chaque bloc du panneau arrive à son tour
-        [...panel.children].forEach((c, k) => c.style.setProperty('--mi', Math.min(k, 12)));
-        growBars();
-      }
-      if (opening && !onTitle) radioCrackle();
-      buyFx();
-    } catch (e) {}
-    return r;
-  };
-}
+// état de l'écran juste avant show : ouverture, onglet actif et titre (pour faire glisser l'onglet) ;
+// une pile, car show peut être rappelé pendant qu'il s'exécute
+const avantShow = [];
+const screenTitle = () => panel.querySelector('h2')?.textContent || '';
+avant('show', function () {
+  const etat = { opening: ov.hidden, tabsBefore: [], titleBefore: '' };
+  avantShow.push(etat);
+  try {
+    if (!etat.opening && !menuFxOff()) {
+      etat.tabsBefore = activeTabRects();
+      etat.titleBefore = screenTitle();
+    }
+  } catch (e) {}
+});
+apres('show', function (h, keep) {
+  const { opening, tabsBefore, titleBefore } = avantShow.pop() || {};
+  try {
+    // 6 : la pause floute le plateau derrière
+    ov.classList.toggle('mfx-pause', typeof h === 'string' && h.includes('data-a="presume"'));
+    if (menuFxOff()) return;
+    // même écran redessiné (clic sur un onglet) : pas de cascade, l'onglet glisse
+    const sameScreen = !opening && titleBefore && titleBefore === screenTitle();
+    if (sameScreen) {
+      panel.classList.remove('pin');
+      slideTabs(tabsBefore);
+    } else if (!keep) {
+      // 2 : chaque bloc du panneau arrive à son tour
+      [...panel.children].forEach((c, k) => c.style.setProperty('--mi', Math.min(k, 12)));
+      growBars();
+    }
+    if (opening && !onTitle) radioCrackle();
+    buyFx();
+  } catch (e) {}
+});

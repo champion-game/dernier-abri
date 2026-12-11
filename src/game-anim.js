@@ -329,15 +329,12 @@ function goldBurst(b, r) {
     }
   setTimeout(() => g.remove(), 1300);
 }
-const _dawnStep = dawnStep;
-dawnStep = function (ph, picks) {
-  const r = _dawnStep(ph, picks);
+apres('dawnStep', function (ph, picks) {
   if (ph === 'draft')
     try {
       dealPicks();
     } catch (e) {}
-  return r;
-};
+});
 
 // v266 : épaisseur de la grande carte : feuillets empilés derrière la face (translateZ) et dos de la carte,
 // visibles quand elle penche ou se retourne
@@ -345,9 +342,7 @@ const thickLayers = () =>
   Array.from({ length: 6 }, (_, k) => `<i class="thk" style="--k:${k + 1}"></i>`).join('') + '<i class="thk-back"></i>';
 
 /* ---------- grande carte : elle grandit depuis sa place, penche sous le doigt, reflet qui suit ---------- */
-const _zoomCf = zoomCf;
-zoomCf = function (cf, lp) {
-  _zoomCf(cf, lp);
+apres('zoomCf', function (cf, lp) {
   try {
     const z = zoomEl.querySelector('.zoomc');
     if (!z) return;
@@ -367,7 +362,7 @@ zoomCf = function (cf, lp) {
       }
     }
   } catch (e) {}
-};
+});
 function zoomTilt(e) {
   const z = zoomEl.querySelector('.zoomc');
   if (!z || !AOK()) return;
@@ -767,15 +762,13 @@ function packFx() {
   gs.addEventListener('click', open, { once: true, capture: true });
   setTimeout(open, 1100);
 }
-const _giftScreen = giftScreen;
-giftScreen = function () {
-  _giftScreen();
+apres('giftScreen', function () {
   const g = META.gift;
   if (g && !g.up.length && !g.got.length && AOK())
     try {
       packFx();
     } catch (e) {}
-};
+});
 function revealFx(i, r) {
   const el = panel.querySelectorAll('.gift')[i];
   if (!el) return;
@@ -850,9 +843,7 @@ function bolt(a, b, c) {
   ctx.lineTo(b.x, b.y);
   ctx.stroke();
 }
-const _mergeFx = mergeFx;
-mergeFx = function (m) {
-  _mergeFx(m);
+apres('mergeFx', function (m) {
   try {
     if (!m || typeof m !== 'object' || m.k !== 'fuse' || !AOK()) return;
     const p = tc(m.i),
@@ -892,7 +883,7 @@ mergeFx = function (m) {
       shake(performance.now(), 4);
     }, 320);
   } catch (e) {}
-};
+});
 // v266 : fusion spectaculaire : les cartes identiques tournent l'une vers l'autre au-dessus du plateau, éclair,
 // puis la carte fusionnée sort avec ses étoiles et plonge dans sa case
 function fuseCardsFx(m) {
@@ -1004,19 +995,18 @@ function bossBanner(name) {
     shake(performance.now(), 8);
   } catch (e) {}
 }
-const _resumeWave = resumeWave;
-resumeWave = function () {
-  const was = S.pause;
-  _resumeWave();
-  if (was && !S.pause)
+let pauseAvantReprise = false;
+avant('resumeWave', function () {
+  pauseAvantReprise = S.pause;
+});
+apres('resumeWave', function () {
+  if (pauseAvantReprise && !S.pause)
     try {
       bossBanner(capF(bossName(G.night)).toUpperCase());
     } catch (e) {}
-};
+});
 // 32 : dernier zombie de la nuit : zoom sur le coup final
-const _playEvents = playEvents;
-playEvents = function (ev, types, now) {
-  _playEvents(ev, types, now);
+apres('playEvents', function (ev, types, now) {
   try {
     if (!S.busy || !AOK()) return;
     const d = ev.filter(e => e.k === 'die');
@@ -1031,7 +1021,7 @@ playEvents = function (ev, types, now) {
       SFX.play('boom', 0.1);
     } catch (x) {}
   } catch (e) {}
-};
+});
 // v266 : énergie dépensée : la cartouche est éjectée en tournoyant, comme d'un fusil, puis retombe et disparaît
 function ejectCartridge(pip, k) {
   const r = pip.getBoundingClientRect();
@@ -1251,17 +1241,18 @@ ACT.prepmen = v => {
   } catch (e) {}
 };
 // 40 : succès : la médaille tombe du haut et rebondit, son de cloche
-const _showAch = showAch;
-showAch = function () {
-  const was = achEl && !achEl.hidden;
-  _showAch();
-  if (!was && achEl && !achEl.hidden)
+let succesDejaAffiche = false;
+avant('showAch', function () {
+  succesDejaAffiche = achEl && !achEl.hidden;
+});
+apres('showAch', function () {
+  if (!succesDejaAffiche && achEl && !achEl.hidden)
     try {
       SFX.play('bell');
     } catch (e) {}
-};
+});
 // 41 : points de fin de partie : le total monte par paliers, avec un petit tremblement à chaque palier
-countUp = function () {
+function countUpAnime() {
   panel.querySelectorAll('[data-count]').forEach(el => {
     const n = +el.dataset.count;
     if (!(n > 0)) return;
@@ -1289,7 +1280,7 @@ countUp = function () {
         } catch (e) {}
       }, k * 170);
   });
-};
+}
 // 41 (suite) : écrans de fin : les points gagnés montent par paliers (l'écran peut venir après celui de la récompense)
 let ENDPTS = 0;
 function endPts() {
@@ -1301,13 +1292,11 @@ function endPts() {
   b.style.display = 'inline-block';
   countUp();
 }
-const _show = show;
-show = function (h, keep) {
-  _show(h, keep);
+apres('show', function (h, keep) {
   try {
     endPts();
   } catch (e) {}
-};
+});
 ['end', 'leaveWin', 'demoEnd'].forEach(n => {
   const f = window[n];
   if (typeof f !== 'function') return;

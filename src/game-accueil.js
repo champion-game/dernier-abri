@@ -248,15 +248,10 @@ function accLogo() {
   } catch (e) {}
 }
 
-{
-  const g0 = axGlow;
-  axGlow = function () {
-    const r = g0.apply(this, arguments);
-    accLogo();
-    accScene();
-    return r;
-  };
-}
+apres('axGlow', function () {
+  accLogo();
+  accScene();
+});
 // le logo change de taille une fois chargé : on recale la scène sous lui (téléphone)
 document.addEventListener(
   'load',

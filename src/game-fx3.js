@@ -73,16 +73,11 @@ function fx3Reset() {
 }
 
 // 2, 3, 4 et 6 : lecture des événements de la nuit
-{
-  const p0 = playEvents;
-  playEvents = function (ev, types, now) {
-    const r = p0.apply(this, arguments);
-    try {
-      fx3Events(ev, types, now);
-    } catch (e) {}
-    return r;
-  };
-}
+apres('playEvents', function (ev, types, now) {
+  try {
+    fx3Events(ev, types, now);
+  } catch (e) {}
+});
 function fx3Events(ev, types, now) {
   if (FX3.g !== G) fx3Reset();
   const src = {},

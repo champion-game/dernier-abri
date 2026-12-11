@@ -23,7 +23,11 @@ function afterRelic() {
   if (ev) return dawnStep('event', [ev]);
   dawnStep('draft');
 }
+// dawnStep lance aussi les ajouts inscrits par avant('dawnStep', …) et apres('dawnStep', …)
 function dawnStep(ph, picks) {
+  return avecAjouts('dawnStep', dawnStepBase, this, arguments);
+}
+function dawnStepBase(ph, picks) {
   S.phase = ph;
   if (ph === 'relic') {
     S.picks = picks;
@@ -413,7 +417,11 @@ function giftLeft() {
   const g = META.gift;
   return g ? g.n - g.got.length : 0;
 }
+// giftScreen lance aussi les ajouts inscrits par avant('giftScreen', …) et apres('giftScreen', …)
 function giftScreen() {
+  return avecAjouts('giftScreen', giftScreenBase, this, arguments);
+}
+function giftScreenBase() {
   const g = META.gift;
   if (!g) return;
   const nc = g.c.length,
@@ -635,7 +643,11 @@ function caseOption3D() {
 let optBack = null,
   onTitle = false,
   musEnd = false;
+// optionsScreen lance aussi les ajouts inscrits par avant('optionsScreen', …) et apres('optionsScreen', …)
 function optionsScreen(back) {
+  return avecAjouts('optionsScreen', optionsScreenBase, this, arguments);
+}
+function optionsScreenBase(back) {
   if (back) optBack = back;
   const pc = v => Math.round(v * 100);
   show(_t`<h2 class="pw">Options</h2><div class="opts">
@@ -721,7 +733,11 @@ function pfoot() {
 addEventListener('resize', () => {
   if (!ov.hidden) panel.classList.toggle('scrolls', panel.scrollHeight > panel.clientHeight + 4);
 });
+// show lance aussi les ajouts inscrits par avant('show', …) et apres('show', …)
 function show(h, keep) {
+  return avecAjouts('show', showBase, this, arguments);
+}
+function showBase(h, keep) {
   TTL = false;
   const pv = document.getElementById('preview');
   if (pv) pv.hidden = true;
@@ -758,8 +774,9 @@ function show(h, keep) {
   }
   countUp();
 }
-// les chiffres marqués data-count défilent de 0 à leur valeur
+// points de fin de partie qui montent : version animée de game-anim.js (countUpAnime) dès qu'elle est chargée
 function countUp() {
+  if (typeof countUpAnime === 'function') return countUpAnime();
   if (reduce) return;
   panel.querySelectorAll('[data-count]').forEach(el => {
     const n = +el.dataset.count;
@@ -774,7 +791,12 @@ function countUp() {
     requestAnimationFrame(f);
   });
 }
+// les chiffres marqués data-count défilent de 0 à leur valeur
+// hide lance aussi les ajouts inscrits par avant('hide', …) et apres('hide', …)
 function hide() {
+  return avecAjouts('hide', hideBase, this, arguments);
+}
+function hideBase() {
   ov.hidden = true;
   requestAnimationFrame(() => {
     try {

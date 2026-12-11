@@ -79,43 +79,35 @@ function axPlat() {
   };
   im.src = 'assets/art/ui/' + f;
 }
-{
-  const a0 = applyArt;
-  applyArt = function () {
-    a0.apply(this, arguments);
-    try {
-      feltLayout();
-      if (AX.on()) axPlat();
-      else axGround();
-    } catch (e) {}
-  };
-}
+apres('applyArt', function () {
+  try {
+    feltLayout();
+    if (AX.on()) axPlat();
+    else axGround();
+  } catch (e) {}
+});
 // la liste des images peut arriver avant le chargement de ce fichier : on refait la disposition ici
 try {
   feltLayout();
 } catch (e) {}
 if (AX.on()) axPlat();
 // étiquette du jour : nombre de jours avant la prochaine nuit rouge (lu sur la piste des nuits)
-{
-  const r0 = render;
-  render = function () {
-    r0.apply(this, arguments);
-    try {
-      const r = $('#round');
-      if (!AX.on() || !r || !G || S.busy || G.oneNight) return;
-      const cs = [...document.querySelectorAll('#horde .tc')],
-        i = cs.findIndex(c => c.classList.contains('now')),
-        j = cs.findIndex((c, k) => k > i && c.classList.contains('red'));
-      if (i >= 0 && j > i && !r.querySelector('.axn')) {
-        const n = j - i;
-        r.insertAdjacentHTML(
-          'beforeend',
-          `<small class="axn">${n === 1 ? _t('Nuit rouge demain') : _t`Nuit rouge dans ${n}`}</small>`,
-        );
-      }
-    } catch (e) {}
-  };
-}
+apres('render', function () {
+  try {
+    const r = $('#round');
+    if (!AX.on() || !r || !G || S.busy || G.oneNight) return;
+    const cs = [...document.querySelectorAll('#horde .tc')],
+      i = cs.findIndex(c => c.classList.contains('now')),
+      j = cs.findIndex((c, k) => k > i && c.classList.contains('red'));
+    if (i >= 0 && j > i && !r.querySelector('.axn')) {
+      const n = j - i;
+      r.insertAdjacentHTML(
+        'beforeend',
+        `<small class="axn">${n === 1 ? _t('Nuit rouge demain') : _t`Nuit rouge dans ${n}`}</small>`,
+      );
+    }
+  } catch (e) {}
+});
 // PC : en haut du panneau de droite, la carte survolée en grand, sinon la carte choisie (la main est en bas du panneau)
 let axHov = null;
 function axBig() {
@@ -172,13 +164,9 @@ function axBig() {
     });
   }
 }
-{
-  const r2 = render;
-  render = function () {
-    r2.apply(this, arguments);
-    axBig();
-  };
-}
+apres('render', function () {
+  axBig();
+});
 // v202 : fonds et logo d'Amine. L'accueil prend toujours le même fond (pas de tirage parmi les anciens fonds) et le nouveau logo ;
 // ses lueurs suivent ce décor : feu de camp qui vacille, lanternes, soleil couchant qui pulse (les braises et la brume restent celles de v174).
 const AXG = {
@@ -265,7 +253,11 @@ const AXG2 = {
 };
 // l'accueil et les menus ouverts depuis l'accueil (v246) ont ce décor, dans le calque #axbg (fixe depuis la v260 : il ne suit plus la souris)
 const axNewHome = () => AX.on() && !!$('#ov.home');
+// axGlow lance aussi les ajouts inscrits par avant('axGlow', …) et apres('axGlow', …)
 function axGlow() {
+  return avecAjouts('axGlow', axGlowBase, this, arguments);
+}
+function axGlowBase() {
   try {
     const ov = $('#ov');
     let g = $('#axglow');
@@ -349,26 +341,23 @@ function axGlowHtml(d) {
 }
 addEventListener('resize', axGlow);
 // logo : la constante LOGO est fixée avant l'arrivée de la liste des images de l'artiste
-{
-  const t0 = title;
-  title = function () {
-    if (AX.on() && typeof FOND_F !== 'undefined' && FOND_F !== 'fond.webp') {
-      FOND_F = 'fond.webp';
-      try {
-        DE.style.setProperty('--fond', `url("${new URL(uiUrl(FOND_F), document.baseURI).href}")`);
-      } catch (e) {}
-    }
-    const r = t0.apply(this, arguments);
+avant('title', function () {
+  if (AX.on() && typeof FOND_F !== 'undefined' && FOND_F !== 'fond.webp') {
+    FOND_F = 'fond.webp';
     try {
-      if (AX.on())
-        document.querySelectorAll('#panel .logo img').forEach(i => {
-          i.src = uiUrl('barricard.webp');
-        });
-      axGlow();
+      DE.style.setProperty('--fond', `url("${new URL(uiUrl(FOND_F), document.baseURI).href}")`);
     } catch (e) {}
-    return r;
-  };
-}
+  }
+});
+apres('title', function () {
+  try {
+    if (AX.on())
+      document.querySelectorAll('#panel .logo img').forEach(i => {
+        i.src = uiUrl('barricard.webp');
+      });
+    axGlow();
+  } catch (e) {}
+});
 function axHome() {
   try {
     if (AX.on() && typeof FOND_F !== 'undefined') {
@@ -382,25 +371,17 @@ function axHome() {
     axGlow();
   } catch (e) {}
 }
-{
-  const a1 = applyArt;
-  applyArt = function () {
-    a1.apply(this, arguments);
-    axHome();
-  };
-}
+apres('applyArt', function () {
+  axHome();
+});
 axHome();
 // v204 : PC — nombre de cartes de la main, pour l'éventail
-{
-  const r3 = render;
-  render = function () {
-    r3.apply(this, arguments);
-    try {
-      const h = $('#hand');
-      if (h) h.style.setProperty('--hn', Math.max(1, h.querySelectorAll('.card').length));
-    } catch (e) {}
-  };
-}
+apres('render', function () {
+  try {
+    const h = $('#hand');
+    if (h) h.style.setProperty('--hn', Math.max(1, h.querySelectorAll('.card').length));
+  } catch (e) {}
+});
 // v205 : PC — l'image du plateau entière (palissade, miradors) derrière le canvas, calée sur ses cases ;
 // le panneau de gauche commence à la hauteur du panneau « Abri » (symétrie)
 // v211 : le canvas du jeu déborde jusqu'au cadre (PADU, game-draw.js) : nuit, lumières et aube calculées d'un seul bloc, plus de coupure ;
@@ -498,13 +479,9 @@ function axLay() {
     if (sh) DE.style.setProperty('--axlt', Math.max(0, sh.getBoundingClientRect().top - a.top - 6) + 'px');
   } catch (e) {}
 }
-{
-  const r4 = render;
-  render = function () {
-    r4.apply(this, arguments);
-    axLay();
-  };
-}
+apres('render', function () {
+  axLay();
+});
 addEventListener('resize', () => setTimeout(axLay, 50));
 // v206 : voile de nuit de la palissade, calqué sur drawDark (game-draw.js) : même couleur, même intensité (nightAmt), même aube
 {
@@ -980,35 +957,23 @@ function ax3Phase() {
     if (DE.dataset.axph !== p) DE.dataset.axph = p;
   } catch (e) {}
 }
-{
-  const f0 = feltLayout;
-  feltLayout = function () {
-    ax3Back();
-    const r = f0.apply(this, arguments);
-    ax3Put();
-    try {
-      if (axPalSet()) axPlat();
-    } catch (e) {}
-    return r;
-  };
-}
-{
-  const r5 = render;
-  render = function () {
-    r5.apply(this, arguments);
-    ax3Put();
-  };
-}
-{
-  const a5 = applyArt;
-  applyArt = function () {
-    const r = a5.apply(this, arguments);
-    try {
-      feltLayout();
-    } catch (e) {}
-    return r;
-  };
-}
+avant('feltLayout', function () {
+  ax3Back();
+});
+apres('feltLayout', function () {
+  ax3Put();
+  try {
+    if (axPalSet()) axPlat();
+  } catch (e) {}
+});
+apres('render', function () {
+  ax3Put();
+});
+apres('applyArt', function () {
+  try {
+    feltLayout();
+  } catch (e) {}
+});
 addEventListener('resize', () => {
   try {
     feltLayout();
@@ -1036,34 +1001,25 @@ const AXIC = {
   res: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="11" height="15" rx="1.5" transform="rotate(12 13 12)"/><rect x="5" y="5" width="11" height="15" rx="1.5"/></svg>',
   dis: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
 };
-{
-  const p0 = pilesHtml;
-  pilesHtml = function () {
-    const r = p0.apply(this, arguments);
-    try {
-      if (!DE.classList.contains('ax3') || !G || !S.draw) return r;
-      const pd = $('#pDraw'),
-        px = $('#pDisc'),
-        pr = $('#pRes'),
-        b = G.bench || [];
-      pd.innerHTML = `<span class="axdos"></span><span class="axdkt"><em>${_t('Deck')}</em><b>${S.draw.length}</b><small>${_t('cartes restantes')}</small></span>`;
-      px.innerHTML = `${AXIC.dis}<span class="axpt"><em>${_t('Défausse')}</em><b class="pn">${S.discard.length}</b></span>`;
-      pr.innerHTML = `${AXIC.res}<span class="axpt"><em>${_t('Réserve')}</em><b class="pn">${b.length}</b></span>`;
-      pr.classList.toggle('empty', !b.length);
-      if (!b.length) pr.disabled = true;
-    } catch (e) {}
-    return r;
-  };
-}
-{
-  const r6 = render;
-  render = function () {
-    r6.apply(this, arguments);
-    try {
-      if (DE.classList.contains('ax3')) pilesHtml();
-    } catch (e) {}
-  };
-}
+apres('pilesHtml', function () {
+  try {
+    if (!DE.classList.contains('ax3') || !G || !S.draw) return;
+    const pd = $('#pDraw'),
+      px = $('#pDisc'),
+      pr = $('#pRes'),
+      b = G.bench || [];
+    pd.innerHTML = `<span class="axdos"></span><span class="axdkt"><em>${_t('Deck')}</em><b>${S.draw.length}</b><small>${_t('cartes restantes')}</small></span>`;
+    px.innerHTML = `${AXIC.dis}<span class="axpt"><em>${_t('Défausse')}</em><b class="pn">${S.discard.length}</b></span>`;
+    pr.innerHTML = `${AXIC.res}<span class="axpt"><em>${_t('Réserve')}</em><b class="pn">${b.length}</b></span>`;
+    pr.classList.toggle('empty', !b.length);
+    if (!b.length) pr.disabled = true;
+  } catch (e) {}
+});
+apres('render', function () {
+  try {
+    if (DE.classList.contains('ax3')) pilesHtml();
+  } catch (e) {}
+});
 try {
   feltLayout();
 } catch (e) {}
@@ -1123,14 +1079,9 @@ function ax3Zoom() {
     });
   } catch (e) {}
 }
-{
-  const f1 = feltLayout;
-  feltLayout = function () {
-    const r = f1.apply(this, arguments);
-    ax3Zoom();
-    return r;
-  };
-}
+apres('feltLayout', function () {
+  ax3Zoom();
+});
 try {
   feltLayout();
 } catch (e) {}
@@ -1339,32 +1290,23 @@ ACT.credits = () => {
   );
 };
 // Options ouvertes depuis l'accueil : boutons Crédits et Mode test (qui ne sont plus sur l'accueil du style artiste)
-{
-  const o0 = optionsScreen;
-  optionsScreen = function () {
-    const r = o0.apply(this, arguments);
-    try {
-      const o = $('#panel .opts');
-      if (AX.on() && optBack === 'title' && o)
-        o.insertAdjacentHTML(
-          'afterend',
-          `<div class="bgrid axh-optx"><button type="button" class="skip" data-a="credits">${_t('Crédits')}</button><button type="button" class="skip" data-a="testmode">${_t('Mode test')}</button></div>`,
-        );
-    } catch (e) {}
-    return r;
-  };
-}
+apres('optionsScreen', function () {
+  try {
+    const o = $('#panel .opts');
+    if (AX.on() && optBack === 'title' && o)
+      o.insertAdjacentHTML(
+        'afterend',
+        `<div class="bgrid axh-optx"><button type="button" class="skip" data-a="credits">${_t('Crédits')}</button><button type="button" class="skip" data-a="testmode">${_t('Mode test')}</button></div>`,
+      );
+  } catch (e) {}
+});
 // la liste des images de l'artiste arrive après le premier affichage de l'accueil : on le refait dans le bon style
-{
-  const a2 = applyArt;
-  applyArt = function () {
-    a2.apply(this, arguments);
-    try {
-      const home = onTitle && !ov.hidden && panel.classList.contains('ttl');
-      if (home && AX.on() !== !!panel.querySelector('.axh-col')) title();
-    } catch (e) {}
-  };
-}
+apres('applyArt', function () {
+  try {
+    const home = onTitle && !ov.hidden && panel.classList.contains('ttl');
+    if (home && AX.on() !== !!panel.querySelector('.axh-col')) title();
+  } catch (e) {}
+});
 // v246 : le premier accueil est dessiné (game-menu.js) avant que ce fichier soit chargé : on le refait avec la mise en page artiste
 try {
   if (AX.on() && onTitle && !ov.hidden && panel.classList.contains('ttl') && !panel.querySelector('.axh-col')) title();
