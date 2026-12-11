@@ -858,6 +858,9 @@ function render() {
   info.className = 'info';
   lureBtn();
   coupBtns();
+  try {
+    abriOvSync();
+  } catch (e) {}
   if (S.busy && S.coup)
     info.innerHTML = `<b>${cardName(S.coup)}</b> : ${Z.U[S.coup].d}. ` + _t('Touche une case de la carte.');
   else if (S.busy && S.lure)
@@ -1206,6 +1209,10 @@ addEventListener('pointerup', e => {
   HD = null;
   if (!d.on) return;
   d.g.remove();
+  // v391 : une carte Poste lâchée sur un emplacement libre de l'abri
+  const slot = document.elementFromPoint(e.clientX, e.clientY);
+  const free = slot && slot.closest && slot.closest('.abv-slot.free');
+  if (free) return abriPutSlot(+free.dataset.k);
   const r = cv.getBoundingClientRect();
   if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
     LASTRECT = { left: e.clientX - 36, top: e.clientY - 48, width: 72, height: 96 };
@@ -1908,6 +1915,147 @@ function playCoup(i) {
   SFX.play('place');
   render();
 }
+// v391 : vue de l'abri sur le plateau (idée d'Amine). Une carte Poste choisie (ou l'abri touché) : le plateau se floute,
+// l'abri reste net, et ses 4 emplacements sortent de lui en cercles. On touche un cercle libre pour installer la carte,
+// une amélioration pour la voir en grand (et la démonter). Toucher ailleurs referme la vue.
+const ABV_SIZE = 52; // diamètre d'un cercle, en pixels d'écran (assez grand pour le doigt sur téléphone)
+let abvOpen = false,
+  abvSig = '',
+  abvLand = -1,
+  abvCloseT = 0;
+// la carte Poste choisie dans la main
+function abriPostSel() {
+  const t = selCard();
+  return !S.busy && S.sel !== null && S.sel >= 0 && t && Z.U[t] && Z.U[t].cat === 'post' ? t : null;
+}
+function abvEl() {
+  let el = $('#abriOv');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'abriOv';
+    el.hidden = true;
+    el.innerHTML = '<canvas class="abv-keep"></canvas><div class="abv-in"></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', abvClick);
+  }
+  return el;
+}
+function abvSlotHtml(s, k, open, picking) {
+  const lab = t => `<i class="abv-lab">${t}</i>`;
+  if (s)
+    return `<button type="button" class="abv-slot k${k} card${Z.isCoup(s.t) ? ' coup' : ''}${s.off ? ' cut' : ''}${abvLand === k ? ' land' : ''}" data-k="${k}" aria-label="${cardName(s.t)}">${art(s.t)}${lab(cardName(s.t) + (Z.isCoup(s.t) ? ' · ' + abriTag(s).replace(/^.*· /, '') : s.off ? ' · ' + _t('Coupé') : ''))}</button>`;
+  if (!open) return `<div class="abv-slot k${k} lock">${ii('lock')}${lab(_t`Nuit ${ABRI_OPEN_NIGHT[k]}`)}</div>`;
+  return `<button type="button" class="abv-slot k${k} free${picking ? ' on' : ''}" data-k="${k}"${picking ? '' : ' disabled'}><b>+</b>${lab(ABRI_SIDES()[k] + ' · ' + _t('libre'))}</button>`;
+}
+function abriOvSync() {
+  const t = abriPostSel(),
+    want = !!G && !S.busy && !S.dawnWait && (!!t || !!S.abriLook);
+  if (!want) return abvClose();
+  const el = abvEl(),
+    picking = !!t && Z.canPlace(G, t, Z.C) && Z.buildCost(G, t) <= (G.energy ?? 0),
+    n = Z.abriSlots(G),
+    sig = JSON.stringify([G.abri, n, picking, t, abvLand]);
+  // placement : le cercle des emplacements autour du centre du plateau
+  const r = cv.getBoundingClientRect(),
+    cell = r.width / Z.N,
+    d = Math.max(cell * 1.45, cell * 0.5 + ABV_SIZE / 2 + 8);
+  Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  el.style.setProperty('--abv-d', d + 'px');
+  el.style.setProperty('--abv-s', ABV_SIZE + 'px');
+  el.style.setProperty('--abv-c', cell * 1.1 + 'px');
+  if (sig !== abvSig) {
+    const first = !abvOpen;
+    abvSig = sig;
+    const on = (G.abri || []).filter(s => s && !s.off),
+      free = (G.abri || []).some((s, k) => !s && k < n);
+    const hint = t
+      ? picking
+        ? _t('Touche un emplacement libre')
+        : free
+          ? _t('Pas assez d’énergie, ou ce poste est déjà installé')
+          : _t('Emplacements pleins : touche une amélioration pour la démonter')
+      : _t('Touche une amélioration pour la voir');
+    el.querySelector('.abv-in').innerHTML =
+      `<p class="abv-hint">${hint}</p>` +
+      [0, 1, 2, 3].map(k => abvSlotHtml((G.abri || [])[k], k, k < n, picking)).join('') +
+      `<div class="abv-sum">${
+        on.length
+          ? on.map(s => `<span>${cardName(s.t)} · ${Z.U[s.t].v}</span>`).join('')
+          : `<span>${_t('Aucune amélioration : joue une carte Poste.')}</span>`
+      }</div>`;
+    el.classList.toggle('anim', first);
+  }
+  if (!abvOpen) {
+    abvOpen = true;
+    clearTimeout(abvCloseT);
+    el.hidden = false;
+    el.classList.remove('out');
+    document.documentElement.classList.add('abv-blur');
+    requestAnimationFrame(abvKeep);
+  }
+}
+// copie nette de l'abri par-dessus le plateau flouté, à chaque image tant que la vue est ouverte
+function abvKeep() {
+  if (!abvOpen) return;
+  try {
+    const el = $('#abriOv'),
+      c = el.querySelector('.abv-keep'),
+      r = cv.getBoundingClientRect(),
+      k = cv.width / r.width,
+      size = (r.width / Z.N) * 1.1,
+      px = Math.round(size * k);
+    if (c.width !== px) c.width = c.height = px;
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, px, px);
+    g.drawImage(cv, cv.width / 2 - px / 2, cv.height / 2 - px / 2, px, px, 0, 0, px, px);
+  } catch (e) {}
+  requestAnimationFrame(abvKeep);
+}
+function abvClose() {
+  if (!abvOpen) return;
+  abvOpen = false;
+  abvSig = '';
+  document.documentElement.classList.remove('abv-blur');
+  const el = $('#abriOv');
+  if (!el) return;
+  el.classList.add('out');
+  abvCloseT = setTimeout(() => (el.hidden = true), reduce ? 0 : 200);
+}
+function abvClick(e) {
+  const b = e.target.closest('.abv-slot');
+  if (b && b.classList.contains('free')) return abriPutSlot(+b.dataset.k);
+  if (b && b.classList.contains('card')) return abriDetail(+b.dataset.k);
+  if (b) return;
+  // ailleurs : la vue se referme (et la carte choisie est rendue à la main)
+  S.abriLook = false;
+  if (abriPostSel()) S.sel = null;
+  render();
+}
+// installer la carte Poste choisie sur l'emplacement k
+function abriPutSlot(k) {
+  const t = abriPostSel();
+  if (!t || !Z.canPlace(G, t, Z.C) || Z.buildCost(G, t) > (G.energy ?? 0)) return render();
+  snapUndo(t);
+  countPlay(t);
+  markCardSeen(t);
+  S.hand.splice(S.sel, 1);
+  S.sel = null;
+  Z.place(G, t, Z.C, R, false, { slot: k });
+  SFX.play('place');
+  vib(30);
+  floatTxt(CEN.x, CEN.y - 30, _t('Installé sur l’abri'), '#7cc7ff', 15);
+  // la nouvelle amélioration apparaît dans son cercle, puis la vue se referme
+  abvLand = k;
+  S.abriLook = true;
+  save();
+  render();
+  achCheck();
+  setTimeout(() => {
+    abvLand = -1;
+    S.abriLook = false;
+    render();
+  }, 650);
+}
 // jouer une réaction pendant la nuit
 function playReact(k, i) {
   const t = S.hand[k];
@@ -2069,13 +2217,8 @@ function tapCell(i) {
     } catch (e) {}
     return;
   }
-  // v390 : un poste porté sur l'abri ouvre l'écran de l'abri, carte choisie : le joueur choisit le côté
-  if (D.cat === 'post' && S.sel >= 0) {
-    S.abriSel = S.sel;
-    S.sel = null;
-    render();
-    return abriScreen();
-  }
+  // v391 : un poste ne se pose pas sur une case : la vue de l'abri (ouverte tant que la carte est choisie) fait choisir le côté
+  if (D.cat === 'post') return render();
   snapUndo(re ? null : t);
   tuto(1);
   if (!re) countPlay(t);

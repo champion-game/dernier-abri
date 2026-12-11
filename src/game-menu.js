@@ -407,9 +407,18 @@ addEventListener('keydown', e => {
       if (b) b.click();
       return;
     }
-    if (S.lure || S.coup || S.sel !== null || S.bsel != null || S.moveFrom !== null || S.inspect !== null) {
+    if (
+      S.lure ||
+      S.coup ||
+      S.abriLook ||
+      S.sel !== null ||
+      S.bsel != null ||
+      S.moveFrom !== null ||
+      S.inspect !== null
+    ) {
       S.lure = false;
       S.coup = null;
+      S.abriLook = false;
       S.sel = null;
       S.bsel = null;
       S.moveFrom = null;

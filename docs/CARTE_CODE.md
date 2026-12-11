@@ -6,15 +6,15 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2737 lignes)
+2. `src/lang-en.js` (2742 lignes)
 3. `src/engine.js` (7147 lignes)
 4. `src/audio.js` (969 lignes)
 5. `src/art-liste.js` (3 lignes)
 6. `src/game.js` (1814 lignes)
 7. `src/game-draw.js` (7541 lignes)
-8. `src/game-ui.js` (2477 lignes)
-9. `src/game-screens.js` (2020 lignes)
-10. `src/game-menu.js` (868 lignes)
+8. `src/game-ui.js` (2620 lignes)
+9. `src/game-screens.js` (1940 lignes)
+10. `src/game-menu.js` (877 lignes)
 11. `src/game-anim.js` (1328 lignes)
 12. `src/game-fiche.js` (695 lignes)
 13. `src/game-fx2.js` (363 lignes)
@@ -41,7 +41,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `buildGround` | game-draw.js:1303 | game-artx.js:38, game-artx.js:751 |
 | `collectionScreen` | game-screens.js:1060 | game-anim.js:438, game-coll.js:1233 |
 | `deckEditor` | game-screens.js:1028 | game-anim.js:446, game-coll.js:1243 |
-| `feltLayout` | game-ui.js:2309 | game-artx.js:985, game-artx.js:1128 |
+| `feltLayout` | game-ui.js:2452 | game-artx.js:985, game-artx.js:1128 |
 | `show` | game-screens.js:724 | game-anim.js:1305, game-menufx.js:276 |
 | `showAch` | game.js:958 | game-anim.js:1255, game-menufx.js:247 |
 | `syncZ` | game-draw.js:2385 | game-fx2.js:201, game-artx.js:1170 |
@@ -64,21 +64,21 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `drawWires` | game-draw.js:5196 | game-3d.js:214 |
 | `drawZombie` | game-draw.js:5649 | game-3d.js:131 |
 | `giftScreen` | game-screens.js:416 | game-anim.js:771 |
-| `hglowFit` | game-menu.js:830 | game-artx.js:345 |
+| `hglowFit` | game-menu.js:839 | game-artx.js:345 |
 | `hide` | game-screens.js:777 | game-menufx.js:29 |
-| `keepEnd` | game-menu.js:589 | game-fiche.js:206 |
+| `keepEnd` | game-menu.js:598 | game-fiche.js:206 |
 | `lights` | game-draw.js:6528 | game-fx3.js:386 |
-| `mergeFx` | game-ui.js:1749 | game-anim.js:854 |
+| `mergeFx` | game-ui.js:1756 | game-anim.js:854 |
 | `nightBanner` | game-menu.js:249 | game-fx2.js:286 |
 | `optionsScreen` | game-screens.js:638 | game-artx.js:1344 |
 | `pilesHtml` | game.js:1651 | game-artx.js:1041 |
 | `placeHints` | game-draw.js:7532 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2845 | game-3d.js:141 |
-| `resumeWave` | game-ui.js:2164 | game-anim.js:1008 |
+| `resumeWave` | game-ui.js:2307 | game-anim.js:1008 |
 | `ringFog` | game-draw.js:2096 | game-artx.js:557 |
 | `shelHit` | game-ui.js:737 | game-fx2.js:353 |
-| `tapCell` | game-ui.js:2004 | game-ui.js:2465 |
-| `title` | game-menu.js:459 | game-artx.js:354 |
+| `tapCell` | game-ui.js:2152 | game-ui.js:2608 |
+| `title` | game-menu.js:468 | game-artx.js:354 |
 | `zoomCf` | game-menu.js:268 | game-anim.js:349 |
 
 ## Actions des boutons
@@ -160,20 +160,20 @@ _t:19 _tPage:41
 > Dernier Abri : interface du jour et de la nuit (fiche, main, plateau, déroulé de la nuit).
 
 - **3** combat events → visuals : playEvents:4 weaponSoundByKind:614 sndPan:621 showHeal:629
-- **660** UI : ficheHtml:662 trackHtml:693 tagsHtml:710 shelHit:737 placerActionsTelephone:758 trocSync:777 render:789 boutonsNiveau:1029 clicBoutonsAction:1038 fireAmmo:1080 updatePreview:1104 curAt:1304 useBuild:1325 spentTrace:1333 countPlay:1341 placeLineUI:1352 dmgInfo:1402 dmgSnap:1416 bonusMsg:1424 ficheUnite:1468 unitLine:1476 trapStateLine:1564 boutonsPiege:1575 actionPiege:1584 hint:1688 showHint:1697 checkHints:1725 mergeFx:1749 chainFx:1789 lureFx:1802 lureReady:1810 lureBtn:1814 toggleLure:1828 playLure:1835 coupReady:1848 coupBtns:1851 playCoup:1879 playReact:1912 snapUndo:1950 doUndo:1965 squadFx:1992 tapCell:2004 peekScreen:2140 wavePause:2153 resumeWave:2164 countBosses:2179 slowOnBoss:2182 night:2187 feltLayout:2309 ftPioche:2352 ftHorde:2376 ftJournal:2392 feltTabs:2420
+- **660** UI : ficheHtml:662 trackHtml:693 tagsHtml:710 shelHit:737 placerActionsTelephone:758 trocSync:777 render:789 boutonsNiveau:1032 clicBoutonsAction:1041 fireAmmo:1083 updatePreview:1107 curAt:1311 useBuild:1332 spentTrace:1340 countPlay:1348 placeLineUI:1359 dmgInfo:1409 dmgSnap:1423 bonusMsg:1431 ficheUnite:1475 unitLine:1483 trapStateLine:1571 boutonsPiege:1582 actionPiege:1591 hint:1695 showHint:1704 checkHints:1732 mergeFx:1756 chainFx:1796 lureFx:1809 lureReady:1817 lureBtn:1821 toggleLure:1835 playLure:1842 coupReady:1855 coupBtns:1858 playCoup:1886 abriPostSel:1927 abvEl:1931 abvSlotHtml:1943 abriOvSync:1950 abvKeep:1998 abvClose:2014 abvClick:2024 abriPutSlot:2035 playReact:2060 snapUndo:2098 doUndo:2113 squadFx:2140 tapCell:2152 peekScreen:2283 wavePause:2296 resumeWave:2307 countBosses:2322 slowOnBoss:2325 night:2330 feltLayout:2452 ftPioche:2495 ftHorde:2519 ftJournal:2535 feltTabs:2563
 
 ### src/game-screens.js
 
 > Dernier Abri : écrans (aube, options, collection, decks, préparation) et actions des bouto
 
 - **3** l'aube : relique, carte pour demain, boutique : dawn:5 afterRelic:21 dawnStep:26 survieWhy:65 survieDraft:81 dawnScreen:101 dawnTxt:109 piegesAube:144 talPourquoi:158 talentScreen:162 shopScreen:205 trocHtml:213 storeScreen:228 listScreen:242 removeCard:247 nightScreen:258 nextDay:272 victory:286 leaveWin:346 wishBtn:370 demoEnd:375 giftStart:402 giftLeft:412 giftScreen:416 giftSync:433 giftTap:454 giftTake:478 giftDone:481 statsScreen:499 logRun:523 end:538 zombieFace:606 essai3DActif:619 caseOption3D:629 optionsScreen:638 runInfo:668 pfoot:707 show:724 countUp:762 hide:777
-- **785** collection, decks et préparation de la partie : takeLegacy:787 ensureMeta:799 prepScreen:837 cfOpen:896 cfPool:907 cfList:917 cfTabs:933 cfBar:951 cfPips:970 cfBookHTML:978 cfBook:989 cfSync:1022 deckEditor:1028 collectionScreen:1060 cfBarOld:1122 cfGrid:1135 cfApply:1165 cfSyncOld:1170 deckEditorOld:1176 collectionScreenOld:1188 evoScreen:1244 nextUnlockTxt:1875 abriTag:1902 abriSlotHtml:1907 abriScreen:1917 abriDetail:1957
+- **785** collection, decks et préparation de la partie : takeLegacy:787 ensureMeta:799 prepScreen:837 cfOpen:896 cfPool:907 cfList:917 cfTabs:933 cfBar:951 cfPips:970 cfBookHTML:978 cfBook:989 cfSync:1022 deckEditor:1028 collectionScreen:1060 cfBarOld:1122 cfGrid:1135 cfApply:1165 cfSyncOld:1170 deckEditorOld:1176 collectionScreenOld:1188 evoScreen:1244 nextUnlockTxt:1875 abriTag:1900 abriScreen:1906 abriDetail:1912
 
 ### src/game-menu.js
 
 > Dernier Abri : défi quotidien, tableau des combats, menu pause, raccourcis, accueil et dém
 
-- **3** défi du jour (v151) : une seule nuit contre la horde du jour, 8 cartes tirées « 1 parmi 3  : dailyEnd:9 dailyBest:13 dailyScreen:34 dailyDraft:44 dailyStart:54 dailyOver:63 pauseMenu:214 abortNight:224 nightBanner:249 zoomCf:268 zoomClose:283 title:459 meterHead:509 meterBody:514 meterSync:545 keepEnd:589 detScreen:592 detSync:599 muteIcon:618 iosHint:627 hglowFit:830
+- **3** défi du jour (v151) : une seule nuit contre la horde du jour, 8 cartes tirées « 1 parmi 3  : dailyEnd:9 dailyBest:13 dailyScreen:34 dailyDraft:44 dailyStart:54 dailyOver:63 pauseMenu:214 abortNight:224 nightBanner:249 zoomCf:268 zoomClose:283 title:468 meterHead:518 meterBody:523 meterSync:554 keepEnd:598 detScreen:601 detSync:608 muteIcon:627 iosHint:636 hglowFit:839
 
 ### src/game-anim.js
 
@@ -277,7 +277,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-17974 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1347 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+17907 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1347 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -612,17 +612,20 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17113 v347 : bouton du leurre (la nuit) : lueur ambrée tant qu'il est disponible, allumé quand i
 - 17144 v347 : en style artiste, le leurre est posé sur le coin bas gauche du plateau, en gros pou
 - 17165 v388 : coups de l'abri (Porte-voix, Monsieur Paille, Projo), empilés au-dessus du leurre
-- 17202 v390 : écran de l'abri (maquette validée) : maison au centre, une petite carte par côté
-- 17503 v359 : « Rappeler » et « Annuler » sur téléphone, posés sur le mur du bas du plateau (touj
-- 17548 v360 : téléphone : la fiche d'une unité touchée (PV, dégâts, bonus) ne passe plus sous « A
-- 17576 les cases bleues et « Rappeler » (sur le plateau) suffisent : la phrase d'aide laisse la p
-- 17580 fiche d'unité ouverte : la bulle du tutoriel se retire le temps de la lire (sinon la main 
-- 17584 v362 : diagnostic d'erreur (signalerErreur, game.js) : petite bande en haut de l'écran, un
-- 17603 essai Survie : raison de la proposition sous la carte de l'aube
-- 17614 v368 : deck Survie : carte titulaire (cadre doré) et carte bannie (éteinte)
-- 17633 v370 : l'aube sur un seul écran (bandeau de mutation, résultat d'événement, carte choisie,
-- 17687 v372 : bouton du troc (le jour), bilan d'une ligne, détail de la nuit replié
-- 17723 v376 : un seul arbre de talents : portrait en haut, branches en colonnes, cases illustrées
-- 17762 le tronc : un trait sous le portrait, une barre qui relie les branches, un trait vers chac
-- 17880 v377 : icônes peintes des talents ; grisées tant que le talent est fermé
-- 17926 v377 : détail du talent choisi, bandeau sombre comme l'arbre
+- 17202 v391 : vue de l'abri sur le plateau : plateau flouté, abri net, 4 emplacements en cercles
+- 17262 les cercles sortent de l'abri un par un, avec un petit rebond
+- 17305 l'amélioration qui vient d'être installée arrive avec un choc
+- 17371 au nord, le nom passe au-dessus du cercle (sinon il touche l'abri)
+- 17436 v359 : « Rappeler » et « Annuler » sur téléphone, posés sur le mur du bas du plateau (touj
+- 17481 v360 : téléphone : la fiche d'une unité touchée (PV, dégâts, bonus) ne passe plus sous « A
+- 17509 les cases bleues et « Rappeler » (sur le plateau) suffisent : la phrase d'aide laisse la p
+- 17513 fiche d'unité ouverte : la bulle du tutoriel se retire le temps de la lire (sinon la main 
+- 17517 v362 : diagnostic d'erreur (signalerErreur, game.js) : petite bande en haut de l'écran, un
+- 17536 essai Survie : raison de la proposition sous la carte de l'aube
+- 17547 v368 : deck Survie : carte titulaire (cadre doré) et carte bannie (éteinte)
+- 17566 v370 : l'aube sur un seul écran (bandeau de mutation, résultat d'événement, carte choisie,
+- 17620 v372 : bouton du troc (le jour), bilan d'une ligne, détail de la nuit replié
+- 17656 v376 : un seul arbre de talents : portrait en haut, branches en colonnes, cases illustrées
+- 17695 le tronc : un trait sous le portrait, une barre qui relie les branches, un trait vers chac
+- 17813 v377 : icônes peintes des talents ; grisées tant que le talent est fermé
+- 17859 v377 : détail du talent choisi, bandeau sombre comme l'arbre

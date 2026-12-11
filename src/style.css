@@ -17199,293 +17199,226 @@ html.artx.ax3 .axboard > #coups {
   z-index: 6;
   flex-direction: column;
 }
-/* v390 : écran de l'abri (maquette validée) : maison au centre, une petite carte par côté */
-.ab-sub {
-  font-size: 12.5px;
-  opacity: 0.8;
-  margin: 0 0 10px;
+/* v391 : vue de l'abri sur le plateau : plateau flouté, abri net, 4 emplacements en cercles */
+html.abv-blur #map {
+  filter: blur(2.5px) brightness(0.55) saturate(0.7);
+  transition: filter 0.25s;
 }
-.ab-zone {
-  position: relative;
-  width: 100%;
-  flex: none;
-  height: 350px;
-  max-width: 380px;
-  margin: 0 auto;
-  border-radius: 8px;
-  border: 1px solid #3a3020;
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 50%, #3c3a22 0, #2a2a18 45%, #1a1a10 100%);
+#abriOv {
+  position: fixed;
+  z-index: 40;
+  touch-action: manipulation;
 }
-.ab-road {
-  position: absolute;
-  background: #5e4c33;
-  opacity: 0.75;
+#abriOv[hidden] {
+  display: none;
 }
-.ab-road.h {
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 26px;
-  transform: translateY(-50%);
+#abriOv.out {
+  opacity: 0;
+  transition: opacity 0.18s;
 }
-.ab-road.v {
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 26px;
-  transform: translateX(-50%);
-}
-.ab-house {
+.abv-keep {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 78px;
-  height: 64px;
-  transform: translate(-50%, -38%);
-  background: #6b4a32;
-  border: 2px solid #1a120a;
-  border-radius: 3px;
-  box-shadow: 0 5px 10px #000;
-}
-.ab-house::before {
-  content: '';
-  position: absolute;
-  left: -10px;
-  right: -10px;
-  top: -30px;
-  height: 34px;
-  background: #8a2f22;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-}
-.ab-house::after {
-  content: '';
-  position: absolute;
-  left: 30px;
-  bottom: 0;
-  width: 16px;
-  height: 24px;
-  background: #2a1a10;
-  border-radius: 2px 2px 0 0;
-}
-.ab-slot {
-  position: absolute;
-  width: 76px;
-  height: 102px;
+  width: var(--abv-c);
+  height: var(--abv-c);
   transform: translate(-50%, -50%);
-  border-radius: 7px;
+  box-shadow:
+    0 0 0 2px rgba(242, 179, 61, 0.55),
+    0 0 24px rgba(242, 179, 61, 0.45);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.abv-in {
+  position: absolute;
+  inset: 0;
+}
+.abv-slot {
+  --x: 0px;
+  --y: 0px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--abv-s);
+  height: var(--abv-s);
   padding: 0;
+  border-radius: 50%;
   font: inherit;
   color: inherit;
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
 }
-.ab-0 {
-  left: 50%;
-  top: 72px;
+.abv-slot.k0 {
+  --y: calc(var(--abv-d) * -1);
 }
-.ab-1 {
-  left: 50%;
-  top: 278px;
+.abv-slot.k1 {
+  --y: var(--abv-d);
 }
-.ab-2 {
-  left: calc(100% - 58px);
-  top: 50%;
+.abv-slot.k2 {
+  --x: var(--abv-d);
 }
-.ab-3 {
-  left: 58px;
-  top: 50%;
+.abv-slot.k3 {
+  --x: calc(var(--abv-d) * -1);
 }
-.ab-side {
-  position: absolute;
-  left: -10px;
-  right: -10px;
-  top: -16px;
-  font-style: normal;
-  font-family: var(--ax-head);
-  font-size: 10px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: #c9b48a;
-  text-align: center;
+/* les cercles sortent de l'abri un par un, avec un petit rebond */
+#abriOv.anim .abv-slot {
+  animation: abvSort 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
-.ab-1 .ab-side {
-  top: auto;
-  bottom: -16px;
+#abriOv.anim .abv-slot.k1 {
+  animation-delay: 0.05s;
 }
-.ab-card {
-  border: 2px solid #7cc7ff;
+#abriOv.anim .abv-slot.k2 {
+  animation-delay: 0.1s;
+}
+#abriOv.anim .abv-slot.k3 {
+  animation-delay: 0.15s;
+}
+@keyframes abvSort {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+}
+.abv-slot.card {
+  border: 3px solid #7cc7ff;
   background: #111;
-  box-shadow: 0 3px 8px #000;
+  box-shadow:
+    0 4px 10px #000,
+    0 0 10px rgba(124, 199, 255, 0.5);
   cursor: pointer;
-  overflow: visible;
 }
-.ab-card.coup {
+.abv-slot.card.coup {
   border-color: #ff9b4a;
+  box-shadow:
+    0 4px 10px #000,
+    0 0 10px rgba(255, 155, 74, 0.5);
 }
-.ab-card.cut {
+.abv-slot.card.cut {
   border-color: #8a3a2a;
   filter: saturate(0.3) brightness(0.7);
 }
-.ab-card .art,
-.ab-hc .art {
+.abv-slot.card .art {
   position: absolute;
   inset: 0;
-  border-radius: 5px;
-  background: center / cover no-repeat;
+  border-radius: 50%;
+  background: 50% 30% / 160% auto no-repeat;
 }
-.ab-card > b,
-.ab-hc > b {
+/* l'amélioration qui vient d'être installée arrive avec un choc */
+.abv-slot.card.land {
+  animation: abvLand 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+@keyframes abvLand {
+  from {
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.6);
+    box-shadow: 0 0 30px #f2b33d;
+  }
+}
+.abv-slot.free {
+  border: 2px dashed rgba(242, 179, 61, 0.5);
+  background: rgba(242, 179, 61, 0.08);
+  color: rgba(242, 179, 61, 0.6);
+}
+.abv-slot.free b {
+  font-family: var(--ax-head);
+  font-size: 24px;
+  line-height: 1;
+}
+.abv-slot.free.on {
+  border-color: #f2b33d;
+  color: #f2b33d;
+  background: rgba(242, 179, 61, 0.18);
+  cursor: pointer;
+  animation: abvPulse 1.4s ease-in-out infinite;
+}
+#abriOv.anim .abv-slot.free.on {
+  animation:
+    abvSort 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both,
+    abvPulse 1.4s ease-in-out 0.5s infinite;
+}
+@keyframes abvPulse {
+  50% {
+    box-shadow: 0 0 22px rgba(242, 179, 61, 0.9);
+  }
+}
+.abv-slot.lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #4a4030;
+  background: rgba(0, 0, 0, 0.6);
+  color: #9a8a70;
+}
+.abv-slot.lock .ink {
+  width: 20px;
+  height: 20px;
+}
+.abv-lab {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 3px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-style: normal;
+  font-family: var(--ax-head);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #f3e6c8;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 4px #000;
+  pointer-events: none;
+}
+/* au nord, le nom passe au-dessus du cercle (sinon il touche l'abri) */
+.abv-slot.k0 .abv-lab {
+  top: auto;
+  bottom: calc(100% + 3px);
+}
+.abv-slot.free .abv-lab {
+  color: #f2b33d;
+}
+.abv-slot.lock .abv-lab {
+  color: #9a8a70;
+}
+.abv-hint {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  padding: 2px 2px 3px;
-  border-radius: 0 0 5px 5px;
-  background: rgba(10, 8, 5, 0.85);
-  font-family: var(--ax-head);
-  font-size: 10px;
-  line-height: 1.15;
-  text-transform: uppercase;
+  top: 9%;
+  margin: 0;
   text-align: center;
-}
-.ab-tag {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: #7cc7ff;
-  color: #0d1a26;
-  font-style: normal;
   font-family: var(--ax-head);
-  font-size: 9px;
-  text-transform: uppercase;
-}
-.ab-card.coup .ab-tag {
-  background: #ff9b4a;
-  color: #2a1405;
-}
-.ab-card.cut .ab-tag {
-  background: #c0503a;
-  color: #fff;
-}
-.ab-free {
-  border: 2px dashed rgba(242, 179, 61, 0.55);
-  background: rgba(242, 179, 61, 0.05);
-  color: rgba(242, 179, 61, 0.7);
-  font-family: var(--ax-head);
-  font-size: 11px;
-  text-transform: uppercase;
-}
-.ab-free:disabled {
-  cursor: default;
-}
-.ab-free.on {
-  border-color: #f2b33d;
-  color: #f2b33d;
-  background: rgba(242, 179, 61, 0.1);
-  box-shadow: 0 0 14px rgba(242, 179, 61, 0.55);
-  cursor: pointer;
-}
-.ab-lock {
-  border: 2px solid #3a3226;
-  background: rgba(0, 0, 0, 0.35);
-  color: #7d6f58;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--ax-head);
-  font-size: 11px;
-  text-transform: uppercase;
-}
-.ab-lock .ink {
-  width: 22px;
-  height: 22px;
-  margin-bottom: 4px;
-}
-.ab-sum {
-  align-self: stretch;
-  margin: 10px 0 0;
-  padding: 8px 10px;
-  border-radius: 7px;
-  background: #211b12;
-  border: 1px solid #3c3122;
-  font-size: 12.5px;
-}
-.ab-sum > b {
-  font-family: var(--ax-head);
-  font-weight: 600;
-  color: #f2b33d;
+  font-size: 13px;
   letter-spacing: 0.5px;
   text-transform: uppercase;
+  color: #f2b33d;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
 }
-.ab-pill {
-  display: inline-block;
-  margin: 4px 4px 0 0;
-  padding: 2px 7px;
-  border-radius: 10px;
-  background: #2e2618;
-  border: 1px solid #4a3c26;
-}
-.ab-none {
-  display: block;
-  margin-top: 3px;
-  opacity: 0.7;
-}
-.ab-h3 {
-  margin: 12px 0 6px;
-}
-.ab-hand {
-  align-self: stretch;
+.abv-sum {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 8%;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 8px;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
 }
-.ab-hc {
-  position: relative;
-  width: 64px;
-  height: 88px;
-  padding: 0;
-  border-radius: 6px;
-  border: 2px solid #7cc7ff;
-  background: #111;
-  color: inherit;
-  box-shadow: 0 2px 6px #000;
-  cursor: pointer;
+.abv-sum span {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(20, 16, 10, 0.85);
+  border: 1px solid #4a3c26;
+  font-size: 11.5px;
 }
-.ab-hc > b {
-  font-size: 9px;
-}
-.ab-hc.on {
-  transform: translateY(-8px);
-  box-shadow:
-    0 0 0 2px #f2b33d,
-    0 0 16px rgba(242, 179, 61, 0.8);
-}
-.ab-hc:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.ab-cost {
-  position: absolute;
-  top: -7px;
-  left: -7px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #f2b33d;
-  color: #1a1408;
-  font-style: normal;
-  font-family: var(--ax-head);
-  font-size: 12px;
-  line-height: 20px;
-  text-align: center;
-}
-.ab-hint {
-  color: #f2b33d;
-  font-size: 12.5px;
-  margin: 8px 0 0;
+@media (prefers-reduced-motion: reduce) {
+  #abriOv.anim .abv-slot,
+  .abv-slot.card.land,
+  .abv-slot.free.on,
+  #abriOv.anim .abv-slot.free.on {
+    animation: none;
+  }
 }
 .ab-big {
   width: 190px;

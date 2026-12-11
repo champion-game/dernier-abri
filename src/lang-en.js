@@ -2733,4 +2733,9 @@ I18N.en = {
   'Postes en main': 'Posts in hand',
   'Coupée jusqu’à l’aube : l’abri a été frappé de ce côté.': 'Cut off until dawn: the shelter was hit on this side.',
   'Démonter (la carte part à la défausse)': 'Remove (the card goes to the discard pile)',
+  'Touche un emplacement libre': 'Tap a free slot',
+  'Pas assez d’énergie, ou ce poste est déjà installé': 'Not enough energy, or this post is already installed',
+  'Emplacements pleins : touche une amélioration pour la démonter': 'Slots full: tap an upgrade to remove it',
+  'Touche une amélioration pour la voir': 'Tap an upgrade to see it',
+  'Aucune amélioration : joue une carte Poste.': 'No upgrade yet: play a Post card.',
 };

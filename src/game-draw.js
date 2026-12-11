@@ -5459,7 +5459,7 @@ const ABRI_SIDE_XY = [
   [-1, 0],
 ];
 function drawAbriUpgrades(now) {
-  if (!G || !G.abri) return;
+  if (!G || !G.abri || abvOpen) return; // v391 : la vue de l'abri montre déjà les emplacements
   const n = Z.abriSlots(G);
   G.abri.forEach((s, k) => {
     if (!s && (k >= n || S.busy)) return;
