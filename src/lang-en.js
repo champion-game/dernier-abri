@@ -2318,8 +2318,8 @@ I18N.en = {
     'On a unit: until dawn, it cannot fall and deals double damage. It is destroyed at the end of the night',
   'Les Chiens farceurs': 'The Prankster Dogs',
   // v318 : 3D coupée par le garde-fou
-  'Zombies 3D coupés : l’appareil ne suit pas.': '3D zombies turned off: this device can’t keep up.',
-  'Survivants 3D coupés : l’appareil ne suit pas.': '3D survivors turned off: this device can’t keep up.',
+  'Zombies 3D coupés : l’appareil ne suit pas.': '3D zombies turned off: this device cannot keep up.',
+  'Survivants 3D coupés : l’appareil ne suit pas.': '3D survivors turned off: this device cannot keep up.',
   // v321 : état de la 3D
   'Zombies 3D indisponibles': '3D zombies unavailable',
   'Survivants 3D prêts': '3D survivors ready',
