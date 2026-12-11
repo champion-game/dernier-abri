@@ -1,6 +1,6 @@
 // v200 : refonte du jeu dans le style artiste (html.artx seulement) : plateau dessiné d'Amine comme sol,
 // grande carte au survol (PC), « Nuit rouge dans N » sur l'étiquette du jour. Chargé en dernier.
-const AX = { on: () => DE.classList.contains('artx'), plat: null };
+const AX = { plat: null };
 // v263 : plateau d'Amine avec la forêt (plateau-foret.webp, 1254 × 1254 px) : ses 9 × 9 cases commencent à (248, 204) et mesurent 84,7 × 88,8 px ; calées sur les cases 1 à 9 du jeu
 const AXIm = (w, h, cw, ch, x0, y0) => {
   const sx = T / cw,
@@ -10,7 +10,7 @@ const AXIm = (w, h, cw, ch, x0, y0) => {
 const AXI = AXIm(1254, 1254, 84.7, 88.8, 248, 204);
 // v292 : plateau à routes en croix d'Amine (plateau-herbe.webp, 1254 × 1254 px, cases de 87,2 × 90,4 px à partir de (235, 214)),
 // sur téléphone et sur PC (html.axpal) ; les zombies qui arrivent se voient dans les buissons autour (axFarDraw)
-const axPalWant = () => AX.on() && (ART_NEW.ui || []).includes('plateau-herbe.webp');
+const axPalWant = () => (ART_NEW.ui || []).includes('plateau-herbe.webp');
 // v296 : sur téléphone (portrait, et paysage depuis la v298), plateau à palissade sans forêt (plateau-mur.webp, 1254 × 1254 px, cases de 120,2 × 116,1 px
 // à partir de (88, 104)) : la palissade couvre l'anneau d'où arrivent les zombies, le plateau prend toute la largeur (html.axmur)
 const axMurWant = () =>
@@ -38,7 +38,7 @@ function axPalSet() {
   buildGround = function (B) {
     g0.apply(this, arguments);
     try {
-      if (!AX.on() || !AX.plat) return;
+      if (!AX.plat) return;
       const g = ground.getContext('2d'),
         k = ground.width / L;
       g.save();
@@ -82,20 +82,19 @@ function axPlat() {
 apres('applyArt', function () {
   try {
     feltLayout();
-    if (AX.on()) axPlat();
-    else axGround();
+    axPlat();
   } catch (e) {}
 });
 // la liste des images peut arriver avant le chargement de ce fichier : on refait la disposition ici
 try {
   feltLayout();
 } catch (e) {}
-if (AX.on()) axPlat();
+axPlat();
 // étiquette du jour : nombre de jours avant la prochaine nuit rouge (lu sur la piste des nuits)
 apres('render', function () {
   try {
     const r = $('#round');
-    if (!AX.on() || !r || !G || S.busy || G.oneNight) return;
+    if (!r || !G || S.busy || G.oneNight) return;
     const cs = [...document.querySelectorAll('#horde .tc')],
       i = cs.findIndex(c => c.classList.contains('now')),
       j = cs.findIndex((c, k) => k > i && c.classList.contains('red'));
@@ -113,7 +112,7 @@ let axHov = null;
 function axBig() {
   try {
     let big = $('#axBig');
-    const on = AX.on() && DE.classList.contains('felton') && G && S.hand;
+    const on = DE.classList.contains('felton') && G && S.hand;
     if (!on) {
       if (big) big.hidden = true;
       return;
@@ -252,7 +251,7 @@ const AXG2 = {
   },
 };
 // l'accueil et les menus ouverts depuis l'accueil (v246) ont ce décor, dans le calque #axbg (fixe depuis la v260 : il ne suit plus la souris)
-const axNewHome = () => AX.on() && !!$('#ov.home');
+const axNewHome = () => !!$('#ov.home');
 // axGlow lance aussi les ajouts inscrits par avant('axGlow', …) et apres('axGlow', …)
 function axGlow() {
   return avecAjouts('axGlow', axGlowBase, this, arguments);
@@ -262,18 +261,6 @@ function axGlowBase() {
     const ov = $('#ov');
     let g = $('#axglow');
     if (!ov) return;
-    if (!AX.on()) {
-      if (g) g.remove();
-      const bg0 = $('#axbg');
-      if (bg0) bg0.remove();
-      ['fond', 'fond-portrait2'].forEach(k => {
-        if (AXH[k]) {
-          HGLOW[k] = AXH[k];
-          delete AXH[k];
-        }
-      });
-      return;
-    }
     ['fond', 'fond-portrait2'].forEach(k => {
       if (HGLOW[k]) {
         AXH[k] = HGLOW[k];
@@ -332,17 +319,12 @@ function axGlowHtml(d) {
   });
   return h;
 }
-{
-  const h0 = hglowFit;
-  hglowFit = function () {
-    if (!AX.on()) h0.apply(this, arguments);
-    axGlow();
-  };
-}
+// accueil : les lueurs du décor viennent de axGlow (hglowFit de game-menu.js ne sert qu'avant le chargement de ce fichier)
+hglowFit = axGlow;
 addEventListener('resize', axGlow);
 // logo : la constante LOGO est fixée avant l'arrivée de la liste des images de l'artiste
 avant('title', function () {
-  if (AX.on() && typeof FOND_F !== 'undefined' && FOND_F !== 'fond.webp') {
+  if (typeof FOND_F !== 'undefined' && FOND_F !== 'fond.webp') {
     FOND_F = 'fond.webp';
     try {
       DE.style.setProperty('--fond', `url("${new URL(uiUrl(FOND_F), document.baseURI).href}")`);
@@ -351,23 +333,21 @@ avant('title', function () {
 });
 apres('title', function () {
   try {
-    if (AX.on())
-      document.querySelectorAll('#panel .logo img').forEach(i => {
-        i.src = uiUrl('barricard.webp');
-      });
+    document.querySelectorAll('#panel .logo img').forEach(i => {
+      i.src = uiUrl('barricard.webp');
+    });
     axGlow();
   } catch (e) {}
 });
 function axHome() {
   try {
-    if (AX.on() && typeof FOND_F !== 'undefined') {
+    if (typeof FOND_F !== 'undefined') {
       FOND_F = 'fond.webp';
       DE.style.setProperty('--fond', `url("${new URL(uiUrl(FOND_F), document.baseURI).href}")`);
     }
-    if (AX.on())
-      document.querySelectorAll('#panel .logo img').forEach(i => {
-        i.src = uiUrl('barricard.webp');
-      });
+    document.querySelectorAll('#panel .logo img').forEach(i => {
+      i.src = uiUrl('barricard.webp');
+    });
     axGlow();
   } catch (e) {}
 }
@@ -386,8 +366,7 @@ apres('render', function () {
 // le panneau de gauche commence à la hauteur du panneau « Abri » (symétrie)
 // v211 : le canvas du jeu déborde jusqu'au cadre (PADU, game-draw.js) : nuit, lumières et aube calculées d'un seul bloc, plus de coupure ;
 // getBoundingClientRect du canvas renvoie toujours les 11 × 11 cases, pour que clics et animations restent justes
-const AXPAD = 0,
-  AXGB = Element.prototype.getBoundingClientRect;
+const AXGB = Element.prototype.getBoundingClientRect;
 cv.getBoundingClientRect = function () {
   const r = AXGB.call(this);
   if (!PADU) return r;
@@ -403,136 +382,28 @@ function axPad(v) {
     fit();
   } catch (e) {}
 }
+// le plateau dessiné de la v205 (#axPlat, cadre, brumes prolongées) a été remplacé par le plateau ax3 :
+// il ne reste qu’à remettre le canvas à sa taille normale
 function axLay() {
   try {
-    const on = AX.on() && DE.classList.contains('felton') && AX.plat && !ax3Want(),
-      c = $('#map');
-    let d = $('#axPlat');
-    axPad(on ? AXPAD : 0);
-    if (!on || !c) {
-      if (c) c.style.clipPath = '';
-      {
-        const f = $('#axFrame');
-        if (f) f.hidden = true;
-      }
-      if (d) d.hidden = true;
-      {
-        const fx = $('#axFx');
-        if (fx) fx.hidden = true;
-      }
-      DE.style.removeProperty('--axlt');
-      return;
-    }
-    if (!d) {
-      d = document.createElement('div');
-      d.id = 'axPlat';
-      d.setAttribute('aria-hidden', 'true');
-      c.parentNode.insertBefore(d, c);
-    }
-    const a = c.parentNode.getBoundingClientRect(),
-      r = c.getBoundingClientRect(),
-      k = r.width / L;
-    d.style.cssText = `left:${r.left - a.left + AXI.ox * k}px;top:${r.top - a.top + AXI.oy * k}px;width:${AXI.iw * k}px;height:${AXI.ih * k}px`;
-    d.hidden = false;
-    if (!d.firstChild) {
-      d.innerHTML = '<i id="axNight"></i>';
-    }
-    let fx = $('#axFx');
-    if (!fx) {
-      fx = document.createElement('canvas');
-      fx.id = 'axFx';
-      fx.setAttribute('aria-hidden', 'true');
-      c.parentNode.appendChild(fx);
-    }
-    {
-      const w = r.width * AXM;
-      fx.style.left = r.left - a.left - w + 'px';
-      fx.style.top = r.top - a.top - w + 'px';
-      fx.style.width = fx.style.height = r.width + 2 * w + 'px';
-      fx.hidden = false;
-    }
-    d._ox = -AXI.ox * k;
-    d._cw = r.width;
-
-    // cadre en acier : l'image, le canvas et la brume sont coupés net sur son bord
-    {
-      const W = d.offsetWidth,
-        H = d.offsetHeight,
-        R = [d.offsetLeft + W * 0.01, d.offsetTop + H * 0.01, W * 0.98, H * 0.98];
-      let f = $('#axFrame');
-      if (!f) {
-        f = document.createElement('div');
-        f.id = 'axFrame';
-        f.setAttribute('aria-hidden', 'true');
-        c.parentNode.appendChild(f);
-      }
-      f.style.cssText = `left:${R[0]}px;top:${R[1]}px;width:${R[2]}px;height:${R[3]}px`;
-      f.hidden = false;
-      d.style.clipPath = '';
-      const cr = AXGB.call(c),
-        cl = cr.left - a.left,
-        ct = cr.top - a.top;
-      c.style.clipPath = `inset(${R[1] - ct}px ${cl + cr.width - R[0] - R[2]}px ${ct + cr.height - R[1] - R[3]}px ${R[0] - cl}px)`;
-      fx.style.clipPath = `inset(${R[1] - fx.offsetTop}px ${fx.offsetLeft + fx.offsetWidth - R[0] - R[2]}px ${fx.offsetTop + fx.offsetHeight - R[1] - R[3]}px ${R[0] - fx.offsetLeft}px)`;
-    }
-    const sh = document.querySelector('.top .shel');
-    if (sh) DE.style.setProperty('--axlt', Math.max(0, sh.getBoundingClientRect().top - a.top - 6) + 'px');
+    axPad(0);
+    const c = $('#map');
+    if (c) c.style.clipPath = '';
+    DE.style.removeProperty('--axlt');
   } catch (e) {}
 }
 apres('render', function () {
   axLay();
 });
 addEventListener('resize', () => setTimeout(axLay, 50));
-// v206 : voile de nuit de la palissade, calqué sur drawDark (game-draw.js) : même couleur, même intensité (nightAmt), même aube
-{
-  let last = '';
-  const loop = () => {
-    try {
-      const d = $('#axPlat'),
-        n = $('#axNight');
-      if (d && n && !d.hidden) {
-        let bg = 'none';
-        const dq = (performance.now() - dawnT) / DAWN,
-          dawn = dq >= 0 && dq < 1 && nightTarget === 0;
-        if (dawn) {
-          const fx = 1 - dq * 1.35,
-            ox = d._ox || 0,
-            cw = d._cw || 1,
-            W = d.offsetWidth || 1,
-            st = [];
-          for (let k = 0; k <= 12; k++) {
-            const x = (k / 12) * W,
-              s = (x - ox) / cw;
-            st.push(
-              `rgba(4,7,18,${(0.8 * Math.min(1, Math.max(0, (fx + 0.3 - s) / 0.3))).toFixed(3)}) ${x.toFixed(0)}px`,
-            );
-          }
-          bg = `linear-gradient(90deg,${st.join(',')})`;
-        } else if (nightAmt >= 0.01) bg = `rgba(4,7,18,${(0.8 * nightAmt).toFixed(3)})`;
-        if (bg !== last) {
-          n.style.background = bg;
-          last = bg;
-        }
-        axFxDraw();
-      }
-    } catch (e) {}
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-}
-// v208 : nuit (PC) — les effets de brume de la v195 (nappes du bord : ringFog ; bandes qui dérivent : drawFog) sont dessinés sur #axFx,
-// un canvas qui déborde du plateau (AXM de chaque côté) : mêmes formules, même rythme, mais ils continuent sur la palissade, donc plus de bord visible
-const AXM = 0.13;
-let AXRF = null;
-function axOn() {
-  return AX.on() && DE.classList.contains('felton') && AX.plat && !ax3Want();
-}
+// ax3 (toujours actif) : les nappes de brume du bord (ringFog) ne sont plus dessinées sur le canvas du jeu ;
+// la forêt autour du plateau les reprend (axFarDraw, avec AX.rf)
 {
   const rf = ringFog;
   AX.rf = rf;
   let E = null;
   ringFog = function () {
-    if (axOn() || DE.classList.contains('ax3')) {
+    if (DE.classList.contains('ax3')) {
       if (!E) {
         E = document.createElement('canvas');
         E.width = E.height = 2;
@@ -540,144 +411,6 @@ function axOn() {
       return E;
     }
     return rf.apply(this, arguments);
-  };
-}
-{
-  const df = drawFog;
-  drawFog = function () {
-    if (axOn()) return;
-    return df.apply(this, arguments);
-  };
-}
-function axRing() {
-  if (AXRF) return AXRF;
-  const W = L * (1 + 2 * AXM),
-    o = L * AXM,
-    c = document.createElement('canvas');
-  c.width = c.height = Math.round(W / 2);
-  const g = c.getContext('2d'),
-    r = rng(31);
-  g.scale(0.5, 0.5);
-  for (let k = 0; k < 150; k++) {
-    let x = o + r() * L,
-      y = o + r() * L;
-    const s = Math.floor(r() * 4),
-      d = -T * 0.9 + r() * T * 2.1;
-    if (s === 0) y = o + d;
-    else if (s === 1) y = o + L - d;
-    else if (s === 2) x = o + d;
-    else x = o + L - d;
-    const rr = 18 + r() * 24,
-      gr = g.createRadialGradient(x, y, 0, x, y, rr);
-    gr.addColorStop(0, 'rgba(170,190,215,.3)');
-    gr.addColorStop(1, 'rgba(170,190,215,0)');
-    g.fillStyle = gr;
-    g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
-  }
-  return (AXRF = c);
-}
-function axFxDraw() {
-  const fx = $('#axFx');
-  if (!fx || fx.hidden) return;
-  const px = Math.round(fx.offsetWidth * Math.min(OPT.eco ? 1 : 2, devicePixelRatio || 1));
-  if (fx.width !== px) {
-    fx.width = fx.height = px;
-  }
-  const g = fx.getContext('2d');
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, px, px);
-  const dq0 = (performance.now() - dawnT) / DAWN;
-  if (nightAmt < 0.03 && !(dq0 >= 0 && dq0 < 1)) return;
-  const W = L * (1 + 2 * AXM),
-    k = px / W,
-    o = L * AXM,
-    now = performance.now();
-  g.setTransform(k, 0, 0, k, o * k, o * k);
-  // bandes de brume (drawFog) : sous le voile de la nuit dans la v195, donc atténuées comme lui
-  if (typeof FOG !== 'undefined' && FOG) {
-    const n = OPT.eco ? 3 : 6;
-    for (let j = 0; j < n; j++) {
-      const w = L * 0.75,
-        sp = reduce ? 0 : 0.006 + j * 0.0017,
-        x = ((j * W * 0.37 + now * sp) % (W + w)) - w / 2 - o,
-        y = L * (0.12 + j * 0.15) + Math.sin(now / 5000 + j) * 12;
-      g.globalAlpha = 0.07 * nightAmt * (1 - 0.8 * nightAmt);
-      g.drawImage(FOG, x - w / 2, y - w * 0.16, w, w * 0.32);
-    }
-  }
-  if (!PADU) {
-    // clair de lune (drawGlow) et soleil de l'aube (drawDark) : le canvas les dessine sur les cases, on les prolonge autour (même dégradé, hors des cases)
-    g.save();
-    g.beginPath();
-    g.rect(-o, -o, W, W);
-    g.rect(L, 0, -L, L);
-    g.clip('evenodd');
-    if (!AX.moon) {
-      AX.moon = g.createRadialGradient(L * 0.92, L * 0.05, 0, L * 0.92, L * 0.05, L * 0.95);
-      AX.moon.addColorStop(0, 'rgba(110,140,210,.2)');
-      AX.moon.addColorStop(1, 'rgba(110,140,210,0)');
-    }
-    g.globalAlpha = nightAmt;
-    g.fillStyle = AX.moon;
-    g.fillRect(-o, -o, W, W);
-    g.globalAlpha = 1;
-    const dq = (now - dawnT) / DAWN;
-    if (dq >= 0 && dq < 1 && nightTarget === 0) {
-      const sx = L + T * 0.4,
-        sy = L * (0.85 - 0.5 * dq),
-        R = L * 0.95,
-        a = 0.5 * Math.sin(dq * Math.PI),
-        sg = g.createRadialGradient(sx, sy, 0, sx, sy, R);
-      sg.addColorStop(0, `rgba(255,214,140,${a})`);
-      sg.addColorStop(0.35, `rgba(255,150,70,${a * 0.5})`);
-      sg.addColorStop(1, 'rgba(255,120,60,0)');
-      g.fillStyle = sg;
-      g.fillRect(-o, -o, W, W);
-    }
-    g.restore();
-  }
-  // nappes du bord (ringFog), au-dessus du voile comme dans la v195
-  const dx = reduce ? 0 : Math.sin(now / 2600) * 5,
-    dy = reduce ? 0 : Math.cos(now / 3100) * 4;
-  g.globalAlpha = nightAmt * 0.75;
-  g.drawImage(axRing(), dx - o, dy - o, W, W);
-  g.globalAlpha = 1;
-}
-// v210 : PC — l'éclairage du jeu (drawSky : soleil, ombre, rayons, nuages, crépuscule, teinte de nuit) n'est plus dessiné sur les seules 11 × 11 cases
-// (il formait un carré) : il est peint sur l'image entière du plateau (#axPc), à pleine force sur les 9 × 9 cases jouables, puis il s'estompe
-// jusqu'au bord de l'image. Le canvas du jeu laisse voir l'image (sol transparent) et ne dessine plus drawSky dans ce mode.
-let axSky = null;
-try {
-  axSky = (0, eval)(
-    '(' +
-      String(drawSky)
-        .replace(/if\(nightAmt>\.03\)\{ctx\.globalAlpha=nightAmt\*\.7;[^}]*\}/, '')
-        .replace(/^function drawSky\(now\)/, 'function(now,XC,AXR,AXT)')
-        .replace(/\bctx\b/g, 'XC')
-        .replace(/fillRect\(0,0,L,L\)/g, 'fillRect(AXR[0],AXR[1],AXR[2],AXR[3])')
-        .replace(/setTransform\(\.\.\.CAM\)/g, 'setTransform(...AXT)') +
-      ')',
-  );
-} catch (e) {
-  axSky = null;
-}
-{
-  const ds = drawSky;
-  drawSky = function () {
-    if (axOn() && axSky) return;
-    return ds.apply(this, arguments);
-  };
-}
-{
-  const fi = frameInner;
-  frameInner = function () {
-    if (axOn() && axSky) {
-      try {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, cv.width, cv.height);
-      } catch (e) {}
-    }
-    return fi.apply(this, arguments);
   };
 }
 // v296 : plateau à palissade (téléphone) : le canvas est découpé sur les 9 × 9 cases et les bouts des routes
@@ -723,156 +456,6 @@ function axMurMask() {
     return r;
   };
 }
-{
-  const bg = buildGround;
-  buildGround = function () {
-    const r = bg.apply(this, arguments);
-    try {
-      if (axOn() && axSky) {
-        const g = ground.getContext('2d');
-        g.save();
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        g.clearRect(0, 0, ground.width, ground.height);
-        g.restore();
-      }
-    } catch (e) {}
-    return r;
-  };
-}
-const AXP = { t: 0, B: null, M: null, key: '' };
-function axPaint() {
-  try {
-    const d = $('#axPlat');
-    if (!d || d.hidden || !axOn() || !axSky) return;
-    let pc = $('#axPc');
-    if (!pc) {
-      pc = document.createElement('canvas');
-      pc.id = 'axPc';
-      d.insertBefore(pc, d.firstChild);
-    }
-    const now = performance.now();
-    if (now - AXP.t < (OPT.eco ? 100 : 33)) return;
-    AXP.t = now;
-    const dpr = Math.min(OPT.eco ? 1 : 1.5, devicePixelRatio || 1),
-      w = Math.round(d.offsetWidth * dpr),
-      h = Math.round(d.offsetHeight * dpr);
-    if (!w || !h) return;
-    if (pc.width !== w || pc.height !== h) {
-      pc.width = w;
-      pc.height = h;
-    }
-    const iw = AXI.iw,
-      ih = AXI.ih,
-      ox = AXI.ox,
-      oy = AXI.oy,
-      k = w / iw; /* coordonnées du jeu -> pixels de l'image : x' = (x - ox) * k */
-    const key = w + 'x' + h;
-    if (AXP.key !== key) {
-      AXP.key = key;
-      AXP.B = document.createElement('canvas');
-      AXP.B.width = w;
-      AXP.B.height = h;
-      const M = (AXP.M = document.createElement('canvas'));
-      M.width = w;
-      M.height = h;
-      const m = M.getContext('2d'),
-        gx0 = w * 0.06,
-        gx1 = w * 0.94,
-        gy0 = h * 0.06,
-        gy1 = h * 0.94; /* lumière pleine jusqu'au cadre du plateau */
-      let gr = m.createLinearGradient(0, 0, w, 0);
-      gr.addColorStop(0, 'rgba(0,0,0,0)');
-      gr.addColorStop(gx0 / w, '#000');
-      gr.addColorStop(gx1 / w, '#000');
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      m.fillStyle = gr;
-      m.fillRect(0, 0, w, h);
-      m.globalCompositeOperation = 'destination-in';
-      gr = m.createLinearGradient(0, 0, 0, h);
-      gr.addColorStop(0, 'rgba(0,0,0,0)');
-      gr.addColorStop(gy0 / h, '#000');
-      gr.addColorStop(gy1 / h, '#000');
-      gr.addColorStop(1, 'rgba(0,0,0,0)');
-      m.fillStyle = gr;
-      m.fillRect(0, 0, w, h);
-    }
-    const p = pc.getContext('2d'),
-      B = AXP.B,
-      b = B.getContext('2d'),
-      n = Math.min(1, Math.max(0, nightAmt));
-    p.setTransform(1, 0, 0, 1, 0, 0);
-    p.globalAlpha = 1;
-    p.globalCompositeOperation = 'source-over';
-    p.clearRect(0, 0, w, h);
-    p.drawImage(AX.plat, 0, 0, w, h);
-    // teinte bleu lune de la nuit (drawSky) : partout, sans estompage
-    if (n > 0.03) {
-      p.globalAlpha = n * 0.7;
-      p.globalCompositeOperation = 'multiply';
-      p.fillStyle = 'rgb(95,120,190)';
-      p.fillRect(0, 0, w, h);
-      p.globalAlpha = 1;
-      p.globalCompositeOperation = 'destination-in';
-      p.drawImage(AX.plat, 0, 0, w, h);
-      p.globalCompositeOperation = 'source-over';
-    }
-    // lumière du jour et du crépuscule : pleine sur les cases, estompée jusqu'au bord de l'image
-    b.setTransform(1, 0, 0, 1, 0, 0);
-    b.globalAlpha = 1;
-    b.globalCompositeOperation = 'source-over';
-    b.clearRect(0, 0, w, h);
-    b.drawImage(pc, 0, 0);
-    const T0 = [k, 0, 0, k, -ox * k, -oy * k];
-    b.setTransform(...T0);
-    axSky(now, b, [ox, oy, iw, ih], T0);
-    b.setTransform(1, 0, 0, 1, 0, 0);
-    b.globalAlpha = 1;
-    b.globalCompositeOperation = 'destination-in';
-    b.drawImage(AX.plat, 0, 0, w, h);
-    b.drawImage(AXP.M, 0, 0);
-    b.globalCompositeOperation = 'source-over';
-    p.drawImage(B, 0, 0);
-    // voile de la nuit et de l'aube (drawDark) hors des cases : le canvas du jeu le dessine déjà sur les cases
-    if (!PADU) {
-      const dq = (now - dawnT) / DAWN,
-        dawn = dq >= 0 && dq < 1 && nightTarget === 0,
-        cx0 = (0 - ox) * k,
-        cy0 = (0 - oy) * k,
-        cw = L * k;
-      if (dawn || n >= 0.01) {
-        p.save();
-        p.beginPath();
-        p.rect(0, 0, w, h);
-        p.rect(cx0 + cw, cy0, -cw, cw);
-        p.clip('evenodd');
-        if (dawn) {
-          const fx = 1 - dq * 1.35,
-            gr = p.createLinearGradient(cx0, 0, cx0 + cw, 0);
-          for (let j = 0; j <= 8; j++) {
-            const q = j / 8;
-            gr.addColorStop(q, `rgba(4,7,18,${0.8 * Math.min(1, Math.max(0, (fx + 0.3 - q) / 0.3))})`);
-          }
-          p.fillStyle = gr;
-          p.fillRect(0, 0, cx0 + 0.5, h);
-          p.fillRect(0, 0, w, h);
-        } else {
-          p.fillStyle = `rgba(4,7,18,${0.8 * n})`;
-          p.fillRect(0, 0, w, h);
-        }
-        p.globalCompositeOperation = 'destination-in';
-        p.drawImage(AX.plat, 0, 0, w, h);
-        p.restore();
-      }
-    }
-  } catch (e) {}
-}
-{
-  let raf = () => {
-    axPaint();
-    requestAnimationFrame(raf);
-  };
-  requestAnimationFrame(raf);
-}
 // v219 : nouvelles illustrations de l'artiste (assets/art/cards) et cadres par rareté (style.css, fin du fichier)
 // ===== v216 : nouvelle disposition du style artiste, d'après les maquettes d'Amine =====
 // Ordinateur : à gauche le ciel du jour (jour, phrase, tampon), la piste, le camp, Deck / Réserve / Défausse, les onglets ;
@@ -881,9 +464,7 @@ function axPaint() {
 // Téléphone en hauteur : les mêmes éléments, empilés. Les éléments sont déplacés dans #ax3 ; une marque reste à leur place
 // d'origine pour les y remettre (style classique, téléphone tourné).
 const AX3 = { el: null, mv: [] };
-function ax3Want() {
-  return AX.on();
-} // v237 : aussi sur téléphone tourné (plateau encadré à gauche, bac à droite)
+// v237 : aussi sur téléphone tourné (plateau encadré à gauche, bac à droite)
 function ax3Build() {
   if (AX3.el) return AX3.el;
   const a = document.querySelector('.app');
@@ -919,10 +500,6 @@ function ax3Put1(box, list) {
 }
 function ax3Put() {
   try {
-    if (!ax3Want()) {
-      ax3Back();
-      return;
-    }
     const e = ax3Build();
     if (!e) return;
     DE.classList.add('ax3');
@@ -1092,7 +669,7 @@ document.addEventListener(
   'pointerdown',
   e => {
     try {
-      if (!ARTX() || OPT.eco || reduce || e.button > 0) return;
+      if (OPT.eco || reduce || e.button > 0) return;
       const b = e.target.closest && e.target.closest('button');
       if (!b || b.disabled || b.classList.contains('card') || b.closest('#hand')) return;
       const r = b.getBoundingClientRect();
@@ -1293,7 +870,7 @@ ACT.credits = () => {
 apres('optionsScreen', function () {
   try {
     const o = $('#panel .opts');
-    if (AX.on() && optBack === 'title' && o)
+    if (optBack === 'title' && o)
       o.insertAdjacentHTML(
         'afterend',
         `<div class="bgrid axh-optx"><button type="button" class="skip" data-a="credits">${_t('Crédits')}</button><button type="button" class="skip" data-a="testmode">${_t('Mode test')}</button></div>`,
@@ -1304,10 +881,10 @@ apres('optionsScreen', function () {
 apres('applyArt', function () {
   try {
     const home = onTitle && !ov.hidden && panel.classList.contains('ttl');
-    if (home && AX.on() !== !!panel.querySelector('.axh-col')) title();
+    if (home && !panel.querySelector('.axh-col')) title();
   } catch (e) {}
 });
 // v246 : le premier accueil est dessiné (game-menu.js) avant que ce fichier soit chargé : on le refait avec la mise en page artiste
 try {
-  if (AX.on() && onTitle && !ov.hidden && panel.classList.contains('ttl') && !panel.querySelector('.axh-col')) title();
+  if (onTitle && !ov.hidden && panel.classList.contains('ttl') && !panel.querySelector('.axh-col')) title();
 } catch (e) {}

@@ -1231,7 +1231,6 @@ function lcBreakBuy(t) {
 const _collAx = collectionScreen,
   _dkAx = deckEditor;
 collectionScreen = function (keep) {
-  if (!ARTX()) return _collAx(keep);
   if (!keep) LC.deal = 1;
   try {
     lcScreen(keep);
@@ -1241,7 +1240,6 @@ collectionScreen = function (keep) {
   }
 };
 deckEditor = function (keep) {
-  if (!ARTX()) return _dkAx(keep);
   if (!keep) LC.deal = 1;
   try {
     lcScreen(keep, 1);

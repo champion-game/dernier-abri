@@ -219,7 +219,7 @@ function accAmbiance() {
 function accScene() {
   try {
     const bg = $('#axbg');
-    if (!AX.on() || !bg || !$('#ov.home')) return;
+    if (!bg || !$('#ov.home')) return;
     bg.classList.add('acc');
     const k = accPortrait() ? 'p' : 'l';
     let sc = $('#accScene');
