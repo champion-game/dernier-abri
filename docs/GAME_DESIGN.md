@@ -4,10 +4,23 @@
 
 ## Le pitch
 
-Un roguelite de cartes de survie zombie, **sans fin**. Le jour, tu fortifies ta maison avec des cartes : barricades, survivants armés, pièges, objets. La nuit, la horde sort des bois et attaque en temps réel. Il n'y a pas de secours : le but est de survivre une nuit de plus, encore et encore. Le joueur doit toujours se sentir en détresse.
+Un roguelite de cartes de survie zombie. Le jour, tu fortifies ta maison avec des cartes : barricades, survivants armés, pièges, objets. La nuit, la horde sort des bois et attaque en temps réel. **Le but est de tenir 30 nuits**, jusqu’à l’arrivée des secours (victoire) ; tu peux ensuite partir, ou rester en mode infini pour le score. Gagner débloque les 10 niveaux de Menace (mutations cumulées). Le joueur doit toujours se sentir en détresse.
 
 Public visé : grand public, fans de survie zombie (Project Zomboid, They Are Billions) et de roguelites courts.
 Plateformes visées : Steam (PC) puis mobile.
+
+## L’état actuel en bref (v392)
+
+Ce document s’est construit version après version : les sections plus bas gardent l’historique des décisions. **En cas de doute, cette section et le code font foi** (données des cartes : `U` dans `src/engine.js`).
+
+- **Mode** : Survie seul (v368). Victoire en survivant à la nuit 30 (`WIN_NIGHT`), puis départ ou mode infini. 10 niveaux de Menace débloqués en gagnant (`MENACES`).
+- **Contenu** : 166 cartes (18 murs, 29 tireurs, 28 corps à corps, 18 soutiens, 14 postes, 19 pièges, 24 objets, 16 coups de nuit), 12 types de zombies, 22 reliques, 16 évolutions, 7 mutations, 4 personnages, 4 lieux. Compter à nouveau : `node -e "const Z=require('./src/engine.js');console.log(Object.keys(Z.U).length)"`.
+- **Jour** : 4 énergies (`ENERGY`), main complétée à 5 cartes.
+- **Nuit** : défense automatique ; Colosse toutes les 10 nuits, nuit de répit après (sauf Menace 3) ; frénésie +10 %/nuit sur les PV des zombies.
+- **Aube** (v372) : bilan en une ligne, choix d’1 carte parmi 3 (relique toutes les 5 nuits) ; le troc n’est plus à l’aube.
+- **Postes** (v388-391) : améliorations de l’abri, 4 emplacements (un par côté), 1 exemplaire par deck, coupés quand l’abri est frappé. Porte-voix, Monsieur Paille et Projo sont des coups de nuit.
+- **Pièges** (v386-387) : durables, ils s’émoussent à chaque zombie ; les techniciens les usent moins vite.
+- **Systèmes coupés mais gardés dans le code** : événements de l’aube (`DAWN_EV_ON = false`, v372) et choix de la nuit (`nightChoice`, toujours faux). Leurs sections plus bas décrivent l’ancien fonctionnement.
 
 ## La boucle de jeu
 
@@ -21,7 +34,7 @@ Plateformes visées : Steam (PC) puis mobile.
    - au troc, tu dépenses ta ferraille (réparer, acheter, améliorer, jeter).
    - **Aube réduite (v372, demande d’Amine : trop d’infos et d’actions)** : l’aube ne garde que le choix de la carte (et la relique toutes les 5 nuits). Bilan en une ligne (abri, tués, ferraille) plus les survivants tombés, le reste derrière un lien discret « Détail de la nuit ». Choisir une carte passe directement au jour (plus de « Continuer »). **Le troc n’est plus à l’aube** : il s’ouvre pendant le jour par le bouton de ferraille en haut (qui s’allume quand un achat est possible) ; il garde Boutique, Réparer et Améliorer. « Jeter » a disparu du troc : on retire une carte gratuitement à l’aube (« Retirer une carte »). **Les événements de l’aube sont coupés** (`DAWN_EV_ON = false` dans `engine.js`), comme le choix de la nuit (`nightChoice`).
    - **Aube allégée (v371, demande d’Amine : trop de clics, on passait sans lire)** : une aube normale tient sur **un seul écran** — bilan de la nuit, bandeau de la mutation instable s’il y en a une, résultat de l’événement de l’aube s’il y en a eu un, les 3 cartes au choix, puis le troc en dessous, et « Continuer » (sans carte choisie, il vaut « Ne rien prendre »). Restent à part, quand ils arrivent : la relique, l’événement de l’aube (son choix), la boutique et le choix de la nuit. Les **niveaux** ne bloquent plus l’aube : l’unité garde un badge vert « N+ » qui pulse, et on choisit Offensive ou Défensive en la touchant pendant le jour, quand on veut.
-5. La partie continue jusqu'à ce que la maison tombe à 0 PV. Le Colosse attaque toutes les 10 nuits.
+5. La partie continue jusqu'à la nuit 30 (victoire, puis départ ou mode infini) ou jusqu'à ce que la maison tombe à 0 PV. Le Colosse attaque toutes les 10 nuits.
 
 Score : nombre de nuits survécues, avec un record sauvegardé (et le nombre de zombies éliminés).
 
@@ -48,7 +61,7 @@ Score : nombre de nuits survécues, avec un record sauvegardé (et le nombre de 
 
 ## Les cartes
 
-Il y a 85 cartes (dont 8 chefs légendaires). Le deck de départ ne contient que les 8 cartes du personnage : les autres se gagnent à l'aube ou s'achètent au troc. Les unités posées restent en place d'une nuit à l'autre et gardent leurs dégâts. Poser une carte sur une case occupée remplace l'unité.
+Il y a aujourd’hui 166 cartes (voir « L’état actuel en bref ») ; les listes de coûts ci-dessous datent des 85 premières cartes et ne sont plus complètes : le coût de chaque carte est dans `U` (`src/engine.js`). Le deck de départ ne contient que les 8 cartes du personnage : les autres se gagnent à l'aube ou s'achètent au troc. Les unités posées restent en place d'une nuit à l'autre et gardent leurs dégâts. Poser une carte sur une case occupée remplace l'unité.
 
 Coût en énergie :
 
