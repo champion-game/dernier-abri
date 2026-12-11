@@ -28,7 +28,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 21. `src/game-load.js` (195 lignes)
 22. `src/game-accueil.js` (267 lignes)
 23. `src/game-menufx.js` (299 lignes)
-24. `src/game-3d.js` (1856 lignes)
+24. `src/game-3d.js` (1879 lignes)
 
 ## Fonctions enveloppées
 
@@ -46,12 +46,12 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `drawFloats` | game-draw.js:6333 | game-fx5.js:741 |
 | `drawFX` | game-draw.js:6228 | game-fx5.js:631 |
 | `drawPlace` | game-draw.js:6828 | game-fx3.js:318 |
-| `drawRamparts` | game-draw.js:5019 | game-3d.js:171 |
+| `drawRamparts` | game-draw.js:5019 | game-3d.js:185 |
 | `drawShelter` | game-draw.js:5524 | game-fx5.js:501 |
 | `drawSpr` | game.js:287 | game-3d.js:96 |
 | `drawUnit` | game-draw.js:3408 | game-3d.js:130 |
-| `drawUnitInner` | game-draw.js:3536 | game-3d.js:161 |
-| `drawWires` | game-draw.js:5203 | game-3d.js:176 |
+| `drawUnitInner` | game-draw.js:3536 | game-3d.js:173 |
+| `drawWires` | game-draw.js:5203 | game-3d.js:190 |
 | `drawZombie` | game-draw.js:5656 | game-3d.js:115 |
 | `lights` | game-draw.js:6535 | game-fx3.js:381 |
 | `placeHints` | game-draw.js:7541 | game-fx2.js:246 |
@@ -291,11 +291,11 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 > v304 : personnages en 3D dans le vrai jeu. v394 : la 3D est la seule version (sauf Mode éc
 
-- **479** Zombies en 3D en direct
-- **897** Survivants en 3D en direct (v316)
-- **991** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
-- **1506** v331 : défenses, postes et pièges en 3D (src/objets-3d.js)
-- **1694** rendu : les animations d'abord, puis les images à refaire
+- **493** Zombies en 3D en direct
+- **911** Survivants en 3D en direct (v316)
+- **1005** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
+- **1524** v331 : défenses, postes et pièges en 3D (src/objets-3d.js)
+- **1712** rendu : les animations d'abord, puis les images à refaire
 
 ## src/style.css
 

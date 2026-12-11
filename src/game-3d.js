@@ -157,10 +157,24 @@
   };
   // pour les autres fichiers : cette case est-elle dessinée par un survivant 3D en direct ?
   window.unite3DEnDirect = i => !!(SURV && SURV.gere(i));
+  // v401 : une carte tout juste posée attend son modèle 3D (jusqu'à 2 s) sans montrer son dessin 2D entre-temps
+  // (avant, on voyait le dessin puis la 3D). Passé ce délai, ou si la 3D est coupée, le dessin revient.
+  const ATTENTE_3D = 2000,
+    premiereVue = new Map(); // case|type -> { debut, dernier }
+  function enAttente3D(k, t) {
+    const cle = k + '|' + t,
+      now = performance.now();
+    let v = premiereVue.get(cle);
+    if (!v || now - v.dernier > 1000) premiereVue.set(cle, (v = { debut: now }));
+    v.dernier = now;
+    return now - v.debut < ATTENTE_3D;
+  }
   const drawUnitInnerDessin = drawUnitInner;
   drawUnitInner = function (i, u, now) {
     if (SURV && SURV.dessiner(i, u, now)) return;
     if (OBJ && OBJ.dessiner(i, u, now)) return;
+    const prevu3D = (SURV && SURV.prevu(u)) || (OBJ && OBJ.prevu(u));
+    if (prevu3D && enAttente3D(i, u.t)) return;
     return drawUnitInnerDessin.apply(this, arguments);
   };
 
@@ -1457,6 +1471,10 @@
       ctx.restore();
     }
     SURV = {
+      // ce type de carte a un modèle 3D (survivant ou pack), même s'il n'est pas encore prêt
+      prevu(u) {
+        return !(typeof OPT !== 'undefined' && OPT.eco) && !!u && !!(ROSTER[u.t] || PACK[u.t]);
+      },
       // vrai quand ce survivant est affiché en 3D (ses animations remplacent celles faites en code)
       gere(i) {
         const inst = instances.get(i);
@@ -1806,6 +1824,9 @@
 
     OBJ = {
       // poste, piège ou objet seul, dessiné par drawUnit (pièces grossies de 1,45)
+      prevu(u) {
+        return !eco() && !!u && !!DEF[u.t];
+      },
       dessiner(i, u, now) {
         if (eco() || !DEF[u.t]) return false;
         const inst = suivre(i, u, null, angleSeul(i));
@@ -1822,10 +1843,12 @@
           if (w && PLAIN.has(w.t) && DEF[w.t]) murs.push([k, w, suivre(k, w, l, l.length ? 0 : angleSeul(k))]);
           else if (w && PLAIN.has(w.t)) murs.push([k, w, null]);
         });
-        if (murs.some(m => !m[2] || !m[2].img)) return false;
+        // un mur sans image : dessins pour tous, sauf s'il vient d'être posé (il attend sa 3D sans rien montrer)
+        if (murs.some(m => (!m[2] || !m[2].img) && !enAttente3D(m[0], m[1].t))) return false;
         const now = performance.now();
         murs.forEach(([k, w, inst]) => {
           const p = tc(k);
+          if (!inst || !inst.img) return ramp.add(k);
           poser(inst, p.x + wallJit(now, k), p.y, MONDE * PX_M);
           ramp.add(k);
           if (w.gold) LABELS.push([p.x, p.y + 4, w.gold > 1 ? w.gold + '★' : '★']);
@@ -1846,7 +1869,7 @@
           const l = liens.get(k) || [];
           if (u && u.t === 'wire') cases.push([k, suivre(k, u, l, l.length ? 0 : angleSeul(k))]);
         });
-        if (cases.some(c => !c[1] || !c[1].img)) return false;
+        if (cases.some(c => (!c[1] || !c[1].img) && !enAttente3D(c[0], 'wire'))) return false;
         cases.forEach(([k, inst]) => poser(inst, tc(k).x, tc(k).y, MONDE * PX_M));
         return true;
       },
