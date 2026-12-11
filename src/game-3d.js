@@ -231,6 +231,16 @@
       'position:fixed;left:4px;top:4px;z-index:99999;padding:4px 6px;border-radius:4px;background:rgba(0,0,0,.75);' +
       'color:#9f9;font:12px/1.3 var(--ax-head);pointer-events:none;white-space:pre';
     document.body.appendChild(boite);
+    // v402 : carte graphique, taille de l'écran et version, pour comparer les appareils
+    let carteGraphique = '?';
+    try {
+      const gl = document.createElement('canvas').getContext('webgl'),
+        ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      carteGraphique = gl ? String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : 'sans WebGL';
+      carteGraphique = carteGraphique.replace(/^ANGLE \(|\)$/g, '').slice(0, 70);
+      const perdre = gl && gl.getExtension('WEBGL_lose_context');
+      if (perdre) perdre.loseContext(); // ne pas garder ce contexte de test
+    } catch (e) {}
     let images = 0,
       pire = 0,
       prec = performance.now(),
@@ -242,18 +252,35 @@
       if (now - debut >= 1000) {
         const s = (now - debut) / 1000,
           ms = nom => ((temps[nom] || 0) / s / (images / s)).toFixed(1);
-        boite.textContent =
-          Math.round(images / s) +
-          ' images/s · pire ' +
-          Math.round(pire) +
-          ' ms\n3D à ' +
-          CADENCES[niveau3D] +
-          ' i/s · ms par image : zombies ' +
-          ms('zombies') +
-          ' · survivants ' +
-          ms('survivants') +
-          ' · objets ' +
-          ms('objets');
+        const total3D = +ms('zombies') + +ms('survivants') + +ms('objets'),
+          reste = Math.max(0, 1000 / (images / s) - total3D - +ms('plateau'));
+        boite.textContent = [
+          Math.round(images / s) + ' images/s · pire ' + Math.round(pire) + ' ms',
+          '3D à ' +
+            CADENCES[niveau3D] +
+            ' i/s · zombies ' +
+            ms('zombies') +
+            ' · survivants ' +
+            ms('survivants') +
+            ' · objets ' +
+            ms('objets') +
+            ' ms',
+          'plateau 2D ' +
+            ms('plateau') +
+            ' ms · reste du navigateur (page, cartes, affichage) ' +
+            reste.toFixed(0) +
+            ' ms',
+          'appels 3D : zombies ' + (appels.zombies || 0) + ' · survivants ' + (appels.survivants || 0),
+          carteGraphique +
+            ' · ' +
+            innerWidth +
+            '×' +
+            innerHeight +
+            ' ×' +
+            (devicePixelRatio || 1).toFixed(2) +
+            ' · ' +
+            (typeof VERSION === 'string' ? VERSION.split(' ')[0] : ''),
+        ].join('\n');
         for (const k in temps) temps[k] = 0;
         images = pire = 0;
         debut = now;
