@@ -23,9 +23,10 @@ Le code est formaté par Prettier (`.prettierrc.json`), mais les fichiers sont l
 
 ## Architecture en une minute
 
-1. `src/engine.js` : **les règles**, sans DOM, dans une fonction fermée qui expose seulement l’objet `Z` (liste des exports en bas du fichier). Tourne dans Node (tests, équilibrage) et dans le navigateur. Données des cartes `U` (l. 15), évolutions `EVO`, traits `TRAITS`, zombies `ZT`, événements `EVENTS`, reliques `RELICS`, familles `FAM`, mutations `MUTS`, personnages `CHARS`, boutique `SHOP` ; puis chemins, état d’une partie (`newState`), collection et decks, pose (`canPlace`, `place`), fusion, et la nuit (`startNight`, `step`, `endNight`).
-2. `src/game*.js` : **l’affichage**. Ce sont des scripts classiques qui partagent leurs variables globales, chargés dans l’ordre de `index.html`. Un fichier peut donc utiliser tout ce qui est défini avant lui.
-3. `src/style.css` : tout le style, empilé par version.
+1. **Les données** (`src/data-cartes.js`, `src/data-horde.js`, `src/data-partie.js`) : des tableaux sans aucune règle, chargés avant le moteur. `data-cartes.js` : cartes `U`, évolutions `EVO`, traits `TRAITS`, coûts `COST`, matière des murs `WALL_MAT`, familles `FAM`, chefs `CHIEF`, arbre de talents `TAL_TREE`. `data-horde.js` : zombies `ZT`, événements de nuit `EVENTS`, mutations `MUTS`, Menaces `MENACES`. `data-partie.js` : reliques `RELICS`, personnages `CHARS`, boutique `SHOP`. Chaque fichier range une fonction `ZDATA.nom = _t => ({ … })` (`_t` pour traduire).
+2. `src/engine.js` : **les règles**, sans DOM, dans une fonction fermée qui expose seulement l’objet `Z` (liste des exports en bas du fichier). Tourne dans Node (tests, équilibrage) et dans le navigateur. Il lit les données en haut du fichier (`ZDATA`, avec `require` dans Node), puis : rôles, lieux `PLACES` (ils dépendent de la taille de la carte), chemins, état d’une partie (`newState`), collection et decks, pose (`canPlace`, `place`), fusion, et la nuit (`startNight`, `step`, `endNight`).
+3. `src/game*.js` : **l’affichage**. Ce sont des scripts classiques qui partagent leurs variables globales, chargés dans l’ordre de `index.html`. Un fichier peut donc utiliser tout ce qui est défini avant lui.
+4. `src/style.css` : tout le style, empilé par version.
 
 ## Variables globales principales
 
@@ -78,7 +79,7 @@ Pour un **nouvel** effet visuel, préférer modifier directement la fonction d�
 
 ## Recettes
 
-- **Nouvelle carte** : données dans `U` de `engine.js` (règles), puis affichage (nom, texte, icône) dans `game.js` si besoin, traduction dans `lang-en.js`, et test dans `tools/test-engine.js`. Lire d’abord `docs/GAME_DESIGN.md`.
+- **Nouvelle carte** : données dans `U` (`src/data-cartes.js`) et son coût dans `COST` ; si elle a un effet nouveau, la règle va dans `engine.js`, puis affichage (nom, texte, icône) dans `game.js` si besoin, traduction dans `lang-en.js`, et test dans `tools/test-engine.js`. Lire d’abord `docs/GAME_DESIGN.md`.
 - **Nouvelle illustration de carte** (`assets/cards_cartoon/`) : la déclarer dans `CART_FILES` (`game.js`), puis `python3 tools/miniatures.py` (miniature dans `assets/cards_min/`, ou `assets/art_min/cards/` pour l’artiste, vérifiée par le test moteur). Les petites cartes affichent la miniature ; `hdArt(élément)` passe une grande carte à l’image complète.
 - **Nouveau texte** : en français dans `_t('…')`, traduction dans `src/lang-en.js` (clé = texte français exact). Le test moteur signale les oublis.
 - **Nouveau bouton** : `<button data-a="nom">` et une entrée `nom:()=>{…}` dans `ACT` (`game-screens.js`).
