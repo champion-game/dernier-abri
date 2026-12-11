@@ -9,7 +9,7 @@ Un roguelite de cartes de survie zombie. Le jour, tu fortifies ta maison avec de
 Public visé : grand public, fans de survie zombie (Project Zomboid, They Are Billions) et de roguelites courts.
 Plateformes visées : Steam (PC) puis mobile.
 
-## L’état actuel en bref (v392)
+## L’état actuel en bref (v397)
 
 Ce document s’est construit version après version : les sections plus bas gardent l’historique des décisions. **En cas de doute, cette section et le code font foi** (données des cartes : `U` dans `src/data-cartes.js`).
 
@@ -20,6 +20,7 @@ Ce document s’est construit version après version : les sections plus bas gar
 - **Aube** (v372) : bilan en une ligne, choix d’1 carte parmi 3 (relique toutes les 5 nuits) ; le troc n’est plus à l’aube.
 - **Postes** (v388-391) : améliorations de l’abri, 4 emplacements (un par côté), 1 exemplaire par deck, coupés quand l’abri est frappé. Porte-voix, Monsieur Paille et Projo sont des coups de nuit.
 - **Pièges** (v386-387) : durables, ils s’émoussent à chaque zombie ; les techniciens les usent moins vite.
+- **Graphismes** : style artiste (illustrations d’Amine) pour l’interface et le plateau ; personnages, zombies et objets en 3D depuis la v394 (décision d’Amine), avec repli sur les dessins si l’appareil ne suit pas.
 - **Systèmes coupés mais gardés dans le code** : événements de l’aube (`DAWN_EV_ON = false`, v372) et choix de la nuit (`nightChoice`, toujours faux). Leurs sections plus bas décrivent l’ancien fonctionnement.
 
 ## La boucle de jeu

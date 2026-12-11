@@ -4,7 +4,7 @@
 
 ## Lire le code sans tout charger
 
-Le code est formaté par Prettier (`.prettierrc.json`), mais les fichiers sont longs (`engine.js` et `game-draw.js` font plus de 7 000 lignes, `style.css` près de 18 000). Quelques lignes restent longues : ce sont des textes et des gabarits HTML, qu’on ne peut pas couper.
+Le code est formaté par Prettier (`.prettierrc.json`), mais les fichiers sont longs (`game-draw.js` fait 7 500 lignes, `engine.js` 4 800, `style.css` 17 600). Quelques lignes restent longues : ce sont des textes et des gabarits HTML, qu’on ne peut pas couper.
 
 - Trouver où vit une fonction : `grep -n "nom" docs/CARTE_CODE.md`, puis `sed -n 'N,Mp' src/fichier.js | cut -c1-300`.
 - Chercher dans le code : `grep -n "motif" src/*.js | cut -c1-200`.
@@ -25,7 +25,7 @@ Le code est formaté par Prettier (`.prettierrc.json`), mais les fichiers sont l
 
 1. **Les données** (`src/data-cartes.js`, `src/data-horde.js`, `src/data-partie.js`) : des tableaux sans aucune règle, chargés avant le moteur. `data-cartes.js` : cartes `U`, évolutions `EVO`, traits `TRAITS`, coûts `COST`, matière des murs `WALL_MAT`, familles `FAM`, chefs `CHIEF`, arbre de talents `TAL_TREE`. `data-horde.js` : zombies `ZT`, événements de nuit `EVENTS`, mutations `MUTS`, Menaces `MENACES`. `data-partie.js` : reliques `RELICS`, personnages `CHARS`, boutique `SHOP`. Chaque fichier range une fonction `ZDATA.nom = _t => ({ … })` (`_t` pour traduire).
 2. `src/engine.js` : **les règles**, sans DOM, dans une fonction fermée qui expose seulement l’objet `Z` (liste des exports en bas du fichier). Tourne dans Node (tests, équilibrage) et dans le navigateur. Il lit les données en haut du fichier (`ZDATA`, avec `require` dans Node), puis : rôles, lieux `PLACES` (ils dépendent de la taille de la carte), chemins, état d’une partie (`newState`), collection et decks, pose (`canPlace`, `place`), fusion, et la nuit (`startNight`, `step`, `endNight`).
-3. `src/game*.js` : **l’affichage**. Ce sont des scripts classiques qui partagent leurs variables globales, chargés dans l’ordre de `index.html`. Un fichier peut donc utiliser tout ce qui est défini avant lui.
+3. `src/game*.js` : **l’affichage** (plateau en Canvas 2D, personnages en 3D par `game-3d.js`). Ce sont des scripts classiques qui partagent leurs variables globales, chargés dans l’ordre de `index.html`. Un fichier peut donc utiliser tout ce qui est défini avant lui.
 4. `src/style.css` : tout le style, empilé par version.
 
 ## Variables globales principales
@@ -48,26 +48,32 @@ Le code est formaté par Prettier (`.prettierrc.json`), mais les fichiers sont l
 
 Clés `localStorage` : `abri-save` (partie en cours, `SAVE_V`), `abri-meta` (progression), `abri-opts`, `abri-defi`, `abri-ftab`, `abri-style`, `abri-tuto`.
 
-## Le piège principal : les fonctions enveloppées
+## Ajouter un effet à une fonction existante : `avant` / `apres` (v395)
 
-Les fichiers chargés tard (`game-anim.js`, `game-fx2.js`, `game-artx.js`, `game-fx3.js`, `game-fx5.js`, `game-coll.js`, `game-fiche.js`, `game-accueil.js`, `game-menufx.js`) ajoutent des effets en **remplaçant** des fonctions existantes :
+Les fichiers chargés tard (`game-anim.js`, `game-fx2.js`, `game-artx.js`, `game-fx3.js`, `game-fx5.js`, `game-fiche.js`, `game-accueil.js`, `game-menufx.js`) ajoutent des effets aux fonctions de l’interface. Ils ne les recouvrent plus : ils **inscrivent** leur ajout.
 
 ```js
-{const r0=render;render=function(){r0.apply(this,arguments);/* effet en plus */}}
+apres('render', function () {
+  /* effet en plus, après render */
+});
+avant('hide', function () {
+  /* effet avant hide */
+});
 ```
 
-Conséquences :
-- Modifier `render` dans `game-ui.js` ne suffit pas toujours : 7 enveloppes passent après (`game-fx2.js`, puis 6 dans `game-artx.js`). Même chose pour `playEvents` (4), `frameInner` (4), `applyArt` (4).
-- La dernière enveloppe chargée s’exécute en premier ; elle peut court-circuiter l’original (ex. `collectionScreen` dans `game-coll.js` remplace tout en style artiste).
-- La liste à jour est dans `docs/CARTE_CODE.md`, « Fonctions enveloppées ».
-
-Pour un **nouvel** effet visuel, préférer modifier directement la fonction d’origine plutôt qu’ajouter une enveloppe de plus. Si une enveloppe est vraiment utile (effet séparé qu’on veut pouvoir retirer d’un bloc), garder la forme ci-dessus, dans un bloc `{ }`, avec un `try{}catch(e){}` autour de l’ajout.
-
+- Mécanisme en haut de `src/game.js` (`avant`, `apres`, `avecAjouts`). La fonction de base `render` lance `renderBase`, entouré de ses ajouts : les « avant » du dernier inscrit au premier, les « après » dans l’ordre de chargement.
+- Une erreur dans un ajout est écrite dans la console mais n’empêche ni la fonction de base ni les autres ajouts.
+- Pour garder une valeur entre l’avant et l’après (ex. l’écran avant `show`), utiliser une pile (`push` dans l’avant, `pop` dans l’après) : la fonction peut être rappelée pendant qu’elle s’exécute.
+- Fonctions concernées et ordre exact : `docs/CARTE_CODE.md`, « Ajouts aux fonctions ».
+- Une nouvelle fonction de l’interface qui doit accepter des ajouts : `function nom(...) { return avecAjouts('nom', nomBase, this, arguments); }` puis `function nomBase(...) { … }`.
+- **Interdit** : une nouvelle enveloppe `const f0 = f; f = function…` sur une fonction de l’interface (le test moteur le refuse). Restent enveloppées seulement les fonctions de dessin du plateau (`frameInner`, `drawUnit`, `unitAnim`…, voir « Fonctions enveloppées » de `docs/CARTE_CODE.md`, domaine de la 3D) et deux écrans (`collectionScreen`, `deckEditor`, remplacés par la collection de `game-coll.js`).
+- Pour un effet qui fait partie de la fonction, le plus simple reste de le mettre directement dans la fonction de base.
 
 ## Le style artiste (seul style depuis la v246)
 
 - Toujours actif : `html.artx` est posé dans `index.html`. Son CSS est préfixé `html.artx`, son JS vit surtout dans `game-artx.js` et `game-coll.js`, ses images dans `assets/art/`.
-- Le CSS et le code de l’ancien style cartoon qui restent sont en cours de suppression (règles `html:not(.artx)` et images d’`assets/cards_cartoon/` déjà remplacées).
+- Le code de l’ancien style (plateau dessiné de la v205, ancienne collection, tests `AX.on()` / `ARTX()`) est supprimé depuis la v396, avec les règles CSS qui ne visaient plus rien. Il reste des règles CSS anciennes écrasées par celles de `html.artx` : les retirer demande une vérification écran par écran.
+- **La 3D est la version du jeu depuis la v394** (décision d’Amine) : personnages, zombies et objets viennent de `game-3d.js`. Les dessins 2D de `game-draw.js` ne servent plus que de repli (Mode économie, appareil trop lent). Voir `docs/CODE_3D.md`.
 - Déblocage d’une carte dans la collection (v268) : classe `LcBreak` dans `game-coll.js`.
 - Accueil : `title()` appelle `axTitleHtml()` (game-artx.js) ; le décor est le calque `#axbg`, habillé par `game-accueil.js` (v301).
 

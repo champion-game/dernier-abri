@@ -17,13 +17,13 @@ Le document de conception complet est dans `docs/GAME_DESIGN.md`. Lis-le avant t
 ## Stack technique
 
 - HTML, CSS et JavaScript sans framework ni étape de build. Ouvrir `index.html` suffit pour jouer.
-- Rendu de la carte en Canvas 2D (`src/game.js`). Tous les graphismes sont dessinés en code pour l'instant.
+- Rendu du plateau en Canvas 2D (`src/game-draw.js`) ; personnages, zombies et objets en 3D (three.js, `src/game-3d.js`), seule version du jeu depuis la v394.
 - Polices (v248, une police par rôle, fichiers dans `assets/fonts/`) : **Special Elite** pour les titres et les documents de l’histoire (radio, journal, rapport) → `var(--ax-titre)` / `var(--f-disp)` ; **Oswald** pour les boutons, onglets et chiffres → `var(--ax-head)`, et sur le canvas `FONT_CHIFFRE` ; **Atkinson Hyperlegible** pour tout le texte → `var(--f-body)`. Exception (v252) : **Creepster** (`var(--ax-nuit)`) pour le seul bouton « Affronter la nuit ». Jamais de nom de police écrit en dur ni de `system-ui` pour du texte.
 - Interface en français (langue source) et en anglais (`src/lang-en.js`).
 
 ## Structure
 
-**Avant d’intervenir sur le code : lis `docs/CODE.md`** (détails par système dans `docs/CODE_SYSTEMES.md`, 3D dans `docs/CODE_3D.md`) (architecture, variables globales, fonctions enveloppées, recettes), puis cherche dans `docs/CARTE_CODE.md` la ligne exacte de ce que tu veux modifier.
+**Avant d’intervenir sur le code : lis `docs/CODE.md`** (détails par système dans `docs/CODE_SYSTEMES.md`, 3D dans `docs/CODE_3D.md`) (architecture, variables globales, ajouts avant/après, recettes), puis cherche dans `docs/CARTE_CODE.md` la ligne exacte de ce que tu veux modifier.
 
 - `index.html` : la page et la structure de l'interface.
 - `src/data-cartes.js`, `src/data-horde.js`, `src/data-partie.js` : les données pures (cartes, zombies, reliques…), chargées avant le moteur. Une nouvelle carte s’ajoute dans `data-cartes.js`.
@@ -34,14 +34,14 @@ Le document de conception complet est dans `docs/GAME_DESIGN.md`. Lis-le avant t
   - `game-ui.js` : fiche, main, plateau, déroulé de la nuit ;
   - `game-screens.js` : aube, options, collection, decks, préparation, actions des boutons (`ACT`) ;
   - `game-menu.js` : défi du jour, tableau des combats, menu pause, raccourcis clavier, accueil et démarrage.
-  - `game-anim.js` : animations de cartes inspirées de Hearthstone (main, pose, aube, collection, decks, récompense) ; chargé en dernier, il enveloppe quelques fonctions des autres fichiers.
+  - `game-anim.js` : animations de cartes inspirées de Hearthstone (main, pose, aube, collection, decks, récompense) ; chargé après les fichiers de base, il ajoute ses effets avec `apres('nom', …)` (voir `docs/CODE.md`).
   - `game-fiche.js` : fiche de fin de partie (rapport de survie) et son image à partager ; chargé après `game-anim.js`.
   - `game-artx.js` : refonte du style artiste (plateau dessiné, grande carte au survol, « Nuit rouge dans N ») ; chargé tout à la fin.
   - `game-fx2.js` : troisième série d’effets (avant → après, zones non couvertes, bouton de la nuit, nuit rouge, gros coups, maison touchée, aube).
   - `game-fx3.js` : quatrième série d’effets (gel court, morts selon l’arme, corps et douilles, pluie et orage, réactions et gestes des unités) ; chargé tout à la fin.
   - `game-fx5.js` : le camp prend vie (répliques des survivants en bulles, occupations du jour, fumée, corbeaux, feuilles, lumière du soir, traces sur la maison) ; chargé tout à la fin, après `game-fx3.js`.
-  - `game-accueil.js` (v301) : nouvel accueil d’Amine (fond `accueil.webp` intact, logo, décor animé, anciens boutons) ; enveloppe `axGlow`, chargé après `game-load.js`.
-  - `game-menufx.js` (v302) : animations des menus (fermeture en fondu, cascade, boutons, grésillement radio, onglets, pause floutée, succès, barres, boutique) ; enveloppe `show`, `hide` et `showAch`, chargé en tout dernier.
+  - `game-accueil.js` (v301) : nouvel accueil d’Amine (fond `accueil.webp` intact, logo, décor animé, anciens boutons) ; ajouts sur `axGlow`, chargé après `game-load.js`.
+  - `game-menufx.js` (v302) : animations des menus (fermeture en fondu, cascade, boutons, grésillement radio, onglets, pause floutée, succès, barres, boutique) ; ajouts sur `show`, `hide` et `showAch`, chargé en tout dernier.
   - `game-3d.js` (v304 ; **seule version du jeu depuis la v394**, décision d’Amine) : personnages, zombies et objets en 3D, pour tout le monde (`?3d=force` : sans garde-fou, pour les tests). Repli automatique sur les dessins si l’appareil ne suit pas, en Mode économie ou au-delà de 64 zombies. Bibliothèques dans `assets/lib/`, habillages dans `src/zombies-3d.js`, `src/survivants-3d.js`, `src/pack-3d.js`, `src/objets-3d.js`. Tout le détail : `docs/CODE_3D.md`.
   - `game-load.js` : écran de chargement au lancement (l’essentiel : page, sprites, cadres, cartes du deck) puis chargement en arrière-plan des autres images ; chargé en tout dernier.
   - `game-coll.js` : collection du style artiste reprise du laboratoire (`champion-game/laboratoire-`, `interfaces/collection`) : filtres, grille, grande carte qui se retourne ; chargé tout à la fin.
@@ -63,7 +63,7 @@ Le document de conception complet est dans `docs/GAME_DESIGN.md`. Lis-le avant t
 
 - Une seule capture d'écran par changement visuel, en largeur téléphone (390 px). PC et téléphone tourné seulement si quelque chose cloche ou si Amine le demande.
 - Ne regarde pas les captures de `tools/test-out/` si le test ne signale aucun problème.
-- Cherche avec `grep` et lis seulement les passages utiles : jamais un fichier entier (`engine.js` et `game-draw.js` font plus de 7 000 lignes, `style.css` près de 18 000).
+- Cherche avec `grep` et lis seulement les passages utiles : jamais un fichier entier (`game-draw.js` fait 7 500 lignes, `engine.js` 4 800, `style.css` 17 600).
 - Lance le test navigateur complet une seule fois, juste avant la mise en ligne ; entre-temps, `node tools/test-engine.js` suffit.
 - Réponses courtes. Pas de longue analyse sans demande.
 - Une conversation par sujet : quand un sujet est terminé, propose à Amine d'ouvrir une nouvelle conversation (avec le dépôt champion-game/dernier-abri) pour le suivant.
@@ -96,6 +96,6 @@ Le document de conception complet est dans `docs/GAME_DESIGN.md`. Lis-le avant t
 0. **Défauts du style artiste vus par le test (v246)** : sur téléphone, quand on touche une unité posée, sa fiche déborde (« Rappeler » et « Annuler » sont posés en bas du plateau depuis la v359). Sur PC, la nuit ne tient que 21 à 23 images/s dans le navigateur de test (seuil abaissé à 20 pour le PC).
 1. Performance : v115 a allégé la nuit (obscurité mi-résolution, plafonds de sons, particules et lumières) et ajouté un Mode économie. À confirmer sur un téléphone d’entrée de gamme.
 2. Derniers sons enregistrés (arbalète, lance-flammes, mort d’un survivant, aube, musique de nuit) : fichiers CC0 fournis par Amine, intégrés comme dans `assets/sounds/` (voir `CREDITS.md`).
-3. Graphismes : **le style artiste est le style officiel (v246)**, pour tout le monde (site, itch.io) ; plus de case dans les Options. Il reste sous `html.artx` (toujours actif, posé dans `index.html`) et dans `game-artx.js`. Il manque encore des versions artiste pour 51 sprites (surtout bâtiments et pièges), 26 cartes et 6 images d’interface : elles gardent l’ancienne image. Prochain allègement possible : retirer le CSS et le code de l’ancien style qui ne servent plus (gros chantier, à faire par étapes avec le test complet). Sauvegarde de la dernière version stable avant la refonte : branche `sauvegarde-v195` (ne jamais la modifier). Déclarer sur Steam l’usage d’IA qui resterait.
+3. Graphismes : **le style artiste est le style officiel (v246)**, pour tout le monde (site, itch.io) ; plus de case dans les Options. Il reste sous `html.artx` (toujours actif, posé dans `index.html`) et dans `game-artx.js`. Il manque encore des versions artiste pour 51 sprites (surtout bâtiments et pièges), 26 cartes et 6 images d’interface : elles gardent l’ancienne image. Code de l’ancien style retiré en v396 ; reste du CSS ancien écrasé par `html.artx`, à retirer écran par écran avec captures avant/après. Sauvegarde de la dernière version stable avant la refonte : branche `sauvegarde-v195` (ne jamais la modifier). Déclarer sur Steam l’usage d’IA qui resterait.
 4. Préparer Steam : test à l’aveugle, page Steam, démo pour le Next Fest, version Electron ou Tauri, succès, sauvegarde cloud, classement du défi quotidien.
 5. **Traduction anglaise : faite (v146).** Tout nouveau texte s’écrit en français dans `_t('…')` ou `` _t`…${x}…` `` (voir `src/i18n.js`), et sa traduction anglaise s’ajoute dans `src/lang-en.js` (clé = texte français exact). `node tools/test-engine.js` signale tout texte sans traduction.

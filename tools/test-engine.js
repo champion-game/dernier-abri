@@ -2451,6 +2451,43 @@ check('mode Survie : unités encore proposées plateau plein', () => {
   ok(withUnit > 90 && withUnit < 180, 'unités proposées à une partie des aubes seulement (' + withUnit + '/180)');
 });
 
+// v397 : structure du code — garde-fous pour que les prochains ajouts restent simples
+check('structure : chaque fichier src/*.js est chargé par index.html et gardé hors ligne par sw.js', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'),
+    sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  // fichiers 3D : chargés à la demande par game-3d.js ; art-liste.js et les données : chargés par index.html
+  const aLaDemande = /-3d\.js$/;
+  for (const f of fs.readdirSync(path.join(ROOT, 'src')).filter(f => f.endsWith('.js'))) {
+    if (aLaDemande.test(f) && f !== 'game-3d.js') continue;
+    ok(html.includes(`src/${f}?v=`), `${f} absent de index.html`);
+    ok(sw.includes(`'src/${f}'`), `${f} absent de la liste CORE de sw.js (jeu hors ligne)`);
+  }
+});
+check('structure : les fichiers de données ne contiennent pas de règles', () => {
+  for (const f of ['data-cartes.js', 'data-horde.js', 'data-partie.js']) {
+    const s = fs.readFileSync(path.join(ROOT, 'src', f), 'utf8');
+    ok(
+      !/\bfunction\b|=>\s*\{/.test(s.replace(/^\(globalThis[^\n]*\n/m, '')),
+      `${f} : une règle (fonction) s’est glissée dans les données`,
+    );
+  }
+});
+check('structure : pas de nouvelle enveloppe sur une fonction de l’interface (utiliser avant / apres)', () => {
+  // seules les fonctions de dessin (et deux écrans de l’ancien style) restent enveloppées ; tout nouvel effet passe par apres('nom', fn)
+  const permis = new Set(
+    'buildGround collectionScreen deckEditor drawFireBeds drawFireFlames drawFloats drawFX drawPlace drawRamparts drawShelter drawSpr drawUnit drawUnitInner drawWires drawZombie frameInner hglowFit lights placeHints pushSpriteEyes ringFog syncZ unitAnim drawSky drawFog'.split(
+      ' ',
+    ),
+  );
+  const nouvelles = [];
+  for (const f of fs.readdirSync(path.join(ROOT, 'src')).filter(f => /^game.*\.js$/.test(f))) {
+    const s = fs.readFileSync(path.join(ROOT, 'src', f), 'utf8');
+    for (const m of s.matchAll(/^\s*const \w+ = (\w+);\n\s*\1 = function/gm))
+      if (!permis.has(m[1])) nouvelles.push(`${m[1]} (${f})`);
+  }
+  ok(!nouvelles.length, 'nouvelles enveloppes : ' + nouvelles.join(', '));
+});
+
 console.log(
   `Moteur : ${pass} tests réussis, ${fail} échoué(s). Nuits aléatoires : ${NIGHTS} (jusqu’à ${maxZ} zombies, la plus lente ${worst} ms).`,
 );
