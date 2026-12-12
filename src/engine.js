@@ -151,8 +151,14 @@ const Z = (() => {
         (st && st.grid && famW(u.t) && famLevel(st, famOf(u.t)) >= 2 ? 2 : 0) +
         (hasEq(u, 'gear') ? 4 : 0) +
         (u.mhB || 0) +
+        (st && st.grid && isWallU(u) ? masterBuilderBonus(st, u) : 0) +
         (st && st.grid && U[u.t] && U[u.t].dogGuard ? dogsAround(st, u) * U[u.t].dogGuard : 0),
     );
+  // v410 : talent Maître d'œuvre, +2 PV max aux défenses voisines du réparateur
+  function masterBuilderBonus(st, w) {
+    const j = wallPos(st, w);
+    return j >= 0 && around(j).some(k => st.grid[k] && st.grid[k].tal && st.grid[k].tal.oeuvre) ? 2 : 0;
+  }
   // v352 : Madame Pompon gagne des PV max pour chaque chien collé à elle
   function dogsAround(st, u) {
     const j = st.grid.indexOf(u);
@@ -208,7 +214,10 @@ const Z = (() => {
     while (lvKills(n + 1) <= k) n++;
     return n;
   };
-  const talMetier = u => (u && TAL_TREE[roleOf(u.t)] ? roleOf(u.t) : null);
+  // v410 : les réparateurs (techniciens posés comme unités) ont leur propre arbre Métier
+  const isRepairer = t => !!(U[baseOf(t)] && U[baseOf(t)].tech && !roleOf(t) && isUnit(baseOf(t)));
+  const metierOf = t => roleOf(t) || (isRepairer(t) ? 'repair' : null);
+  const talMetier = u => (u && TAL_TREE[metierOf(u.t)] ? metierOf(u.t) : null);
   // passe une unité des anciens niveaux (v373 et avant) au nouvel arbre ; les points en trop redeviennent à dépenser
   function talNorm(u) {
     if (!u || u.tal) return u;
@@ -270,7 +279,10 @@ const Z = (() => {
     return talList(u, k).find(y => ids.includes(y.id)) || null;
   }
   const talAny = u => talTabs(u).some(k => talList(u, k).some(x => talR(u, x.id) < x.max));
-  const lvPending = u => (u && talAny(u) ? Math.max(0, lvOf(u.kills || 0) - talSpent(u)) : 0);
+  // v410 : les soignants et les réparateurs montent en travaillant : 5 PV soignés ou réparés comptent comme 1 zombie tué
+  const CARE_PER_XP = 5;
+  const xpOf = u => (u ? (u.kills || 0) + Math.floor((u.care || 0) / CARE_PER_XP) : 0);
+  const lvPending = u => (u && talAny(u) ? Math.max(0, lvOf(xpOf(u)) - talSpent(u)) : 0);
   const lvReady = st => st.grid.findIndex(u => u && U[u.t].block && lvPending(u) > 0);
   // prend un rang (sans vérifier les points : le mode test s'en sert)
   function talTake(st, u, id) {
@@ -2603,6 +2615,7 @@ const Z = (() => {
     const b = v.hp;
     v.hp = Math.min(maxHp(st, v), v.hp + a);
     const g = v.hp - b;
+    if (g > 0 && by && by !== v && st.grid && st.grid.includes(by)) by.care = (by.care || 0) + g;
     if (g > 0) {
       mtr(st, v, 'hr', g);
       mtr(st, by || v, 'hg', g);
@@ -2635,6 +2648,18 @@ const Z = (() => {
     ev.push({ i: k, k: 'skill', txt: _t('Relevé !'), c: '#7fe08a' });
     return true;
   }
+  // v410 : Roi de la casse, une fois par nuit, une défense voisine détruite se relève avec la moitié de ses PV
+  function rebuildWall(st, j, w, ev) {
+    if (!isWallU(w)) return false;
+    const k = around(j).find(
+      m => st.grid[m] && st.grid[m].hp > 0 && U[st.grid[m].t].rebuild && st.grid[m].rebuildN !== st.night,
+    );
+    if (k == null) return false;
+    st.grid[k].rebuildN = st.night;
+    w.hp = Math.max(1, Math.ceil(maxHp(st, w) / 2));
+    ev.push({ i: j, k: 'skill', txt: _t('Reconstruit !'), c: '#e0b44a' });
+    return true;
+  }
   // une unité tombe : un survivant nommé rejoint le mémorial (sauf s'il est Increvable et n'a pas encore utilisé sa chance)
   function lose(st, j, u, ev) {
     if (hasEq(u, 'mutagen')) {
@@ -2654,6 +2679,7 @@ const Z = (() => {
       return false;
     }
     if (reviveFall(st, j, u, ev)) return false;
+    if (rebuildWall(st, j, u, ev)) return false;
     if (U[u.t].block && !u.blessed && around(j).some(k => st.grid[k] && U[st.grid[k].t].bless)) {
       u.hp = 1;
       u.blessed = 1;
@@ -3290,6 +3316,64 @@ const Z = (() => {
       if ((D.feed || (D.cat === 'melee' && (st._fl || {}).farm >= 2)) && killed) cure(st, u, 1, u);
     }
   }
+  // soin d'un soigneur posé : bonus communs à tous les soins (faction, relique, dorée, escouade, talent)
+  const healBonus = (st, i, u, fl) =>
+    (fl.care ? 1 : 0) +
+    (hasR(st, 'chirurgien') ? 1 : 0) +
+    (u.gold || 0) +
+    (squad(st, i) ? 1 : 0) +
+    (talR(u, 'mains') ? 1 : 0);
+  // v410 : rôles des soigneurs : zone ou groupe (toutes les unités proches), urgence, tanks, polyvalent (unités et défenses)
+  function healTurn(st, i, u, D, fl, ev) {
+    const bonus = healBonus(st, i, u, fl);
+    if (D.zoneHeal) {
+      const every = Math.max(1, (D.zoneEvery || 2) - (talR(u, 'secours') ? 1 : 0));
+      if (st.tick % every) return;
+      st.grid.forEach((v, j) => {
+        if (j === i || !v || !isUnit(v.t) || cheb(i, j) > D.zoneHeal || !wantsHeal(st, v)) return;
+        cure(st, v, D.heal + bonus, u);
+        ev.push({ i: j, k: 'heal', src: i });
+      });
+      return;
+    }
+    if (!(D.hfast || talR(u, 'secours') || st.tick % 2 === 0)) return;
+    // les cases des blessés (pas les unités) : l'affichage relie le soigneur à sa cible
+    const near = D.hrng > 1 ? st.grid.map((v, j) => j).filter(j => j !== i && inRange(j, i, D.hrng)) : around(i);
+    let ns = near.filter(
+      j =>
+        st.grid[j] &&
+        isUnit(st.grid[j].t) &&
+        wantsHeal(st, st.grid[j]) &&
+        (!D.urgent || st.grid[j].hp * 2 < maxHp(st, st.grid[j])),
+    );
+    const lack = j => healTarget(st, j).hp - maxHp(st, healTarget(st, j));
+    // les unités d'abord : la Mère Abbesse ne répare une défense que s'il n'y a aucun blessé à soigner
+    if (D.healWalls && !ns.length)
+      ns = ns.concat(
+        near.filter(j => repTarget(st, j) && repTarget(st, j).hp < maxHp(st, repTarget(st, j)) && repOK(st, j)),
+      );
+    if (!ns.length) return;
+    if (D.tankHeal) {
+      const tanks = ns.filter(j => roleOf(st.grid[j].t) === 'tank' && st.grid[j].hp < maxHp(st, st.grid[j]));
+      if (tanks.length) {
+        tanks.sort((a, b) => lack(a) - lack(b));
+        cure(st, st.grid[tanks[0]], D.tankHeal + bonus, u);
+        ev.push({ i: tanks[0], k: 'heal', src: i });
+        return;
+      }
+    }
+    ns.sort((a, b) => lack(a) - lack(b));
+    const j = ns[0],
+      w = isUnit((st.grid[j] || {}).t) && wantsHeal(st, st.grid[j]) ? st.grid[j] : repTarget(st, j);
+    if (w !== st.grid[j]) repDone(st, j);
+    cure(st, w, D.heal + bonus, u);
+    ev.push({ i: j, k: 'heal', src: i, rep: w !== st.grid[j] ? 1 : undefined });
+  }
+  // ce que soigne un soigneur polyvalent sur une case : l'unité blessée, sinon la défense
+  const healTarget = (st, j) =>
+    st.grid[j] && isUnit(st.grid[j].t) && st.grid[j].hp < maxHp(st, st.grid[j])
+      ? st.grid[j]
+      : repTarget(st, j) || st.grid[j];
   // v352 : un soigneur soigne un blessé, ou Sœur Mêlée même en pleine forme (le surplus devient un bouclier)
   const wantsHeal = (st, v) => v.hp < maxHp(st, v) || !!U[v.t].overheal;
   // réparateurs (Mécanicien, Atelier, Charpentier, L'Ingénieur) : ils réparent les murs et les postes de soutien ; les soigneurs, eux, soignent les unités
@@ -3824,51 +3908,40 @@ const Z = (() => {
       if (D.rearmNear) rearmNearTraps(st, i, D.rearmNear, ev);
       // v373 : Inébranlable (tank), 1 PV tous les 2 tours
       if (talR(u, 'inebr') && st.tick % 2 === 0 && u.hp > 0 && u.hp < maxHp(st, u)) cure(st, u, 1, u);
-      if (D.heal && (D.hfast || talR(u, 'secours') || st.tick % 2 === 0)) {
-        // les cases des blessés (pas les unités) : l'affichage relie le soigneur à sa cible
-        const ns = (
-          D.hrng > 1 ? st.grid.map((v, j) => j).filter(j => j !== i && inRange(j, i, D.hrng)) : around(i)
-        ).filter(j => st.grid[j] && isUnit(st.grid[j].t) && wantsHeal(st, st.grid[j]));
-        if (ns.length) {
-          const lack = j => st.grid[j].hp - maxHp(st, st.grid[j]);
-          ns.sort((a, b) => lack(a) - lack(b));
-          cure(
-            st,
-            st.grid[ns[0]],
-            D.heal +
-              (fl.care ? 1 : 0) +
-              (hasR(st, 'chirurgien') ? 1 : 0) +
-              (u.gold || 0) +
-              (squad(st, i) ? 1 : 0) +
-              (talR(u, 'mains') ? 1 : 0),
-            u,
-          );
-          ev.push({ i: ns[0], k: 'heal', src: i });
-        }
-      }
+      if (D.heal) healTurn(st, i, u, D, fl, ev);
       if (D.mech && !D.mechAll) {
+        // v410 : Mécano (blindage) : une défense pleine reste une cible tant que son bonus de PV max n'est pas atteint
+        const wants = w => w.hp < maxHp(st, w) || (D.armorRep && (w.mhB || 0) < D.armorRep);
         const ns = around(i).filter(j => {
           const w = repTarget(st, j);
-          return w && w.hp < maxHp(st, w) && repOK(st, j);
+          return w && wants(w) && repOK(st, j);
         });
-        if (ns.length) {
-          repDone(st, ns[0]);
-          const w = repTarget(st, ns[0]),
+        // v410 : talent Double poste, deux défenses par tour
+        ns.slice(0, talR(u, 'double') ? 2 : 1).forEach(j => {
+          repDone(st, j);
+          const w = repTarget(st, j),
             amt =
               (D.mech > 1 ? D.mech : 1) +
               (fl.tech >= 2 ? 1 : 0) +
               (u.gold || 0) +
               (sol(st, i, u) ? 1 : 0) +
+              (talR(u, 'cle') ? 1 : 0) +
               (D.mechRail && RAILW.includes(w.t) ? 1 : 0) +
               woodRep(w);
           const got = cure(st, w, amt, u);
-          // v352 : le Skateur à clé pose des piquants, et sa réparation en trop donne des PV max
-          if (D.spikeRep) {
-            w.spk = 1;
-            if (amt > got) w.mhB = Math.min(D.spikeRep, (w.mhB || 0) + amt - got);
+          // v352 : le Skateur à clé pose des piquants, et sa réparation en trop donne des PV max (Mécano : blindage)
+          if (D.spikeRep) w.spk = 1;
+          const cap = D.spikeRep || D.armorRep;
+          if (cap && amt > got) {
+            const add = Math.min(cap - (w.mhB || 0), amt - got);
+            if (add > 0) {
+              w.mhB = (w.mhB || 0) + add;
+              w.hp += add;
+              u.care = (u.care || 0) + add;
+            }
           }
-          ev.push({ i: ns[0], k: 'heal', src: i, rep: 1 });
-        }
+          ev.push({ i: j, k: 'heal', src: i, rep: 1 });
+        });
       }
       if (D.selfHeal && st.tick % 2 === 0 && u.hp < maxHp(st, u)) {
         cure(st, u, 1, u);
@@ -4193,12 +4266,12 @@ const Z = (() => {
       st.grid.forEach(u => {
         if (u && isUnit(u.t)) u.hp = Math.min(maxHp(st, u), u.hp + 2);
       });
-    st.grid.forEach((u, i) => {
-      if (u && U[u.t].carp)
-        around(i).forEach(j => {
-          const v = repTarget(st, j);
-          if (v) v.hp = Math.min(maxHp(st, v), v.hp + U[u.t].carp + woodRep(v));
-        });
+    // v410 : Bricoleur du dimanche, la maison récupère des PV à l'aube (compte pour son expérience)
+    st.grid.forEach(u => {
+      if (!u || !U[u.t].shelterDawn) return;
+      const b = st.shelter;
+      st.shelter = Math.min(maxS(st), st.shelter + U[u.t].shelterDawn + (talR(u, 'cle') ? 1 : 0));
+      u.care = (u.care || 0) + Math.max(0, st.shelter - b);
     });
     // v388 : la Pompe du puits (amélioration de l'abri) rend la moitié de leurs PV à toutes les unités
     if (abriOn(st, 'pump'))
@@ -4586,6 +4659,8 @@ const Z = (() => {
     UNLOCK,
     unlocks,
     costOf,
+    xpOf,
+    isRepairer,
     DECK_MIN,
     DECK_MAX,
     COPY_MAX,

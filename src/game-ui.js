@@ -1547,17 +1547,27 @@ function unitLine(u) {
   if (St.heal || St.mech) r1.push(chip('heal', '✚ ' + (St.heal || St.mech), St.heal ? _t('Soin') : _t('Réparation')));
   if (St.rng > 1 || St.hrng > 1)
     r1.push(chip('rng', ii('binoc') + ' ' + (St.hrng > 1 ? St.hrng : St.rng + (u.perch ? 1 : 0)), _t('Portée')));
-  if (D.dmg) {
-    const nx = Z.lvKills(Z.lvOf(k) + 1),
-      pv = Z.lvKills(Z.lvOf(k));
+  // v410 : l'expérience compte les zombies tués et les PV soignés ou réparés (5 PV = 1 zombie)
+  const xp = Z.xpOf(u),
+    nx = Z.lvKills(Z.lvOf(xp) + 1),
+    pv = Z.lvKills(Z.lvOf(xp)),
+    xpBar = seen('lvl') ? bar((xp - pv) / Math.max(1, nx - pv), '#9fd86b') : '';
+  if (D.dmg)
     r1.push(
       chip(
         'kill',
-        ii('skull') + ` ${k}` + (seen('lvl') ? bar((k - pv) / Math.max(1, nx - pv), '#9fd86b') : ''),
+        ii('skull') + ` ${k}` + xpBar,
         seen('lvl') ? _t`${k} zombies tués · niveau suivant à ${nx}` : _t('Zombies tués'),
       ),
     );
-  }
+  else if (St.heal || St.mech || Z.isRepairer(u.t))
+    r1.push(
+      chip(
+        'kill',
+        '✚ ' + (u.care || 0) + xpBar,
+        seen('lvl') ? _t`${u.care || 0} PV soignés ou réparés · 5 PV = 1 zombie tué` : _t('PV soignés ou réparés'),
+      ),
+    );
   if (lv) r1.push(chip('lv', _t('N') + lv, _t`niveau ${lv} : ${lv} talent${lv > 1 ? 's' : ''}`));
   let r2 = '';
   if (di && di.bonus > 0)

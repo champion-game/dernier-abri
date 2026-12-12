@@ -2796,4 +2796,35 @@ I18N.en = {
     'Each zombie passing through releases the smoke: zombies around attack each other for 5 actions, then the trap dulls',
   'Son rire attire les zombies à 2 cases ou moins ; mord 2 fois par tour (1 dégât), 9 PV':
     'Its laugh lures zombies within 2 tiles; bites twice per turn (1 damage), 9 HP',
+  // v410 : rôles et progression des soutiens
+  Blindage: 'Armor',
+  'Blindage : répare 1 PV par tour à une défense ou un poste voisin ; une défense pleine gagne des PV max (+4 au plus)':
+    'Armor: repairs 1 HP per turn to an adjacent defense or post; a full defense gains max HP (+4 at most)',
+  'Zone 1 · P2': 'Area 1 · R2',
+  'Soin de zone : tous les 2 tours, +1 PV à toutes les unités à 2 cases ou moins':
+    'Area heal: every 2 turns, +1 HP to all units within 2 tiles',
+  'Maison +2': 'House +2',
+  'À chaque aube, la maison récupère 2 PV': 'Every dawn, the house recovers 2 HP',
+  'Cheffe des Soignants : 2 PV à chaque tour à l’unité la plus blessée à 3 cases ou moins (sans blessé, à la défense la plus abîmée), et coups de scalpel au contact (2 dégâts). Compte pour 2 Soignants':
+    'Healers Chief: 2 HP every turn to the most wounded unit within 3 tiles (with no one wounded, to the most damaged defense), and scalpel strikes in melee (2 damage). Counts as 2 Healers',
+  'Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Une fois par nuit, une défense voisine détruite se relève avec la moitié de ses PV. Compte pour 2 Bricoleurs':
+    'Tinkerers Chief: repairs 2 HP to adjacent defenses and posts every turn and fires 2 nails per turn (range 1). Once per night, an adjacent destroyed defense gets back up with half its HP. Counts as 2 Tinkerers',
+  'Urgence 3 · P3': 'Emergency 3 · R3',
+  'Soin d’urgence : 3 PV tous les 2 tours à une unité sous la moitié de ses PV, à 3 cases ou moins. À l’aube, les unités en réserve (non blessées) récupèrent 2 PV':
+    'Emergency heal: 3 HP every 2 turns to a unit below half its HP, within 3 tiles. At dawn, reserve units (not wounded) recover 2 HP',
+  'Tanks 3 · P3': 'Tanks 3 · R3',
+  'Soin des tanks : tous les 2 tours, bande un Tank blessé à 3 cases ou moins (+3 PV) ; sans Tank blessé, +1 PV à l’unité la plus blessée':
+    'Tank care: every 2 turns, bandages a wounded Tank within 3 tiles (+3 HP); with no wounded Tank, +1 HP to the most wounded unit',
+  'Groupe 2 · Protège': 'Group 2 · Protects',
+  'Soin de groupe : tous les 3 tours, +2 PV à toutes les unités à 2 cases ou moins. Ces unités perdent aussi 1 PV de moins par coup':
+    'Group heal: every 3 turns, +2 HP to all units within 2 tiles. These units also lose 1 less HP per hit',
+  'Clé de 12': 'Wrench',
+  '+1 réparation': '+1 repair',
+  'Double poste': 'Double shift',
+  'Répare 2 défenses à la fois': 'Repairs 2 defenses at once',
+  'Maître d’œuvre': 'Master builder',
+  'Les défenses voisines ont +2 PV max': 'Adjacent defenses have +2 max HP',
+  'Reconstruit !': 'Rebuilt!',
+  '{0} PV soignés ou réparés · 5 PV = 1 zombie tué': '{0} HP healed or repaired · 5 HP = 1 zombie killed',
+  'PV soignés ou réparés': 'HP healed or repaired',
 };

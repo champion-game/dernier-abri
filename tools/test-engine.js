@@ -1442,15 +1442,88 @@ check('soin à distance : l’Infirmière soigne à 2 cases', () => {
   for (let k = 0; k < 2; k++) Z.step(st);
   ok(st.grid[2 * Z.N + 4].hp > 1, 'pas soigné');
 });
-check('soin au contact : la Pharmacienne ne soigne pas à 2 cases', () => {
+// v410 : rôles des soutiens (décision d’Amine : plus de soigneur au corps à corps, un rôle par carte)
+const supportNight = () => {
   const st = fresh();
-  st.grid[2 * Z.N + 2] = { t: 'pharma', hp: 3 };
-  st.grid[2 * Z.N + 4] = { t: 'gun', hp: 1 };
   Z.startNight(st, rng(1));
   st.pending = [];
   st.z = [];
+  st.event = { id: 'none' };
+  return st;
+};
+check('soin de zone : Sœur Alambic soigne toutes les unités à 2 cases, pas à 3', () => {
+  const st = supportNight();
+  put(st, at(M - 2, M - 2), 'pharma');
+  const a = put(st, at(M - 2, M), 'gun', { hp: 1 }),
+    b = put(st, at(M, M - 2), 'gun', { hp: 1 }),
+    loin = put(st, at(M - 2, M + 1), 'gun', { hp: 1 });
   for (let k = 0; k < 2; k++) Z.step(st);
-  eq(st.grid[2 * Z.N + 4].hp, 1);
+  ok(a.hp > 1 && b.hp > 1, 'les deux unités à 2 cases doivent être soignées');
+  eq(loin.hp, 1, 'pas de soin à 3 cases');
+});
+check('soin d’urgence : l’Infirmière ignore les unités au-dessus de la moitié de leurs PV', () => {
+  const st = supportNight();
+  put(st, at(M - 2, M - 2), 'fieldnurse');
+  const leger = put(st, at(M - 2, M), 'axe', { hp: 6 }),
+    grave = put(st, at(M - 2, M + 1), 'axe', { hp: 2 });
+  for (let k = 0; k < 2; k++) Z.step(st);
+  eq(leger.hp, 6);
+  ok(grave.hp >= 5, 'le blessé grave doit recevoir 3 PV : ' + grave.hp);
+});
+check('soin des tanks : la Rubanière bande le Tank en priorité, de 3 PV', () => {
+  const st = supportNight();
+  put(st, at(M - 2, M - 2), 'ruban');
+  const tank = put(st, at(M - 2, M + 1), 'riot', { hp: 5 }),
+    tireur = put(st, at(M - 2, M), 'gun', { hp: 1 });
+  for (let k = 0; k < 2; k++) Z.step(st);
+  eq(tank.hp, 8);
+  eq(tireur.hp, 1);
+});
+check('soin polyvalent : la Mère Abbesse répare aussi les défenses', () => {
+  const st = supportNight();
+  put(st, at(M - 2, M - 2), 'chief_care');
+  const mur = put(st, at(M - 2, M), 'bar', { hp: 1 });
+  Z.step(st);
+  ok(mur.hp > 1, 'la défense doit être réparée');
+});
+check('expérience : 5 PV soignés comptent comme 1 zombie tué', () => {
+  const st = supportNight();
+  const s = put(st, at(M - 2, M - 2), 'pharma');
+  put(st, at(M - 2, M), 'riot', { hp: 1 });
+  for (let k = 0; k < 20; k++) Z.step(st);
+  ok(s.care >= 5, 'PV soignés non comptés : ' + s.care);
+  eq(Z.xpOf(s), Math.floor(s.care / 5));
+  s.care = Z.lvKills(1) * 5;
+  eq(Z.lvPending(s), 1);
+});
+check('réparateurs : arbre Métier, Double poste et blindage du Mécano', () => {
+  const st = supportNight();
+  const m = put(st, at(M - 2, M), 'mech');
+  ok(Z.talTabs(m).includes('m'), 'le Mécano doit avoir un onglet Métier');
+  const a = put(st, at(M - 3, M), 'bar'),
+    b = put(st, at(M - 1, M), 'bar', { hp: 1 });
+  m.tal = { cle: 1, double: 1 };
+  const pa = a.hp;
+  Z.step(st);
+  ok(b.hp > 1, 'Double poste : la défense abîmée doit être réparée');
+  ok(a.mhB > 0 && a.hp > pa, 'blindage : la défense pleine doit gagner des PV max');
+});
+check('Bricoleur du dimanche : la maison récupère 2 PV à l’aube', () => {
+  const st = supportNight();
+  put(st, at(M - 2, M), 'carp');
+  st.shelter = 5;
+  Z.endNight(st);
+  ok(st.shelter >= 7, 'maison non réparée : ' + st.shelter);
+});
+check('Roi de la casse : relève une fois par nuit une défense voisine détruite', () => {
+  const st = supportNight();
+  put(st, at(M - 2, M - 1), 'chief_tech');
+  const mur = put(st, at(M - 3, M), 'bar', { hp: 1 });
+  zAt(st, at(M - 4, M), 500, 0).k = 'boss'; // le Colosse frappe fort : le mur tombe malgré les réparations
+  aim(st, at(M - 3, M));
+  for (let k = 0; k < 8 && !(st.grid[at(M - 2, M - 1)].rebuildN === st.night); k++) Z.step(st);
+  eq(st.grid[at(M - 2, M - 1)].rebuildN, st.night, 'aucune reconstruction');
+  ok(st.grid[at(M - 3, M)] === mur, 'la défense doit rester en place');
 });
 check('les soigneurs ne soignent pas les murs', () => {
   const st = fresh();

@@ -232,8 +232,11 @@
       hp: 3,
       block: 1,
       mech: 1,
-      v: _t('Répare'),
-      d: _t('Répare 1 PV à une défense ou un poste voisin à chaque tour'),
+      armorRep: 4, // v410 : blindage, la réparation en trop donne des PV max (4 au plus)
+      v: _t('Blindage'),
+      d: _t(
+        'Blindage : répare 1 PV par tour à une défense ou un poste voisin ; une défense pleine gagne des PV max (+4 au plus)',
+      ),
     },
     siren: {
       n: _t('Porte-voix'),
@@ -485,9 +488,10 @@
       hp: 3,
       block: 1,
       heal: 1,
-      hfast: 1,
-      v: _t('Soin rapide'),
-      d: _t('Soin au contact : 1 PV à chaque tour à l’unité voisine la plus blessée (8 cases autour)'),
+      zoneHeal: 2, // v410 : soin de zone, toutes les unités à 2 cases
+      zoneEvery: 2,
+      v: _t('Zone 1 · P2'),
+      d: _t('Soin de zone : tous les 2 tours, +1 PV à toutes les unités à 2 cases ou moins'),
     },
     hospital: {
       n: _t('Dortoir des sœurs'),
@@ -650,9 +654,9 @@
       tech: 1,
       hp: 4,
       block: 1,
-      carp: 2,
-      v: _t('Répare'),
-      d: _t('À chaque aube, les défenses et les postes voisins récupèrent 2 PV'),
+      shelterDawn: 2, // v410 : répare la maison à l'aube
+      v: _t('Maison +2'),
+      d: _t('À chaque aube, la maison récupère 2 PV'),
     },
     napalm: {
       n: _t('Brasier'),
@@ -757,11 +761,12 @@
       every: 1,
       heal: 2,
       hfast: 1,
-      hrng: 2,
+      hrng: 3,
+      healWalls: 1, // v410 : soin polyvalent, soigne aussi les défenses
       chief: 'care',
       v: _t('Soin 2 · P2'),
       d: _t(
-        'Cheffe des Soignants : soin à distance de 2 PV à chaque tour (2 cases) et coups de scalpel au contact (2 dégâts). Compte pour 2 Soignants',
+        'Cheffe des Soignants : 2 PV à chaque tour à l’unité la plus blessée à 3 cases ou moins (sans blessé, à la défense la plus abîmée), et coups de scalpel au contact (2 dégâts). Compte pour 2 Soignants',
       ),
     },
     chief_trap: {
@@ -806,10 +811,11 @@
       every: 1,
       hits: 2,
       mech: 2,
+      rebuild: 1, // v410 : reconstruction, une défense voisine par nuit
       chief: 'tech',
       v: _t('Répare 2 · 1 ×2'),
       d: _t(
-        'Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Compte pour 2 Bricoleurs',
+        'Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Une fois par nuit, une défense voisine détruite se relève avec la moitié de ses PV. Compte pour 2 Bricoleurs',
       ),
     },
     chief_comm: {
@@ -936,12 +942,13 @@
       cat: 'help',
       hp: 3,
       block: 1,
-      heal: 1,
-      hrng: 2,
+      heal: 3,
+      hrng: 3,
+      urgent: 1, // v410 : soin d'urgence, seulement les unités sous la moitié de leurs PV
       benchHeal: 2,
-      v: _t('Soin · P2'),
+      v: _t('Urgence 3 · P3'),
       d: _t(
-        'Soin à distance : 1 PV tous les 2 tours à l’unité la plus blessée à 2 cases. À l’aube, les unités en réserve (non blessées) récupèrent 2 PV',
+        'Soin d’urgence : 3 PV tous les 2 tours à une unité sous la moitié de ses PV, à 3 cases ou moins. À l’aube, les unités en réserve (non blessées) récupèrent 2 PV',
       ),
     },
     genmech: {
@@ -1552,9 +1559,13 @@
       cat: 'help',
       hp: 3,
       block: 1,
-      heal: 2,
-      v: _t('Soin 2'),
-      d: _t('Tous les 2 tours, bande l’unité voisine la plus blessée : +2 PV'),
+      heal: 1,
+      hrng: 3,
+      tankHeal: 3, // v410 : soin des tanks, en priorité et plus fort
+      v: _t('Tanks 3 · P3'),
+      d: _t(
+        'Soin des tanks : tous les 2 tours, bande un Tank blessé à 3 cases ou moins (+3 PV) ; sans Tank blessé, +1 PV à l’unité la plus blessée',
+      ),
     },
     wagon: {
       n: _t('Wagonnet à pieux'),
@@ -1570,12 +1581,13 @@
       cat: 'help',
       hp: 3,
       block: 1,
-      heal: 1,
-      hrng: 2,
+      heal: 2,
+      zoneHeal: 2, // v410 : soin de groupe
+      zoneEvery: 3,
       ward: 2,
-      v: _t('Soin · Protège'),
+      v: _t('Groupe 2 · Protège'),
       d: _t(
-        'Soin à distance : 1 PV tous les 2 tours à l’unité la plus blessée à 2 cases. Les unités à 2 cases ou moins perdent 1 PV de moins par coup',
+        'Soin de groupe : tous les 3 tours, +2 PV à toutes les unités à 2 cases ou moins. Ces unités perdent aussi 1 PV de moins par coup',
       ),
     },
     sauteur: {
@@ -2211,6 +2223,30 @@
           n: _t('Ange gardien'),
           d: _t('Ses voisins prennent 1 dégât de moins par coup (1 au moins)'),
           req: 'secours',
+        },
+      ],
+    },
+    // v410 : arbre Métier des réparateurs
+    repair: {
+      list: [
+        { id: 'cle', r: 0, max: 1, ic: 'welder', n: _t('Clé de 12'), d: _t('+1 réparation') },
+        {
+          id: 'double',
+          r: 1,
+          max: 1,
+          ic: 'mech',
+          n: _t('Double poste'),
+          d: _t('Répare 2 défenses à la fois'),
+          req: 'cle',
+        },
+        {
+          id: 'oeuvre',
+          r: 2,
+          max: 1,
+          ic: 'chief_tech',
+          n: _t('Maître d’œuvre'),
+          d: _t('Les défenses voisines ont +2 PV max'),
+          req: 'double',
         },
       ],
     },
