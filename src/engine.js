@@ -346,6 +346,8 @@ const Z = (() => {
   });
   Object.assign(COST, { hertz: 2, redsmoke: 2, shell2: 2, laughdog: 2, mutagen: 3 });
   Object.assign(COST, { rangers: 2, skater: 3, ruban: 2, wagon: 2, marabout: 3, sauteur: 2, blade: 2, ronin: 3 });
+  // v407 : la puissance suit la rareté (décision d’Amine) : communes trop rentables plus chères, épiques faibles moins chères
+  Object.assign(COST, { firetrap: 2, k9: 2, dogs: 2, dyn: 2 });
   const cost = t => COST[t] ?? 2;
   const ZK = Object.keys(ZT);
   // nuits 1 à 10, puis chaque nuit ajoute GROW zombies de chaque type (survie sans fin)
@@ -2926,7 +2928,7 @@ const Z = (() => {
       const a = st._su || (src >= 0 ? st.grid[src] : null);
       if (a && U[a.t] && isUnit(a.t)) {
         d += z.brand || 0;
-        if (z.provT >= st.tick && U[a.t].cat === 'shoot') d += 2;
+        if (z.provT >= st.tick && U[a.t].cat === 'shoot') d += 1; // v407 : +2 → +1
       }
     }
     if (d > 0 && st.bossX2 && ZT[z.k].boss) d *= 2; // v284 : Obus anti-Colosse V2
@@ -3242,7 +3244,7 @@ const Z = (() => {
       st.z
         .filter(o => o.hp > 0 && cheb(o.pos, at) <= 1)
         .forEach(o => {
-          got(hit(st, o, dmg, ev, i, 1));
+          got(hit(st, o, D.heavy && (ZT[o.k].boss || o.k === 'fat') ? dmg * D.heavy : dmg, ev, i, 1));
           if (D.molo) o.burnT = Math.max(o.burnT || 0, 2);
         });
       return;

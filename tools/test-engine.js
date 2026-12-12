@@ -929,7 +929,7 @@ check('tir de soutien : un DPS fait +1 sur un zombie collé à un Tank (v136)', 
   eq(dps20('gun', 5 * Z.N + 4, 1) - T, 60);
 });
 check('tirs lents : bonus fixes multipliés par l’intervalle (v136)', () => {
-  eq(dps20('snp', 5 * Z.N + 4, 0, 2), 10 * (5 + 2));
+  eq(dps20('snp', 5 * Z.N + 4, 0, 2), 10 * (6 + 2));
 });
 // v234 : les Cheminots (routes = la croix du milieu)
 {
@@ -2536,6 +2536,18 @@ check('légendaire Radio des secours : tir en plus tous les 3 tours collé à l�
   const sans = tirs(false),
     avec = tirs(true);
   ok(avec > sans * 1.5, 'pas de tir en plus : ' + sans + ' → ' + avec);
+});
+// v408 : Bazooka, roquette en zone ; les gros prennent toujours 5 fois plus
+check('Bazooka : roquette en zone, 5 fois plus contre les gros', () => {
+  const st = tankNight();
+  put(st, at(M - 1, M), 'rocket');
+  const gros = zAt(st, at(M - 3, M), 300),
+    voisin = zAt(st, at(M - 3, M + 1), 300);
+  gros.k = 'fat';
+  for (let n = 0; n < 2; n++) Z.step(st);
+  const pv = z => 300 - z.hp;
+  ok(pv(voisin) > 0, 'le voisin n’a rien pris');
+  ok(pv(gros) >= 4 * pv(voisin), 'le gros ne prend pas 5 fois plus : ' + pv(gros) + ' / ' + pv(voisin));
 });
 check('structure : chaque fichier src/*.js est chargé par index.html et gardé hors ligne par sw.js', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'),

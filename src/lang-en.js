@@ -2185,7 +2185,7 @@ I18N.en = {
   'Dernières planches…': 'Last planks…',
   ASTUCE: 'TIP',
   'Les cartes que tu ne joues pas restent en main pour les jours suivants.':
-    'Cards you don’t play stay in your hand for the following days.',
+    "Cards you don't play stay in your hand for the following days.",
   'Glisse un mur sur 1 à 4 cases en ligne droite : chaque case en plus coûte 1 énergie.':
     'Drag a wall across 1 to 4 tiles in a straight line: each extra tile costs 1 energy.',
   'Après sa première pose, une carte de construction reste en main toute la journée.':
@@ -2762,4 +2762,38 @@ I18N.en = {
   'Explose au passage : 8 dégâts sur la case et autour, 3 fois. Se réarme tout seul à chaque aube':
     'Explodes when crossed: 8 damage on the tile and around, 3 times. Rearms itself every dawn',
   'Relevé !': 'Back up!',
+  // v408 : la puissance suit la rareté
+  '4 · P1': '4 · R1',
+  '4 dégâts par tour au corps à corps, 8 PV': '4 melee damage per turn, 8 HP',
+  9: '9',
+  'Chaque zombie qui marche dessus subit 9 dégâts, puis le piège s’émousse':
+    'Each zombie that steps on it takes 9 damage, then the trap dulls',
+  14: '14',
+  '14 dégâts à chaque zombie qui tombe dedans, puis le piège s’émousse':
+    '14 damage to each zombie that falls in, then the trap dulls',
+  'Bloque. Explose quand un zombie la frappe : 12 dégâts sur la case et autour':
+    'Blocks. Explodes when a zombie hits it: 12 damage on the tile and around it',
+  'Explose au 8ᵉ tour de la nuit : 15 dégâts sur la case et autour':
+    'Explodes on turn 8 of the night: 15 damage on the tile and around it',
+  'Couteaux lourds : 3 dégâts par tour, portée 3': 'Heavy knives: 3 damage per turn, range 3',
+  '2 dégâts et repousse. Provocation : le zombie touché ne vise plus que lui pendant 2 tours et tes tireurs lui font +1 dégât. 8 PV':
+    '2 damage and knockback. Taunt: the zombie hit targets only him for 2 turns and your shooters deal it +1 damage. 8 HP',
+  '2 ×4 · P3': '2 ×4 · R3',
+  'Tous les 2 tours, un arc frappe 4 zombies (2 dégâts). Inactive pendant une coupure':
+    'Every 2 turns, an arc strikes 4 zombies (2 damage). Inactive during a blackout',
+  '2 · P3 · Soin': '2 · R3 · Heal',
+  'Pistolet : 2 dégâts par tour, portée 3, et récupère 1 PV tous les 2 tours':
+    'Pistol: 2 damage per turn, range 3, and recovers 1 HP every 2 turns',
+  '3 · Soigne': '3 · Heals',
+  '3 dégâts au contact. À chaque zombie tué, ses voisins récupèrent 1 PV':
+    '3 melee damage. Each zombie killed heals its neighbours 1 HP',
+  '4 zone · ×5 gros': '4 area · ×5 big',
+  'Tous les 2 tours, une roquette sur le groupe le plus serré : 4 dégâts sur la case et autour, 5 fois plus contre le Colosse et les Gonflés. Portée 3':
+    'Every 2 turns, a rocket on the tightest group: 4 damage on the tile and around it, 5 times more against the Colossus and Bloaters. Range 3',
+  '14 · recul': '14 · knockback',
+  '14 dégâts et repousse de 2 cases, puis le piège s’émousse': '14 damage and pushes back 2 tiles, then the trap dulls',
+  'Chaque zombie qui passe libère la fumée : les zombies autour s’attaquent entre eux pendant 5 actions, puis le piège s’émousse':
+    'Each zombie passing through releases the smoke: zombies around attack each other for 5 actions, then the trap dulls',
+  'Son rire attire les zombies à 2 cases ou moins ; mord 2 fois par tour (1 dégât), 9 PV':
+    'Its laugh lures zombies within 2 tiles; bites twice per turn (1 damage), 9 HP',
 };

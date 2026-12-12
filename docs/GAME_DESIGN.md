@@ -1213,3 +1213,11 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
   - Pluie de caisses : en plus, la prochaine carte jouée du jour coûte 0.
   - Radio des secours : en plus du +1 dégât, les tireurs collés à l’abri tirent une fois de plus tous les 3 tours.
 - Suite prévue : recaler les communes trop fortes (Baril surprise, Caniche savant, Clown de rodéo, Croc-de-loup) et les rares et épiques trop faibles (Meute bleue, Frère Carillon, Chien rieur, Gueule de pieux, Butane, Réveil-matin, Lanceuse de couteaux).
+
+## v408 : cartes recalées selon leur rareté (décision d’Amine, 12/12/2026)
+
+- Communes trop rentables : Baril surprise 1 → 2 énergie ; Caniche savant 1 → 2 énergie ; Clown de rodéo 10 → 8 PV et bonus des tireurs sur le zombie provoqué +2 → +1 ; Croc-de-loup 12 → 9 dégâts ; Fend-la-Bûche 5 → 4 dégâts mais 7 → 8 PV (pour qu’il survive toujours à la nuit 1 du tutoriel).
+- Rares renforcées : Meute bleue 3 → 2 énergie ; Frère Carillon 2 → 3 dégâts ; Chien rieur 5 → 9 PV ; Biathlète 5 → 6 dégâts ; Gueule de pieux 7 → 14 dégâts ; Bélier pendu 10 → 14 dégâts ; Fumée rouge 3 → 5 actions.
+- Épiques renforcées : Lanceuse de couteaux 2 → 3 dégâts ; Bazooka : roquette de 4 dégâts sur le groupe le plus serré (case et autour), toujours 5 fois plus contre les gros ; Tour à éclairs : 4 zombies au lieu de 3 ; Réveil-matin 3 → 2 énergie et 12 → 15 dégâts ; Butane 5 → 12 dégâts.
+- Commune faible : Sœur Pistole 1 → 2 dégâts.
+- Murs et soigneurs non touchés : le test d’équilibrage ne sait pas encore les mesurer.
