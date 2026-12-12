@@ -1200,7 +1200,7 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 - Maison touchée : les bords de l’écran s’allument en rouge un court instant.
 - Aube : un rayon de soleil balaie la carte en diagonale ; les zombies encore debout restent figés et partent en fumée quand il les touche.
 
-## v405 : rareté et puissance, effets spéciaux des légendaires (décision d’Amine, 12/12/2026)
+## v406 : rareté et puissance, effets spéciaux des légendaires (décision d’Amine, 12/12/2026)
 
 - Règle : la puissance suit la rareté. Commune = référence, rare = un peu plus forte ou un petit effet, épique = un mécanisme unique, légendaire = **un effet qu’aucune autre carte n’a** (et environ 1,5 fois une commune).
 - Les 8 légendaires qui n’étaient que des chiffres plus gros reçoivent un effet :

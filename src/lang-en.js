@@ -1534,6 +1534,8 @@ I18N.en = {
   '<p>Chaque survivant a un <b>prénom</b> et un trait. La première fois qu’il tombe, il part blessé en réserve pour 3 nuits et garde une cicatrice ; la seconde fois, il est perdu pour de bon.</p>':
     "<p>Each survivor has a <b>first name</b> and a trait. The first time they fall, they go to the reserve wounded for 3 nights and keep a scar; the second time, they're lost for good.</p>",
   'La horde': 'The horde',
+  VERS: 'TOWARD',
+  'LA HORDE': 'THE HORDE',
   '<p><b>Frénésie meurtrière</b> : dès la nuit 5, +10 % de PV et de dégâts pour tous les zombies, puis +10 % de plus chaque nuit.</p><p><b>Curée</b> : une unité encerclée prend +1 dégât par autre zombie à son contact (+2 au plus). Les Tanks ne la subissent pas.</p><p><b>Nuit rouge</b> toutes les 5 nuits : +15 % de zombies, puis une mutation instable (un affixe qui change toutes les 5 nuits) et une relique.</p><p><b>Boss</b> toutes les 10 nuits : <b>le Colosse</b> (nuit 10), <b>la Mère</b> (20, elle pond des rampants), <b>le Patient Zéro</b> (30, il accélère la horde), accompagnés de Colosses en renfort. Le boss arrive dans une 2ᵉ vague, frappe très fort et ne meurt pas en touchant l’abri. Entre les deux vagues, tu déplaces tes unités. La nuit suivante est un <b>répit</b> (30 % de zombies en moins).</p>':
     "<p><b>Killing frenzy</b>: from night 5, +10% HP and damage for all zombies, then +10% more each night.</p><p><b>Killing spree</b>: a surrounded unit takes +1 damage per extra zombie in contact with it (+2 at most). Tanks are immune.</p><p><b>Red night</b> every 5 nights: +15% zombies, then an unstable mutation (an affix that changes every 5 nights) and a relic.</p><p><b>Boss</b> every 10 nights: <b>the Colossus</b> (night 10), <b>the Mother</b> (20, she lays crawlers), <b>Patient Zero</b> (30, it speeds up the horde), backed by Colossus reinforcements. The boss comes in a 2nd wave, hits very hard and doesn't die when it hits the shelter. Between the two waves, you move your units. The next night is a <b>respite</b> (30% fewer zombies).</p>",
   'Mutations de la horde': 'Horde mutations',
@@ -2736,7 +2738,7 @@ I18N.en = {
   'Emplacements pleins : touche une amélioration pour la démonter': 'Slots full: tap an upgrade to remove it',
   'Touche une amélioration pour la voir': 'Tap an upgrade to see it',
   'Aucune amélioration : joue une carte Poste.': 'No upgrade yet: play a Post card.',
-  // v405 : effets spéciaux des légendaires
+  // v406 : effets spéciaux des légendaires
   '2 · Étourdit': '2 · Stuns',
   'Chef de la Police : 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Compte pour 2 dans la faction Police':
     'Police Chief: 2 damage per turn, range 3, and each shot stuns the zombie for 1 turn (not bosses). Counts as 2 in the Police faction',
@@ -2760,6 +2762,4 @@ I18N.en = {
   'Explose au passage : 8 dégâts sur la case et autour, 3 fois. Se réarme tout seul à chaque aube':
     'Explodes when crossed: 8 damage on the tile and around, 3 times. Rearms itself every dawn',
   'Relevé !': 'Back up!',
-  // panneau 3D « Vers la horde »
-  VERS: 'TOWARD',
 };

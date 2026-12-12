@@ -2452,7 +2452,7 @@ check('mode Survie : unités encore proposées plateau plein', () => {
 });
 
 // v397 : structure du code — garde-fous pour que les prochains ajouts restent simples
-// v405 : effets spéciaux des légendaires (décision d’Amine : toute légendaire a un effet que les autres cartes n’ont pas)
+// v406 : effets spéciaux des légendaires (décision d’Amine : toute légendaire a un effet que les autres cartes n’ont pas)
 check('légendaire Dompteuse : chaque tir étourdit 1 tour', () => {
   const cdApres = t => {
     const st = tankNight();

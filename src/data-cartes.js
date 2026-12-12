@@ -741,7 +741,7 @@
       dmg: 2,
       every: 1,
       chief: 'police',
-      stunShot: 1, // v405 : effet de légendaire, chaque tir étourdit 1 tour (pas les boss)
+      stunShot: 1, // v406 : effet de légendaire, chaque tir étourdit 1 tour (pas les boss)
       v: _t('2 · Étourdit'),
       d: _t(
         'Chef de la Police : 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Compte pour 2 dans la faction Police',
@@ -773,7 +773,7 @@
       dmg: 3,
       every: 2,
       chief: 'trap',
-      rearmNear: 2, // v405 : effet de légendaire, réarme les pièges proches une fois par nuit
+      rearmNear: 2, // v406 : effet de légendaire, réarme les pièges proches une fois par nuit
       v: _t('3 · Réarme'),
       d: _t(
         'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs',
@@ -974,7 +974,7 @@
       dmg: 2,
       every: 1,
       hits: 2,
-      pierceBehind: 1, // v405 : effet de légendaire, chaque balle touche aussi le zombie juste derrière
+      pierceBehind: 1, // v406 : effet de légendaire, chaque balle touche aussi le zombie juste derrière
       vic: 1,
       v: _t('2 ×2 · Perce'),
       d: _t(
@@ -987,7 +987,7 @@
       hp: 5,
       block: 1,
       vic: 2,
-      salvo: 3, // v405 : effet de légendaire, tir en plus pour les tireurs collés à l'abri
+      salvo: 3, // v406 : effet de légendaire, tir en plus pour les tireurs collés à l'abri
       v: _t('Tireurs +1'),
       d: _t('Tous les tireurs font +1 dégât. Tous les 3 tours, les tireurs collés à l’abri tirent une fois de plus'),
     },
@@ -999,7 +999,7 @@
       heal: 2,
       hrng: 3,
       vic: 3,
-      revive: 3, // v405 : effet de légendaire, relève une unité par nuit
+      revive: 3, // v406 : effet de légendaire, relève une unité par nuit
       v: _t('Soin 2 · Relève'),
       d: _t(
         'Soin à distance : 2 PV tous les 2 tours à l’unité la plus blessée à 3 cases ou moins. Une fois par nuit, une unité qui tombe à 3 cases ou moins se relève avec la moitié de ses PV',
@@ -1014,7 +1014,7 @@
       dmg: 6,
       every: 2,
       vic: 5,
-      hunt: 2, // v405 : effet de légendaire, double dégâts sur les boss et les Sapeurs
+      hunt: 2, // v406 : effet de légendaire, double dégâts sur les boss et les Sapeurs
       v: _t('6 · P5 · Chasse'),
       d: _t('6 dégâts tous les 2 tours, portée 5. Double dégâts contre les boss et les Sapeurs'),
     },
@@ -1026,7 +1026,7 @@
       mine: 8,
       multi: 1,
       vic: 6,
-      dawnRearm: 1, // v405 : effet de légendaire, retrouve toute sa puissance à chaque aube
+      dawnRearm: 1, // v406 : effet de légendaire, retrouve toute sa puissance à chaque aube
       v: _t('8 zone · Réarme'),
       d: _t('Explose au passage : 8 dégâts sur la case et autour, 3 fois. Se réarme tout seul à chaque aube'),
     },

@@ -3317,7 +3317,7 @@ window.objets3D = function (THREE, MZ, PK) {
           g.font = 'bold ' + S * 0.15 + 'px monospace';
           g.textAlign = 'center';
           g.fillText(_t('VERS'), S / 2, S * 0.42);
-          g.fillText(_t('La horde').toUpperCase(), S / 2, S * 0.64);
+          g.fillText(_t('LA HORDE'), S / 2, S * 0.64);
         }),
         corps,
         [0, 0, 0.068],

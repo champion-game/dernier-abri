@@ -25,7 +25,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 18. `src/game-coll.js` (1251 lignes)
 19. `src/game-fx3.js` (538 lignes)
 20. `src/game-fx5.js` (749 lignes)
-21. `src/game-load.js` (195 lignes)
+21. `src/game-load.js` (209 lignes)
 22. `src/game-accueil.js` (267 lignes)
 23. `src/game-menufx.js` (299 lignes)
 24. `src/game-3d.js` (1970 lignes)
@@ -266,7 +266,7 @@ fx5On:64 fx5Named:71 fx5Line:80 fx5Say:87 fx5Events:109 fx5Tick:158 fx5Edge:227 
 
 > v244 : chargement des images (v254 : étape, pourcentage et astuces sur l'écran de chargeme
 
-preloadImg:11 inCache:24 preloadUi:35 preloadCards:41 bootUrls:52 bootStepLabel:63 bootBar:70 bootTips:99 bootEnd:118 preloadBoot:129 preloadBigOk:153 preloadIdle:159 preloadBackground:173
+preloadImg:14 inCache:33 preloadUi:44 preloadCards:50 bootUrls:61 bootStepLabel:72 bootBar:79 bootTips:108 bootEnd:127 preloadBoot:138 preloadBigOk:162 preloadIdle:168 preloadBackground:182
 
 ### src/game-accueil.js
 

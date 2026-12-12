@@ -1786,7 +1786,7 @@ const Z = (() => {
     (PLACES[st.place] || {}).free && PLACES[st.place].free.includes(t)
       ? 0
       : Math.max(0, cost(t) - (commDisc(st) ? 1 : 0));
-  // v405 : Pluie de caisses, la prochaine carte jouée du jour est gratuite (pas une pose répétée de la même carte)
+  // v406 : Pluie de caisses, la prochaine carte jouée du jour est gratuite (pas une pose répétée de la même carte)
   const costOf = (st, t) => (st && st.freeCard ? 0 : baseCostOf(st, t));
   const canPay = (st, t) => costOf(st, t) <= (st.energy ?? ENERGY);
   const drawCount = st =>
@@ -2620,7 +2620,7 @@ const Z = (() => {
     ev.push({ i: k, k: 'skill', txt: _t('Onde de lumière'), c: '#f2d36b' });
   }
   const ouch = (st, u, d, hp0) => mtr(st, u, 'tak', Math.max(0, Math.min(d, hp0)));
-  // v405 : Toubib des secours, une fois par nuit, relève une unité qui tombe près de lui avec la moitié de ses PV
+  // v406 : Toubib des secours, une fois par nuit, relève une unité qui tombe près de lui avec la moitié de ses PV
   function reviveFall(st, j, u, ev) {
     if (!isUnit(u.t)) return false;
     const k = st.grid.findIndex(
@@ -3175,11 +3175,11 @@ const Z = (() => {
       }
     }
   }
-  // v405 : L'Œil des secours, dégâts multipliés contre les boss et les Sapeurs
-  // v405 : Radio des secours, tous les N tours, tir en plus pour les tireurs collés à l'abri
+  // v406 : L'Œil des secours, dégâts multipliés contre les boss et les Sapeurs
+  // v406 : Radio des secours, tous les N tours, tir en plus pour les tireurs collés à l'abri
   const radioSalvo = st => abriOn(st, 'v_radio') && st.tick % U.v_radio.salvo === 0;
   const huntMult = (D, z) => (D.hunt && (ZT[z.k].boss || z.k === 'sap') ? D.hunt : 1);
-  // v405 : Calibre 50, le zombie vivant sur la case juste derrière la cible, dans l'axe du tir
+  // v406 : Calibre 50, le zombie vivant sur la case juste derrière la cible, dans l'axe du tir
   function zombieBehind(st, from, at) {
     const [fr, fc] = rc(from),
       [ar, ac] = rc(at),
@@ -3570,7 +3570,7 @@ const Z = (() => {
     delete u.off;
     delete u.pow;
   }
-  // v405 : Akela, une fois par nuit pour chaque piège, réarme les pièges bloqués ou émoussés autour de lui
+  // v406 : Akela, une fois par nuit pour chaque piège, réarme les pièges bloqués ou émoussés autour de lui
   function rearmNearTraps(st, i, range, ev) {
     st.grid.forEach((v, j) => {
       if (!isDurableTrap(v) || cheb(i, j) > range || v.akN === st.night || !(v.off || v.pow != null)) return;
@@ -3591,7 +3591,7 @@ const Z = (() => {
         out.broke++;
       }
     });
-    // v405 : Champ de mines, retrouve toute sa puissance à chaque aube (sans compter dans les réarmements des techniciens)
+    // v406 : Champ de mines, retrouve toute sa puissance à chaque aube (sans compter dans les réarmements des techniciens)
     st.grid.forEach(u => {
       if (isDurableTrap(u) && U[u.t].dawnRearm) rearmTrap(u);
     });
