@@ -132,7 +132,7 @@ function bootEnd() {
   bootBar(1);
   el.classList.add('out');
   setTimeout(() => el.remove(), 400);
-  setTimeout(preloadBackground, 1500);
+  setTimeout(preloadBackground, 300);
 }
 
 async function preloadBoot() {
@@ -184,25 +184,29 @@ async function preloadBackground() {
     // v405 : les miniatures de toutes les cartes (178 images, 4,4 Mo) sont ouvertes et gardées en mémoire,
     // même si elles sont déjà sur l'appareil : avant, celles du cache n'étaient pas ouvertes et chaque carte vue
     // pour la première fois de la session restait noire le temps d'aller la chercher
-    const mini = new Set(preloadCards(false));
-    const list = [...mini, ...preloadUi()];
+    // v407 : elles passent en premier, 6 à la fois, sans attendre (la collection peut être ouverte tout de suite)
+    await preloadQueue(preloadCards(false), 6, u => preloadImg(u, true));
+    // ensuite, 3 à la fois et en pause la nuit : le reste de l'interface, puis les grandes images (déjà gardées : sautées)
+    const list = [...preloadUi()];
     if (preloadBigOk()) list.push(...preloadCards(true));
-    const queue = [];
-    for (const u of list) if (!PRELOAD.done.has(u) && !queue.includes(u)) queue.push(u);
-    // 3 téléchargements à la fois
-    const worker = async () => {
-      while (queue.length) {
-        await preloadIdle();
-        const u = queue.shift();
-        if (mini.has(u)) await preloadImg(u, true);
-        else if (await inCache(u)) PRELOAD.done.add(u);
-        else await preloadImg(u);
-      }
-    };
-    await Promise.all([worker(), worker(), worker()]);
+    await preloadQueue(list, 3, async u => {
+      await preloadIdle();
+      if (await inCache(u)) PRELOAD.done.add(u);
+      else await preloadImg(u);
+    });
   } catch (e) {
     console.warn(e);
   }
+}
+
+// charge une liste d'adresses, n à la fois, avec la fonction charger
+async function preloadQueue(urls, n, charger) {
+  const queue = [];
+  for (const u of urls) if (!PRELOAD.done.has(u) && !queue.includes(u)) queue.push(u);
+  const worker = async () => {
+    while (queue.length) await charger(queue.shift());
+  };
+  await Promise.all(Array.from({ length: n }, worker));
 }
 
 preloadBoot();

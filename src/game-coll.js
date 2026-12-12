@@ -118,6 +118,19 @@ function lcList() {
     l = lcWithSpecials(cfList(lcBase()));
   return q ? l.filter(t => lcN(t).includes(q)) : l;
 }
+// v407 : les illustrations des pages voisines se chargent tout de suite, pour qu'elles ne s'affichent pas en noir
+function lcPrechargerVoisines(l, per) {
+  if (typeof preloadImg !== 'function') return;
+  const voisines = [
+    ...l.slice((CF.page + 1) * per, (CF.page + 2) * per),
+    ...l.slice(Math.max(0, CF.page - 1) * per, CF.page * per),
+  ];
+  voisines.forEach(t => {
+    const B = Z.baseOf(t);
+    preloadImg(artUrl(B), true);
+    preloadImg(popUrl(B), true);
+  });
+}
 function lcCells() {
   const l = lcList(),
     per = lcPer(),
@@ -131,6 +144,7 @@ function lcCells() {
       cnt = deckCount(d);
     h = pg.map((t, i) => lcDkItem(t, i, d, cnt)).join('');
   } else h = pg.map((t, i) => lcItem(t, i)).join('');
+  lcPrechargerVoisines(l, per);
   return { h, np, l };
 }
 const lcPgH = np =>

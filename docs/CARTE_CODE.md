@@ -22,10 +22,10 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 15. `src/game-fiche.js` (693 lignes)
 16. `src/game-fx2.js` (355 lignes)
 17. `src/game-artx.js` (891 lignes)
-18. `src/game-coll.js` (1251 lignes)
+18. `src/game-coll.js` (1265 lignes)
 19. `src/game-fx3.js` (538 lignes)
 20. `src/game-fx5.js` (749 lignes)
-21. `src/game-load.js` (209 lignes)
+21. `src/game-load.js` (213 lignes)
 22. `src/game-accueil.js` (267 lignes)
 23. `src/game-menufx.js` (299 lignes)
 24. `src/game-3d.js` (1970 lignes)
@@ -38,8 +38,8 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | Fonction | Définie dans | Enveloppée ensuite par (ordre de chargement) |
 |---|---|---|
 | `frameInner` | game-draw.js:6958 | game-artx.js:445, game-fx3.js:483, game-fx5.js:150 |
-| `collectionScreen` | game-screens.js:1064 | game-anim.js:433, game-coll.js:1233 |
-| `deckEditor` | game-screens.js:1033 | game-anim.js:441, game-coll.js:1242 |
+| `collectionScreen` | game-screens.js:1064 | game-anim.js:433, game-coll.js:1247 |
+| `deckEditor` | game-screens.js:1033 | game-anim.js:441, game-coll.js:1256 |
 | `syncZ` | game-draw.js:2392 | game-fx2.js:201, game-artx.js:698 |
 | `unitAnim` | game-draw.js:3315 | game-fx3.js:330, game-3d.js:144 |
 | `buildGround` | game-draw.js:1310 | game-artx.js:38 |
@@ -247,8 +247,8 @@ _t:19 _tPage:41
 
 > ---------- collection du style artiste (v222) ----------
 
-- **1** (début) : lcItem:43 lcDkItem:61 lcInfo:69 lcDetail:95 lcBase:103 lcWithSpecials:111 lcList:116 lcCells:121 lcDeckSide:139 lcScreen:153 lcFill:215 lcPage:234 lcSearch:274 lcShow:280 lcOvPlace:334 lcOvOpen:347 lcOvClose:380 lcOri:414 lcGyro:427 lcNo:444 lcReset:609
-- **638** déblocage d’une carte : la coque grise tremble, se fissure de lumière et vole en éclats (v : lcbGeometry:657 lcbCanvas:697 lcbResize:707 lcbEmit:715 lcbDrawParticles:718 lcbFrame:777 lcbStart:798 lcBreak:1189 lcBreakNew:1206 lcBreakBuy:1221
+- **1** (début) : lcItem:43 lcDkItem:61 lcInfo:69 lcDetail:95 lcBase:103 lcWithSpecials:111 lcList:116 lcPrechargerVoisines:122 lcCells:134 lcDeckSide:153 lcScreen:167 lcFill:229 lcPage:248 lcSearch:288 lcShow:294 lcOvPlace:348 lcOvOpen:361 lcOvClose:394 lcOri:428 lcGyro:441 lcNo:458 lcReset:623
+- **652** déblocage d’une carte : la coque grise tremble, se fissure de lumière et vole en éclats (v : lcbGeometry:671 lcbCanvas:711 lcbResize:721 lcbEmit:729 lcbDrawParticles:732 lcbFrame:791 lcbStart:812 lcBreak:1203 lcBreakNew:1220 lcBreakBuy:1235
 
 ### src/game-fx3.js
 
@@ -266,7 +266,7 @@ fx5On:64 fx5Named:71 fx5Line:80 fx5Say:87 fx5Events:109 fx5Tick:158 fx5Edge:227 
 
 > v244 : chargement des images (v254 : étape, pourcentage et astuces sur l'écran de chargeme
 
-preloadImg:14 inCache:33 preloadUi:44 preloadCards:50 bootUrls:61 bootStepLabel:72 bootBar:79 bootTips:108 bootEnd:127 preloadBoot:138 preloadBigOk:162 preloadIdle:168 preloadBackground:182
+preloadImg:14 inCache:33 preloadUi:44 preloadCards:50 bootUrls:61 bootStepLabel:72 bootBar:79 bootTips:108 bootEnd:127 preloadBoot:138 preloadBigOk:162 preloadIdle:168 preloadBackground:182 preloadQueue:203
 
 ### src/game-accueil.js
 

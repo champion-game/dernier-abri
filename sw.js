@@ -94,17 +94,22 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(
-    caches.match(r, { ignoreSearch: true }).then(m => {
-      if (m && revalidees.has(u.pathname)) return m;
-      revalidees.add(u.pathname);
-      const net = fetch(r)
-        .then(res => put(r, res))
-        .catch(() => m);
-      if (m) {
-        e.waitUntil(net);
-        return m;
-      }
-      return net;
-    }),
+    // v407 : recherche exacte d'abord (les images n'ont pas de ?v=) : ignoreSearch oblige le navigateur à parcourir
+    // toute la copie locale (plus de 500 fichiers), ce qui coûtait plus de 100 ms par image
+    caches
+      .match(r, { ignoreVary: true })
+      .then(m => m || (u.search ? caches.match(r, { ignoreSearch: true, ignoreVary: true }) : m))
+      .then(m => {
+        if (m && revalidees.has(u.pathname)) return m;
+        revalidees.add(u.pathname);
+        const net = fetch(r)
+          .then(res => put(r, res))
+          .catch(() => m);
+        if (m) {
+          e.waitUntil(net);
+          return m;
+        }
+        return net;
+      }),
   );
 });
