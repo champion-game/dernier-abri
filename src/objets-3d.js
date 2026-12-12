@@ -3316,8 +3316,8 @@ window.objets3D = function (THREE, MZ, PK) {
           g.fillStyle = '#e0d8a8';
           g.font = 'bold ' + S * 0.15 + 'px monospace';
           g.textAlign = 'center';
-          g.fillText('VERS', S / 2, S * 0.42);
-          g.fillText('LA HORDE', S / 2, S * 0.64);
+          g.fillText(_t('VERS'), S / 2, S * 0.42);
+          g.fillText(_t('LA HORDE'), S / 2, S * 0.64);
         }),
         corps,
         [0, 0, 0.068],

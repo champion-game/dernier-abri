@@ -75,6 +75,9 @@ const put = (req, res) => {
   }
   return res;
 };
+// v405 : une image servie depuis la copie locale n'est revérifiée sur internet qu'une fois tant que le service worker
+// tourne (avant : à chaque affichage, ce qui encombrait le réseau du téléphone en pleine partie)
+const revalidees = new Set();
 self.addEventListener('fetch', e => {
   const r = e.request,
     u = new URL(r.url);
@@ -92,6 +95,8 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(
     caches.match(r, { ignoreSearch: true }).then(m => {
+      if (m && revalidees.has(u.pathname)) return m;
+      revalidees.add(u.pathname);
       const net = fetch(r)
         .then(res => put(r, res))
         .catch(() => m);

@@ -5,16 +5,25 @@
    2. Ensuite, en arrière-plan : les miniatures de toutes les cartes, le reste de l'interface, puis les grandes images
       (seulement sur une bonne connexion). Pause pendant la nuit et quand le jeu n'est pas à l'écran.
    Les images déjà gardées par le service worker (sw.js) sont sautées. Chargé en dernier. */
-const PRELOAD = { done: new Set(), bootOver: false };
+// v405 : keep garde les images chargées (miniatures des cartes, deck) pour que le navigateur ne les jette pas :
+// sans ça, une carte redessinée (la main est reconstruite à chaque action) restait noire le temps de la recharger
+const PRELOAD = { done: new Set(), bootOver: false, keep: [] };
 
 // charge une image ; la promesse est toujours tenue (même en cas d'erreur ou après 15 s)
-function preloadImg(url) {
+// garder : l'image reste en mémoire, déjà décodée, pour s'afficher sans délai
+function preloadImg(url, garder) {
   return new Promise(res => {
     if (!url || PRELOAD.done.has(url)) return res();
     PRELOAD.done.add(url);
     const im = new Image();
     const end = () => res();
-    im.onload = im.onerror = end;
+    im.onload = () => {
+      if (!garder) return end();
+      PRELOAD.keep.push(im);
+      if (im.decode) im.decode().then(end, end);
+      else end();
+    };
+    im.onerror = end;
     setTimeout(end, 15000);
     im.src = url;
   });
@@ -141,7 +150,7 @@ async function preloadBoot() {
     const page = new Promise(res =>
       document.readyState === 'complete' ? res() : addEventListener('load', () => res(), { once: true }),
     ).then(tick);
-    await Promise.all([page, ...urls.map(u => preloadImg(u).then(tick))]);
+    await Promise.all([page, ...urls.map(u => preloadImg(u, true).then(tick))]);
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
   } catch (e) {
     console.warn(e);
@@ -172,7 +181,11 @@ function preloadIdle() {
 
 async function preloadBackground() {
   try {
-    const list = [...preloadCards(false), ...preloadUi()];
+    // v405 : les miniatures de toutes les cartes (178 images, 4,4 Mo) sont ouvertes et gardées en mémoire,
+    // même si elles sont déjà sur l'appareil : avant, celles du cache n'étaient pas ouvertes et chaque carte vue
+    // pour la première fois de la session restait noire le temps d'aller la chercher
+    const mini = new Set(preloadCards(false));
+    const list = [...mini, ...preloadUi()];
     if (preloadBigOk()) list.push(...preloadCards(true));
     const queue = [];
     for (const u of list) if (!PRELOAD.done.has(u) && !queue.includes(u)) queue.push(u);
@@ -181,7 +194,8 @@ async function preloadBackground() {
       while (queue.length) {
         await preloadIdle();
         const u = queue.shift();
-        if (await inCache(u)) PRELOAD.done.add(u);
+        if (mini.has(u)) await preloadImg(u, true);
+        else if (await inCache(u)) PRELOAD.done.add(u);
         else await preloadImg(u);
       }
     };
