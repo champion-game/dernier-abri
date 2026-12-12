@@ -741,8 +741,11 @@
       dmg: 2,
       every: 1,
       chief: 'police',
-      v: _t('2 · P3'),
-      d: _t('Chef de la Police : 2 dégâts par tour, portée 3. Compte pour 2 dans la faction Police'),
+      stunShot: 1, // v405 : effet de légendaire, chaque tir étourdit 1 tour (pas les boss)
+      v: _t('2 · Étourdit'),
+      d: _t(
+        'Chef de la Police : 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Compte pour 2 dans la faction Police',
+      ),
     },
     chief_care: {
       n: _t('La Mère Abbesse'),
@@ -770,8 +773,11 @@
       dmg: 3,
       every: 2,
       chief: 'trap',
-      v: _t('3 · P4'),
-      d: _t('Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Compte pour 2 Trappeurs'),
+      rearmNear: 2, // v405 : effet de légendaire, réarme les pièges proches une fois par nuit
+      v: _t('3 · Réarme'),
+      d: _t(
+        'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs',
+      ),
     },
     chief_farm: {
       n: _t('La Reine du rodéo'),
@@ -957,7 +963,7 @@
       instant: 1,
       vic: 0,
       v: _t('+2 énergie · +2 cartes'),
-      d: _t('Utilise-le sur l’abri : +2 énergie aujourd’hui et pioche 2 cartes'),
+      d: _t('Utilise-le sur l’abri : +2 énergie aujourd’hui, pioche 2 cartes, et ta prochaine carte du jour coûte 0'),
     },
     v_hmg: {
       n: _t('Calibre 50'),
@@ -967,10 +973,13 @@
       rng: 3,
       dmg: 2,
       every: 1,
-      hits: 3,
+      hits: 2,
+      pierceBehind: 1, // v405 : effet de légendaire, chaque balle touche aussi le zombie juste derrière
       vic: 1,
-      v: _t('2 ×3 · P3'),
-      d: _t('3 tirs de 2 dégâts par tour, portée 3, sans jamais s’enrayer'),
+      v: _t('2 ×2 · Perce'),
+      d: _t(
+        '2 tirs de 2 dégâts par tour, portée 3, sans jamais s’enrayer. Chaque balle touche aussi le zombie juste derrière',
+      ),
     },
     v_radio: {
       n: _t('Radio des secours'),
@@ -978,8 +987,9 @@
       hp: 5,
       block: 1,
       vic: 2,
+      salvo: 3, // v405 : effet de légendaire, tir en plus pour les tireurs collés à l'abri
       v: _t('Tireurs +1'),
-      d: _t('Tous les tireurs font +1 dégât'),
+      d: _t('Tous les tireurs font +1 dégât. Tous les 3 tours, les tireurs collés à l’abri tirent une fois de plus'),
     },
     v_medic: {
       n: _t('Toubib des secours'),
@@ -989,8 +999,11 @@
       heal: 2,
       hrng: 3,
       vic: 3,
-      v: _t('Soin 2 · P3'),
-      d: _t('Soin à distance : 2 PV tous les 2 tours à l’unité la plus blessée à 3 cases ou moins'),
+      revive: 3, // v405 : effet de légendaire, relève une unité par nuit
+      v: _t('Soin 2 · Relève'),
+      d: _t(
+        'Soin à distance : 2 PV tous les 2 tours à l’unité la plus blessée à 3 cases ou moins. Une fois par nuit, une unité qui tombe à 3 cases ou moins se relève avec la moitié de ses PV',
+      ),
     },
     v_sniper: {
       n: _t("L'Œil des secours"),
@@ -1001,8 +1014,9 @@
       dmg: 6,
       every: 2,
       vic: 5,
-      v: _t('6 · P5'),
-      d: _t('6 dégâts tous les 2 tours, portée 5'),
+      hunt: 2, // v405 : effet de légendaire, double dégâts sur les boss et les Sapeurs
+      v: _t('6 · P5 · Chasse'),
+      d: _t('6 dégâts tous les 2 tours, portée 5. Double dégâts contre les boss et les Sapeurs'),
     },
     v_mines: {
       n: _t('Champ de mines'),
@@ -1012,8 +1026,9 @@
       mine: 8,
       multi: 1,
       vic: 6,
-      v: _t('8 zone ×3'),
-      d: _t('Explose au passage : 8 dégâts sur la case et autour, 3 fois'),
+      dawnRearm: 1, // v405 : effet de légendaire, retrouve toute sa puissance à chaque aube
+      v: _t('8 zone · Réarme'),
+      d: _t('Explose au passage : 8 dégâts sur la case et autour, 3 fois. Se réarme tout seul à chaque aube'),
     },
     v_napalm: {
       n: _t('Terre brûlée'),

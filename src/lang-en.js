@@ -2736,4 +2736,30 @@ I18N.en = {
   'Emplacements pleins : touche une amélioration pour la démonter': 'Slots full: tap an upgrade to remove it',
   'Touche une amélioration pour la voir': 'Tap an upgrade to see it',
   'Aucune amélioration : joue une carte Poste.': 'No upgrade yet: play a Post card.',
+  // v405 : effets spéciaux des légendaires
+  '2 · Étourdit': '2 · Stuns',
+  'Chef de la Police : 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Compte pour 2 dans la faction Police':
+    'Police Chief: 2 damage per turn, range 3, and each shot stuns the zombie for 1 turn (not bosses). Counts as 2 in the Police faction',
+  '3 · Réarme': '3 · Rearms',
+  'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs':
+    'Trappers Chief: 3 damage every 2 turns, range 4. Once per night, rearms every jammed or dulled trap within 2 tiles. Counts as 2 Trappers',
+  'Utilise-le sur l’abri : +2 énergie aujourd’hui, pioche 2 cartes, et ta prochaine carte du jour coûte 0':
+    'Use it on the shelter: +2 energy today, draw 2 cards, and your next card today costs 0',
+  '2 ×2 · Perce': '2 ×2 · Pierces',
+  '2 tirs de 2 dégâts par tour, portée 3, sans jamais s’enrayer. Chaque balle touche aussi le zombie juste derrière':
+    '2 shots of 2 damage per turn, range 3, never jams. Each bullet also hits the zombie right behind',
+  'Tous les tireurs font +1 dégât. Tous les 3 tours, les tireurs collés à l’abri tirent une fois de plus':
+    'All shooters deal +1 damage. Every 3 turns, shooters next to the shelter fire one extra time',
+  'Soin 2 · Relève': 'Heal 2 · Revives',
+  'Soin à distance : 2 PV tous les 2 tours à l’unité la plus blessée à 3 cases ou moins. Une fois par nuit, une unité qui tombe à 3 cases ou moins se relève avec la moitié de ses PV':
+    'Ranged heal: 2 HP every 2 turns to the most wounded unit within 3 tiles. Once per night, a unit that falls within 3 tiles gets back up with half its HP',
+  '6 · P5 · Chasse': '6 · R5 · Hunter',
+  '6 dégâts tous les 2 tours, portée 5. Double dégâts contre les boss et les Sapeurs':
+    '6 damage every 2 turns, range 5. Double damage against bosses and Sappers',
+  '8 zone · Réarme': '8 area · Rearms',
+  'Explose au passage : 8 dégâts sur la case et autour, 3 fois. Se réarme tout seul à chaque aube':
+    'Explodes when crossed: 8 damage on the tile and around, 3 times. Rearms itself every dawn',
+  'Relevé !': 'Back up!',
+  // panneau 3D « Vers la horde »
+  VERS: 'TOWARD',
 };

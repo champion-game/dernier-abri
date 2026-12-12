@@ -2452,6 +2452,91 @@ check('mode Survie : unités encore proposées plateau plein', () => {
 });
 
 // v397 : structure du code — garde-fous pour que les prochains ajouts restent simples
+// v405 : effets spéciaux des légendaires (décision d’Amine : toute légendaire a un effet que les autres cartes n’ont pas)
+check('légendaire Dompteuse : chaque tir étourdit 1 tour', () => {
+  const cdApres = t => {
+    const st = tankNight();
+    put(st, at(M - 1, M), t);
+    const z = zAt(st, at(M - 3, M), 200);
+    Z.step(st);
+    ok(z.hp < 200, t + ' n’a pas tiré');
+    return z.cd;
+  };
+  eq(cdApres('chief_police'), cdApres('gun') + 1);
+});
+check('légendaire Calibre 50 : la balle touche aussi le zombie juste derrière', () => {
+  const st = tankNight();
+  put(st, at(M - 1, M), 'v_hmg');
+  const devant = zAt(st, at(M - 3, M), 200),
+    derriere = zAt(st, at(M - 5, M), 200);
+  derriere.pos = at(M - 4, M);
+  Z.step(st);
+  ok(devant.hp < 200, 'la cible n’a rien pris');
+  ok(derriere.hp < 200, 'le zombie derrière n’a rien pris');
+});
+check('légendaire Œil des secours : double dégâts contre les Sapeurs', () => {
+  const perte = k => {
+    const st = tankNight();
+    put(st, at(M - 1, M), 'v_sniper');
+    const z = zAt(st, at(M - 4, M), 300);
+    z.k = k;
+    for (let n = 0; n < 2; n++) Z.step(st);
+    return 300 - z.hp;
+  };
+  const marche = perte('walk');
+  ok(marche > 0, 'pas de tir');
+  ok(perte('sap') >= 2 * marche - 1, 'le Sapeur ne prend pas le double');
+});
+check('légendaire Toubib : relève une fois par nuit une unité qui tombe près de lui', () => {
+  const st = tankNight();
+  const toubib = put(st, at(M - 1, M + 1), 'v_medic');
+  const g = put(st, at(M - 2, M), 'gun', { hp: 1 });
+  zAt(st, at(M - 3, M), 500, 0);
+  aim(st, at(M - 2, M));
+  for (let n = 0; n < 6 && toubib.reviveN !== st.night; n++) Z.step(st);
+  eq(toubib.reviveN, st.night, 'le Toubib n’a relevé personne');
+  ok(st.grid[at(M - 2, M)] === g && g.hp > 0, 'l’unité doit rester debout');
+});
+check('légendaire Akela : réarme une fois par nuit les pièges bloqués autour de lui', () => {
+  const st = tankNight();
+  put(st, at(M - 1, M - 1), 'chief_trap');
+  const p = put(st, at(M - 2, M), 'bear', { off: 1, fired: 1 });
+  Z.step(st);
+  ok(!p.off, 'le piège n’a pas été réarmé');
+  p.off = 1;
+  Z.step(st);
+  ok(p.off, 'une seule fois par nuit');
+});
+check('légendaire Champ de mines : se réarme tout seul à l’aube', () => {
+  const st = tankNight();
+  const p = put(st, at(M - 3, M), 'v_mines', { off: 1, fired: 1, pow: 2 });
+  Z.endNight(st);
+  ok(!p.off && Z.trapPower(st, p) === Z.trapBase(st, p), 'le Champ de mines doit être à neuf');
+});
+check('légendaire Pluie de caisses : la carte suivante du jour est gratuite', () => {
+  const st = fresh();
+  st.energy = 5;
+  Z.place(st, 'v_heli', Z.C, rng(3));
+  eq(st.energy, 5 - Z.cost('v_heli') + 2);
+  eq(Z.costOf(st, 'gun'), 0);
+  const e = st.energy;
+  Z.place(st, 'gun', at(M - 2, M), rng(3));
+  eq(st.energy, e, 'la carte suivante doit être gratuite');
+  eq(Z.costOf(st, 'gun'), Z.cost('gun'));
+});
+check('légendaire Radio des secours : tir en plus tous les 3 tours collé à l’abri', () => {
+  const tirs = radio => {
+    const st = tankNight();
+    if (radio) st.abri = [{ t: 'v_radio', c: 'v_radio' }];
+    put(st, at(M - 1, M), 'gun');
+    const z = zAt(st, at(M - 3, M), 900);
+    for (let n = 0; n < 6; n++) Z.step(st);
+    return 900 - z.hp;
+  };
+  const sans = tirs(false),
+    avec = tirs(true);
+  ok(avec > sans * 1.5, 'pas de tir en plus : ' + sans + ' → ' + avec);
+});
 check('structure : chaque fichier src/*.js est chargé par index.html et gardé hors ligne par sw.js', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'),
     sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');

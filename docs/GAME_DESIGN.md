@@ -1199,3 +1199,17 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 - Gros zombie abattu (Gonflé, Blindé) : zoom à l’endroit, au plus une fois toutes les 5 s ; boss : zoom plus long.
 - Maison touchée : les bords de l’écran s’allument en rouge un court instant.
 - Aube : un rayon de soleil balaie la carte en diagonale ; les zombies encore debout restent figés et partent en fumée quand il les touche.
+
+## v405 : rareté et puissance, effets spéciaux des légendaires (décision d’Amine, 12/12/2026)
+
+- Règle : la puissance suit la rareté. Commune = référence, rare = un peu plus forte ou un petit effet, épique = un mécanisme unique, légendaire = **un effet qu’aucune autre carte n’a** (et environ 1,5 fois une commune).
+- Les 8 légendaires qui n’étaient que des chiffres plus gros reçoivent un effet :
+  - La Dompteuse : chaque tir étourdit le zombie 1 tour (pas les boss).
+  - Akela : une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins.
+  - Calibre 50 : 2 tirs au lieu de 3 (il était le tireur le plus fort), mais chaque balle touche aussi le zombie juste derrière.
+  - L’Œil des secours : double dégâts contre les boss et les Sapeurs.
+  - Toubib des secours : une fois par nuit, relève avec la moitié de ses PV une unité qui tombe à 3 cases ou moins.
+  - Champ de mines : se réarme tout seul à chaque aube.
+  - Pluie de caisses : en plus, la prochaine carte jouée du jour coûte 0.
+  - Radio des secours : en plus du +1 dégât, les tireurs collés à l’abri tirent une fois de plus tous les 3 tours.
+- Suite prévue : recaler les communes trop fortes (Baril surprise, Caniche savant, Clown de rodéo, Croc-de-loup) et les rares et épiques trop faibles (Meute bleue, Frère Carillon, Chien rieur, Gueule de pieux, Butane, Réveil-matin, Lanceuse de couteaux).

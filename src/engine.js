@@ -1762,6 +1762,7 @@ const Z = (() => {
     st.charges = {};
     st.energy = ENERGY + (st.nextE || 0) + (hasR(st, 'pacte') ? 1 : 0) + (hasR(st, 'fanion') ? 1 : 0);
     st.disc = 0;
+    st.freeCard = 0;
     st.nextE = 0;
     st.moved = 0;
     st.rushT = 0;
@@ -1781,10 +1782,12 @@ const Z = (() => {
   const has = (st, t) => st.grid.some(u => u && u.t === t) || abriOn(st, t);
   // Communauté au palier 2 : la 1ʳᵉ carte jouée chaque jour coûte 1 énergie de moins (minimum 0)
   const commDisc = st => !!(st && st.grid && !st.disc && famLevels(st).comm >= 2);
-  const costOf = (st, t) =>
+  const baseCostOf = (st, t) =>
     (PLACES[st.place] || {}).free && PLACES[st.place].free.includes(t)
       ? 0
       : Math.max(0, cost(t) - (commDisc(st) ? 1 : 0));
+  // v405 : Pluie de caisses, la prochaine carte jouée du jour est gratuite (pas une pose répétée de la même carte)
+  const costOf = (st, t) => (st && st.freeCard ? 0 : baseCostOf(st, t));
   const canPay = (st, t) => costOf(st, t) <= (st.energy ?? ENERGY);
   const drawCount = st =>
     5 + (has(st, 'radio') ? 1 : 0) + (has(st, 'teacher') ? 1 : 0) + (st.relics.includes('sac') ? 1 : 0);
@@ -2324,7 +2327,7 @@ const Z = (() => {
   // Les constructions ne rendent pas de carte en tombant : la carte part à la défausse à la fin du jour.
   const isBuild = t => !!U[t] && !U[t].evo && (U[t].cat === 'wall' || U[t].cat === 'trap' || U[t].cat === 'post');
   const buildCost = (st, t, reuse) =>
-    reuse ? (isTrace(t) ? 0 : U[t].cat === 'wall' ? 1 : costOf(st, t)) : costOf(st, t);
+    reuse ? (isTrace(t) ? 0 : U[t].cat === 'wall' ? 1 : baseCostOf(st, t)) : costOf(st, t);
   const lineCost = (st, t, n, reuse) => buildCost(st, t, reuse);
   function lineCells(st, t, a, b, reuse) {
     if (!LINE.includes(t) || !canPlace(st, t, a)) return [a];
@@ -2353,6 +2356,7 @@ const Z = (() => {
     st.energy -= c;
     useCharges(st, t, cells.length, reuse);
     if (!reuse) st.disc = 1;
+    if (!reuse) st.freeCard = 0;
     return null;
   }
   function canPlace(st, t, i, moving) {
@@ -2389,7 +2393,10 @@ const Z = (() => {
     if (!free) {
       st.energy = (st.energy ?? ENERGY) - buildCost(st, t, opt && opt.reuse);
       useCharges(st, t, 1, opt && opt.reuse);
-      if (!(opt && opt.reuse)) st.disc = 1;
+      if (!(opt && opt.reuse)) {
+        st.disc = 1;
+        st.freeCard = 0;
+      }
     }
     // v388 : un poste s'installe sur l'abri ; sa carte y reste (c) et revient à la défausse quand on le démonte
     if (D.cat === 'post') {
@@ -2613,6 +2620,19 @@ const Z = (() => {
     ev.push({ i: k, k: 'skill', txt: _t('Onde de lumière'), c: '#f2d36b' });
   }
   const ouch = (st, u, d, hp0) => mtr(st, u, 'tak', Math.max(0, Math.min(d, hp0)));
+  // v405 : Toubib des secours, une fois par nuit, relève une unité qui tombe près de lui avec la moitié de ses PV
+  function reviveFall(st, j, u, ev) {
+    if (!isUnit(u.t)) return false;
+    const k = st.grid.findIndex(
+      (m, i) => m && m !== u && m.hp > 0 && U[m.t].revive && m.reviveN !== st.night && cheb(i, j) <= U[m.t].revive,
+    );
+    if (k < 0) return false;
+    st.grid[k].reviveN = st.night;
+    u.hp = Math.max(1, Math.ceil(maxHp(st, u) / 2));
+    ev.push({ i: j, k: 'saved', name: u.name || U[u.t].n });
+    ev.push({ i: k, k: 'skill', txt: _t('Relevé !'), c: '#7fe08a' });
+    return true;
+  }
   // une unité tombe : un survivant nommé rejoint le mémorial (sauf s'il est Increvable et n'a pas encore utilisé sa chance)
   function lose(st, j, u, ev) {
     if (hasEq(u, 'mutagen')) {
@@ -2631,6 +2651,7 @@ const Z = (() => {
       ev.push({ i: j, k: 'saved', name: u.name });
       return false;
     }
+    if (reviveFall(st, j, u, ev)) return false;
     if (U[u.t].block && !u.blessed && around(j).some(k => st.grid[k] && U[st.grid[k].t].bless)) {
       u.hp = 1;
       u.blessed = 1;
@@ -2707,6 +2728,7 @@ const Z = (() => {
     if (t === 'v_heli') {
       st.energy += 2;
       st.drawNow = (st.drawNow || 0) + 2;
+      st.freeCard = 1;
     }
     if (t === 'jerry') st.nextE = (st.nextE || 0) + 2;
     if (t === 'rest')
@@ -3153,6 +3175,20 @@ const Z = (() => {
       }
     }
   }
+  // v405 : L'Œil des secours, dégâts multipliés contre les boss et les Sapeurs
+  // v405 : Radio des secours, tous les N tours, tir en plus pour les tireurs collés à l'abri
+  const radioSalvo = st => abriOn(st, 'v_radio') && st.tick % U.v_radio.salvo === 0;
+  const huntMult = (D, z) => (D.hunt && (ZT[z.k].boss || z.k === 'sap') ? D.hunt : 1);
+  // v405 : Calibre 50, le zombie vivant sur la case juste derrière la cible, dans l'axe du tir
+  function zombieBehind(st, from, at) {
+    const [fr, fc] = rc(from),
+      [ar, ac] = rc(at),
+      r = ar + Math.sign(ar - fr),
+      c = ac + Math.sign(ac - fc);
+    if (r < 0 || c < 0 || r >= N || c >= N) return null;
+    const b = idx(r, c);
+    return st.z.find(o => o.hp > 0 && o.pos === b && !isEdge(o.pos)) || null;
+  }
   function attack(st, i, u, D, rng, dmg, ev) {
     // v373 : talent Coup critique, 1 attaque sur 4 au double
     if (talR(u, 'crit') && (u.critN = (u.critN || 0) + 1) % 4 === 0) {
@@ -3226,11 +3262,15 @@ const Z = (() => {
       const xb = (hasEq(u, 'binoc') && manh(z.pos, i) > 2 ? 1 : 0) + (hasEq(u, 'torch') && z.hp >= z.max ? 1 : 0);
       const exK = D.exec ? D.exec - (hasEq(u, 'ronin') ? 1 : 0) : hasEq(u, 'ronin') ? 4 : 0; // v283 : Le Ronin
       const ex = exK && !ZT[z.k].boss && (u.exN = (u.exN || 0) + 1) % exK === 0;
-      const killed = ex
-        ? hit(st, z, z.hp + 9, ev, i, 1)
-        : hit(st, z, (D.heavy && (ZT[z.k].boss || z.k === 'fat') ? dh(h) * D.heavy : dh(h)) + xb, ev, i, pierce);
+      const shot = (D.heavy && (ZT[z.k].boss || z.k === 'fat') ? dh(h) * D.heavy : dh(h)) * huntMult(D, z) + xb;
+      const killed = ex ? hit(st, z, z.hp + 9, ev, i, 1) : hit(st, z, shot, ev, i, pierce);
       ev.push({ i, k: 'fire' });
       got(killed);
+      if (D.pierceBehind) {
+        const zb = zombieBehind(st, i, z.pos);
+        if (zb) got(hit(st, zb, shot, ev, i, pierce));
+      }
+      if (D.stunShot && z.hp > 0 && !ZT[z.k].boss) z.cd += D.stunShot;
       if (D.mark && z.hp > 0) z.markT = Math.max(z.markT || 0, D.mark + 1);
       if (D.taunt && z.hp > 0 && !ZT[z.k].boss) {
         z.provI = i;
@@ -3530,6 +3570,15 @@ const Z = (() => {
     delete u.off;
     delete u.pow;
   }
+  // v405 : Akela, une fois par nuit pour chaque piège, réarme les pièges bloqués ou émoussés autour de lui
+  function rearmNearTraps(st, i, range, ev) {
+    st.grid.forEach((v, j) => {
+      if (!isDurableTrap(v) || cheb(i, j) > range || v.akN === st.night || !(v.off || v.pow != null)) return;
+      rearmTrap(v);
+      v.akN = st.night;
+      ev.push({ i: j, k: 'skill', txt: _t('Réarmé'), c: '#c9e36b' });
+    });
+  }
   // à l'aube : usure des pièges qui ont servi, casse des pièges usés, puis réarmement par les techniciens
   function serviceTraps(st) {
     const out = { broke: 0, rearmed: 0, blocked: 0 };
@@ -3541,6 +3590,10 @@ const Z = (() => {
         st.grid[i] = null;
         out.broke++;
       }
+    });
+    // v405 : Champ de mines, retrouve toute sa puissance à chaque aube (sans compter dans les réarmements des techniciens)
+    st.grid.forEach(u => {
+      if (isDurableTrap(u) && U[u.t].dawnRearm) rearmTrap(u);
     });
     let free = TECH_REARM * techCount(st);
     st.grid.forEach(u => {
@@ -3742,6 +3795,7 @@ const Z = (() => {
             ? 1
             : 0) +
           (st.rushT > 0 ? 1 : 0) +
+          (D.cat === 'shoot' && cheb(i, C) <= 1 && radioSalvo(st) ? 1 : 0) +
           (talR(u, 'rafale') && st.tick % (talR(u, 'furie') ? 2 : 3) === 0 ? 1 : 0);
         const F = famOf(u.t),
           rng = Math.max(
@@ -3765,6 +3819,7 @@ const Z = (() => {
           dmgF = D.every > 1 && bon > 0 ? D.dmg + bon * D.every : dmg;
         for (let r = 0; r < reps; r++) attack(st, i, u, D, rng, dmgF, ev);
       }
+      if (D.rearmNear) rearmNearTraps(st, i, D.rearmNear, ev);
       // v373 : Inébranlable (tank), 1 PV tous les 2 tours
       if (talR(u, 'inebr') && st.tick % 2 === 0 && u.hp > 0 && u.hp < maxHp(st, u)) cure(st, u, 1, u);
       if (D.heal && (D.hfast || talR(u, 'secours') || st.tick % 2 === 0)) {
@@ -4305,6 +4360,7 @@ const Z = (() => {
     st._su = { t };
     st.energy -= costOf(st, t);
     st.disc = 1;
+    st.freeCard = 0;
     const al = () => st.z.filter(z => z.hp > 0 && !isEdge(z.pos));
     if (t === 'grenade') explode(st, i, 10, ev);
     if (t === 'v_napalm') {
