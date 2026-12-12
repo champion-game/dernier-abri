@@ -154,7 +154,7 @@ const Z = (() => {
         (st && st.grid && isWallU(u) ? masterBuilderBonus(st, u) : 0) +
         (st && st.grid && U[u.t] && U[u.t].dogGuard ? dogsAround(st, u) * U[u.t].dogGuard : 0),
     );
-  // v410 : talent Maître d'œuvre, +2 PV max aux défenses voisines du réparateur
+  // v411 : talent Maître d'œuvre, +2 PV max aux défenses voisines du réparateur
   function masterBuilderBonus(st, w) {
     const j = wallPos(st, w);
     return j >= 0 && around(j).some(k => st.grid[k] && st.grid[k].tal && st.grid[k].tal.oeuvre) ? 2 : 0;
@@ -214,7 +214,7 @@ const Z = (() => {
     while (lvKills(n + 1) <= k) n++;
     return n;
   };
-  // v410 : les réparateurs (techniciens posés comme unités) ont leur propre arbre Métier
+  // v411 : les réparateurs (techniciens posés comme unités) ont leur propre arbre Métier
   const isRepairer = t => !!(U[baseOf(t)] && U[baseOf(t)].tech && !roleOf(t) && isUnit(baseOf(t)));
   const metierOf = t => roleOf(t) || (isRepairer(t) ? 'repair' : null);
   const talMetier = u => (u && TAL_TREE[metierOf(u.t)] ? metierOf(u.t) : null);
@@ -279,7 +279,7 @@ const Z = (() => {
     return talList(u, k).find(y => ids.includes(y.id)) || null;
   }
   const talAny = u => talTabs(u).some(k => talList(u, k).some(x => talR(u, x.id) < x.max));
-  // v410 : les soignants et les réparateurs montent en travaillant : 5 PV soignés ou réparés comptent comme 1 zombie tué
+  // v411 : les soignants et les réparateurs montent en travaillant : 5 PV soignés ou réparés comptent comme 1 zombie tué
   const CARE_PER_XP = 5;
   const xpOf = u => (u ? (u.kills || 0) + Math.floor((u.care || 0) / CARE_PER_XP) : 0);
   const lvPending = u => (u && talAny(u) ? Math.max(0, lvOf(xpOf(u)) - talSpent(u)) : 0);
@@ -2648,7 +2648,7 @@ const Z = (() => {
     ev.push({ i: k, k: 'skill', txt: _t('Relevé !'), c: '#7fe08a' });
     return true;
   }
-  // v410 : Roi de la casse, une fois par nuit, une défense voisine détruite se relève avec la moitié de ses PV
+  // v411 : Roi de la casse, une fois par nuit, une défense voisine détruite se relève avec la moitié de ses PV
   function rebuildWall(st, j, w, ev) {
     if (!isWallU(w)) return false;
     const k = around(j).find(
@@ -3323,7 +3323,7 @@ const Z = (() => {
     (u.gold || 0) +
     (squad(st, i) ? 1 : 0) +
     (talR(u, 'mains') ? 1 : 0);
-  // v410 : rôles des soigneurs : zone ou groupe (toutes les unités proches), urgence, tanks, polyvalent (unités et défenses)
+  // v411 : rôles des soigneurs : zone ou groupe (toutes les unités proches), urgence, tanks, polyvalent (unités et défenses)
   function healTurn(st, i, u, D, fl, ev) {
     const bonus = healBonus(st, i, u, fl);
     if (D.zoneHeal) {
@@ -3910,13 +3910,13 @@ const Z = (() => {
       if (talR(u, 'inebr') && st.tick % 2 === 0 && u.hp > 0 && u.hp < maxHp(st, u)) cure(st, u, 1, u);
       if (D.heal) healTurn(st, i, u, D, fl, ev);
       if (D.mech && !D.mechAll) {
-        // v410 : Mécano (blindage) : une défense pleine reste une cible tant que son bonus de PV max n'est pas atteint
+        // v411 : Mécano (blindage) : une défense pleine reste une cible tant que son bonus de PV max n'est pas atteint
         const wants = w => w.hp < maxHp(st, w) || (D.armorRep && (w.mhB || 0) < D.armorRep);
         const ns = around(i).filter(j => {
           const w = repTarget(st, j);
           return w && wants(w) && repOK(st, j);
         });
-        // v410 : talent Double poste, deux défenses par tour
+        // v411 : talent Double poste, deux défenses par tour
         ns.slice(0, talR(u, 'double') ? 2 : 1).forEach(j => {
           repDone(st, j);
           const w = repTarget(st, j),
@@ -4266,7 +4266,7 @@ const Z = (() => {
       st.grid.forEach(u => {
         if (u && isUnit(u.t)) u.hp = Math.min(maxHp(st, u), u.hp + 2);
       });
-    // v410 : Bricoleur du dimanche, la maison récupère des PV à l'aube (compte pour son expérience)
+    // v411 : Bricoleur du dimanche, la maison récupère des PV à l'aube (compte pour son expérience)
     st.grid.forEach(u => {
       if (!u || !U[u.t].shelterDawn) return;
       const b = st.shelter;

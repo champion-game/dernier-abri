@@ -1222,7 +1222,7 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 - Commune faible : Sœur Pistole 1 → 2 dégâts.
 - Murs et soigneurs non touchés : le test d’équilibrage ne sait pas encore les mesurer.
 
-## v410 : soutiens, un rôle par carte et une progression (décision d’Amine, 12/12/2026)
+## v411 : soutiens, un rôle par carte et une progression (décision d’Amine, 12/12/2026)
 
 - Pas de montée gratuite des soins avec la frénésie (refusée par Amine) : les soutiens montent comme les autres, par les niveaux.
 - **Expérience des soutiens** : 5 PV soignés ou réparés comptent comme 1 zombie tué (`Z.xpOf`). La fiche d’une unité de soutien affiche ses PV soignés ou réparés et la barre du niveau suivant.

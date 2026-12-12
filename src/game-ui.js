@@ -1547,7 +1547,7 @@ function unitLine(u) {
   if (St.heal || St.mech) r1.push(chip('heal', '✚ ' + (St.heal || St.mech), St.heal ? _t('Soin') : _t('Réparation')));
   if (St.rng > 1 || St.hrng > 1)
     r1.push(chip('rng', ii('binoc') + ' ' + (St.hrng > 1 ? St.hrng : St.rng + (u.perch ? 1 : 0)), _t('Portée')));
-  // v410 : l'expérience compte les zombies tués et les PV soignés ou réparés (5 PV = 1 zombie)
+  // v411 : l'expérience compte les zombies tués et les PV soignés ou réparés (5 PV = 1 zombie)
   const xp = Z.xpOf(u),
     nx = Z.lvKills(Z.lvOf(xp) + 1),
     pv = Z.lvKills(Z.lvOf(xp)),

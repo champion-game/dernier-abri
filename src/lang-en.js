@@ -2796,7 +2796,7 @@ I18N.en = {
     'Each zombie passing through releases the smoke: zombies around attack each other for 5 actions, then the trap dulls',
   'Son rire attire les zombies à 2 cases ou moins ; mord 2 fois par tour (1 dégât), 9 PV':
     'Its laugh lures zombies within 2 tiles; bites twice per turn (1 damage), 9 HP',
-  // v410 : rôles et progression des soutiens
+  // v411 : rôles et progression des soutiens
   Blindage: 'Armor',
   'Blindage : répare 1 PV par tour à une défense ou un poste voisin ; une défense pleine gagne des PV max (+4 au plus)':
     'Armor: repairs 1 HP per turn to an adjacent defense or post; a full defense gains max HP (+4 at most)',

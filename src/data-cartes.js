@@ -232,7 +232,7 @@
       hp: 3,
       block: 1,
       mech: 1,
-      armorRep: 4, // v410 : blindage, la réparation en trop donne des PV max (4 au plus)
+      armorRep: 4, // v411 : blindage, la réparation en trop donne des PV max (4 au plus)
       v: _t('Blindage'),
       d: _t(
         'Blindage : répare 1 PV par tour à une défense ou un poste voisin ; une défense pleine gagne des PV max (+4 au plus)',
@@ -488,7 +488,7 @@
       hp: 3,
       block: 1,
       heal: 1,
-      zoneHeal: 2, // v410 : soin de zone, toutes les unités à 2 cases
+      zoneHeal: 2, // v411 : soin de zone, toutes les unités à 2 cases
       zoneEvery: 2,
       v: _t('Zone 1 · P2'),
       d: _t('Soin de zone : tous les 2 tours, +1 PV à toutes les unités à 2 cases ou moins'),
@@ -654,7 +654,7 @@
       tech: 1,
       hp: 4,
       block: 1,
-      shelterDawn: 2, // v410 : répare la maison à l'aube
+      shelterDawn: 2, // v411 : répare la maison à l'aube
       v: _t('Maison +2'),
       d: _t('À chaque aube, la maison récupère 2 PV'),
     },
@@ -762,7 +762,7 @@
       heal: 2,
       hfast: 1,
       hrng: 3,
-      healWalls: 1, // v410 : soin polyvalent, soigne aussi les défenses
+      healWalls: 1, // v411 : soin polyvalent, soigne aussi les défenses
       chief: 'care',
       v: _t('Soin 2 · P2'),
       d: _t(
@@ -811,7 +811,7 @@
       every: 1,
       hits: 2,
       mech: 2,
-      rebuild: 1, // v410 : reconstruction, une défense voisine par nuit
+      rebuild: 1, // v411 : reconstruction, une défense voisine par nuit
       chief: 'tech',
       v: _t('Répare 2 · 1 ×2'),
       d: _t(
@@ -944,7 +944,7 @@
       block: 1,
       heal: 3,
       hrng: 3,
-      urgent: 1, // v410 : soin d'urgence, seulement les unités sous la moitié de leurs PV
+      urgent: 1, // v411 : soin d'urgence, seulement les unités sous la moitié de leurs PV
       benchHeal: 2,
       v: _t('Urgence 3 · P3'),
       d: _t(
@@ -1561,7 +1561,7 @@
       block: 1,
       heal: 1,
       hrng: 3,
-      tankHeal: 3, // v410 : soin des tanks, en priorité et plus fort
+      tankHeal: 3, // v411 : soin des tanks, en priorité et plus fort
       v: _t('Tanks 3 · P3'),
       d: _t(
         'Soin des tanks : tous les 2 tours, bande un Tank blessé à 3 cases ou moins (+3 PV) ; sans Tank blessé, +1 PV à l’unité la plus blessée',
@@ -1582,7 +1582,7 @@
       hp: 3,
       block: 1,
       heal: 2,
-      zoneHeal: 2, // v410 : soin de groupe
+      zoneHeal: 2, // v411 : soin de groupe
       zoneEvery: 3,
       ward: 2,
       v: _t('Groupe 2 · Protège'),
@@ -2226,7 +2226,7 @@
         },
       ],
     },
-    // v410 : arbre Métier des réparateurs
+    // v411 : arbre Métier des réparateurs
     repair: {
       list: [
         { id: 'cle', r: 0, max: 1, ic: 'welder', n: _t('Clé de 12'), d: _t('+1 réparation') },

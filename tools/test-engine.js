@@ -1442,7 +1442,7 @@ check('soin à distance : l’Infirmière soigne à 2 cases', () => {
   for (let k = 0; k < 2; k++) Z.step(st);
   ok(st.grid[2 * Z.N + 4].hp > 1, 'pas soigné');
 });
-// v410 : rôles des soutiens (décision d’Amine : plus de soigneur au corps à corps, un rôle par carte)
+// v411 : rôles des soutiens (décision d’Amine : plus de soigneur au corps à corps, un rôle par carte)
 const supportNight = () => {
   const st = fresh();
   Z.startNight(st, rng(1));
