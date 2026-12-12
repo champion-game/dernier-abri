@@ -1,7 +1,7 @@
 /* v244 : chargement des images (v254 : étape, pourcentage et astuces sur l'écran de chargement).
    1. Au lancement, l'écran de chargement (#boot, dans index.html) attend l'essentiel : la page et ses images,
       les sprites du plateau, les cadres de cartes et les cartes du deck. Il ne s'affiche qu'au bout de 0,4 s
-      (style.css), donc pas du tout quand tout est déjà sur l'appareil ; il disparaît au plus tard après 12 s.
+      (style.css), donc pas du tout quand tout est déjà sur l'appareil ; il disparaît au plus tard après 20 s (v409 : il attend aussi les miniatures de toutes les cartes).
    2. Ensuite, en arrière-plan : les miniatures de toutes les cartes, le reste de l'interface, puis les grandes images
       (seulement sur une bonne connexion). Pause pendant la nuit et quand le jeu n'est pas à l'écran.
    Les images déjà gardées par le service worker (sw.js) sont sautées. Chargé en dernier. */
@@ -65,7 +65,9 @@ function bootUrls() {
   try {
     deck = (META.decks[META.slot] || Z.STARTER_DECK).map(t => artUrl(Z.baseOf(t)));
   } catch (e) {}
-  return [...spr, ...preloadUi(f => /^cadre-/.test(f)), ...deck].filter(Boolean);
+  // v409 (demande d'Amine) : les miniatures de toutes les cartes se chargent aussi pendant l'écran de chargement,
+  // pour qu'aucune carte ne s'affiche en noir ensuite (4,4 Mo la première fois, ~1 s quand elles sont déjà sur l'appareil)
+  return [...new Set([...spr, ...preloadUi(f => /^cadre-/.test(f)), ...deck, ...preloadCards(false)])].filter(Boolean);
 }
 
 // v254 : étape affichée sous la barre, selon l'avancement
@@ -136,7 +138,7 @@ function bootEnd() {
 }
 
 async function preloadBoot() {
-  setTimeout(bootEnd, 12000); // jamais bloqué plus de 12 s
+  setTimeout(bootEnd, 20000); // jamais bloqué plus de 20 s (v409 : 12 s avant les miniatures) ; le reste suit en arrière-plan
   try {
     bootTips();
     bootBar(0);
@@ -185,6 +187,7 @@ async function preloadBackground() {
     // même si elles sont déjà sur l'appareil : avant, celles du cache n'étaient pas ouvertes et chaque carte vue
     // pour la première fois de la session restait noire le temps d'aller la chercher
     // v407 : elles passent en premier, 6 à la fois, sans attendre (la collection peut être ouverte tout de suite)
+    // v409 : déjà chargées pendant l'écran de chargement ; ici, seulement celles qu'il n'a pas eu le temps de finir
     await preloadQueue(preloadCards(false), 6, u => preloadImg(u, true));
     // ensuite, 3 à la fois et en pause la nuit : le reste de l'interface, puis les grandes images (déjà gardées : sautées)
     const list = [...preloadUi()];
