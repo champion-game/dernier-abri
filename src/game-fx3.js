@@ -498,10 +498,27 @@ function fx3Layer() {
           c.height = h;
           FX3.drops.length = 0;
         }
-        const g = c.getContext('2d');
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        g.clearRect(0, 0, w, h);
-        fx3Weather(now, g, w, h, (dpr * W) / 600);
+        // v414 : sans pluie ni éclair, la couche est vidée une fois puis cachée (avant : vidée et renvoyée à la carte
+        // graphique à chaque image ; le diagnostic d'Amine montrait 19 → 26 images/s sans elle)
+        const ev = G && G.event && G.event.id,
+          temps = S.busy && !reduce && (ev === 'pluie' || ev === 'coupure');
+        if (!temps) {
+          if (!c.vide) {
+            c.getContext('2d').clearRect(0, 0, c.width, c.height);
+            c.style.visibility = 'hidden';
+            c.vide = true;
+            FX3.drops.length = 0;
+          }
+        } else {
+          if (c.vide) {
+            c.style.visibility = '';
+            c.vide = false;
+          }
+          const g = c.getContext('2d');
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.clearRect(0, 0, w, h);
+          fx3Weather(now, g, w, h, (dpr * W) / 600);
+        }
       } else {
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -529,9 +546,12 @@ function fx3Cam(now) {
   if (FX3.cam < 0.002 && !on) {
     if (b.style.scale) {
       b.style.scale = '';
+      b.style.willChange = '';
     }
     FX3.cam = 0;
     return;
   }
+  // v414 : pendant l'avancée, le plateau est sa propre couche : le navigateur l'agrandit sans le repeindre à chaque image
+  if (!b.style.willChange) b.style.willChange = 'scale';
   b.style.scale = (1 + 0.018 * FX3.cam).toFixed(4);
 }

@@ -701,14 +701,46 @@ const AXF = { t: 0, W: 6 };
   };
 }
 {
-  const fl = () => {
+  // v414 : la forêt autour du plateau (brume de nuit, silhouettes des zombies qui arrivent) est redessinée 30 fois par
+  // seconde au plus, et pas du tout quand elle est vide (le jour) : c'était l'effet le plus coûteux du diagnostic
+  // d'Amine (19 → 29 images/s sur téléphone sans elle)
+  let dernierDessinForet = 0;
+  const fl = now => {
     try {
       const cv = $('#axFar');
-      if (cv && DE.classList.contains('ax3')) axFarDraw(cv);
+      if (cv && DE.classList.contains('ax3') && now - dernierDessinForet >= 30) {
+        dernierDessinForet = now;
+        axFarDraw(cv);
+      }
     } catch (e) {}
     requestAnimationFrame(fl);
   };
   requestAnimationFrame(fl);
+}
+// v414 : brume du bord déjà découpée à la forme du plateau, préparée une fois par taille (avant : agrandie puis
+// découpée à chaque image, deux passes sur toute la toile)
+let BRUME_CACHE = null;
+function brumeDecoupee(w, h) {
+  const rf = AX.rf();
+  if (
+    BRUME_CACHE &&
+    BRUME_CACHE.w === w &&
+    BRUME_CACHE.h === h &&
+    BRUME_CACHE.rf === rf &&
+    BRUME_CACHE.plat === AX.plat
+  )
+    return BRUME_CACHE.c;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  g.drawImage(rf, -w * 0.02, -h * 0.02, w * 1.04, h * 1.04);
+  if (AX.plat) {
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(AX.plat, 0, 0, w, h);
+  }
+  BRUME_CACHE = { w, h, rf, plat: AX.plat, c };
+  return c;
 }
 function axFarDraw(cv) {
   const W = cv.clientWidth,
@@ -722,6 +754,18 @@ function axFarDraw(cv) {
     cv.height = h;
   }
   const g = cv.getContext('2d');
+  const brume = nightAmt > 0.03 && !!AX.rf,
+    silhouettes = !!G && S.busy && !!G.pending && G.pending.length > 0 && nightAmt >= 0.2;
+  if (!brume && !silhouettes) {
+    // rien à montrer : vidée une seule fois, puis plus rien à envoyer à la carte graphique
+    if (!cv.vide) {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, w, h);
+      cv.vide = true;
+    }
+    return;
+  }
+  cv.vide = false;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, w, h);
   // v230 : la brume du bord (ringFog) entoure tout le plateau, forêt comprise, au lieu du seul carré du canvas
@@ -729,13 +773,8 @@ function axFarDraw(cv) {
     const dx = reduce ? 0 : Math.sin(performance.now() / 2600) * 5 * dpr,
       dy = reduce ? 0 : Math.cos(performance.now() / 3100) * 4 * dpr;
     g.globalAlpha = nightAmt * 0.7;
-    g.drawImage(AX.rf(), dx - w * 0.02, dy - h * 0.02, w * 1.04, h * 1.04);
+    g.drawImage(brumeDecoupee(w, h), dx, dy);
     g.globalAlpha = 1;
-    if (AX.plat) {
-      g.globalCompositeOperation = 'destination-in';
-      g.drawImage(AX.plat, 0, 0, w, h);
-      g.globalCompositeOperation = 'source-over';
-    }
   }
   if (!G || !S.busy || !G.pending || !G.pending.length || nightAmt < 0.2) return;
   const kx = w / AXI.w,
