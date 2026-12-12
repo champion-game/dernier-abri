@@ -1,7 +1,7 @@
 /* v244 : chargement des images (v254 : étape, pourcentage et astuces sur l'écran de chargement).
    1. Au lancement, l'écran de chargement (#boot, dans index.html) attend l'essentiel : la page et ses images,
-      les sprites du plateau, les cadres de cartes et les cartes du deck. Il ne s'affiche qu'au bout de 0,4 s
-      (style.css), donc pas du tout quand tout est déjà sur l'appareil ; il disparaît au plus tard après 20 s (v409 : il attend aussi les miniatures de toutes les cartes).
+      les sprites du plateau, les cadres de cartes et les cartes du deck. v410 : il s'affiche dès le début
+      (avant : au bout de 0,4 s, et l'accueil se voyait derrière pendant ce temps) ; il disparaît au plus tard après 20 s (v409 : il attend aussi les miniatures de toutes les cartes).
    2. Ensuite, en arrière-plan : les miniatures de toutes les cartes, le reste de l'interface, puis les grandes images
       (seulement sur une bonne connexion). Pause pendant la nuit et quand le jeu n'est pas à l'écran.
    Les images déjà gardées par le service worker (sw.js) sont sautées. Chargé en dernier. */

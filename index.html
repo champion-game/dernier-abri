@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="src/style.css?v=410">
 <style>
 /* v254 : écran de chargement (src/game-load.js) : fond et logo de l'accueil (versions allégées, assets/boot/), barre dans le panneau noir, astuces écrites sur le fond. Ici pour être stylé avant style.css ; visible seulement après 0,4 s */
-#boot{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#0b0a09 url(assets/boot/fond-portrait.webp) center/cover;opacity:0;animation:bootIn .3s ease-out .4s forwards;transition:opacity .35s}
+#boot{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#0b0a09 url(assets/boot/fond-portrait.webp) center/cover;transition:opacity .35s}
 #boot:before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(8,9,7,.35),rgba(8,9,7,.15) 40%,rgba(8,9,7,.85) 72%,#0b0a09)}
 #boot.out{opacity:0!important;animation:none;pointer-events:none}
 @keyframes bootIn{to{opacity:1}}
