@@ -209,34 +209,4 @@ async function preloadQueue(urls, n, charger) {
   await Promise.all(Array.from({ length: n }, worker));
 }
 
-// v408 : ligne du compteur ?perf=1 sur les illustrations des cartes (cartes noires sur téléphone) :
-// miniatures gardées en mémoire, cartes à l'écran déjà prêtes, temps moyen d'une image, copie locale active ou non
-function diagImagesCartes() {
-  try {
-    const minis = preloadCards(false),
-      gardees = new Set(PRELOAD.keep.map(im => im.src)),
-      nGardees = minis.filter(u => gardees.has(new URL(u, document.baseURI).href)).length;
-    let pretes = 0,
-      vues = 0;
-    document.querySelectorAll('.cf-art').forEach(el => {
-      const m = el.style.backgroundImage.match(/url\(["']?([^"')]+)/);
-      if (!m || !el.getClientRects().length) return;
-      vues++;
-      const im = new Image();
-      im.src = m[1];
-      if (im.complete) pretes++;
-    });
-    const lus = performance.getEntriesByType('resource').filter(e => /cards\//.test(e.name)),
-      recents = lus.slice(-20),
-      moy = recents.length ? recents.reduce((a, e) => a + e.duration, 0) / recents.length : 0;
-    const copie = navigator.serviceWorker && navigator.serviceWorker.controller ? 'oui' : 'non';
-    return `cartes : ${nGardees}/${minis.length} gardées · à l'écran ${pretes}/${vues} prêtes · image ${Math.round(moy)} ms (${lus.length}) · copie ${copie}`;
-  } catch (e) {
-    return 'cartes : ?';
-  }
-}
-try {
-  if (/perf=/.test(location.search)) performance.setResourceTimingBufferSize(3000); // garder la trace de toutes les images
-} catch (e) {}
-
 preloadBoot();

@@ -335,7 +335,6 @@
             reste.toFixed(0) +
             ' ms',
           'appels 3D : zombies ' + (appels.zombies || 0) + ' · survivants ' + (appels.survivants || 0),
-          typeof diagImagesCartes === 'function' ? diagImagesCartes() : '',
           carteGraphique +
             ' · ' +
             innerWidth +
