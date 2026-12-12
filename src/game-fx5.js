@@ -746,3 +746,148 @@ function fx5Bubbles(now) {
     return r;
   };
 }
+
+// ---------- v412 : montée de niveau visible (décision d'Amine) ----------
+// La nuit, quand une unité franchit un seuil d'expérience : halo doré qui monte, « NIVEAU N » et son.
+// Le jour, tant qu'un point de talent reste à dépenser : étoile verte au-dessus de la tête, et pastille sur « Affronter la nuit ».
+const NIV_VU = new WeakMap(); // unité -> dernier niveau vu
+const NIV_FX = []; // halos en cours { u, lv, t0 }
+const NIV_DUREE = 1600;
+function nivUnites() {
+  const L = [];
+  (G && G.grid ? G.grid : []).forEach((u, i) => {
+    if (u && Z.U[u.t] && Z.U[u.t].block && Z.talTabs(u).length) L.push({ u, i });
+  });
+  return L;
+}
+const nivDe = u => Z.lvOf(Z.xpOf(u));
+// le jour (fusion, réserve, sauvegarde reprise) : on note les niveaux sans rien montrer
+function nivSynchro() {
+  for (const { u } of nivUnites()) NIV_VU.set(u, nivDe(u));
+}
+apres('playEvents', function (ev, types, now) {
+  try {
+    let son = false;
+    for (const { u, i } of nivUnites()) {
+      const lv = nivDe(u),
+        avant = NIV_VU.get(u);
+      NIV_VU.set(u, lv);
+      if (avant == null || lv <= avant) continue;
+      NIV_FX.push({ u, lv, t0: now });
+      const p = tc(i);
+      // texte gardé loin du cadre du plateau (sinon coupé sur la première colonne)
+      floats.push({
+        x: Math.max(T * 2, Math.min(L - T * 2, p.x)),
+        y: p.y - 40,
+        txt: _t`NIVEAU ${lv}`,
+        c: '#ffd25a',
+        sz: 24,
+        bg: 1,
+        dur: 2000,
+        t0: now,
+      });
+      son = true;
+    }
+    if (son) SFX.play('lvl', 0.15);
+  } catch (e) {}
+});
+apres('render', function () {
+  try {
+    if (!G) return;
+    if (!S.busy) nivSynchro();
+    pastilleTalents();
+  } catch (e) {}
+});
+// pastille « N talents » sur le bouton de la nuit (render réécrit le texte du bouton à chaque fois)
+function pastilleTalents() {
+  const go = $('#go');
+  if (!go) return;
+  const old = go.querySelector('.go-tal');
+  if (old) old.remove();
+  if (S.busy || S.pause || TTL) return;
+  const n = nivUnites().reduce((a, o) => a + Z.lvPending(o.u), 0);
+  if (!n) return;
+  go.insertAdjacentHTML('beforeend', `<span class="go-tal">${plural(n, _t('talent'), _t('talents'))}</span>`);
+}
+// étoile à 5 branches (rayon extérieur r)
+function nivEtoile(x, y, r) {
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) {
+    const a = -Math.PI / 2 + (k * Math.PI) / 5,
+      rr = k % 2 ? r * 0.45 : r;
+    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  ctx.closePath();
+}
+function nivDessin(now) {
+  // halos de la nuit
+  for (let k = NIV_FX.length - 1; k >= 0; k--) {
+    const f = NIV_FX[k],
+      q = (now - f.t0) / NIV_DUREE,
+      i = G.grid.indexOf(f.u);
+    if (q >= 1 || i < 0) {
+      NIV_FX.splice(k, 1);
+      continue;
+    }
+    const p = tc(i),
+      a = q < 0.15 ? q / 0.15 : 1 - (q - 0.15) / 0.85;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // colonne de lumière dorée
+    const h = 110 * Math.min(1, q * 2.5),
+      gr = ctx.createLinearGradient(0, p.y + 14, 0, p.y + 14 - h);
+    gr.addColorStop(0, `rgba(255,210,90,${0.55 * a})`);
+    gr.addColorStop(1, 'rgba(255,210,90,0)');
+    ctx.fillStyle = gr;
+    ctx.fillRect(p.x - 24, p.y + 14 - h, 48, h);
+    // anneau au sol qui s'élargit
+    ctx.strokeStyle = `rgba(255,220,120,${0.9 * a})`;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 14, 14 + 34 * q, (14 + 34 * q) * 0.45, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // étincelles qui montent
+    if (!OPT.eco)
+      for (let s = 0; s < 7; s++) {
+        const ph = (s * 0.37) % 1,
+          sx = p.x + Math.sin(s * 2.1) * 20,
+          sy = p.y + 10 - ((q + ph) % 1) * 90;
+        circ(sx, sy, 2.6, `rgba(255,236,160,${a})`);
+      }
+    ctx.restore();
+  }
+  // étoile verte du jour au-dessus de la tête
+  if (S.busy || TTL) return;
+  for (const { u, i } of nivUnites()) {
+    if (Z.lvPending(u) <= 0) continue;
+    const p = tc(i),
+      y = p.y - 44 + Math.sin(now / 380 + i) * 3,
+      pulse = 0.5 + 0.5 * Math.sin(now / 260);
+    ctx.save();
+    ctx.shadowColor = 'rgba(159,216,107,.9)';
+    ctx.shadowBlur = OPT.eco ? 0 : 6 + 6 * pulse;
+    nivEtoile(p.x, y, 15);
+    ctx.fillStyle = '#9fd86b';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#1d2a12';
+    ctx.stroke();
+    ctx.fillStyle = '#1d2a12';
+    ctx.font = '700 17px ' + FONT_CHIFFRE;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('+', p.x, y + 1);
+    ctx.textBaseline = 'alphabetic';
+    ctx.restore();
+  }
+}
+{
+  const d0 = drawFloats;
+  drawFloats = function (now) {
+    try {
+      if (G && G.grid) nivDessin(now);
+    } catch (e) {}
+    return d0.apply(this, arguments);
+  };
+}

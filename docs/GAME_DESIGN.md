@@ -1230,3 +1230,9 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 - **Portée** : plus aucun soigneur au corps à corps ; les soigneurs, fragiles, soignent à 2 ou 3 cases. Seuls les réparateurs travaillent au contact, derrière leur mur.
 - **Rôles** : Sœur Bicyclette soin ciblé (inchangée) ; L’Infirmière soin d’urgence (3 PV tous les 2 tours, seulement sous la moitié des PV, 3 cases) ; Sœur Alambic soin de zone (+1 PV à toutes les unités à 2 cases, tous les 2 tours) ; La Rubanière soin des tanks (+3 PV sur un Tank à 3 cases, sinon +1) ; Le Marabout soin de groupe (+2 PV à toutes les unités à 2 cases tous les 3 tours, plus « 1 PV de moins par coup ») ; La Mère Abbesse soin polyvalent (unités d’abord, sinon la défense la plus abîmée, 3 cases) ; Mécano stock-car blindage (une défense pleine gagne jusqu’à +4 PV max) ; Bricoleur du dimanche répare la maison (+2 PV à l’aube) ; Le Roi de la casse reconstruction (une défense voisine détruite se relève à moitié, une fois par nuit).
 - Rythme mesuré (route nord, 12 parties, nuits 1 à 10) : un soigneur seul gagne environ autant d’expérience qu’un tireur (11 à 13 contre 14 à la nuit 10) ; la Rubanière près d’un Tank environ 30 ; la Mère Abbesse, qui soigne 2 PV par tour, environ 70.
+
+## v412 : montée de niveau visible (décision d’Amine, 12/12/2026)
+
+- La nuit, quand une unité franchit un seuil d’expérience (kills, ou soins et réparations), une colonne de lumière dorée monte sur elle, un anneau s’élargit au sol, « NIVEAU N » s’affiche au-dessus et le son de niveau joue. La nuit ne s’arrête pas.
+- Le jour, tant qu’une unité a un point de talent à dépenser, une étoile verte marquée « + » flotte au-dessus de sa tête (elle remplace le petit « + » du coin de la case), et « Affronter la nuit » porte une pastille « N talents ».
+- Pas de récapitulatif à l’aube ni d’ouverture automatique de l’arbre de talents (options écartées par Amine).

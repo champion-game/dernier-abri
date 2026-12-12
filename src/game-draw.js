@@ -3495,16 +3495,9 @@ function drawUnit(i, u, now) {
   if (u.gold) safeTxt(p0.x - 19, p0.y - 17, u.gold > 1 ? u.gold + '★' : '★', '#f2c23d');
   else if (D0.evo) safeTxt(p0.x - 19, p0.y - 17, '✦', '#c58cff');
   const lv = lvOf(u);
-  // v373 : point de talent à dépenser le jour : un « + » vert qui pulse
+  // v412 : un point de talent à dépenser se signale par une étoile verte au-dessus de la tête (game-fx5.js), pas ici
   if (!S.busy && Z.lvPending(u) > 0) {
-    const pulse = 0.65 + 0.35 * Math.sin(now / 220);
-    circ(p0.x + 20, p0.y + 20, 8, 'rgba(10,10,10,.85)');
-    ctx.fillStyle = `rgba(159,216,107,${pulse})`;
-    ctx.font = '700 15px ' + FONT_CHIFFRE;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('+', p0.x + 20, p0.y + 20.5);
-    ctx.textBaseline = 'alphabetic';
+    // rien : l'étoile suffit
   } else if (lv) {
     ctx.fillStyle = 'rgba(0,0,0,.75)';
     ctx.fillRect(p0.x + 11, p0.y + 14, 18, 12);

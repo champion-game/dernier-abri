@@ -6,7 +6,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2831 lignes)
+2. `src/lang-en.js` (2834 lignes)
 3. `src/data-cartes.js` (2257 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (75 lignes)
@@ -14,7 +14,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 7. `src/audio.js` (969 lignes)
 8. `src/art-liste.js` (3 lignes)
 9. `src/game.js` (1853 lignes)
-10. `src/game-draw.js` (7568 lignes)
+10. `src/game-draw.js` (7561 lignes)
 11. `src/game-ui.js` (2675 lignes)
 12. `src/game-screens.js` (1821 lignes)
 13. `src/game-menu.js` (893 lignes)
@@ -24,7 +24,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 17. `src/game-artx.js` (891 lignes)
 18. `src/game-coll.js` (1265 lignes)
 19. `src/game-fx3.js` (538 lignes)
-20. `src/game-fx5.js` (749 lignes)
+20. `src/game-fx5.js` (894 lignes)
 21. `src/game-load.js` (216 lignes)
 22. `src/game-accueil.js` (267 lignes)
 23. `src/game-menufx.js` (299 lignes)
@@ -37,24 +37,24 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 
 | Fonction | Définie dans | Enveloppée ensuite par (ordre de chargement) |
 |---|---|---|
-| `frameInner` | game-draw.js:6958 | game-artx.js:445, game-fx3.js:483, game-fx5.js:150 |
+| `frameInner` | game-draw.js:6951 | game-artx.js:445, game-fx3.js:483, game-fx5.js:150 |
 | `collectionScreen` | game-screens.js:1064 | game-anim.js:433, game-coll.js:1247 |
 | `deckEditor` | game-screens.js:1033 | game-anim.js:441, game-coll.js:1256 |
+| `drawFloats` | game-draw.js:6326 | game-fx5.js:741, game-fx5.js:887 |
 | `syncZ` | game-draw.js:2392 | game-fx2.js:201, game-artx.js:698 |
 | `unitAnim` | game-draw.js:3315 | game-fx3.js:330, game-3d.js:144 |
 | `buildGround` | game-draw.js:1310 | game-artx.js:38 |
-| `drawFloats` | game-draw.js:6333 | game-fx5.js:741 |
-| `drawFX` | game-draw.js:6228 | game-fx5.js:631 |
-| `drawPlace` | game-draw.js:6846 | game-fx3.js:318 |
-| `drawRamparts` | game-draw.js:5019 | game-3d.js:185 |
-| `drawShelter` | game-draw.js:5524 | game-fx5.js:501 |
+| `drawFX` | game-draw.js:6221 | game-fx5.js:631 |
+| `drawPlace` | game-draw.js:6839 | game-fx3.js:318 |
+| `drawRamparts` | game-draw.js:5012 | game-3d.js:185 |
+| `drawShelter` | game-draw.js:5517 | game-fx5.js:501 |
 | `drawSpr` | game.js:287 | game-3d.js:96 |
 | `drawUnit` | game-draw.js:3408 | game-3d.js:130 |
-| `drawUnitInner` | game-draw.js:3536 | game-3d.js:173 |
-| `drawWires` | game-draw.js:5203 | game-3d.js:190 |
-| `drawZombie` | game-draw.js:5656 | game-3d.js:115 |
-| `lights` | game-draw.js:6535 | game-fx3.js:381 |
-| `placeHints` | game-draw.js:7559 | game-fx2.js:246 |
+| `drawUnitInner` | game-draw.js:3529 | game-3d.js:173 |
+| `drawWires` | game-draw.js:5196 | game-3d.js:190 |
+| `drawZombie` | game-draw.js:5649 | game-3d.js:115 |
+| `lights` | game-draw.js:6528 | game-fx3.js:381 |
+| `placeHints` | game-draw.js:7552 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2852 | game-3d.js:125 |
 | `ringFog` | game-draw.js:2103 | game-artx.js:405 |
 
@@ -64,9 +64,9 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 
 | Fonction | Base | Ajouts (ordre de chargement) |
 |---|---|---|
-| `render` | game-ui.js:807 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:546, après game-artx.js:595 |
+| `render` | game-ui.js:807 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:546, après game-artx.js:595, après game-fx5.js:794 |
+| `playEvents` | game-ui.js:8 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
 | `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:549, après game-artx.js:881 |
-| `playEvents` | game-ui.js:8 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104 |
 | `feltLayout` | game-ui.js:2507 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
 | `show` | game-screens.js:724 | après game-anim.js:1295, avant game-menufx.js:269, après game-menufx.js:279 |
 | `showAch` | game.js:993 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
@@ -172,10 +172,10 @@ _t:19 _tPage:41
 - **3** canvas setup : fit:30 rng:50 leafTree:214 pineTree:267 rockDeco:308 logDeco:331 cactus:359 deadBush:387 carWreck:407 concreteBlock:434 barrel:451 rubble:476 deadTree:492 roofDeco:506 lampPost:583 puddle:604 manhole:614 mushroom:632 tumbleweed:649 skull:658 pumpkin:680 hayBale:705 snowdrift:728 snowman:742 boulderBig:772 buildCity:783 cityRing:800 proj:884 poly:888 tone:896 building3d:901 cactus3d:973 rock3d:1041 ringItem:1106 dirtRoad:1137 drawWoods:1229 setBiome:1302 buildGround:1310 boardEdge:1764 boardFrame:1948 ringFog:2103 drawEdgeNight:2128 clearDecals:2171 splat:2174
 - **2186** v274 : idée 8, le plateau garde les traces des nuits : resetMarks:2197 sampleHordeTrail:2205 buildTrail:2221 drawHordeTrail:2239 drawBloodMark:2252 addBloodMark:2287 redrawDecals:2294
 - **2302** live visual state : vib:2322 camZoom:2337 shake:2342 jit:2352 zFacing:2358 zpos:2375 syncZ:2392
-- **2443** dessin : un seul style pour tout le jeu (contour sombre, ombre portée, ombrage, petits dét : ell:2445 circ:2452 line:2459 oEll:2469 oCirc:2473 oLine:2477 oRect:2481 rrect:2487 oRound:2491 shade:2500 person:2668 dogShape:2793 zombieBlinkOpen:2835 lightAt:2841 pushSpriteEyes:2852 hpBar:2887 shieldBar:2892 drawBars:2895 socle:2916 etatDuSocle:2971 cheminSocle:2977 fissuresSocle:2989 peindreSocleMetal:3015 socleMetal:3095 refletEvolution:3112 trackBoard:3146 cracks:3237 crater:3258 groundCrack:3283 wallJit:3307 unitAnim:3315 drawUnit:3408 drawUnitInner:3536 wallSect:4304 wallPost:4536 drawPerched:4614 feuLayout:4630 feuPoint:4697 feuCellPath:4712 feuTongue:4733 drawTrapStates:4744 drawFireBeds:4787 feuFlame:4837 drawFireFlames:4844 drawCurrent:4964 drawEnclosure:4992 murRelief:5010 drawRamparts:5019 wireSect:5176 wirePost:5199 drawWires:5203 drawGuide:5280 guideHand:5310 drawKillZones:5379 drawBossRoute:5413 drawAbriUpgrades:5468 drawShelter:5524 zAnim:5627 drawZombie:5656
-- **5808** effects : addFX:5809
-- **5814** v336 : les tirs partent de la bouche de l'arme : debutBouche:5826 noterBouche:5834 pointeImage:5844 noterBoucheImage:5885 boucheArme:5894 drawTir:5905 drawEclairBouche:5951 drawGrassBlade:5979 tapScale:5994 tapZoom:6005 boardTapFx:6014 risePuff:6062 pieceTapReact:6078 poseImpactFx:6104 drawPoseFx:6129 burst:6160 drawHealBolt:6179 drawHealGlow:6203 drawFX:6228 floatTxt:6330 drawFloats:6333 mkGlow:6403 drawSky:6424 drawGlow:6505 lights:6535 drawFog:6632 drawAmbient:6646 drawSpriteEyes:6724 drawDark:6755 suivreEtatPage:6813 frame:6820 drawPlace:6846 titleDeco:6905 frameInner:6958 safeTxt:7215
-- **7225** portée d'une unité touchée (v303, proposition C) : reachCells:7229 reachOutlinePath:7235 drawHealCross:7248 drawReticle:7257 drawReachZone:7279 edAura:7323 dmgCached:7414 bTag:7420 dmgBadge:7438 dmgLinks:7459 placeGain:7524 placeHints:7559
+- **2443** dessin : un seul style pour tout le jeu (contour sombre, ombre portée, ombrage, petits dét : ell:2445 circ:2452 line:2459 oEll:2469 oCirc:2473 oLine:2477 oRect:2481 rrect:2487 oRound:2491 shade:2500 person:2668 dogShape:2793 zombieBlinkOpen:2835 lightAt:2841 pushSpriteEyes:2852 hpBar:2887 shieldBar:2892 drawBars:2895 socle:2916 etatDuSocle:2971 cheminSocle:2977 fissuresSocle:2989 peindreSocleMetal:3015 socleMetal:3095 refletEvolution:3112 trackBoard:3146 cracks:3237 crater:3258 groundCrack:3283 wallJit:3307 unitAnim:3315 drawUnit:3408 drawUnitInner:3529 wallSect:4297 wallPost:4529 drawPerched:4607 feuLayout:4623 feuPoint:4690 feuCellPath:4705 feuTongue:4726 drawTrapStates:4737 drawFireBeds:4780 feuFlame:4830 drawFireFlames:4837 drawCurrent:4957 drawEnclosure:4985 murRelief:5003 drawRamparts:5012 wireSect:5169 wirePost:5192 drawWires:5196 drawGuide:5273 guideHand:5303 drawKillZones:5372 drawBossRoute:5406 drawAbriUpgrades:5461 drawShelter:5517 zAnim:5620 drawZombie:5649
+- **5801** effects : addFX:5802
+- **5807** v336 : les tirs partent de la bouche de l'arme : debutBouche:5819 noterBouche:5827 pointeImage:5837 noterBoucheImage:5878 boucheArme:5887 drawTir:5898 drawEclairBouche:5944 drawGrassBlade:5972 tapScale:5987 tapZoom:5998 boardTapFx:6007 risePuff:6055 pieceTapReact:6071 poseImpactFx:6097 drawPoseFx:6122 burst:6153 drawHealBolt:6172 drawHealGlow:6196 drawFX:6221 floatTxt:6323 drawFloats:6326 mkGlow:6396 drawSky:6417 drawGlow:6498 lights:6528 drawFog:6625 drawAmbient:6639 drawSpriteEyes:6717 drawDark:6748 suivreEtatPage:6806 frame:6813 drawPlace:6839 titleDeco:6898 frameInner:6951 safeTxt:7208
+- **7218** portée d'une unité touchée (v303, proposition C) : reachCells:7222 reachOutlinePath:7228 drawHealCross:7241 drawReticle:7250 drawReachZone:7272 edAura:7316 dmgCached:7407 bTag:7413 dmgBadge:7431 dmgLinks:7452 placeGain:7517 placeHints:7552
 
 ### src/game-ui.js
 
@@ -260,7 +260,8 @@ fx3Reset:67 fx3Events:81 fx3DawnK:221 fx3Corpses:227 fx3Idle:364 fx3Weather:407 
 
 > v240 : le camp prend vie (demande d'Amine). Affichage seulement, aucune règle ne change.
 
-fx5On:64 fx5Named:71 fx5Line:80 fx5Say:87 fx5Events:109 fx5Tick:158 fx5Edge:227 fx5Crows:236 fx5Shoo:265 fx5Crow:272 fx5Chores:359 fx5Smoke:469 fx5Marks:509 fx5Leaves:563 fx5Dusk:613 fx5Wrap:658 fx5Bubbles:672
+- **1** (début) : fx5On:64 fx5Named:71 fx5Line:80 fx5Say:87 fx5Events:109 fx5Tick:158 fx5Edge:227 fx5Crows:236 fx5Shoo:265 fx5Crow:272 fx5Chores:359 fx5Smoke:469 fx5Marks:509 fx5Leaves:563 fx5Dusk:613 fx5Wrap:658 fx5Bubbles:672
+- **750** v412 : montée de niveau visible (décision d'Amine) : nivUnites:756 nivSynchro:765 pastilleTalents:802 nivEtoile:813 nivDessin:822
 
 ### src/game-load.js
 
@@ -299,7 +300,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-17595 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1342 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+17629 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1342 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -653,3 +654,4 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17491 v377 : icônes peintes des talents ; grisées tant que le talent est fermé
 - 17537 v377 : détail du talent choisi, bandeau sombre comme l'arbre
 - 17586 v403 : fluidité sur PC. La nuit (sauf cartes jouables) ou sous un écran ouvert, les reflet
+- 17596 v412 : pastille « N talents » sur « Affronter la nuit » quand un point de talent attend d'
