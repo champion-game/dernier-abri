@@ -965,7 +965,7 @@ function renderBase() {
   else if (G.oneNight)
     info.innerHTML = _t`<b>Défi du jour</b> : énergie illimitée. Pose tes cartes, puis affronte la horde. Touche une carte posée pour la déplacer.`;
   else if (!S.busy && Z.lvReady(G) >= 0)
-    info.innerHTML = _t`${ii('star')} <b>Un survivant a un point de talent</b> (étoile verte) : touche-le, puis « Talents ».`;
+    info.innerHTML = _t`${ii('star')} <b>Un survivant a un point de talent</b> (chevrons verts) : touche-le, puis « Talents ».`;
   else info.innerHTML = _t('Touche une carte posée pour la déplacer ou la rappeler.');
   if (TEST && !S.busy)
     info.insertAdjacentHTML(

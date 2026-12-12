@@ -1234,5 +1234,5 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 ## v412 : montée de niveau visible (décision d’Amine, 12/12/2026)
 
 - La nuit, quand une unité franchit un seuil d’expérience (kills, ou soins et réparations), une colonne de lumière dorée monte sur elle, un anneau s’élargit au sol, « NIVEAU N » s’affiche au-dessus et le son de niveau joue. La nuit ne s’arrête pas.
-- Le jour, tant qu’une unité a un point de talent à dépenser, une étoile verte marquée « + » flotte au-dessus de sa tête (elle remplace le petit « + » du coin de la case), et « Affronter la nuit » porte une pastille « N talents ».
+- Le jour, tant qu’une unité a un point de talent à dépenser, deux chevrons verts de grade flottent (v413, à la place de l’étoile, réservée à la fusion) au-dessus de sa tête (ils remplacent le petit « + » du coin de la case), et « Affronter la nuit » porte une pastille « N talents ».
 - Pas de récapitulatif à l’aube ni d’ouverture automatique de l’arbre de talents (options écartées par Amine).

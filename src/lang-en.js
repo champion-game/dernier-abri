@@ -2590,8 +2590,8 @@ I18N.en = {
   'Ange gardien': 'Guardian angel',
   'Ses voisins prennent 1 dégât de moins par coup (1 au moins)': 'Neighbors take 1 less damage per hit (minimum 1)',
   'Critique !': 'Critical!',
-  '{0} <b>Un survivant a un point de talent</b> (étoile verte) : touche-le, puis « Talents ».':
-    '{0} <b>A survivor has a talent point</b> (green star): tap them, then “Talents”.',
+  '{0} <b>Un survivant a un point de talent</b> (chevrons verts) : touche-le, puis « Talents ».':
+    '{0} <b>A survivor has a talent point</b> (green chevrons): tap them, then “Talents”.',
   '+ Talents ({0})': '+ Talents ({0})',
   point: 'point',
   points: 'points',

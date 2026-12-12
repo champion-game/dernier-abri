@@ -749,7 +749,7 @@ function fx5Bubbles(now) {
 
 // ---------- v412 : montée de niveau visible (décision d'Amine) ----------
 // La nuit, quand une unité franchit un seuil d'expérience : halo doré qui monte, « NIVEAU N » et son.
-// Le jour, tant qu'un point de talent reste à dépenser : étoile verte au-dessus de la tête, et pastille sur « Affronter la nuit ».
+// Le jour, tant qu'un point de talent reste à dépenser : chevrons verts au-dessus de la tête, et pastille sur « Affronter la nuit ».
 const NIV_VU = new WeakMap(); // unité -> dernier niveau vu
 const NIV_FX = []; // halos en cours { u, lv, t0 }
 const NIV_DUREE = 1600;
@@ -809,15 +809,20 @@ function pastilleTalents() {
   if (!n) return;
   go.insertAdjacentHTML('beforeend', `<span class="go-tal">${plural(n, _t('talent'), _t('talents'))}</span>`);
 }
-// étoile à 5 branches (rayon extérieur r)
-function nivEtoile(x, y, r) {
+// v413 : deux chevrons de grade (décision d'Amine), centrés en (x, y), demi-largeur w
+function nivChevrons(x, y, w) {
+  const e = w * 0.42; // épaisseur d'un chevron
   ctx.beginPath();
-  for (let k = 0; k < 10; k++) {
-    const a = -Math.PI / 2 + (k * Math.PI) / 5,
-      rr = k % 2 ? r * 0.45 : r;
-    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  for (const dy of [-w * 0.42, w * 0.42]) {
+    const yc = y + dy;
+    ctx.moveTo(x - w, yc + w * 0.45);
+    ctx.lineTo(x, yc - w * 0.45);
+    ctx.lineTo(x + w, yc + w * 0.45);
+    ctx.lineTo(x + w, yc + w * 0.45 + e);
+    ctx.lineTo(x, yc - w * 0.45 + e);
+    ctx.lineTo(x - w, yc + w * 0.45 + e);
+    ctx.closePath();
   }
-  ctx.closePath();
 }
 function nivDessin(now) {
   // halos de la nuit
@@ -856,7 +861,7 @@ function nivDessin(now) {
       }
     ctx.restore();
   }
-  // étoile verte du jour au-dessus de la tête
+  // chevrons verts du jour au-dessus de la tête
   if (S.busy || TTL) return;
   for (const { u, i } of nivUnites()) {
     if (Z.lvPending(u) <= 0) continue;
@@ -866,19 +871,14 @@ function nivDessin(now) {
     ctx.save();
     ctx.shadowColor = 'rgba(159,216,107,.9)';
     ctx.shadowBlur = OPT.eco ? 0 : 6 + 6 * pulse;
-    nivEtoile(p.x, y, 15);
+    ctx.lineJoin = 'round';
+    nivChevrons(p.x, y - 4, 15);
     ctx.fillStyle = '#9fd86b';
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.lineWidth = 3;
     ctx.strokeStyle = '#1d2a12';
     ctx.stroke();
-    ctx.fillStyle = '#1d2a12';
-    ctx.font = '700 17px ' + FONT_CHIFFRE;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('+', p.x, y + 1);
-    ctx.textBaseline = 'alphabetic';
     ctx.restore();
   }
 }
