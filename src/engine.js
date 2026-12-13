@@ -1307,6 +1307,8 @@ const Z = (() => {
   'hertz redsmoke laughdog shell2'.split(' ').forEach(t => (RAR[t] = 'rare'));
   RAR.mutagen = 'epic';
   RAR.hydrant = 'com';
+  RAR.oil = 'com';
+  RAR.extinct = 'rare';
   const SIDES = [_t('le nord'), _t('le sud'), _t('l’ouest'), _t('l’est')];
   const rc = i => [Math.floor(i / N), i % N],
     idx = (r, c) => r * N + c;
@@ -2370,14 +2372,14 @@ const Z = (() => {
   // La carte est payée à la 1ʳᵉ pose ; les cases suivantes sont gratuites. Elle part à la défausse quand ses 4 cases sont posées,
   // ou le soir. Plusieurs exemplaires de la même carte additionnent leurs cases.
   // v422 : la Flaque d'essence se trace aussi, pour faire de grandes flaques reliées (demande d'Amine)
-  const LINE = ['bar', 'fen', 'sand', 'tire', 'barrier', 'modwall', 'wire', 'palis', 'fourgon', 'fire'],
+  const LINE = ['bar', 'fen', 'sand', 'tire', 'barrier', 'modwall', 'wire', 'palis', 'fourgon', 'fire', 'oil'],
     LINE_MAX = 4,
     TRACE = LINE,
     CHARGES = 4;
   const isTrace = t => TRACE.includes(t);
   // cases encore disponibles aujourd'hui pour une carte à tracer (déjà payée si reuse, sinon une nouvelle carte : 4 cases)
   // nombre de cases par carte : 4, sauf les murs les plus solides (3)
-  const CHG = { tire: 3, barrier: 3, modwall: 3, fourgon: 2 },
+  const CHG = { tire: 3, barrier: 3, modwall: 3, fourgon: 2, oil: 3 },
     chargesOf = t => CHG[t] || CHARGES;
   const charges = (st, t, reuse) => (reuse ? (st.charges || {})[t] || 0 : chargesOf(t));
   function useCharges(st, t, n, reuse) {
@@ -2946,6 +2948,7 @@ const Z = (() => {
     st.chainN = 0;
     st.comboN = 0;
     st.gasC = {};
+    st.smokeC = {};
     st.wetLeft = [];
     st.alarmT = 0;
     for (const k of ZK) if (!ZT[k].boss) for (let j = 0; j < w[k]; j++) list.push(k);
@@ -3079,6 +3082,13 @@ const Z = (() => {
       const a = (ZT[z.k].armor || 0) + (z.k === 'walk' ? Math.min(3, mc(st, 'carapace')) : 0);
       if (a) d = Math.max(0, d - a);
     }
+    // v428 : un zombie gelé (Extincteur) se brise au premier gros coup
+    if (z.gelT > 0 && d >= GEL_BRIS) {
+      d *= 2;
+      z.gelT = 0;
+      ev.push({ i: z.pos, k: 'bris', zid: z.id });
+      comboTxt(st, ev, z.pos, _t('Bris de glace !'), '#bfe8ff', 'gel');
+    }
     const was = z.hp;
     z.hp -= d;
     if (d > (st.coupFort || 0)) st.coupFort = d; // v421 : plus gros coup de la partie (fiche de fin)
@@ -3196,12 +3206,17 @@ const Z = (() => {
     GAS_TURNS = 5,
     ZAP_DMG = 3,
     ZAP_RANGE = 2,
-    STORM_ZAP = 4;
+    STORM_ZAP = 4,
+    SMOKE_TURNS = 3, // v428 : nuage de la Fumée verte
+    TOXIC_DMG = 2, // fumée toxique : dégâts par tour
+    GEL_BRIS = 4; // coup qui brise un zombie gelé
   const isFuel = u => !!u && !!(U[u.t] || {}).fuel;
   const fuelLit = u => isFuel(u) && !u.off && (!!u.blaze || u.litT > 0);
   const fuelReady = (st, u) => isFuel(u) && !u.blaze && !u.off && !(u.litT > 0) && u.burntN !== st.night;
   const noFire = st => st.event.id === 'pluie';
   const gasAt = (st, i) => !!(st.gasC && st.gasC[i] > 0);
+  const smokeAt = (st, i) => !!(st.smokeC && st.smokeC[i] && st.smokeC[i].t > 0);
+  const isOil = u => !!u && !!(U[u.t] || {}).oil;
   // cases mouillées par les Bouches d'incendie : sa case et autour. Une seule bouche par carte (v423, Amine : en
   // tracer plusieurs, c'était trop) ; la Pluie mouille tout, voir isWet
   function wetCells(st) {
@@ -3243,6 +3258,7 @@ const Z = (() => {
   function igniteCell(st, i, ev) {
     if (noFire(st) || isEdge(i)) return;
     if (gasAt(st, i)) deflagrate(st, i, ev);
+    if (smokeAt(st, i) && !st.smokeC[i].tox) toxify(st, i, ev);
     const u = st.grid[i];
     if (fuelReady(st, u)) embrase(st, i, ev);
     else if (isWet(st, i) && !(u && fuelLit(u))) vapeur(st, i, ev);
@@ -3339,12 +3355,48 @@ const Z = (() => {
       'courant',
     );
   }
+  // v428 : Fumée toxique, le feu prend dans le nuage de la Fumée verte : il brûle les zombies dedans
+  function toxify(st, i, ev) {
+    const cloud = zoneFrom(i, k => smokeAt(st, k) && !st.smokeC[k].tox);
+    cloud.forEach(k => (st.smokeC[k].tox = 1));
+    ev.push({ i, k: 'toxic', cells: cloud });
+    comboTxt(st, ev, i, _t('Fumée toxique !'), '#c6e04a', 'feu');
+  }
+  // v428 : la Fumée verte laisse un nuage sur sa case et autour
+  function smokeCloud(st, n) {
+    st.smokeC = st.smokeC || {};
+    [n, ...around(n)].forEach(k => {
+      if (k !== C && !isEdge(k)) st.smokeC[k] = { t: SMOKE_TURNS, tox: st.smokeC[k] ? st.smokeC[k].tox : 0 };
+    });
+  }
+  // v428 : Glissade, un zombie repoussé sur l'huile glisse jusqu'au bout de la flaque, puis d'une case
+  function glisse(st, z, ev) {
+    if (!isOil(st.grid[z.pos]) || ZT[z.k].boss) return;
+    const libre = p => {
+      const u = st.grid[p];
+      return p !== z.pos && !(u && U[u.t].block) && !st.z.some(o => o !== z && o.hp > 0 && o.pos === p);
+    };
+    const depart = z.pos;
+    let n = 0;
+    while (n < N && isOil(st.grid[z.pos])) {
+      const b = back(z.pos);
+      if (!libre(b)) break;
+      z.pos = b;
+      n++;
+    }
+    if (!n) return;
+    ev.push({ i: z.pos, k: 'glisse', zid: z.id, from: depart });
+    comboTxt(st, ev, z.pos, _t('Glissade !'), '#e0b84a', 'huile');
+    const u = st.grid[z.pos];
+    if (u && !isOil(u)) enter(st, z, z.pos, u, ev);
+  }
   // une explosion (ou un souffle de feu) de rayon r en i allume l'essence et fait sauter le gaz
   function blastSurfaces(st, i, r, ev) {
     if (noFire(st)) return;
     st.grid.forEach((u, j) => {
       if (cheb(i, j) > r) return;
       if (gasAt(st, j)) deflagrate(st, j, ev);
+      if (smokeAt(st, j) && !st.smokeC[j].tox) toxify(st, j, ev);
       if (fuelReady(st, st.grid[j])) embrase(st, j, ev);
     });
   }
@@ -3363,6 +3415,18 @@ const Z = (() => {
       if (isFuel(u) && u.litT > 0) u.litT--;
     });
     if (st.gasC) for (const k in st.gasC) if (--st.gasC[k] <= 0) delete st.gasC[k];
+    // v428 : la fumée toxique brûle, le nuage se dissipe ; le gel fond, le feu dégèle
+    if (st.smokeC) {
+      const su = st._su;
+      st._su = { t: 'x_burn' };
+      for (const z of st.z) {
+        const s = st.smokeC[z.pos];
+        if (z.hp > 0 && s && s.tox && !isEdge(z.pos)) hit(st, z, TOXIC_DMG, ev, -1, 1);
+      }
+      st._su = su;
+      for (const k in st.smokeC) if (--st.smokeC[k].t <= 0) delete st.smokeC[k];
+    }
+    for (const z of st.z) if (z.gelT > 0) z.gelT = z.burnT > 0 ? 0 : z.gelT - 1;
     if (noFire(st)) return;
     for (const z of st.z) if (z.hp > 0 && z.burnT > 0 && !isEdge(z.pos)) igniteCell(st, z.pos, ev);
     st.grid.forEach((u, i) => {
@@ -3514,6 +3578,7 @@ const Z = (() => {
         enter(st, z, b, bu, ev);
         st._su = s;
       }
+      glisse(st, z, ev);
     }
   }
   // v406 : L'Œil des secours, dégâts multipliés contre les boss et les Sapeurs
@@ -4106,6 +4171,7 @@ const Z = (() => {
     }
     if (D.smoke) {
       st.z.filter(o => o.hp > 0 && cheb(o.pos, n) <= 1).forEach(o => (o.cd += pw));
+      smokeCloud(st, n);
       ev.push({ i: n, k: 'smoke' });
       dullTrap(st, n, u, z.id);
     }
@@ -4571,6 +4637,7 @@ const Z = (() => {
     });
     st.z = [];
     st.gasC = {};
+    st.smokeC = {};
     st.wetLeft = [];
     abriDawn(st);
     serviceTraps(st);
@@ -4925,6 +4992,23 @@ const Z = (() => {
         .forEach(z => (z.cd += 2));
       ev.push({ i, k: 'smoke' });
     }
+    // v428 : Extincteur, gèle et éteint la zone visée
+    if (t === 'extinct') {
+      al()
+        .filter(z => cheb(z.pos, i) <= 1)
+        .forEach(z => {
+          z.gelT = ZT[z.k].boss ? 1 : 2;
+          z.cd += z.gelT;
+          z.burnT = 0;
+        });
+      [i, ...around(i)].forEach(j => {
+        const u = st.grid[j];
+        if (u && u.t === 'fire' && u.blaze) st.grid[j] = null;
+        else if (fuelLit(u)) u.litT = 0;
+        if (st.smokeC && st.smokeC[j]) st.smokeC[j].tox = 0;
+      });
+      ev.push({ i, k: 'gel' });
+    }
     if (t === 'air') {
       al()
         .filter(z => cheb(z.pos, i) <= 2)
@@ -4937,6 +5021,7 @@ const Z = (() => {
       [i, ...around(i)].forEach(j => igniteCell(st, j, ev));
       st.grid.forEach((u, j) => fuelReady(st, u) && igniteCell(st, j, ev));
       Object.keys(st.gasC || {}).forEach(k => igniteCell(st, +k, ev));
+      Object.keys(st.smokeC || {}).forEach(k => igniteCell(st, +k, ev));
       al()
         .filter(z => cheb(z.pos, i) <= 1)
         .forEach(z => {
@@ -5173,6 +5258,7 @@ const Z = (() => {
     nightChoice,
     canReact,
     react,
+    pushZombie,
     canLure,
     abriSlots,
     abriOn,
@@ -5200,6 +5286,8 @@ const Z = (() => {
     wetCells,
     isWet,
     gasAt,
+    smokeAt,
+    isOil,
     allies,
     wallGroup,
     LEGACY_KILLS,

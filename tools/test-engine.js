@@ -227,6 +227,50 @@ check('v427 Animations : le feu court dans la flaque, l’onde du courant part d
     'zombie électrocuté sans zid ni distance',
   );
 });
+check('v428 Glissade : un zombie repoussé sur l’huile glisse jusqu’au piège au bout', () => {
+  const st = comboNight();
+  // nord de l'abri : back() éloigne vers le haut (r diminue)
+  const c = Math.floor(Z.N / 2);
+  const at = r => r * Z.N + c;
+  st.grid[at(4)] = { t: 'oil', hp: 1 };
+  st.grid[at(3)] = { t: 'oil', hp: 1 };
+  st.grid[at(2)] = { t: 'trap', hp: 1 };
+  zPose(st, 1, at(4));
+  Z.pushZombie ? Z.pushZombie(st, st.z[0], at(5), { push: 1 }, []) : null;
+  ok(!!Z.pushZombie, 'pushZombie non exporté');
+  eq(st.z[0].pos, at(2));
+  ok(st.z[0].hp < 50, 'le piège au bout doit frapper');
+});
+check('v428 Fumée toxique : le feu prend dans le nuage de la Fumée verte', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 4; // le zombie passe en diagonale de (3,3) à (4,4)
+  st.grid[a] = { t: 'smoke', hp: 1 };
+  zPose(st, 1, a - Z.N - 1, { cd: 0 });
+  for (let k = 0; k < 4 && !Z.smokeAt(st, a); k++) Z.step(st);
+  ok(Z.smokeAt(st, a) && Z.smokeAt(st, a + 1), 'le nuage doit rester autour');
+  zPose(st, 2, a + 1);
+  const ev = Z.react(st, 'napalm', 1 * Z.N + 8);
+  ok(
+    ev.some(e => e.k === 'toxic'),
+    'la fumée doit devenir toxique',
+  );
+  const hp = st.z[1].hp;
+  st.z[1].burnT = 0;
+  Z.step(st);
+  ok(st.z[1].hp <= hp - 2, 'la fumée toxique doit faire 2 dégâts');
+});
+check('v428 Extincteur : gèle, éteint, et le gros coup suivant brise (dégâts doublés)', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 3;
+  zPose(st, 1, a, { burnT: 3 });
+  st.energy = 9;
+  Z.react(st, 'extinct', a);
+  ok(st.z[0].gelT === 2 && !st.z[0].burnT, 'gelé 2 tours et éteint');
+  st.energy = 9;
+  Z.react(st, 'grenade', a);
+  eq(st.z[0].hp, 50 - 20);
+  eq(st.z[0].gelT, 0);
+});
 check('v418 Flaque d’essence sèche : ralentit sans brûler ni s’user', () => {
   const st = comboNight();
   const a = 4 * Z.N + 3;

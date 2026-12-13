@@ -2704,8 +2704,8 @@ I18N.en = {
     'Explodes on turn 8 of the night: 12 damage on the tile and around it',
   'Le zombie qui passe est pris 4 tours, puis le filet s’émousse':
     'The zombie passing through is caught for 4 turns, then the net dulls',
-  'Chaque zombie qui passe libère la fumée : les zombies autour sont désorientés 3 tours, puis le piège s’émousse':
-    'Each zombie passing through releases the smoke: zombies around are disoriented for 3 turns, then the trap dulls',
+  'Chaque zombie qui passe libère la fumée : les zombies autour sont désorientés 3 tours, puis le piège s’émousse. Le nuage reste 3 tours : le feu le rend toxique, 2 dégâts par tour aux zombies dedans':
+    'Each zombie that walks through releases the smoke: zombies around are disoriented for 3 turns, then the trap wears down. The cloud stays 3 turns: fire makes it toxic, 2 damage per turn to zombies inside',
   'Chaque zombie qui passe libère la fumée : les zombies autour s’attaquent entre eux pendant 3 actions, puis le piège s’émousse':
     'Each zombie passing through releases the smoke: zombies around attack each other for 3 actions, then the trap dulls',
   'Viande crue : chaque zombie qui passe s’arrête 3 tours pour manger, puis le steak s’émousse':
@@ -2893,8 +2893,8 @@ I18N.en = {
     'Blocks. When hit, it leaks: a gas cloud around it for 5 turns. Fire or an explosion blows up the whole cloud: 12 damage to every zombie inside',
   Allumette: 'Match',
   'Allume tout': 'Lights it all',
-  'Pendant la nuit : les zombies de la case visée et autour brûlent 3 tours, et toute l’essence et tout le gaz du plateau s’enflamment':
-    'During the night: zombies on the target tile and around burn for 3 turns, and all petrol and gas on the board ignite',
+  'Pendant la nuit : les zombies de la case visée et autour brûlent 3 tours, et toute l’essence, toute l’huile, tout le gaz et toute la fumée du plateau s’enflamment':
+    'During the night: zombies on the target tile and around burn for 3 turns, and all petrol, oil, gas and smoke on the board ignite',
   'Pendant la nuit : tous les zombies perdent 3 tours et le feu s’éteint. La foudre frappe les zombies dans l’eau : 4 dégâts':
     'During the night: all zombies lose 3 turns and fire goes out. Lightning strikes zombies in water: 4 damage',
   'Tous les 2 tours, un arc frappe 4 zombies (2 dégâts) et passe dans l’eau. Inactive pendant une coupure':
@@ -2913,4 +2913,15 @@ I18N.en = {
   'Fuite de gaz': 'Gas leak',
   'Foudre ×{0} !': 'Lightning ×{0}!',
   Électrocutions: 'Electrocutions',
+  'Bidon d’huile': 'Oil drum',
+  Glisse: 'Slick',
+  'Ralentit les zombies. Un zombie repoussé sur l’huile glisse jusqu’au bout de la flaque, puis d’une case : s’il y a un piège, il se déclenche. Au premier feu, elle s’embrase comme l’essence et brûle plus fort : 3 par tour jusqu’à la fin de la nuit':
+    'Slows zombies. A zombie pushed onto the oil slides to the end of the puddle, then one more tile: if there is a trap, it goes off. At the first fire it ignites like petrol and burns hotter: 3 per turn until the end of the night',
+  Extincteur: 'Extinguisher',
+  Gèle: 'Freezes',
+  'Pendant la nuit : les zombies de la case visée et autour sont gelés 2 tours (1 pour un boss) et s’éteignent. Le prochain coup de 4 ou plus sur un zombie gelé le brise : dégâts doublés. Éteint aussi les flaques en feu de la zone':
+    'During the night: zombies on the target tile and around are frozen for 2 turns (1 for a boss) and put out. The next hit of 4 or more on a frozen zombie shatters it: double damage. Also puts out burning puddles in the area',
+  'Bris de glace !': 'Shatter!',
+  'Fumée toxique !': 'Toxic smoke!',
+  'Glissade !': 'Slide!',
 };

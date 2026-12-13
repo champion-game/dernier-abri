@@ -439,6 +439,11 @@ function playEventsBase(ev, types, now) {
     if (e.k === 'vapeur') vapeurFx(e);
     if (e.k === 'foudre') foudreFx(e);
     if (e.k === 'fireball') bouleFx(e);
+    // v428 : huile, fumée toxique, gel
+    if (e.k === 'toxic') toxiqueFx(e);
+    if (e.k === 'glisse') glisseFx(e);
+    if (e.k === 'gel') gelFx(e);
+    if (e.k === 'bris') brisFx(e);
     if (e.k === 'lure') lureFx(e.i);
     if (e.k === 'bite') {
       const v = V.get(e.zid),
@@ -1870,7 +1875,7 @@ function chainFx(e) {
   }
 }
 // v418 : nom d'un combo d'éléments, gros et coloré, avec le son de son élément
-const COMBO_SND = { feu: 'ignite', gaz: 'boom', eau: 'smoke', courant: 'zap' };
+const COMBO_SND = { feu: 'ignite', gaz: 'boom', eau: 'smoke', courant: 'zap', gel: 'shatter', huile: 'smoke' };
 function comboFx(e) {
   const p = tc(e.i);
   floatTxt(p.x, p.y - 40, e.txt, e.c || '#ffd25a', 22);
@@ -2164,6 +2169,51 @@ function bouleFx(e) {
       },
     });
   });
+}
+// v428 : Fumée toxique, le nuage s'embrase en violet et jaune soufre
+function toxiqueFx(e) {
+  (e.cells || [e.i]).forEach(j => {
+    const p = tc(j);
+    halo(p.x, p.y, T * 0.2, T * 0.9, '200,230,60', 420, 0.7);
+    burst(p.x, p.y, '#c6e04a', 6, 0.08, 3);
+    burst(p.x, p.y, '#8a4aa8', 5, 0.06, 4);
+  });
+}
+// v428 : Glissade, traînée d'huile dorée du départ à l'arrivée
+function glisseFx(e) {
+  const a = tc(e.from),
+    b = tc(e.i);
+  addFX({
+    type: 'fn',
+    dur: 520,
+    fn: p => {
+      ctx.globalAlpha = 1 - p;
+      ctx.strokeStyle = 'rgba(240,200,90,.8)';
+      ctx.lineWidth = T * 0.12 * (1 - p * 0.5);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(a.x + (b.x - a.x) * Math.min(1, p * 3), a.y + (b.y - a.y) * Math.min(1, p * 3));
+      ctx.stroke();
+    },
+  });
+  plusTard(() => burst(b.x, b.y, '#e0b84a', 10, 0.12, 2), 160);
+}
+// v428 : Extincteur, nuage blanc et givre sur la zone
+function gelFx(e) {
+  const p = tc(e.i);
+  halo(p.x, p.y, T * 0.4, T * 1.7, '220,240,255', 600, 0.85);
+  addFX({ type: 'ring', x: p.x, y: p.y, r: T * 1.6, c: '#dff3ff', dur: 500 });
+  burst(p.x, p.y, '#e8f6ff', 26, 0.2, 3);
+  SFX.play('smoke', 0.5);
+}
+// v428 : Bris de glace, éclats bleu pâle
+function brisFx(e) {
+  const v = e.zid != null ? V.get(e.zid) : null,
+    p = v && !v.dying ? zpos(v, performance.now()) : tc(e.i);
+  addFX({ type: 'flash', x: p.x, y: p.y, r: 30, c: 'rgba(220,245,255,.95)', dur: 260, light: T });
+  burst(p.x, p.y, '#bfe8ff', 18, 0.22, 3);
+  burst(p.x, p.y, '#ffffff', 8, 0.16, 2);
 }
 // leurre au toucher : anneaux qui pulsent sur la case pendant la durée du leurre
 function lureFx(i) {

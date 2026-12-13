@@ -484,7 +484,8 @@
       if (!u) return;
       const n = typeof nightAmt !== 'undefined' ? nightAmt : 0;
       u.flash.value = flash * 0.85;
-      if (bleu) u.flashC.value.set(0.35, 0.75, 1.6);
+      if (bleu === 'gel') u.flashC.value.set(0.7, 0.9, 1.3);
+      else if (bleu) u.flashC.value.set(0.35, 0.75, 1.6);
       else u.flashC.value.set(1, 1, 1);
       u.couleur.value.set(0, 0, 0);
       if (n < 0.02 || typeof LAST_LIGHTS === 'undefined') return;
@@ -548,6 +549,12 @@
   }
   // flash blanc au coup : 1 à l'instant du coup, 0 après 120 ms
   const flashCoup = (now, t) => Math.max(0, 1 - (now - (t || -1e9)) / 120);
+  // v428 : gelé par l'Extincteur (z.gelT dans le moteur) : il reste teinté de givre
+  const zombieGele = v => {
+    if (typeof G === 'undefined' || !G || !G.z) return false;
+    const z = G.z.find(o => o.id === v.id);
+    return !!(z && z.gelT > 0);
+  };
   // v427 : électrocuté, il clignote en bleu pendant 600 ms (silhouette bleue de la démo)
   const ZAP_3D = 600;
   const flashZap = (now, t) => {
@@ -875,8 +882,10 @@
     function eclairer(inst) {
       try {
         const p = zpos(inst.v, inst.nowJeu);
-        const zap = flashZap(performance.now(), inst.v.zapT);
+        const zap = flashZap(performance.now(), inst.v.zapT),
+          gel = zombieGele(inst.v);
         if (zap) NUIT.regler(inst.obj, p.x, p.y, inst.rot || 0, zap, true);
+        else if (gel) NUIT.regler(inst.obj, p.x, p.y, inst.rot || 0, 0.55, 'gel');
         else NUIT.regler(inst.obj, p.x, p.y, inst.rot || 0, flashCoup(inst.nowJeu, inst.v.flash));
       } catch (e) {}
     }

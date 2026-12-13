@@ -333,7 +333,7 @@
       smoke: 3,
       v: _t('Étourdit'),
       d: _t(
-        'Chaque zombie qui passe libère la fumée : les zombies autour sont désorientés 3 tours, puis le piège s’émousse',
+        'Chaque zombie qui passe libère la fumée : les zombies autour sont désorientés 3 tours, puis le piège s’émousse. Le nuage reste 3 tours : le feu le rend toxique, 2 dégâts par tour aux zombies dedans',
       ),
     },
     bait: {
@@ -670,7 +670,17 @@
       react: 'cell',
       v: _t('Allume tout'),
       d: _t(
-        'Pendant la nuit : les zombies de la case visée et autour brûlent 3 tours, et toute l’essence et tout le gaz du plateau s’enflamment',
+        'Pendant la nuit : les zombies de la case visée et autour brûlent 3 tours, et toute l’essence, toute l’huile, tout le gaz et toute la fumée du plateau s’enflamment',
+      ),
+    },
+    // v428 : le gel, contre-pied du feu
+    extinct: {
+      n: _t('Extincteur'),
+      cat: 'react',
+      react: 'cell',
+      v: _t('Gèle'),
+      d: _t(
+        'Pendant la nuit : les zombies de la case visée et autour sont gelés 2 tours (1 pour un boss) et s’éteignent. Le prochain coup de 4 ou plus sur un zombie gelé le brise : dégâts doublés. Éteint aussi les flaques en feu de la zone',
       ),
     },
     air: {
@@ -1238,6 +1248,20 @@
       bleed: 3,
       v: _t('Saigne'),
       d: _t('Les zombies qui passent saignent : 2 dégâts par tour pendant 3 tours'),
+    },
+    // v428 : surface d'huile, à combiner avec une poussée (Glissade) ou le feu (elle brûle plus fort que l'essence)
+    oil: {
+      n: _t('Bidon d’huile'),
+      cat: 'trap',
+      hp: 1,
+      block: 0,
+      burn: 3,
+      fuel: 1,
+      oil: 1,
+      v: _t('Glisse'),
+      d: _t(
+        'Ralentit les zombies. Un zombie repoussé sur l’huile glisse jusqu’au bout de la flaque, puis d’une case : s’il y a un piège, il se déclenche. Au premier feu, elle s’embrase comme l’essence et brûle plus fort : 3 par tour jusqu’à la fin de la nuit',
+      ),
     },
     // v418 : surface d'eau, à combiner avec le courant (Électrocution) ou contre le feu (Vapeur)
     hydrant: {
@@ -1922,6 +1946,8 @@
     carp: 2,
     napalm: 1,
     hydrant: 1,
+    oil: 1,
+    extinct: 2,
     air: 3,
     chief_police: 3,
     chief_care: 3,

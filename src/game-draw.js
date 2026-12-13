@@ -4631,7 +4631,7 @@ function feuLayout() {
     murs = new Set();
   G.grid.forEach((u, j) => {
     // v418 : seule une flaque d'essence allumée fait partie du brasier
-    if (u && u.t === 'fire') {
+    if (u && Z.isFuel(u)) {
       if (Z.fuelLit(u) && feuArrive(j)) idx.push(j);
     } else {
       const w = Z.wallAt(G, j);
@@ -4801,14 +4801,17 @@ function surfSafe(f) {
 function drawSurfaces(now) {
   if (!G || !G.grid) return;
   const fuel = [],
+    oil = [],
     burnt = [];
   G.grid.forEach((u, j) => {
     if (!Z.isFuel(u) || u.blaze || (Z.fuelLit(u) && feuArrive(j))) return;
-    (S.busy && u.burntN === G.night ? burnt : fuel).push(j);
+    (S.busy && u.burntN === G.night ? burnt : Z.isOil(u) ? oil : fuel).push(j);
   });
   surfSafe(() => drawWater([...Z.wetCells(G)], now));
   surfSafe(() => drawFuel(fuel, burnt, now));
+  surfSafe(() => drawFuel(oil, [], now, true));
   if (G.gasC) surfSafe(() => drawGas(Object.keys(G.gasC).map(Number), now));
+  if (G.smokeC) surfSafe(() => drawSmoke(now));
 }
 // v418 (demande d'Amine) : les flaques voisines de même type ne font qu'une. Chaque case pose une tache, reliée
 // à ses voisines (8 directions) par un pont aussi large qu'elle : un seul tracé, rempli une seule fois, sans
@@ -4918,7 +4921,8 @@ function drawWater(cells, now) {
   });
   ctx.restore();
 }
-function drawFuel(cells, burnt, now) {
+// v428 : huile (huile = vrai) : brun doré, reflet d'or au lieu des reflets irisés de l'essence
+function drawFuel(cells, burnt, now, huile) {
   if (burnt.length) {
     surfBlobPath(burnt, T * 0.42, T * 0.32, 0.25);
     ctx.fillStyle = 'rgba(14,10,8,0.6)';
@@ -4934,7 +4938,7 @@ function drawFuel(cells, burnt, now) {
   ctx.fill('nonzero');
   ctx.restore();
   surfBlobPath(cells, T * 0.38, T * 0.28, 0.25);
-  ctx.fillStyle = 'rgba(42,30,17,0.92)';
+  ctx.fillStyle = huile ? 'rgba(52,34,8,0.94)' : 'rgba(42,30,17,0.92)';
   ctx.fill('nonzero');
   // reflets irisés de l'essence, coupés au bord de la flaque
   ctx.save();
@@ -4943,11 +4947,17 @@ function drawFuel(cells, burnt, now) {
     const [x, y] = surfCenter(j),
       sh = Math.sin(now / 900 + j) * T * 0.15,
       g = ctx.createLinearGradient(x - T * 0.5 + sh, y - T * 0.35, x + T * 0.5 + sh, y + T * 0.35);
-    g.addColorStop(0, 'rgba(160,80,220,0)');
-    g.addColorStop(0.35, 'rgba(160,80,220,0.3)');
-    g.addColorStop(0.55, 'rgba(70,200,170,0.3)');
-    g.addColorStop(0.75, 'rgba(240,210,80,0.26)');
-    g.addColorStop(1, 'rgba(240,210,80,0)');
+    if (huile) {
+      g.addColorStop(0, 'rgba(255,200,80,0)');
+      g.addColorStop(0.5, 'rgba(255,205,90,0.32)');
+      g.addColorStop(1, 'rgba(255,200,80,0)');
+    } else {
+      g.addColorStop(0, 'rgba(160,80,220,0)');
+      g.addColorStop(0.35, 'rgba(160,80,220,0.3)');
+      g.addColorStop(0.55, 'rgba(70,200,170,0.3)');
+      g.addColorStop(0.75, 'rgba(240,210,80,0.26)');
+      g.addColorStop(1, 'rgba(240,210,80,0)');
+    }
     ctx.fillStyle = g;
     ctx.fillRect(x - T * 0.75, y - T * 0.75, T * 1.5, T * 1.5);
   });
@@ -4982,24 +4992,46 @@ function drawHydrant(j) {
   ctx.fillRect(x - w * 0.12, top - w * 0.2, w * 0.24, w * 0.3);
 }
 function drawGas(cells, now) {
+  drawNuage(cells, now, j => Math.min(1, (G.gasC[j] || 0) / 3), '185,210,70', '215,235,100');
+}
+// v428 : nuage de la Fumée verte : gris, puis violet et jaune soufre quand il est toxique
+function drawSmoke(now) {
+  const keys = Object.keys(G.smokeC).map(Number),
+    left = j => Math.min(1, (G.smokeC[j].t || 0) / 2);
+  drawNuage(
+    keys.filter(j => !G.smokeC[j].tox),
+    now,
+    left,
+    '200,205,195',
+    '230,235,225',
+  );
+  drawNuage(
+    keys.filter(j => G.smokeC[j].tox),
+    now,
+    left,
+    '110,50,130',
+    '205,225,55',
+    2,
+  );
+}
+function drawNuage(cells, now, left, fond, volute, fort = 1) {
   if (!cells.length) return;
-  const left = j => Math.min(1, (G.gasC[j] || 0) / 3);
   // le nuage entier, puis des volutes qui bougent dedans
   surfBlobPath(cells, T * 0.5, T * 0.44, 0.15);
-  ctx.fillStyle = `rgba(185,210,70,${0.22 * Math.max(...cells.map(left))})`;
+  ctx.fillStyle = `rgba(${fond},${0.22 * fort * Math.max(...cells.map(left))})`;
   ctx.fill('nonzero');
   ctx.save();
   ctx.clip('nonzero');
   cells.forEach(j => {
     const [x, y] = surfCenter(j),
-      a = left(j) * 0.35;
+      a = left(j) * 0.35 * fort;
     for (let k = 0; k < 2; k++) {
       const px = x + Math.sin(now / 1300 + j + k * 2.1) * T * 0.25,
         py = y + Math.cos(now / 1500 + j * 1.3 + k) * T * 0.2,
         rr = T * 0.4,
         g = ctx.createRadialGradient(px, py, 0, px, py, rr);
-      g.addColorStop(0, `rgba(215,235,100,${a})`);
-      g.addColorStop(1, 'rgba(215,235,100,0)');
+      g.addColorStop(0, `rgba(${volute},${a})`);
+      g.addColorStop(1, `rgba(${volute},0)`);
       ctx.fillStyle = g;
       ctx.fillRect(px - rr, py - rr, rr * 2, rr * 2);
     }
@@ -6774,7 +6806,7 @@ function lights(now) {
       ls.push({ x: p.x, y: p.y, r: T * 0.8, c: 'cold' });
     } else if (u.t === 'siren')
       ls.push({ x: p.x, y: p.y, r: T * (Math.floor(now / 300) % 2 ? 1.2 : 0.9), c: 'red', a: 0.3 });
-    else if (u.t === 'fire' && S.busy && Z.fuelLit(u) && feuArrive(i) && G.event.id !== 'pluie')
+    else if (Z.isFuel(u) && S.busy && Z.fuelLit(u) && feuArrive(i) && G.event.id !== 'pluie')
       ls.push({ x: p.x, y: p.y, r: T * (1.05 + Math.sin(now / 80 + i) * 0.08), c: 'fire', a: 0.34 });
     else ls.push({ x: p.x, y: p.y, r: T * 0.95, a: 0.1 });
   });
@@ -7326,7 +7358,7 @@ function frameInner(now) {
   safe(() => drawSurfaces(now));
   safe(() => drawFireBeds(now));
   G.grid.forEach((u, i) => {
-    if (u && !Z.U[u.t].block && u.t !== 'wire' && u.t !== 'fire') safe(() => drawUnit(i, u, now));
+    if (u && !Z.U[u.t].block && u.t !== 'wire' && !Z.isFuel(u)) safe(() => drawUnit(i, u, now));
   });
   safe(() => drawTrapStates());
   const zs = [...V.values()].sort((a, b) => zpos(a, now).y - zpos(b, now).y);
