@@ -41,7 +41,12 @@
   }
 
   // message discret quand la 3D se coupe, pour savoir pourquoi on revoit les dessins
+  // v416 : ces messages techniques allaient sur tous les menus, par-dessus les boutons. Ils vont maintenant
+  // dans la console ; on les voit encore à l'écran avec ?3d=… dans l'adresse (tests).
+  const annoncesVisibles = new URLSearchParams(location.search).has('3d');
   function annoncer(texte) {
+    console.info('[3D] ' + texte);
+    if (!annoncesVisibles) return;
     try {
       const d = document.createElement('div'),
         empiles = document.querySelectorAll('.annonce-3d').length; // plusieurs messages : l'un au-dessus de l'autre

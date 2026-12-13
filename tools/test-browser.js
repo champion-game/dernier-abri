@@ -135,6 +135,18 @@ async function run(vp, label, lang = 'fr') {
   const overflow = async where => {
     const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (o > 2) problems.push(`${label} : défilement horizontal de ${o} px (${where})`);
+    // v416 : l'écran de jeu coupe ce qui dépasse (overflow-x: clip) ; un bouton rogné ne crée donc pas de défilement
+    const rogne = await p.evaluate(() => {
+      const a = document.querySelector('#ax3');
+      if (!a || !a.offsetParent) return '';
+      for (const e of a.querySelectorAll('*')) {
+        const b = e.getBoundingClientRect();
+        if (b.width > 0 && b.right > innerWidth + 2 && getComputedStyle(e).visibility !== 'hidden')
+          return (e.id ? '#' + e.id : e.className || e.tagName) + ' finit à ' + Math.round(b.right) + ' px';
+      }
+      return '';
+    });
+    if (rogne) problems.push(`${label} : écran de jeu rogné à droite (${where}) : ${rogne}`);
   };
   const ov = () =>
     p.evaluate(() => {
