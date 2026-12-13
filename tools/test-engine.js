@@ -271,6 +271,47 @@ check('v428 Extincteur : gèle, éteint, et le gros coup suivant brise (dégâts
   eq(st.z[0].hp, 50 - 20);
   eq(st.z[0].gelT, 0);
 });
+check('v430 Curée : un chien mord d’abord le zombie qui saigne, +2', () => {
+  const st = comboNight();
+  const c = Z.C;
+  st.grid[c - 1] = { t: 'dog', hp: 5 };
+  zPose(st, 1, c - 2, { cd: 99 });
+  zPose(st, 2, c - 1 - Z.N, { cd: 99, bleedT: 2 });
+  const { ev } = Z.step(st);
+  ok(st.z[1].hp < st.z[0].hp, 'le zombie qui saigne doit être mordu');
+  ok(
+    ev.some(e => e.k === 'combo'),
+    'Curée non annoncée',
+  );
+});
+check('v430 Haute tension : la ferraille reliée au Grillage électrifié électrocute', () => {
+  const st = comboNight();
+  const c = Math.floor(Z.N / 2);
+  const at = r => r * Z.N + c;
+  st.grid[at(2) - 1] = { t: 'fen', hp: 6 };
+  st.grid[at(2)] = { t: 'wire', hp: 1 };
+  zPose(st, 1, at(1), { cd: 0 });
+  let tout = [];
+  for (let k = 0; k < 3; k++) tout.push(...Z.step(st).ev);
+  ok(
+    tout.some(e => e.k === 'combo' && /tension/i.test(e.txt)),
+    'pas de Haute tension',
+  );
+});
+check('v430 Professeur Volts : l’eau qui touche un Grillage électrifié électrocute', () => {
+  const st = comboNight();
+  const a = 5 * Z.N + 3;
+  st.grid[a] = { t: 'hydrant', hp: 10 };
+  st.grid[a - 2] = { t: 'fen', hp: 6 };
+  st.grid[1 * Z.N + 1] = { t: 'genmech', hp: 4 };
+  zPose(st, 1, a + 1);
+  let tout = [];
+  for (let k = 0; k < 2; k++) tout.push(...Z.step(st).ev);
+  ok(
+    tout.some(e => e.k === 'zap'),
+    'le zombie dans l’eau doit être électrocuté',
+  );
+});
 check('v418 Flaque d’essence sèche : ralentit sans brûler ni s’user', () => {
   const st = comboNight();
   const a = 4 * Z.N + 3;

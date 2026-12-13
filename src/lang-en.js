@@ -360,8 +360,8 @@ I18N.en = {
     'Ranged healing: 1 HP every 2 turns to the most wounded unit within 2 tiles. At dawn, units in reserve (not wounded) recover 2 HP',
   Électricien: 'Electrician',
   'Courant · Répare': 'Power · Repairs',
-  'Tant qu’il est sur la carte : plus de coupure de courant et Grillages électrifiés à 2 dégâts. Répare 1 PV par tour à une défense ou un poste voisin':
-    "While he's on the map: no more blackouts and Electrified Fences deal 2 damage. Repairs 1 HP per turn on an adjacent defense or post",
+  'Tant qu’il est sur la carte : plus de coupure de courant et Grillages électrifiés à 2 dégâts. L’eau qui touche un Grillage électrifié est sous tension : tous les 2 tours, elle électrocute les zombies dedans. Répare 1 PV par tour à une défense ou un poste voisin':
+    "While he's on the map: no more blackouts and Electrified Fences deal 2 damage. Water touching an Electrified Fence is live: every 2 turns it electrocutes the zombies in it. Repairs 1 HP per turn on an adjacent defense or post",
   'Hélicoptère de ravitaillement': 'Supply helicopter',
   '+2 énergie · +2 cartes': '+2 energy · +2 cards',
   'Utilise-le sur l’abri : +2 énergie aujourd’hui et pioche 2 cartes':
@@ -2931,4 +2931,10 @@ I18N.en = {
   'fait sauter le gaz, embrase l’essence et l’huile': 'blows up gas, ignites petrol and oil',
   'fait glisser les zombies sur l’huile': 'makes zombies slide on oil',
   'brise les zombies gelés au gros coup suivant': 'shatters frozen zombies on the next big hit',
+  'Haute tension !': 'High voltage!',
+  'Curée !': 'Feeding frenzy!',
+  'mord +2 les zombies qui saignent': 'bites bleeding zombies for +2',
+  'laisse du sang : les chiens y mordent +2': 'leaves blood: dogs bite +2 there',
+  'reliée à un Grillage électrifié, elle électrocute': 'linked to an electric fence, it electrocutes',
+  'met le courant dans l’eau qui touche un Grillage': 'electrifies water touching a fence',
 };

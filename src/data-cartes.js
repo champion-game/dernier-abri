@@ -979,7 +979,7 @@
       genPow: 1,
       v: _t('Courant · Répare'),
       d: _t(
-        'Tant qu’il est sur la carte : plus de coupure de courant et Grillages électrifiés à 2 dégâts. Répare 1 PV par tour à une défense ou un poste voisin',
+        'Tant qu’il est sur la carte : plus de coupure de courant et Grillages électrifiés à 2 dégâts. L’eau qui touche un Grillage électrifié est sous tension : tous les 2 tours, elle électrocute les zombies dedans. Répare 1 PV par tour à une défense ou un poste voisin',
       ),
     },
     // --- v120 : cartes de victoire (vic = niveau de Mutation à vaincre pour la débloquer ; jamais en boutique ni à l'achat)

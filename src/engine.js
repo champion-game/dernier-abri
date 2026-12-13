@@ -505,7 +505,8 @@ const Z = (() => {
       const j = q.pop();
       for (const k of around(j)) {
         const w = wallAt(st, k);
-        if (!out.has(k) && w && matOf(w.t) === 'metal' && w.t !== 'fen') {
+        // v430 : Ligne à haute tension, la ferraille (Ronces de fer, Croc-de-loup, Croc-d'ours) conduit aussi
+        if (!out.has(k) && ((w && matOf(w.t) === 'metal' && w.t !== 'fen') || isFerraille(st.grid[k]))) {
           out.add(k);
           q.push(k);
         }
@@ -2949,6 +2950,7 @@ const Z = (() => {
     st.comboN = 0;
     st.gasC = {};
     st.smokeC = {};
+    st.bloodC = {};
     st.wetLeft = [];
     st.alarmT = 0;
     for (const k of ZK) if (!ZT[k].boss) for (let j = 0; j < w[k]; j++) list.push(k);
@@ -3091,6 +3093,7 @@ const Z = (() => {
     }
     const was = z.hp;
     z.hp -= d;
+    if (was > 0 && z.hp <= 0) saigne(st, z.pos); // v430 : un zombie tué laisse du sang
     if (d > (st.coupFort || 0)) st.coupFort = d; // v421 : plus gros coup de la partie (fiche de fin)
     ev.push({ i: z.pos, txt: d ? '−' + d : '0', k: 'hit', zid: z.id, src });
     const su = st._su || (src >= 0 ? st.grid[src] : null);
@@ -3209,7 +3212,24 @@ const Z = (() => {
     STORM_ZAP = 4,
     SMOKE_TURNS = 3, // v428 : nuage de la Fumée verte
     TOXIC_DMG = 2, // fumée toxique : dégâts par tour
-    GEL_BRIS = 4; // coup qui brise un zombie gelé
+    GEL_BRIS = 4, // coup qui brise un zombie gelé
+    CUREE_DMG = 2, // v430 : morsure en plus d'un chien sur un zombie qui saigne
+    VOLTS_EVERY = 2; // v430 : Professeur Volts met le courant dans l'eau tous les 2 tours
+  // v430 : les chiens font curée sur le sang ; la ferraille conduit le courant du Grillage électrifié
+  const CHIENS = new Set(['dog', 'dogs', 'k9', 'k9squad', 'laughdog']),
+    FERRAILLE = new Set(['wire', 'trap', 'bear']);
+  const isFerraille = u => !!u && !u.off && FERRAILLE.has(u.t);
+  const bloody = (st, z) => z.bleedT > 0 || !!(st.bloodC && st.bloodC[z.pos]);
+  const saigne = (st, i) => {
+    if (!isEdge(i) && i !== C) (st.bloodC || (st.bloodC = {}))[i] = 1;
+  };
+  // un combo ne s'annonce qu'une fois par tour (les chiens mordent souvent)
+  const comboUneFois = (st, cle, ev, i, txt, c, el) => {
+    st._cmb = st._cmb && st._cmb.t === st.tick ? st._cmb : { t: st.tick, s: new Set() };
+    if (st._cmb.s.has(cle)) return;
+    st._cmb.s.add(cle);
+    comboTxt(st, ev, i, txt, c, el);
+  };
   const isFuel = u => !!u && !!(U[u.t] || {}).fuel;
   const fuelLit = u => isFuel(u) && !u.off && (!!u.blaze || u.litT > 0);
   const fuelReady = (st, u) => isFuel(u) && !u.blaze && !u.off && !(u.litT > 0) && u.burntN !== st.night;
@@ -3365,7 +3385,20 @@ const Z = (() => {
     if (D.blast || D.mine || D.clay || D.dyn || D.rocks || ['grenade', 'air'].includes(t)) g.push('explosion');
     if (D.push) g.push('poussee');
     if (t === 'extinct') g.push('gel');
+    if (CHIENS.has(t)) g.push('curee');
+    if (D.bleed || D.bait) g.push('sang');
+    if (FERRAILLE.has(t)) g.push('ferraille');
+    if (t === 'genmech') g.push('volts');
     return g;
+  }
+  // v430 : Professeur Volts, l'eau qui touche un Grillage électrifié (ou la ferraille sous tension) électrocute
+  function voltsEau(st, ev) {
+    const sous = j => (st.grid[j] && st.grid[j].t === 'fen') || (st._elec && st._elec.has(j));
+    for (const z of st.z) {
+      if (z.hp <= 0 || !st._wet.has(z.pos)) continue;
+      const touche = zoneFrom(z.pos, k => st._wet.has(k)).some(w => around(w).some(sous));
+      if (touche) electrocute(st, z.pos, ev);
+    }
   }
   // v428 : Fumée toxique, le feu prend dans le nuage de la Fumée verte : il brûle les zombies dedans
   function toxify(st, i, ev) {
@@ -3684,13 +3717,17 @@ const Z = (() => {
       let ts = inR();
       if (D.distinct) ts = ts.filter(z => !done.has(z.id));
       if (!ts.length) break;
-      ts.sort((a, b) => cheb(a.pos, C) - cheb(b.pos, C) || a.hp - b.hp);
+      const chien = CHIENS.has(baseOf(u.t));
+      // v430 : Curée, un chien va d'abord sur un zombie qui saigne
+      ts.sort((a, b) => (chien ? bloody(st, b) - bloody(st, a) : 0) || cheb(a.pos, C) - cheb(b.pos, C) || a.hp - b.hp);
       const z = ts[0];
       done.add(z.id);
+      const curee = chien && bloody(st, z) ? CUREE_DMG : 0;
+      if (curee) comboUneFois(st, 'curee', ev, z.pos, _t('Curée !'), '#d8343a', 'sang');
       const xb = (hasEq(u, 'binoc') && manh(z.pos, i) > 2 ? 1 : 0) + (hasEq(u, 'torch') && z.hp >= z.max ? 1 : 0);
       const exK = D.exec ? D.exec - (hasEq(u, 'ronin') ? 1 : 0) : hasEq(u, 'ronin') ? 4 : 0; // v283 : Le Ronin
       const ex = exK && !ZT[z.k].boss && (u.exN = (u.exN || 0) + 1) % exK === 0;
-      const shot = (D.heavy && (ZT[z.k].boss || z.k === 'fat') ? dh(h) * D.heavy : dh(h)) * huntMult(D, z) + xb;
+      const shot = (D.heavy && (ZT[z.k].boss || z.k === 'fat') ? dh(h) * D.heavy : dh(h)) * huntMult(D, z) + xb + curee;
       const killed = ex ? hit(st, z, z.hp + 9, ev, i, 1) : hit(st, z, shot, ev, i, pierce);
       ev.push({ i, k: 'fire' });
       got(killed);
@@ -4131,6 +4168,13 @@ const Z = (() => {
       mil = (st._fl || {}).mil >= 2 ? 3 : 0;
     // un piège bloqué ne fait plus rien (le Trou de loup ouvert ralentit encore)
     if (u.off && !D.pit) return;
+    // v430 : Ligne à haute tension, la ferraille reliée au Grillage électrifié électrocute qui marche dessus
+    if (FERRAILLE.has(u.t) && st._elec && st._elec.has(n)) {
+      hit(st, z, shockDmg(st), ev, n);
+      ev.push({ i: n, k: 'zap', zid: z.id });
+      electrocute(st, z.pos, ev);
+      comboUneFois(st, 'ht' + n, ev, n, _t('Haute tension !'), '#7fd8ff', 'courant');
+    }
     // v418 : une flaque d'essence pas encore allumée ralentit sans s'user
     const dryFuel = isFuel(u) && !fuelLit(u);
     if (trapKind(u.t) === 'flow' && !dryFuel) wearFlowTrap(st, n, u);
@@ -4189,6 +4233,7 @@ const Z = (() => {
     }
     if (D.bait) {
       z.cd += pw;
+      saigne(st, n); // v430 : la viande crue laisse du sang : les chiens font curée
       ev.push({ i: n, k: 'eat', zid: z.id });
       dullTrap(st, n, u, z.id);
     }
@@ -4251,6 +4296,7 @@ const Z = (() => {
     st._encl = new Set(enclosed(st));
     st._elec = pow ? electrified(st) : null;
     st._wet = wetCells(st);
+    if (pow && st.tick % VOLTS_EVERY === 0 && has(st, 'genmech')) voltsEau(st, ev);
     burnWalls(st, ev);
     st._su = { t: 'x_burn' };
     for (const z of alive())
@@ -4264,6 +4310,7 @@ const Z = (() => {
     for (const z of alive())
       if (z.bleedT > 0) {
         z.bleedT--;
+        saigne(st, z.pos);
         hit(st, z, 2, ev, -1, 1); // v283 : Tessons renforcés
       }
     st._su = null;
@@ -4650,6 +4697,7 @@ const Z = (() => {
     st.z = [];
     st.gasC = {};
     st.smokeC = {};
+    st.bloodC = {};
     st.wetLeft = [];
     abriDawn(st);
     serviceTraps(st);

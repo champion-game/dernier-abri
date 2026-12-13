@@ -682,6 +682,10 @@ const COMBO_TXT = {
   explosion: _t('fait sauter le gaz, embrase l’essence et l’huile'),
   poussee: _t('fait glisser les zombies sur l’huile'),
   gel: _t('brise les zombies gelés au gros coup suivant'),
+  curee: _t('mord +2 les zombies qui saignent'),
+  sang: _t('laisse du sang : les chiens y mordent +2'),
+  ferraille: _t('reliée à un Grillage électrifié, elle électrocute'),
+  volts: _t('met le courant dans l’eau qui touche un Grillage'),
 };
 const comboText = t => {
   const g = Z.comboTags(Z.baseOf(t)).filter(k => k !== 'gel');
@@ -739,7 +743,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v429 · 13/12';
+const VERSION = 'v430 · 13/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo

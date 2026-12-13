@@ -1876,7 +1876,15 @@ function chainFx(e) {
   }
 }
 // v418 : nom d'un combo d'éléments, gros et coloré, avec le son de son élément
-const COMBO_SND = { feu: 'ignite', gaz: 'boom', eau: 'smoke', courant: 'zap', gel: 'shatter', huile: 'smoke' };
+const COMBO_SND = {
+  feu: 'ignite',
+  gaz: 'boom',
+  eau: 'smoke',
+  courant: 'zap',
+  gel: 'shatter',
+  huile: 'smoke',
+  sang: 'eat',
+};
 function comboFx(e) {
   const p = tc(e.i);
   floatTxt(p.x, p.y - 40, e.txt, e.c || '#ffd25a', 22);

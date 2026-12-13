@@ -4812,6 +4812,7 @@ function drawSurfaces(now) {
   surfSafe(() => drawFuel(oil, [], now, true));
   if (G.gasC) surfSafe(() => drawGas(Object.keys(G.gasC).map(Number), now));
   if (G.smokeC) surfSafe(() => drawSmoke(now));
+  if (G.bloodC && S.busy) surfSafe(() => drawBlood(Object.keys(G.bloodC).map(Number)));
 }
 // v418 (demande d'Amine) : les flaques voisines de même type ne font qu'une. Chaque case pose une tache, reliée
 // à ses voisines (8 directions) par un pont aussi large qu'elle : un seul tracé, rempli une seule fois, sans
@@ -4993,6 +4994,32 @@ function drawHydrant(j) {
 }
 function drawGas(cells, now) {
   drawNuage(cells, now, j => Math.min(1, (G.gasC[j] || 0) / 3), '185,210,70', '215,235,100');
+}
+// v430 : sang au sol (zombies tués, saignements, Steak pendu) : taches rouge sombre, un reflet humide
+function drawBlood(cells) {
+  cells.forEach(j => {
+    const [x, y] = surfCenter(j),
+      r = rng(j * 53 + 11);
+    for (let k = 0; k < 3; k++) {
+      const px = x + (r() - 0.5) * T * 0.5,
+        py = y + (r() - 0.5) * T * 0.45,
+        a = T * (0.1 + r() * 0.1),
+        b = a * (0.6 + r() * 0.3),
+        ang = r() * 3;
+      ctx.fillStyle = 'rgba(60,4,6,0.55)';
+      ctx.beginPath();
+      ctx.ellipse(px, py + T * 0.015, a * 1.08, b * 1.08, ang, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(120,10,14,0.75)';
+      ctx.beginPath();
+      ctx.ellipse(px, py, a, b, ang, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,190,190,0.25)';
+      ctx.beginPath();
+      ctx.ellipse(px - a * 0.3, py - b * 0.35, a * 0.3, b * 0.18, ang, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
 }
 // v428 : nuage de la Fumée verte : gris, puis violet et jaune soufre quand il est toxique
 function drawSmoke(now) {
