@@ -39,6 +39,7 @@ function ficheData() {
     kills: G.kills || 0,
     dmg,
     relics: (G.relics || []).length,
+    coup: G.coupFort || 0, // v421 : plus gros coup de la partie, à la place des reliques
     card,
     sv: sv && sv.sc ? sv : null,
     wall,
@@ -166,7 +167,7 @@ function rapportHtml(d) {
  <div class="fh"><div><h3>${_t('RAPPORT DE SURVIE')}</h3><small>${_t`Dossier n° ${d.no}`} · ${d.date}</small></div><img src="${uiUrl('barricard.webp')}" alt=""></div>
  <div class="fst ${d.kind}">${st[0]}<small>${st[1]}</small></div>
  <p class="fwho">${who[0]}${who[1] ? '<br>' + who[1] : ''}</p>
- <div class="fnum"><div><b>${d.nights}</b><small>${d.nights > 1 ? _t('nuits') : _t('nuit')}</small></div><div><b>${fNum(d.kills)}</b><small>${_t('zombies')}</small></div><div><b>${fNum(d.dmg)}</b><small>${_t('dégâts')}</small></div><div><b>${d.relics}</b><small>${d.relics > 1 ? _t('reliques') : _t('relique')}</small></div></div>
+ <div class="fnum"><div><b>${d.nights}</b><small>${d.nights > 1 ? _t('nuits') : _t('nuit')}</small></div><div><b>${fNum(d.kills)}</b><small>${_t('zombies')}</small></div><div><b>${fNum(d.dmg)}</b><small>${_t('dégâts')}</small></div><div><b>${fNum(d.coup)}</b><small>${_t('plus gros coup')}</small></div></div>
  ${p1 || p2 ? `<div class="fmvp${p1 && p2 ? '' : ' one'}">${p1}${p2}</div>` : ''}
  <div class="fdk"><h4>${_t`Le deck (${d.deckN} cartes)`}</h4><div class="row">${d.deck.map(t => `<i style="background-image:url('${A(t)}')"></i>`).join('')}</div></div>
  <div class="fft"><span>${d.rec ? _t('<b>Nouveau record !</b>') : _t`Record : <b>${plural(d.best, _t('nuit'), _t('nuits'))}</b>`}</span><span><b>Barricard</b></span></div></div></div>
@@ -473,7 +474,7 @@ async function ficheCanvas(d) {
       [d.nights, d.nights > 1 ? _t('nuits') : _t('nuit')],
       [fNum(d.kills), _t('zombies')],
       [fNum(d.dmg), _t('dégâts')],
-      [d.relics, d.relics > 1 ? _t('reliques') : _t('relique')],
+      [fNum(d.coup), _t('plus gros coup')],
     ].forEach(([v, l], k) => {
       const cx = L0 + cw * k + cw / 2;
       if (k) {

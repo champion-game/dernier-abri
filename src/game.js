@@ -725,7 +725,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v420 · 13/12';
+const VERSION = 'v421 · 13/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1142,11 +1142,26 @@ function achCheck() {
     if ((META.evo || []).filter(k => Z.EVO[k]).length >= 1) ach('evo');
     if ((META.evo || []).filter(k => Z.EVO[k]).length >= Z.EVO_KEYS.length) ach('evoall');
     if (Z.KEYS.filter(t => Z.U[t].vic == null).every(t => META.cards.includes(t))) ach('coll');
+    defiCheck();
+  } catch (e) {}
+}
+// v421 : défis de déblocage. Une carte dont le défi est réussi rejoint la collection, avec le même bandeau qu'un succès
+function defiCheck(nightKills) {
+  try {
+    if (!G || G.daily || TEST || !META.cards) return;
+    const extra = { coup: G.coupMax || 0, nuit: nightKills || 0, boss: G.bossTue || 0 };
+    Z.defisReussis(G, META.cards, extra).forEach(t => {
+      META.cards.push(t);
+      ACHQ.push(['defi', 'unlock', Z.U[t].n, Z.DEFIS[t][3], _t('Carte débloquée')]);
+    });
+    saveMeta(META);
+    showAch();
   } catch (e) {}
 }
 // après une nuit : succès liés à la nuit qui vient de finir
 function achNight(kills) {
   try {
+    defiCheck(kills);
     if (kills >= 50) ach('night50');
     if (Z.bigNight(G) && G.shelter > 0 && !((G.mtN || {})['t:x_shelter'] || {}).tak) ach('bossclean');
     if (G.night >= 10 && G.shelter > 0 && !(G.mtD || []).length) ach('nolos');

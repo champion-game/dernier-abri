@@ -69,6 +69,46 @@
     },
     remove: { n: _t('Jeter une carte'), d: _t('Retire une carte de ton deck'), cost: 10 },
   };
-  return { RELICS, CHARS, SHOP };
+  /* v421 : défis de déblocage (décision d’Amine, 13/12/2026). Les épiques et les légendaires ne s’achètent plus :
+    chacune se gagne en réussissant son défi, qui annonce son style. [genre, paramètre, seuil, texte]
+    Genres : nuits (nuits tenues), tuesFam (zombies tués par une faction en une partie), tuesCat (par une catégorie),
+    soins (PV soignés ou réparés en une partie), faction (survivants d’une faction en même temps),
+    coup (zombies tués d’un seul coup), nuit (zombies tués en une seule nuit), fusion, boss (tuer un boss),
+    reliques, ferraille (en même temps), heros (zombies tués par un même survivant en une partie). */
+  const DEFIS = {
+    door: ['nuits', '', 8, _t('Tenir 8 nuits.')],
+    coffee: ['nuits', '', 12, _t('Tenir 12 nuits.')],
+    radioop: ['nuits', '', 20, _t('Tenir 20 nuits.')],
+    rocket: ['boss', '', 1, _t('Tuer un boss.')],
+    rush: ['fusion', '', 1, _t('Réussir une fusion.')],
+    keys: ['reliques', '', 3, _t('Avoir 3 reliques dans une partie.')],
+    mutagen: ['ferraille', '', 30, _t('Avoir 30 ferraille en même temps.')],
+    dyn: ['coup', '', 5, _t('Tuer 5 zombies d’un seul coup.')],
+    air: ['nuit', '', 40, _t('Tuer 40 zombies en une seule nuit.')],
+    bomber: ['nuit', '', 60, _t('Tuer 60 zombies en une seule nuit.')],
+    ronin: ['heros', '', 40, _t('Un survivant tue 40 zombies dans la même partie.')],
+    mg: ['tuesCat', 'shoot', 150, _t('Tuer 150 zombies avec des tireurs en une partie.')],
+    gas: ['tuesCat', 'trap', 40, _t('Tuer 40 zombies avec des pièges en une partie.')],
+    assassin: ['tuesCat', 'melee', 80, _t('Tuer 80 zombies au corps à corps en une partie.')],
+    sht: ['tuesFam', 'mil', 60, _t('Tuer 60 zombies avec les Militaires en une partie.')],
+    molo: ['tuesFam', 'pyro', 40, _t('Tuer 40 zombies avec les Pyromanes en une partie.')],
+    swat: ['tuesFam', 'police', 60, _t('Tuer 60 zombies avec la Police en une partie.')],
+    tesla: ['tuesFam', 'tech', 50, _t('Tuer 50 zombies avec les Bricoleurs en une partie.')],
+    nid: ['tuesFam', 'rail', 60, _t('Tuer 60 zombies avec les Cheminots en une partie.')],
+    hospital: ['soins', '', 60, _t('Soigner ou réparer 60 PV en une partie.')],
+    siren: ['faction', 'police', 3, _t('Avoir 3 survivants de la Police en même temps.')],
+    lead: ['faction', 'comm', 3, _t('Avoir 3 survivants de la Communauté en même temps.')],
+    solar: ['faction', 'tech', 3, _t('Avoir 3 Bricoleurs en même temps.')],
+    aiguille: ['faction', 'rail', 3, _t('Avoir 3 Cheminots en même temps.')],
+    marabout: ['faction', 'care', 3, _t('Avoir 3 Soignants en même temps.')],
+    chief_police: ['tuesFam', 'police', 120, _t('Tuer 120 zombies avec la Police en une partie.')],
+    chief_farm: ['tuesFam', 'farm', 120, _t('Tuer 120 zombies avec les Fermiers en une partie.')],
+    chief_tech: ['tuesFam', 'tech', 120, _t('Tuer 120 zombies avec les Bricoleurs en une partie.')],
+    chief_rail: ['tuesFam', 'rail', 120, _t('Tuer 120 zombies avec les Cheminots en une partie.')],
+    chief_trap: ['tuesCat', 'trap', 120, _t('Tuer 120 zombies avec des pièges en une partie.')],
+    chief_care: ['soins', '', 200, _t('Soigner ou réparer 200 PV en une partie.')],
+    chief_comm: ['faction', 'comm', 4, _t('Avoir 4 survivants de la Communauté en même temps.')],
+  };
+  return { RELICS, CHARS, SHOP, DEFIS };
 };
 if (typeof module !== 'undefined') module.exports = globalThis.ZDATA.partie;

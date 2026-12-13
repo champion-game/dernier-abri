@@ -12,7 +12,7 @@ const Z = (() => {
       : (require('./data-cartes.js'), require('./data-horde.js'), require('./data-partie.js'), globalThis.ZDATA);
   const { U, EVO, TRAITS, COST, WALL_MAT, FAM, CHIEF, TAL_TREE } = ZDATA.cartes(_t);
   const { ZT, EVENTS, MUTS, MENACES } = ZDATA.horde(_t);
-  const { RELICS, CHARS, SHOP } = ZDATA.partie(_t);
+  const { RELICS, CHARS, SHOP, DEFIS } = ZDATA.partie(_t);
   // carte de 9×9 cases : l'anneau extérieur est la forêt d'où vient la horde, l'abri est au centre
   const N = 11,
     C = (N * N - 1) / 2,
@@ -1444,6 +1444,8 @@ const Z = (() => {
   // explosion du sapeur : les unités (et les zombies) autour prennent des dégâts
   const STONE_SAP = 5; // v276 : un mur en pierre ne perd que 5 PV face à un Sapeur
   const MEDITATION_MAX = 3; // v358 : bonus de Méditation du Moine plafonné
+  // v421 : en mode infini (après la nuit 30), les bonus du joueur n'ont plus de plafond : il peut casser le jeu
+  const sansPlafond = st => st.night > WIN_NIGHT;
   const SAP_WALL = 8, // v358 : 15 avant, un mur ordinaire encaisse maintenant un Sapeur
     SAP_AROUND = 3;
   // v358 : une unité en diagonale de l'explosion est à l'abri si l'une des deux cases entre elles porte un mur
@@ -1673,11 +1675,56 @@ const Z = (() => {
   function giftOffer(cards, r) {
     const own = new Set(cards && cards.length ? cards : STARTER_CARDS),
       R = r || Math.random;
-    const pool = KEYS.filter(k => !own.has(k) && U[k].vic == null && CARD_PRICE[RAR[k]] && demoOk(k)),
+    const pool = KEYS.filter(k => !own.has(k) && U[k].vic == null && CARD_PRICE[RAR[k]] && demoOk(k) && !aDefi(k)),
       out = [];
     while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(R() * pool.length), 1)[0]);
     return out;
   }
+  /* v421 : défis de déblocage des épiques et légendaires (données DEFIS, data-partie.js). Une carte à défi ne
+    s'achète pas et n'est pas offerte en fin de partie : elle se gagne quand son défi est réussi.
+    `extra` vient de l'interface : coup (record de zombies tués d'un coup dans la partie), nuit (zombies tués cette nuit),
+    boss (au moins un boss tué dans la partie). */
+  const aDefi = t => !!DEFIS[t];
+  function defiProgres(st, t, extra = {}) {
+    const d = DEFIS[t];
+    if (!d || !st) return 0;
+    const [genre, p] = d,
+      lignes = Object.values(st.mtR || {}),
+      somme = (f, k) => lignes.reduce((n, r) => n + (U[r.t] && f(r.t) ? r[k] || 0 : 0), 0),
+      grille = st.grid.filter(Boolean);
+    switch (genre) {
+      case 'nuits':
+        return st.shelter > 0 ? st.night : st.night - 1;
+      case 'tuesFam':
+        return somme(x => famOf(x) === p, 'kills');
+      case 'tuesCat':
+        return somme(x => U[x].cat === p, 'kills');
+      case 'soins':
+        return somme(() => true, 'hg');
+      case 'faction':
+        return famCounts(st)[p] || 0;
+      case 'heros':
+        return Math.max(0, ...lignes.filter(r => U[r.t] && isUnit(r.t)).map(r => r.kills || 0));
+      case 'fusion':
+        return grille.some(u => (u.gold || 0) >= 1) ? 1 : 0;
+      case 'reliques':
+        return (st.relics || []).length;
+      case 'ferraille':
+        return st.scrap || 0;
+      case 'coup':
+        return extra.coup || 0;
+      case 'nuit':
+        return extra.nuit || 0;
+      case 'boss':
+        return extra.boss ? 1 : 0;
+    }
+    return 0;
+  }
+  // les cartes à défi pas encore débloquées dont le défi est réussi dans la partie `st`
+  const defisReussis = (st, owned, extra) =>
+    Object.keys(DEFIS).filter(
+      t => U[t] && !(owned || []).includes(t) && demoOk(t) && defiProgres(st, t, extra) >= DEFIS[t][2],
+    );
   const STARTER_CARDS =
     'bar car fen sand gun snp axe dog cop med trap fire hydrant mine wire spike food rep grenade shot patch'.split(' ');
   const STARTER_DECK = [
@@ -2606,6 +2653,7 @@ const Z = (() => {
   // soin compté : renvoie les PV réellement rendus
   function cure(st, v, a, by) {
     if (!v || !(a > 0)) return 0;
+    a *= chefSoinMult(st, v, by); // v421
     // v352 : Sœur Mêlée reçoit des soins doublés ; le soin en trop devient un bouclier (jusqu'à l'aube)
     if (U[v.t] && U[v.t].overheal) {
       a *= 2;
@@ -2935,6 +2983,63 @@ const Z = (() => {
   const lampB = (st, i, pow) =>
     pow ? around(i).reduce((s, j) => s + (st.grid[j] && st.grid[j].t === 'lamp' ? stat(st, 'lamp').buff : 0), 0) : 0;
   // un zombie encore dans la forêt (anneau extérieur) ne peut pas être touché : il faut qu'il entre sur la carte
+  /* v421 : les légendaires qui multiplient (décision d'Amine, 13/12/2026 : « laisser le joueur casser le jeu »).
+    Chaque chef en jeu double quelque chose ; les doublements se cumulent entre eux et avec la Mutation génétique. */
+  const CHEFS_X2 = ['chief_police', 'chief_trap', 'chief_farm', 'chief_comm', 'chief_rail', 'chief_care', 'chief_tech'];
+  const AKELA_PORTEE = 2,
+    REINE_MARQUES = 3,
+    ABBESSE_PORTEE = 3,
+    ROI_PORTEE = 2;
+  // case de chaque chef vivant sur le plateau (pas de cache : le plateau change le jour comme la nuit, et 121 cases se lisent vite)
+  function chefsEnJeu(st) {
+    const c = {};
+    st.grid.forEach((u, j) => {
+      if (u && u.hp > 0 && CHEFS_X2.includes(baseOf(u.t)) && c[baseOf(u.t)] == null) c[baseOf(u.t)] = j;
+    });
+    return c;
+  }
+  // multiplicateur de dégâts sur un zombie : 1, 2, 4… selon les chefs en jeu
+  function chefMult(st, z, a, src) {
+    const c = chefsEnJeu(st);
+    if (!Object.keys(c).length) return 1;
+    let m = 1;
+    const pos = a ? (src >= 0 && st.grid[src] === a ? src : st.grid.indexOf(a)) : -1;
+    // La Dompteuse : un zombie qu'elle vient d'étourdir prend double dégâts
+    if (c.chief_police != null && z.dazeT >= st.tick) m *= 2;
+    // Akela : les pièges à 2 cases ou moins de lui font double dégâts
+    if (
+      c.chief_trap != null &&
+      a &&
+      U[a.t] &&
+      U[a.t].cat === 'trap' &&
+      pos >= 0 &&
+      cheb(pos, c.chief_trap) <= AKELA_PORTEE
+    )
+      m *= 2;
+    // La Reine du rodéo : un zombie marqué 3 fois au fer rouge prend double dégâts
+    if (c.chief_farm != null && (z.brand || 0) >= REINE_MARQUES) m *= 2;
+    // La Présidente : les unités collées à elle font double dégâts
+    if (c.chief_comm != null && a && isUnit(a.t) && pos >= 0 && pos !== c.chief_comm && cheb(pos, c.chief_comm) <= 1)
+      m *= 2;
+    // Monsieur Terminus : les Cheminots font double dégâts aux zombies sur les routes
+    if (c.chief_rail != null && a && famOf(a.t) === 'rail' && onRoad(z.pos)) m *= 2;
+    return m;
+  }
+  // multiplicateur de soin : la Mère Abbesse double les soins donnés près d'elle, le Roi de la casse les réparations près de lui
+  function chefSoinMult(st, v, by) {
+    if (!st.grid) return 1;
+    const c = chefsEnJeu(st);
+    let m = 1;
+    if (c.chief_care != null && by && isUnit(by.t)) {
+      const j = st.grid.indexOf(by);
+      if (j >= 0 && cheb(j, c.chief_care) <= ABBESSE_PORTEE) m *= 2;
+    }
+    if (c.chief_tech != null && repairable(v.t)) {
+      const j = st.grid.indexOf(v);
+      if (j >= 0 && cheb(j, c.chief_tech) <= ROI_PORTEE) m *= 2;
+    }
+    return m;
+  }
   function hit(st, z, d, ev, src, fire) {
     if (isEdge(z.pos)) return false;
     if (d > 0 && z.markT > 0) d++;
@@ -2960,6 +3065,7 @@ const Z = (() => {
         if (z.provT >= st.tick && U[a.t].cat === 'shoot') d += 1; // v407 : +2 → +1
       }
     }
+    if (d > 0) d *= chefMult(st, z, st._su || (src >= 0 ? st.grid[src] : null), src);
     if (d > 0 && st.bossX2 && ZT[z.k].boss) d *= 2; // v284 : Obus anti-Colosse V2
     if (d > 0) {
       const m = st._su || (src >= 0 ? st.grid[src] : null);
@@ -2971,6 +3077,7 @@ const Z = (() => {
     }
     const was = z.hp;
     z.hp -= d;
+    if (d > (st.coupFort || 0)) st.coupFort = d; // v421 : plus gros coup de la partie (fiche de fin)
     ev.push({ i: z.pos, txt: d ? '−' + d : '0', k: 'hit', zid: z.id, src });
     const su = st._su || (src >= 0 ? st.grid[src] : null);
     if (su && was > 0) {
@@ -3484,13 +3591,17 @@ const Z = (() => {
         const zb = zombieBehind(st, i, z.pos);
         if (zb) got(hit(st, zb, shot, ev, i, pierce));
       }
-      if (D.stunShot && z.hp > 0 && !ZT[z.k].boss) z.cd += D.stunShot;
+      if (D.stunShot && z.hp > 0 && !ZT[z.k].boss) {
+        z.cd += D.stunShot;
+        z.dazeT = st.tick + D.stunShot; // v421 : étourdi par la Dompteuse, il prend double dégâts
+      }
       if (D.mark && z.hp > 0) z.markT = Math.max(z.markT || 0, D.mark + 1);
       if (D.taunt && z.hp > 0 && !ZT[z.k].boss) {
         z.provI = i;
         z.provT = st.tick + D.taunt;
       }
-      if (D.brand && z.hp > 0) z.brand = Math.min(ZT[z.k].boss ? BRAND_BOSS : 99, (z.brand || 0) + 1);
+      if (D.brand && z.hp > 0)
+        z.brand = Math.min(ZT[z.k].boss && !sansPlafond(st) ? BRAND_BOSS : 99, (z.brand || 0) + 1);
       if ((D.ignite || (u.t === 'tesla' && ally(st, 'short'))) && z.hp > 0)
         z.burnT = Math.max(z.burnT || 0, D.ignite || 3);
       // v418 : un tir de feu allume la surface sous sa cible, un arc électrique passe dans l'eau
@@ -3794,7 +3905,7 @@ const Z = (() => {
   const isDurableTrap = u => !!u && !u.gen && !!trapKind(u.t);
   const isTechU = u => !!u && u.hp > 0 && !!(U[u.t] || {}).tech;
   const techCount = st => st.grid.filter(isTechU).length;
-  const techBonus = st => Math.min(TECH_MAX, techCount(st));
+  const techBonus = st => (sansPlafond(st) ? techCount(st) : Math.min(TECH_MAX, techCount(st)));
   // bonus de dégâts des pièges : faction Trappeurs
   const trapBonus = st => [0, 2, 4][(st._fl || {}).trap || 0];
   // puissance d'un piège qui s'émousse : de départ (améliorations comprises), puis actuelle
@@ -4059,7 +4170,7 @@ const Z = (() => {
       if (D.zen) {
         if (u.hitT === st.tick - 1) u.zen = 0;
         else if (alive().some(z => !isEdge(z.pos) && cheb(z.pos, i) <= 1))
-          u.zen = Math.min(MEDITATION_MAX, (u.zen || 0) + 1);
+          u.zen = sansPlafond(st) ? (u.zen || 0) + 1 : Math.min(MEDITATION_MAX, (u.zen || 0) + 1);
       }
       // v352 : le Bal des épouvantails enflamme les zombies qui dansent vers lui depuis 2 tours
       if (D.dance && e !== 'pluie')
@@ -4882,6 +4993,10 @@ const Z = (() => {
     DECK_MAX,
     COPY_MAX,
     CARD_PRICE,
+    DEFIS,
+    aDefi,
+    defiProgres,
+    defisReussis,
     giftCount,
     giftOffer,
     STARTER_CARDS,

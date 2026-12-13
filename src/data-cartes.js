@@ -756,7 +756,7 @@
       stunShot: 1, // v406 : effet de légendaire, chaque tir étourdit 1 tour (pas les boss)
       v: _t('2 · Étourdit'),
       d: _t(
-        'Chef de la Police : 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Compte pour 2 dans la faction Police',
+        'Chef de la Police : 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Compte pour 2 dans la faction Police. Un zombie qu’elle étourdit prend double dégâts',
       ),
     },
     chief_care: {
@@ -774,7 +774,7 @@
       chief: 'care',
       v: _t('Soin 2 · P2'),
       d: _t(
-        'Cheffe des Soignants : 2 PV à chaque tour à l’unité la plus blessée à 3 cases ou moins (sans blessé, à la défense la plus abîmée), et coups de scalpel au contact (2 dégâts). Compte pour 2 Soignants',
+        'Cheffe des Soignants : 2 PV à chaque tour à l’unité la plus blessée à 3 cases ou moins (sans blessé, à la défense la plus abîmée), et coups de scalpel au contact (2 dégâts). Compte pour 2 Soignants. Les soins donnés à 3 cases ou moins d’elle sont doublés',
       ),
     },
     chief_trap: {
@@ -789,7 +789,7 @@
       rearmNear: 2, // v406 : effet de légendaire, réarme les pièges proches une fois par nuit
       v: _t('3 · Réarme'),
       d: _t(
-        'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs',
+        'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs. Les pièges à 2 cases ou moins de lui font double dégâts',
       ),
     },
     chief_farm: {
@@ -805,7 +805,7 @@
       brand: 1,
       v: _t('1 ×2 · Fer rouge'),
       d: _t(
-        'Cheffe des Fermiers (compte pour 2), 2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque',
+        'Cheffe des Fermiers (compte pour 2), 2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque. À 3 marques, il prend double dégâts',
       ),
     },
     chief_tech: {
@@ -823,7 +823,7 @@
       chief: 'tech',
       v: _t('Répare 2 · 1 ×2'),
       d: _t(
-        'Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Une fois par nuit, une défense voisine détruite se relève avec la moitié de ses PV. Compte pour 2 Bricoleurs',
+        'Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Une fois par nuit, une défense voisine détruite se relève avec la moitié de ses PV. Compte pour 2 Bricoleurs. Les défenses et postes à 2 cases ou moins de lui reçoivent des réparations doublées',
       ),
     },
     chief_comm: {
@@ -838,7 +838,7 @@
       chief: 'comm',
       v: _t('Rythme · 2'),
       d: _t(
-        'Chef de la Communauté : les unités autour attaquent plus souvent, et il tire (2 dégâts, portée 1). Compte pour 2 dans la faction Communauté',
+        'Chef de la Communauté : les unités autour attaquent plus souvent, et il tire (2 dégâts, portée 1). Compte pour 2 dans la faction Communauté. Les unités collées à lui font double dégâts',
       ),
     },
     // réactions : jouables seulement pendant la nuit, avec l'énergie gardée du jour
@@ -1456,7 +1456,7 @@
       chief: 'rail',
       v: _t('2 · P3 · Sifflet'),
       d: _t(
-        'Chef des Cheminots : 2 dégâts par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots',
+        'Chef des Cheminots : 2 dégâts par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots. Les Cheminots font double dégâts aux zombies sur les routes',
       ),
     },
     hirond: {

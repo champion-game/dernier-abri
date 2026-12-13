@@ -2,6 +2,8 @@
    Les fichiers src/game*.js partagent leurs variables (scripts classiques chargés dans l’ordre par index.html). */
 /* ---------- combat events → visuals ---------- */
 // playEvents lance aussi les ajouts inscrits par avant('playEvents', …) et apres('playEvents', …)
+// v421 : à partir de ce nombre de dégâts, le chiffre du coup s'affiche en très gros (combos de légendaires)
+const COUP_ENORME = 25;
 function playEvents(ev, types, now) {
   return avecAjouts('playEvents', playEventsBase, this, arguments);
 }
@@ -95,9 +97,15 @@ function playEventsBase(ev, types, now) {
         );
         SFX.play('boom');
         if (v) ach(v.k === 'mere' ? 'mere' : v.k === 'zero' ? 'zero' : 'colosse');
+        G.bossTue = 1; // v421 : pour le défi « Tuer un boss »
       }
     });
     if (dead.length >= 5) ach('carnage');
+    // v421 : record de zombies tués d'un coup dans la partie (défi du Réveil-matin)
+    if (dead.length > (G.coupMax || 0)) {
+      G.coupMax = dead.length;
+      defiCheck();
+    }
   }
   const SND = {
     v_hmg: 'mg',
@@ -200,15 +208,18 @@ function playEventsBase(ev, types, now) {
       {
         const dm = parseInt(e.txt.replace('−', '')) || 0;
         // v266 : les chiffres jaillissent vers l'écran (drawFloats) ; les gros coups (critiques) sont plus gros et rouges
+        // v421 : un coup énorme (combo de légendaires) s'affiche en très gros et secoue l'écran
+        const enorme = dm >= COUP_ENORME;
         floatTxt(
           tp.x,
           tp.y,
           e.txt,
-          dm >= 10 ? '#ff3b2a' : dm >= 4 ? '#ffd25a' : '#ffffff',
-          dm >= 10 ? 26 : dm >= 4 ? 17 : 13,
+          enorme ? '#ff8a1e' : dm >= 10 ? '#ff3b2a' : dm >= 4 ? '#ffd25a' : '#ffffff',
+          enorme ? 42 : dm >= 10 ? 26 : dm >= 4 ? 17 : 13,
         );
-        floats[floats.length - 1].pop = dm >= 10 ? 2 : 1;
-        if (dm >= 10) shake(now, 3);
+        floats[floats.length - 1].pop = enorme ? 3 : dm >= 10 ? 2 : 1;
+        if (enorme) shake(now, 7);
+        else if (dm >= 10) shake(now, 3);
       }
       burst(tp.x, tp.y, 'rgba(140,20,24,.9)', 4, 0.06, 2);
       splat(tp.x, tp.y, false);

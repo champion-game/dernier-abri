@@ -30,9 +30,11 @@ const lcState = t =>
       ? 'vic'
       : !Z.demoOk(t)
         ? 'full'
-        : META.points >= lcPrice(t)
-          ? 'buy'
-          : 'far';
+        : Z.aDefi(t)
+          ? 'defi'
+          : META.points >= lcPrice(t)
+            ? 'buy'
+            : 'far';
 const lcN = t => norm(Z.U[t].n + ' ' + (Z.U[t].d || ''));
 
 // une carte de la grille. Collection : on la choisit (grande carte). Deck : on l’ajoute, grisée si on ne peut plus.
@@ -49,7 +51,7 @@ function lcItem(t, i) {
       ? `<span class="cbadge lk">${ii('lock')}</span>`
       : st === 'in'
         ? ''
-        : st === 'vic'
+        : st === 'vic' || st === 'defi'
           ? `<span class="cbadge vic">${ii('trophy')}</span>`
           : st === 'buy'
             ? `<span class="lc-pr">${ii('unlock')}${lcPrice(t)}</span>`
@@ -85,9 +87,11 @@ function lcInfo(t) {
         ? _t`<b class="vlock">${ii('trophy')} Victoire en Mutation ${U.vic}</b>`
         : st === 'full'
           ? _t`<b class="vlock">${ii('lock')} Jeu complet</b>`
-          : st === 'buy'
-            ? _t`<button type="button" class="buy ok" data-a="unlock" data-v="${t}">${ii('unlock')} Débloquer · ${pr} pts</button>`
-            : _t`<span class="cfar"><span>${ii('lock')} ${pr} pts</span><small>il en manque ${pr - META.points}</small></span>`;
+          : st === 'defi'
+            ? `<span class="cfar defi"><span>${ii('trophy')} ${_t('Défi')}</span><small>${Z.DEFIS[t][3]}</small></span>`
+            : st === 'buy'
+              ? _t`<button type="button" class="buy ok" data-a="unlock" data-v="${t}">${ii('unlock')} Débloquer · ${pr} pts</button>`
+              : _t`<span class="cfar"><span>${ii('lock')} ${pr} pts</span><small>il en manque ${pr - META.points}</small></span>`;
   return `<div class="lcd-meta">${meta}</div><div class="lcd-act">${act}</div>${sp ? `<p class="lcd-sp">${ii('star')} ${_t('Carte spéciale obtenue')}</p>` : ''}`;
 }
 // verso de la grande carte : le dos d'Amine, le même que la pioche

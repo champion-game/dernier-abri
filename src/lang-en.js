@@ -314,8 +314,8 @@ I18N.en = {
     'Tinkerers chief: repairs 2 HP on adjacent defenses and posts each turn and fires 2 nails per turn (range 1). Counts as 2 Tinkerers',
   'Le Maire': 'The Mayor',
   'Rythme · 2': 'Tempo · 2',
-  'Chef de la Communauté : les unités autour attaquent plus souvent, et il tire (2 dégâts, portée 1). Compte pour 2 dans la faction Communauté':
-    'Community chief: units around him attack more often, and he shoots (2 damage, range 1). Counts as 2 in the Community faction',
+  'Chef de la Communauté : les unités autour attaquent plus souvent, et il tire (2 dégâts, portée 1). Compte pour 2 dans la faction Communauté. Les unités collées à lui font double dégâts':
+    'Community chief: units around him attack more often, and he shoots (2 damage, range 1). Counts as 2 in the Community faction. Units next to him deal double damage',
   Grenade: 'Grenade',
   'Pendant la nuit : 5 dégâts sur la case visée et autour':
     'During the night: 5 damage on the target tile and around it',
@@ -2353,8 +2353,8 @@ I18N.en = {
   'Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier (jusqu’à ses PV max, perdu à l’aube). 11 PV, 1 dégât et repousse':
     'Receives double healing, even at full health: extra healing becomes a shield (up to her max HP, lost at dawn). 11 HP, 1 damage and knockback',
   '1 ×2 · Fer rouge': '1 ×2 · Branding',
-  'Cheffe des Fermiers (compte pour 2), 2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque':
-    'Farmers leader (counts as 2), 2 hits per turn, 14 HP. Branding: each hit brands the zombie, your units deal it +1 damage per brand',
+  'Cheffe des Fermiers (compte pour 2), 2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque. À 3 marques, il prend double dégâts':
+    'Farmers leader (counts as 2), 2 hits per turn, 14 HP. Branding: each hit brands the zombie, your units deal it +1 damage per brand. At 3 brands, it takes double damage',
   'Tank : 12 PV, 1 dégât. Chaque chien voisin fait +1 dégât, lui donne +3 PV max et mord le zombie qui la frappe':
     'Tank: 12 HP, 1 damage. Each adjacent dog deals +1 damage, gives her +3 max HP and bites the zombie that hits her',
   '30 PV · Blindage': '30 HP · Armour',
@@ -2444,8 +2444,8 @@ I18N.en = {
   'Pistolet : 1 dégât par tour, portée 3, et récupère 1 PV tous les 2 tours':
     'Pistol: 1 damage per turn, range 3, and recovers 1 HP every 2 turns',
   '2 · P3 · Sifflet': '2 · R3 · Whistle',
-  'Chef des Cheminots : 2 dégâts par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots':
-    'Railway Workers leader: 2 damage per turn, range 3. Every 4 turns, his whistle stuns zombies on the roads for 1 turn. Counts as 2 Railway Workers',
+  'Chef des Cheminots : 2 dégâts par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots. Les Cheminots font double dégâts aux zombies sur les routes':
+    'Railway Workers leader: 2 damage per turn, range 3. Every 4 turns, his whistle stuns zombies on the roads for 1 turn. Counts as 2 Railway Workers. Railway Workers deal double damage to zombies on the roads',
   'Tous les 2 tours, une roquette : 2 dégâts, et 5 fois plus (10) contre le Colosse et les Gonflés. Portée 3':
     'Every 2 turns, a rocket: 2 damage, and 5 times more (10) against the Colossus and Bloaters. Range 3',
   '7 zone': '7 area',
@@ -2510,6 +2510,39 @@ I18N.en = {
   'Touche une carte pour en faire une titulaire.': 'Tap a card to make it a starter.',
   Titulaires: 'Starters',
   'Aube (min. {0})': 'Dawn (min. {0})',
+  'plus gros coup': 'biggest hit',
+  'Tenir 8 nuits.': 'Survive 8 nights.',
+  'Tenir 12 nuits.': 'Survive 12 nights.',
+  'Tuer un boss.': 'Kill a boss.',
+  'Avoir 3 reliques dans une partie.': 'Have 3 relics in one run.',
+  'Avoir 30 ferraille en même temps.': 'Have 30 scrap at once.',
+  'Tuer 5 zombies d’un seul coup.': 'Kill 5 zombies in a single blow.',
+  'Tuer 40 zombies en une seule nuit.': 'Kill 40 zombies in a single night.',
+  'Tuer 60 zombies en une seule nuit.': 'Kill 60 zombies in a single night.',
+  'Un survivant tue 40 zombies dans la même partie.': 'One survivor kills 40 zombies in the same run.',
+  'Tuer 150 zombies avec des tireurs en une partie.': 'Kill 150 zombies with shooters in one run.',
+  'Tuer 40 zombies avec des pièges en une partie.': 'Kill 40 zombies with traps in one run.',
+  'Tuer 80 zombies au corps à corps en une partie.': 'Kill 80 zombies in melee in one run.',
+  'Tuer 60 zombies avec les Militaires en une partie.': 'Kill 60 zombies with the Military in one run.',
+  'Tuer 40 zombies avec les Pyromanes en une partie.': 'Kill 40 zombies with the Pyros in one run.',
+  'Tuer 60 zombies avec la Police en une partie.': 'Kill 60 zombies with the Police in one run.',
+  'Tuer 50 zombies avec les Bricoleurs en une partie.': 'Kill 50 zombies with the Tinkerers in one run.',
+  'Tuer 60 zombies avec les Cheminots en une partie.': 'Kill 60 zombies with the Railway Workers in one run.',
+  'Soigner ou réparer 60 PV en une partie.': 'Heal or repair 60 HP in one run.',
+  'Avoir 3 survivants de la Police en même temps.': 'Have 3 Police survivors at once.',
+  'Avoir 3 survivants de la Communauté en même temps.': 'Have 3 Community survivors at once.',
+  'Avoir 3 Bricoleurs en même temps.': 'Have 3 Tinkerers at once.',
+  'Avoir 3 Cheminots en même temps.': 'Have 3 Railway Workers at once.',
+  'Avoir 3 Soignants en même temps.': 'Have 3 Caregivers at once.',
+  'Tuer 120 zombies avec la Police en une partie.': 'Kill 120 zombies with the Police in one run.',
+  'Tuer 120 zombies avec les Fermiers en une partie.': 'Kill 120 zombies with the Farmers in one run.',
+  'Tuer 120 zombies avec les Bricoleurs en une partie.': 'Kill 120 zombies with the Tinkerers in one run.',
+  'Tuer 120 zombies avec les Cheminots en une partie.': 'Kill 120 zombies with the Railway Workers in one run.',
+  'Tuer 120 zombies avec des pièges en une partie.': 'Kill 120 zombies with traps in one run.',
+  'Soigner ou réparer 200 PV en une partie.': 'Heal or repair 200 HP in one run.',
+  'Avoir 4 survivants de la Communauté en même temps.': 'Have 4 Community survivors at once.',
+  'Carte débloquée': 'Card unlocked',
+  Défi: 'Challenge',
   'Plus ta sélection de l’aube est grande, plus tes combos sont rares : bannis les cartes qui ne te servent pas dans « Modifier le deck ».':
     'The bigger your dawn selection, the rarer your combos: ban the cards you don’t need in “Edit deck”.',
   '<b>{0}</b> cartes à l’aube : bannis celles qui ne te servent pas pour retomber plus souvent sur tes combos.':
@@ -2744,11 +2777,11 @@ I18N.en = {
   'Aucune amélioration : joue une carte Poste.': 'No upgrade yet: play a Post card.',
   // v406 : effets spéciaux des légendaires
   '2 · Étourdit': '2 · Stuns',
-  'Chef de la Police : 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Compte pour 2 dans la faction Police':
-    'Police Chief: 2 damage per turn, range 3, and each shot stuns the zombie for 1 turn (not bosses). Counts as 2 in the Police faction',
+  'Chef de la Police : 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Compte pour 2 dans la faction Police. Un zombie qu’elle étourdit prend double dégâts':
+    'Police Chief: 2 damage per turn, range 3, and each shot stuns the zombie for 1 turn (not bosses). Counts as 2 in the Police faction. A zombie she stuns takes double damage',
   '3 · Réarme': '3 · Rearms',
-  'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs':
-    'Trappers Chief: 3 damage every 2 turns, range 4. Once per night, rearms every jammed or dulled trap within 2 tiles. Counts as 2 Trappers',
+  'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs. Les pièges à 2 cases ou moins de lui font double dégâts':
+    'Trappers Chief: 3 damage every 2 turns, range 4. Once per night, rearms every jammed or dulled trap within 2 tiles. Counts as 2 Trappers. Traps within 2 tiles of him deal double damage',
   'Utilise-le sur l’abri : +2 énergie aujourd’hui, pioche 2 cartes, et ta prochaine carte du jour coûte 0':
     'Use it on the shelter: +2 energy today, draw 2 cards, and your next card today costs 0',
   '2 ×2 · Perce': '2 ×2 · Pierces',
@@ -2809,10 +2842,10 @@ I18N.en = {
     'Area heal: every 2 turns, +1 HP to all units within 2 tiles',
   'Maison +2': 'House +2',
   'À chaque aube, la maison récupère 2 PV': 'Every dawn, the house recovers 2 HP',
-  'Cheffe des Soignants : 2 PV à chaque tour à l’unité la plus blessée à 3 cases ou moins (sans blessé, à la défense la plus abîmée), et coups de scalpel au contact (2 dégâts). Compte pour 2 Soignants':
-    'Healers Chief: 2 HP every turn to the most wounded unit within 3 tiles (with no one wounded, to the most damaged defense), and scalpel strikes in melee (2 damage). Counts as 2 Healers',
-  'Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Une fois par nuit, une défense voisine détruite se relève avec la moitié de ses PV. Compte pour 2 Bricoleurs':
-    'Tinkerers Chief: repairs 2 HP to adjacent defenses and posts every turn and fires 2 nails per turn (range 1). Once per night, an adjacent destroyed defense gets back up with half its HP. Counts as 2 Tinkerers',
+  'Cheffe des Soignants : 2 PV à chaque tour à l’unité la plus blessée à 3 cases ou moins (sans blessé, à la défense la plus abîmée), et coups de scalpel au contact (2 dégâts). Compte pour 2 Soignants. Les soins donnés à 3 cases ou moins d’elle sont doublés':
+    'Healers Chief: 2 HP every turn to the most wounded unit within 3 tiles (with no one wounded, to the most damaged defense), and scalpel strikes in melee (2 damage). Counts as 2 Healers. Healing done within 3 tiles of her is doubled',
+  'Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Une fois par nuit, une défense voisine détruite se relève avec la moitié de ses PV. Compte pour 2 Bricoleurs. Les défenses et postes à 2 cases ou moins de lui reçoivent des réparations doublées':
+    'Tinkerers Chief: repairs 2 HP to adjacent defenses and posts every turn and fires 2 nails per turn (range 1). Once per night, an adjacent destroyed defense gets back up with half its HP. Counts as 2 Tinkerers. Defenses and posts within 2 tiles of him get double repairs',
   'Urgence 3 · P3': 'Emergency 3 · R3',
   'Soin d’urgence : 3 PV tous les 2 tours à une unité sous la moitié de ses PV, à 3 cases ou moins. À l’aube, les unités en réserve (non blessées) récupèrent 2 PV':
     'Emergency heal: 3 HP every 2 turns to a unit below half its HP, within 3 tiles. At dawn, reserve units (not wounded) recover 2 HP',

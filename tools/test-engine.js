@@ -1849,6 +1849,72 @@ check('Patient Zéro : les zombies proches avancent plus vite', () => {
   ok(run(1) < run(0), 'pas plus rapide');
 });
 
+/* ---------- v421 : défis de déblocage, légendaires qui multiplient, mode infini sans plafond ---------- */
+check('défis : 32 cartes, toutes épiques ou légendaires, avec un genre connu', () => {
+  const genres = 'nuits tuesFam tuesCat soins faction coup nuit fusion boss reliques ferraille heros'.split(' ');
+  eq(Object.keys(Z.DEFIS).length, 32);
+  for (const [t, d] of Object.entries(Z.DEFIS)) {
+    ok(Z.U[t] && ['epic', 'leg'].includes(Z.RAR[t]), t + ' n’est ni épique ni légendaire');
+    ok(genres.includes(d[0]) && d[2] > 0 && d[3], t + ' : défi mal formé');
+  }
+});
+check('défis : une carte à défi n’est jamais offerte en fin de partie', () => {
+  for (let k = 0; k < 40; k++) ok(!Z.giftOffer(Z.STARTER_CARDS, rng(k + 1)).some(Z.aDefi), 'carte à défi offerte');
+});
+check('défis : nuits tenues, zombies tués par faction, coup et boss', () => {
+  const st = fresh();
+  st.night = 9;
+  st.shelter = 10;
+  st.mtR = { u1: { t: 'cop', kills: 60, dmg: 0, hg: 0 } };
+  const r = Z.defisReussis(st, Z.STARTER_CARDS, { coup: 5, boss: 1 });
+  ['door', 'swat', 'dyn', 'rocket'].forEach(t => ok(r.includes(t), t + ' non débloquée'));
+  ok(!r.includes('coffee') && !r.includes('chief_police'), 'défi débloqué trop tôt');
+  ok(!Z.defisReussis(st, Z.STARTER_CARDS.concat('door'), {}).includes('door'), 'carte déjà possédée');
+});
+// dégâts d'un pistolet sur un zombie à 2 cases, avec un plateau préparé par `prep`
+function degatsPistolet(prep) {
+  const st = tankNight();
+  put(st, at(M - 2, M), 'gun');
+  const z = zAt(st, at(M - 4, M), 500);
+  if (prep) prep(st, z);
+  Z.step(st);
+  return 500 - z.hp;
+}
+check('légendaire Reine du rodéo : un zombie marqué 3 fois prend double dégâts', () => {
+  const sans = degatsPistolet((st, z) => (z.brand = 3)),
+    avec = degatsPistolet((st, z) => {
+      z.brand = 3;
+      put(st, at(M + 3, M + 3), 'chief_farm');
+    });
+  ok(sans > 0 && avec >= 2 * sans, `sans ${sans}, avec ${avec}`);
+});
+check('légendaire Présidente : une unité collée à elle fait double dégâts', () => {
+  const sans = degatsPistolet(),
+    avec = degatsPistolet(st => put(st, at(M - 2, M + 1), 'chief_comm'));
+  ok(sans > 0 && avec >= 2 * sans, `sans ${sans}, avec ${avec}`);
+});
+check('légendaire Dompteuse : un zombie qu’elle vient d’étourdir prend double dégâts', () => {
+  const sans = degatsPistolet(),
+    avec = degatsPistolet((st, z) => {
+      put(st, at(M + 3, M + 3), 'chief_police');
+      z.dazeT = 99;
+    });
+  ok(sans > 0 && avec >= 2 * sans, `sans ${sans}, avec ${avec}`);
+});
+check('mode infini : plus de plafond aux marques du Fer rouge sur un boss après la nuit 30', () => {
+  const marques = nuit => {
+    const st = tankNight();
+    st.night = nuit;
+    put(st, at(M - 2, M), 'chief_farm');
+    const z = zAt(st, at(M - 3, M), 5000);
+    z.k = 'boss';
+    z.brand = 5;
+    Z.step(st);
+    return z.brand;
+  };
+  eq(marques(20), 5);
+  ok(marques(31) > 5, 'marques plafonnées en mode infini');
+});
 /* ---------- éditions spéciales (v181) ---------- */
 check('éditions : cartes spéciales cachées des listes, seulement sur les unités', () => {
   ok(Z.U['butch~dor'] && Z.U['butch~sang'] && Z.U['med~arm'] && Z.U['med~fan'], 'variante manquante');

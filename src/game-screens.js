@@ -1123,7 +1123,7 @@ function collectionScreen(keep) {
         ? 'vic'
         : !Z.demoOk(t)
           ? 'full'
-          : pts >= price(t)
+          : !Z.aDefi(t) && pts >= price(t)
             ? 'buy'
             : 'far';
   const nIn = Z.KEYS.filter(t => own.includes(t)).length,
@@ -1486,7 +1486,7 @@ const ACT = {
   },
   evo: () => evoScreen(),
   unlock: v => {
-    if (Z.U[v].vic != null || !Z.demoOk(v)) return;
+    if (Z.U[v].vic != null || !Z.demoOk(v) || Z.aDefi(v)) return; // v421 : les cartes à défi ne s'achètent pas
     const pr = Z.CARD_PRICE[Z.RAR[v] || 'com'];
     if (!META.cards.includes(v) && META.points >= pr) {
       META.points -= pr;

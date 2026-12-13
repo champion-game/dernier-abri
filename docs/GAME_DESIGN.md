@@ -297,7 +297,7 @@ Par défaut, le jeu choisit 12 titulaires et met tout le reste à l’aube : un 
 
 ## La collection et les decks
 
-- **Collection** (permanente) : les types de cartes débloqués. On commence avec 22 cartes de base. Chaque partie rapporte des **points de survie** : 10 par nuit survécue, plus 1 tous les 4 zombies. On débloque une carte pour toujours : commune 20 points, rare 45, épique 90, chef légendaire 130 (v150 ; avant : 15 / 35 / 70 / 100). **Cartes offertes (v150)** : en fin de partie (hors défi du jour), 3 cartes face cachée tirées parmi les cartes achetables pas encore débloquées ; on en garde 1 à partir de 5 nuits survécues, 2 à partir de 10, les 3 à partir de 20 (`Z.giftCount`, `Z.giftOffer`). Voir v150. Les parties du défi quotidien ne rapportent pas de points.
+- **Collection** (permanente) : les types de cartes débloqués. On commence avec 22 cartes de base. Chaque partie rapporte des **points de survie** : 10 par nuit survécue, plus 1 tous les 4 zombies. On débloque une carte pour toujours : commune 20 points, rare 45 ; depuis la v418, les épiques et les légendaires ne s’achètent plus, elles se gagnent par un **défi** (voir section v421) ; avant : épique 90, chef légendaire 130 (v150 ; avant : 15 / 35 / 70 / 100). **Cartes offertes (v150)** : en fin de partie (hors défi du jour), 3 cartes face cachée tirées parmi les cartes achetables pas encore débloquées ; on en garde 1 à partir de 5 nuits survécues, 2 à partir de 10, les 3 à partir de 20 (`Z.giftCount`, `Z.giftOffer`). Voir v150. Les parties du défi quotidien ne rapportent pas de points.
 - **Decks** : 3 emplacements sauvegardés. Un deck compte 20 à 30 cartes, avec au maximum 3 exemplaires d'une commune, 2 d'une rare, 1 d'une épique. Chaque emplacement commence avec le deck de départ (20 cartes équilibrées).
 - **Pendant la partie** : on pioche dans son deck. Une unité posée quitte la pioche ; quand elle est détruite, qu'un piège se déclenche ou qu'elle est remplacée, sa carte revient dans la défausse et peut être repiochée. Les objets et les réactions vont dans la défausse après usage. Les unités offertes par le jeu (lieu, événements, pneus en feu) ne sont pas des cartes et ne reviennent pas.
 - Les cartes gagnées à l'aube et au troc sont des **renforts temporaires** : elles ne valent que pour la partie en cours, et ne sont proposées que parmi les cartes de la collection.
@@ -1251,3 +1251,19 @@ Amine veut des combos actifs, pas des effets passifs : des surfaces au sol réag
 - Le Molotov et les cocktails de La Barmaid allument la surface où ils tombent ; le Bombardement et les roquettes font sauter le gaz et l’essence. Le Géant de feu enflamme enfin ses cibles (annoncé sur la carte, jamais appliqué avant).
 - **v420 (demande d’Amine)** : les flaques voisines de même type (essence, eau, gaz) se dessinent comme une seule flaque, sans couture ; pour les règles, elles agissaient déjà ensemble (une flaque reliée s’embrase ou s’électrise d’un coup).
 - À venir (accord d’Amine pour tout) : version 2 (huile et Glissade, fumée toxique, Extincteur et gel), version 3 (sang et Curée, ferraille et Ligne à haute tension, Pyromane et Professeur Volts).
+
+## v421 : défis de déblocage et légendaires qui cassent le jeu (décision d’Amine, 13/12/2026)
+
+Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des défis, et on a le droit de casser le jeu).
+
+- **Défis** (`DEFIS`, `data-partie.js`) : les 25 épiques et les 7 chefs légendaires ne s’achètent plus et ne sont plus offerts en fin de partie. Chacun se gagne en réussissant son défi, qui annonce son style (« Tuer 5 zombies d’un seul coup » → Réveil-matin, « Tuer 120 zombies avec la Police » → La Dompteuse…). Genres : nuits tenues, zombies tués par une faction ou une catégorie en une partie, PV soignés ou réparés, survivants d’une faction en même temps, zombies tués d’un coup ou en une nuit, fusion, boss, reliques, ferraille, zombies tués par un même survivant. Vérifiés après chaque pose, chaque nuit et chaque coup multiple (`Z.defisReussis`, `defiCheck` dans `game.js`), pas pendant le défi du jour ni en mode test. Bandeau « Carte débloquée » ; dans la collection, la carte verrouillée affiche son défi. Les cartes déjà possédées le restent. Communes et rares : toujours achetables.
+- **Légendaires qui multiplient** (`chefMult`, `chefSoinMult`, `engine.js`) : chaque chef en jeu double quelque chose, et les doublements se cumulent (entre eux et avec la Mutation génétique) :
+  - La Dompteuse : un zombie qu’elle étourdit prend double dégâts ;
+  - Akela : les pièges à 2 cases ou moins de lui font double dégâts ;
+  - La Reine du rodéo : à 3 marques de Fer rouge, le zombie prend double dégâts ;
+  - La Présidente : les unités collées à elle font double dégâts ;
+  - Monsieur Terminus : les Cheminots font double dégâts aux zombies sur les routes ;
+  - La Mère Abbesse : les soins donnés à 3 cases ou moins d’elle sont doublés ;
+  - Le Roi de la casse : réparations doublées pour les défenses et postes à 2 cases ou moins de lui.
+- **Mode infini sans plafond** : après la nuit 30, les plafonds des bonus du joueur sautent (Méditation du Moine, bonus des techniciens sur les pièges, marques du Fer rouge sur les boss). Les malus (curée) restent plafonnés.
+- **Le montrer** : un coup de 25 dégâts ou plus s’affiche en très gros chiffre orange et secoue l’écran ; la fiche de fin montre le « plus gros coup » de la partie (à la place du nombre de reliques).
