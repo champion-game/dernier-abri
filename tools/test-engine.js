@@ -312,6 +312,16 @@ check('v430 Professeur Volts : l’eau qui touche un Grillage électrifié élec
     'le zombie dans l’eau doit être électrocuté',
   );
 });
+check('v431 Pyromane : avec le Géant de feu, l’Embrasement fait double dégâts', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 3;
+  st.grid[a] = { t: 'fire', hp: 1 };
+  st.grid[1 * Z.N + 1] = { t: 'heavyflame', hp: 7 };
+  zPose(st, 1, a, { burnT: 3 });
+  zPose(st, 2, a + 1);
+  Z.step(st);
+  ok(st.z[1].hp <= 50 - 12, 'Embrasement doublé attendu');
+});
 check('v418 Flaque d’essence sèche : ralentit sans brûler ni s’user', () => {
   const st = comboNight();
   const a = 4 * Z.N + 3;

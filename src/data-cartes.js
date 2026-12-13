@@ -1395,7 +1395,9 @@
       ignite: 3,
       evo: 1,
       v: _t('Feu ×6 · P3'),
-      d: _t('2 dégâts à 6 zombies au plus à 3 cases, qui brûlent ensuite 3 tours'),
+      d: _t(
+        '2 dégâts à 6 zombies au plus à 3 cases, qui brûlent ensuite 3 tours. Pyromane : tant qu’il est là, les flaques en feu font +2 dégâts par tour et l’Embrasement fait double dégâts',
+      ),
     },
     fortin: {
       n: _t('Voiture-fortin'),

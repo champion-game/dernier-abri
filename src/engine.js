@@ -3299,7 +3299,7 @@ const Z = (() => {
     st.z
       .filter(z => z.hp > 0 && zone.some(j => cheb(z.pos, j) <= 1))
       .forEach(z => {
-        hit(st, z, EMBRASE_DMG, ev, -1, 1);
+        hit(st, z, EMBRASE_DMG * (pyromane(st) ? 2 : 1), ev, -1, 1);
         z.burnT = Math.max(z.burnT || 0, 3);
       });
     st._su = su;
@@ -3400,6 +3400,9 @@ const Z = (() => {
       if (touche) electrocute(st, z.pos, ev);
     }
   }
+  // v431 (choix d'Amine) : le Géant de feu est le pyromane : flaques en feu +2 par tour, Embrasement doublé
+  const PYRO_FLAQUE = 2;
+  const pyromane = st => (has(st, 'heavyflame') ? PYRO_FLAQUE : 0);
   // v428 : Fumée toxique, le feu prend dans le nuage de la Fumée verte : il brûle les zombies dedans
   function toxify(st, i, ev) {
     const cloud = zoneFrom(i, k => smokeAt(st, k) && !st.smokeC[k].tox);
@@ -4469,7 +4472,7 @@ const Z = (() => {
           .filter(z => z.pos === i)
           .forEach(z => {
             z.inFire = 1;
-            hit(st, z, D.burn + (fl.pyro ? 1 : 0), ev, i, 1);
+            hit(st, z, D.burn + (fl.pyro ? 1 : 0) + (isFuel(u) ? pyromane(st) : 0), ev, i, 1);
           });
       if (D.whistle && st.tick % D.whistle === 0) {
         const zs = alive().filter(z => onRoad(z.pos) && !ZT[z.k].boss);
