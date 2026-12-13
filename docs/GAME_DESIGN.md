@@ -1236,3 +1236,17 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 - La nuit, quand une unité franchit un seuil d’expérience (kills, ou soins et réparations), une colonne de lumière dorée monte sur elle, un anneau s’élargit au sol, « NIVEAU N » s’affiche au-dessus et le son de niveau joue. La nuit ne s’arrête pas.
 - Le jour, tant qu’une unité a un point de talent à dépenser, deux chevrons verts de grade flottent (v413, à la place de l’étoile, réservée à la fusion) au-dessus de sa tête (ils remplacent le petit « + » du coin de la case), et « Affronter la nuit » porte une pastille « N talents ».
 - Pas de récapitulatif à l’aube ni d’ouverture automatique de l’arbre de talents (options écartées par Amine).
+
+## v418 : combos d’éléments, version 1 (décision d’Amine, 13/12/2026)
+
+Amine veut des combos actifs, pas des effets passifs : des surfaces au sol réagissent aux éléments (feu, courant, explosion). Les pièges communs posent les surfaces, les unités et réactions les déclenchent. Chaque combo affiche son nom en grand, avec son son.
+
+- **Flaque d’essence** (ancienne Nappe de feu, même carte) : ralentit les zombies (1 tour) sans s’user. Au premier feu (zombie en feu de n’importe quelle source, tir de feu, cocktail, explosion, Allumette), **toute la flaque reliée s’embrase** (« Embrasement ») : 6 dégâts aux zombies sur et autour, ils brûlent 3 tours, puis la flaque brûle 3 tours (2 dégâts par tour). Brûlée, elle reste sèche jusqu’à l’aube, où elle se remplit.
+- **Boule de feu** : une explosion sur de l’essence porte une case plus loin (rayon 2) et enflamme tous les zombies soufflés.
+- **Butane** : frappée, elle ne saute plus seule, elle **fuit** : nuage de gaz sur sa case et autour, 5 tours. Le feu ou une explosion fait sauter tout le nuage relié (« Déflagration ») : 12 dégâts à chaque zombie dedans, qui brûle 3 tours, et le souffle fait sauter les pièges explosifs et allume l’essence autour. Soufflée par une explosion voisine, elle saute comme avant.
+- **Bouche d’incendie** (nouveau piège commun, 1 énergie, durable, illustration provisoire de la Pompe du puits) : mouille sa case et autour. **Électrocution** : un courant qui arrive dans l’eau (Grillage électrifié ou mur de métal électrifié frappé, arcs de la Tour à éclairs et du Survolté) frappe tous les zombies de l’eau reliée à 2 cases : 3 dégâts, étourdis 2 tours (pas les boss). **Vapeur** : le feu touche l’eau, les zombies autour s’éteignent et perdent 2 tours.
+- **Pluie** : tout le plateau est mouillé (le feu ne prend toujours pas).
+- **Allumette** (ancien Brasier, rare, 1 énergie) : les zombies de la zone visée brûlent 3 tours, et toute l’essence et tout le gaz du plateau s’enflamment. Elle ne laisse plus de flaques en feu.
+- **Orage** : la foudre frappe les zombies dans l’eau (4 dégâts, tous sous la Pluie) ; il éteint les flammes mais laisse les flaques d’essence.
+- Le Molotov et les cocktails de La Barmaid allument la surface où ils tombent ; le Bombardement et les roquettes font sauter le gaz et l’essence. Le Géant de feu enflamme enfin ses cibles (annoncé sur la carte, jamais appliqué avant).
+- À venir (accord d’Amine pour tout) : version 2 (huile et Glissade, fumée toxique, Extincteur et gel), version 3 (sang et Curée, ferraille et Ligne à haute tension, Pyromane et Professeur Volts).

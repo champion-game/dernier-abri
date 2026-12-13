@@ -1306,6 +1306,7 @@ const Z = (() => {
   'marabout ronin'.split(' ').forEach(t => (RAR[t] = 'epic'));
   'hertz redsmoke laughdog shell2'.split(' ').forEach(t => (RAR[t] = 'rare'));
   RAR.mutagen = 'epic';
+  RAR.hydrant = 'com';
   const SIDES = [_t('le nord'), _t('le sud'), _t('l’ouest'), _t('l’est')];
   const rc = i => [Math.floor(i / N), i % N],
     idx = (r, c) => r * N + c;
@@ -1615,7 +1616,7 @@ const Z = (() => {
     station: {
       n: _t('La station-service'),
       d: _t(
-        'Deux Butanes et 10 ferraille au départ, la Nappe de feu ne coûte rien. Mais la horde est 15 % plus nombreuse.',
+        'Deux Butanes et 10 ferraille au départ, la Flaque d’essence ne coûte rien. Mais la horde est 15 % plus nombreuse.',
       ),
       start: [
         ['gas', N + MID],
@@ -1678,7 +1679,7 @@ const Z = (() => {
     return out;
   }
   const STARTER_CARDS =
-    'bar car fen sand gun snp axe dog cop med trap fire mine wire spike food rep grenade shot patch'.split(' ');
+    'bar car fen sand gun snp axe dog cop med trap fire hydrant mine wire spike food rep grenade shot patch'.split(' ');
   const STARTER_DECK = [
     'bar',
     'bar',
@@ -2892,6 +2893,8 @@ const Z = (() => {
     });
     st.noise = null;
     st.chainN = 0;
+    st.comboN = 0;
+    st.gasC = {};
     st.alarmT = 0;
     for (const k of ZK) if (!ZT[k].boss) for (let j = 0; j < w[k]; j++) list.push(k);
     shuffle(list, rnd);
@@ -2989,17 +2992,21 @@ const Z = (() => {
     const fiery = cells.some(j => {
       const u = st.grid[j],
         w = wallAt(st, j);
-      return (u && stat(st, u.t).burn) || (w && w.fireT > 0);
+      return (u && (isFuel(u) ? fuelLit(u) : stat(st, u.t).burn)) || (w && w.fireT > 0);
     });
+    // v418 : Boule de feu, une explosion sur de l'essence porte une case plus loin et enflamme tout
+    const fuel = !noFire(st) && cells.some(j => fuelReady(st, st.grid[j]));
     st.z
-      .filter(o => o.hp > 0 && cheb(o.pos, i) <= 1)
+      .filter(o => o.hp > 0 && cheb(o.pos, i) <= (fuel ? 2 : 1))
       .forEach(o => {
         hit(st, o, d, ev, i, 1);
-        if (fiery && st.event.id !== 'pluie') o.burnT = Math.max(o.burnT || 0, CHAIN_BURN);
+        if ((fiery || fuel) && st.event.id !== 'pluie') o.burnT = Math.max(o.burnT || 0, CHAIN_BURN);
       });
     ev.push({ i, k: 'boom', dp });
+    if (fuel) comboTxt(st, ev, i, _t('Boule de feu !'), '#ff6a1a', 'feu');
     if (fiery && st.event.id !== 'pluie') ev.push({ i, k: 'chainfire', dp });
     for (const j of around(i)) if (isBlastTrap(st, st.grid[j])) blastTrap(st, j, ev, dp + 1);
+    blastSurfaces(st, i, 1, ev);
   }
   const isBlastTrap = (st, u) => {
     if (!u || u.off || u.chainId === st.chainId) return false;
@@ -3033,6 +3040,7 @@ const Z = (() => {
         });
       ev.push({ i: j, k: 'boom', dp });
       for (const k of around(j)) if (isBlastTrap(st, st.grid[k])) blastTrap(st, k, ev, dp + 1);
+      blastSurfaces(st, j, r, ev);
     } else explode(st, j, D.mine ? pw + tb + mil : D.gas ? D.gas : D.dyn ? D.dyn + tb + mil : pw + tb, ev, dp);
     st._su = su;
   }
@@ -3055,6 +3063,174 @@ const Z = (() => {
         ev.push({ i: z.pos, k: 'catch', zid: z.id, from: s.pos });
       }
     }
+  }
+  /* v418 : combos d'éléments (demande d'Amine : des interactions actives entre pièges, unités et réactions).
+    Des surfaces au sol réagissent aux éléments :
+    - Flaque d'essence (piège 'fire', `fuel`) : ralentit ; au premier feu elle s'embrase (Embrasement), puis brûle
+      FUEL_BURN tours et reste sèche jusqu'à l'aube. Une explosion dessus devient une Boule de feu.
+    - Eau (Bouche d'incendie : sa case et autour ; toutes les cases sous la Pluie) : le courant électrocute les
+      zombies dans l'eau reliée (Électrocution), le feu s'y change en vapeur qui désoriente (Vapeur).
+    - Gaz (fuite de la Butane frappée) : le feu ou une explosion fait sauter tout le nuage (Déflagration).
+    Le feu passe par les zombies en feu (n'importe quelle source), les flaques allumées et les tirs de feu. */
+  const FUEL_BURN = 3,
+    EMBRASE_DMG = 6,
+    DEFLAG_DMG = 12,
+    GAS_TURNS = 5,
+    ZAP_DMG = 3,
+    ZAP_RANGE = 2,
+    STORM_ZAP = 4;
+  const isFuel = u => !!u && !!(U[u.t] || {}).fuel;
+  const fuelLit = u => isFuel(u) && !u.off && (!!u.gen || u.litT > 0);
+  const fuelReady = (st, u) => isFuel(u) && !u.gen && !u.off && !(u.litT > 0) && u.burntN !== st.night;
+  const noFire = st => st.event.id === 'pluie';
+  const gasAt = (st, i) => !!(st.gasC && st.gasC[i] > 0);
+  // cases mouillées par les Bouches d'incendie (la Pluie mouille tout, voir isWet)
+  function wetCells(st) {
+    const s = new Set();
+    st.grid.forEach((u, i) => {
+      if (u && !u.off && (U[u.t] || {}).wet) [i, ...around(i)].forEach(j => j !== C && s.add(j));
+    });
+    return s;
+  }
+  const isWet = (st, i) => st.event.id === 'pluie' || !!(st._wet || wetCells(st)).has(i);
+  // cases reliées (8 voisins) qui vérifient ok, depuis i
+  function zoneFrom(i, ok, max = 40) {
+    const seen = new Set([i]),
+      pile = [i];
+    while (pile.length && seen.size < max) {
+      const a = pile.pop();
+      for (const k of around(a)) if (!seen.has(k) && ok(k)) seen.add(k), pile.push(k);
+    }
+    return [...seen];
+  }
+  // nom du combo à l'écran ; el (feu, gaz, eau, courant) choisit le son
+  function comboTxt(st, ev, i, txt, c, el) {
+    st.comboN = (st.comboN || 0) + 1;
+    ev.push({ i, k: 'combo', txt, c, el });
+  }
+  // le feu atteint la case i
+  function igniteCell(st, i, ev) {
+    if (noFire(st) || isEdge(i)) return;
+    if (gasAt(st, i)) deflagrate(st, i, ev);
+    const u = st.grid[i];
+    if (fuelReady(st, u)) embrase(st, i, ev);
+    else if (isWet(st, i) && !(u && fuelLit(u))) vapeur(st, i, ev);
+  }
+  // Embrasement : toute la flaque d'essence reliée prend feu d'un coup
+  function embrase(st, i, ev) {
+    const zone = zoneFrom(i, k => fuelReady(st, st.grid[k]));
+    zone.forEach(j => {
+      const u = st.grid[j];
+      u.litT = FUEL_BURN;
+      u.burntN = st.night;
+      ev.push({ i: j, k: 'embrase' });
+    });
+    const su = st._su;
+    st._su = { t: 'x_burn' };
+    st.z
+      .filter(z => z.hp > 0 && zone.some(j => cheb(z.pos, j) <= 1))
+      .forEach(z => {
+        hit(st, z, EMBRASE_DMG, ev, -1, 1);
+        z.burnT = Math.max(z.burnT || 0, 3);
+      });
+    st._su = su;
+    comboTxt(st, ev, i, zone.length > 1 ? _t`Embrasement ×${zone.length} !` : _t('Embrasement !'), '#ff8a2a', 'feu');
+    // le feu gagne les nuages de gaz voisins
+    zone.forEach(j => around(j).forEach(k => gasAt(st, k) && deflagrate(st, k, ev)));
+  }
+  // Déflagration : tout le nuage de gaz relié explose
+  function deflagrate(st, i, ev) {
+    const cloud = zoneFrom(i, k => gasAt(st, k));
+    cloud.forEach(k => delete st.gasC[k]);
+    const su = st._su;
+    st._su = { t: 'x_burn' };
+    st.z
+      .filter(z => z.hp > 0 && cloud.includes(z.pos))
+      .forEach(z => {
+        hit(st, z, DEFLAG_DMG, ev, -1, 1);
+        if (!noFire(st)) z.burnT = Math.max(z.burnT || 0, 3);
+      });
+    st._su = su;
+    cloud.forEach((k, n) => ev.push({ i: k, k: 'boom', dp: n ? 1 : 0 }));
+    comboTxt(st, ev, i, _t('Déflagration !'), '#ffd23a', 'gaz');
+    // le souffle fait sauter les pièges explosifs et allume l'essence autour du nuage
+    st.chainId = (st.chainId || 0) + 1;
+    cloud.forEach(k =>
+      [k, ...around(k)].forEach(j => {
+        if (isBlastTrap(st, st.grid[j])) blastTrap(st, j, ev, 1);
+        if (!noFire(st) && fuelReady(st, st.grid[j])) embrase(st, j, ev);
+      }),
+    );
+  }
+  // Vapeur : le feu touche l'eau, les zombies autour sont éteints et désorientés
+  function vapeur(st, i, ev) {
+    st._vap = st._vap || {};
+    if (st._vap[i] === st.tick) return;
+    st._vap[i] = st.tick;
+    const zs = st.z.filter(z => z.hp > 0 && cheb(z.pos, i) <= 1);
+    if (!zs.length) return;
+    zs.forEach(z => {
+      z.burnT = 0;
+      if (!ZT[z.k].boss) z.cd += 2;
+    });
+    ev.push({ i, k: 'smoke' });
+    comboTxt(st, ev, i, _t('Vapeur !'), '#cfe6f2', 'eau');
+  }
+  // Électrocution : le courant arrive dans l'eau en i et frappe les zombies de l'eau reliée (à ZAP_RANGE cases)
+  function electrocute(st, i, ev) {
+    if (!isWet(st, i)) return;
+    st._zap = st._zap && st._zap.t === st.tick ? st._zap : { t: st.tick, c: new Set() };
+    if (st._zap.c.has(i)) return;
+    const zone = zoneFrom(i, k => cheb(k, i) <= ZAP_RANGE && isWet(st, k) && !st._zap.c.has(k));
+    zone.forEach(k => st._zap.c.add(k));
+    const zs = st.z.filter(z => z.hp > 0 && zone.includes(z.pos));
+    if (!zs.length) return;
+    const su = st._su;
+    st._su = { t: 'x_zap' };
+    zs.forEach(z => {
+      hit(st, z, ZAP_DMG, ev, -1, 1);
+      if (!ZT[z.k].boss) z.cd += 2;
+      ev.push({ i: z.pos, k: 'zap' });
+    });
+    st._su = su;
+    comboTxt(
+      st,
+      ev,
+      i,
+      zs.length > 1 ? _t`Électrocution ×${zs.length} !` : _t('Électrocution !'),
+      '#7fd8ff',
+      'courant',
+    );
+  }
+  // une explosion (ou un souffle de feu) de rayon r en i allume l'essence et fait sauter le gaz
+  function blastSurfaces(st, i, r, ev) {
+    if (noFire(st)) return;
+    st.grid.forEach((u, j) => {
+      if (cheb(i, j) > r) return;
+      if (gasAt(st, j)) deflagrate(st, j, ev);
+      if (fuelReady(st, st.grid[j])) embrase(st, j, ev);
+    });
+  }
+  // la Butane frappée fuit : un nuage de gaz sur sa case et autour
+  function leakGas(st, n, ev) {
+    st.gasC = st.gasC || {};
+    [n, ...around(n)].forEach(k => {
+      if (k !== C && !isEdge(k)) st.gasC[k] = GAS_TURNS;
+    });
+    ev.push({ i: n, k: 'smoke' });
+    comboTxt(st, ev, n, _t('Fuite de gaz'), '#c9d86a', 'gaz');
+  }
+  // chaque tour : les flaques allumées s'usent, le gaz se dissipe, puis le feu passe aux surfaces
+  function surfaceTick(st, ev) {
+    st.grid.forEach(u => {
+      if (isFuel(u) && u.litT > 0) u.litT--;
+    });
+    if (st.gasC) for (const k in st.gasC) if (--st.gasC[k] <= 0) delete st.gasC[k];
+    if (noFire(st)) return;
+    for (const z of st.z) if (z.hp > 0 && z.burnT > 0 && !isEdge(z.pos)) igniteCell(st, z.pos, ev);
+    st.grid.forEach((u, i) => {
+      if (fuelLit(u)) around(i).forEach(k => (fuelReady(st, st.grid[k]) || gasAt(st, k)) && igniteCell(st, k, ev));
+    });
   }
   // la cible d'un zombie : le leurre (Sirène, Épouvantail) ou le Tank le plus proche à portée de provocation, sinon l'abri
   // v280 : un zombie provoqué garde sa cible (z.lk) tant qu'elle attire encore : sans ce verrou, un détour autour d'un mur
@@ -3248,7 +3424,14 @@ const Z = (() => {
       if (D.aoeMax)
         ts = ts.sort((a, b) => cheb(a.pos, i) - cheb(b.pos, i) || cheb(a.pos, C) - cheb(b.pos, C)).slice(0, D.aoeMax);
       if (ts.length) {
-        ts.forEach(z => got(hit(st, z, dmg, ev, i, pierce)));
+        ts.forEach(z => {
+          got(hit(st, z, dmg, ev, i, pierce));
+          // v418 : le Géant de feu enflamme vraiment ses cibles (annoncé sur la carte, jamais appliqué)
+          if (D.ignite) {
+            if (z.hp > 0) z.burnT = Math.max(z.burnT || 0, D.ignite);
+            igniteCell(st, z.pos, ev);
+          }
+        });
         ev.push({ i, k: 'fire' });
       }
       return;
@@ -3273,6 +3456,9 @@ const Z = (() => {
           got(hit(st, o, D.heavy && (ZT[o.k].boss || o.k === 'fat') ? dmg * D.heavy : dmg, ev, i, 1));
           if (D.molo) o.burnT = Math.max(o.burnT || 0, 2);
         });
+      // v418 : le cocktail allume l'essence et le gaz là où il tombe ; la roquette les fait sauter
+      if (D.molo) [at, ...around(at)].forEach(j => igniteCell(st, j, ev));
+      else blastSurfaces(st, at, 1, ev);
       return;
     }
     // le bonus (dmg − dégâts de base) compte une fois par attaque : il est réparti entre les tirs ou morsures
@@ -3307,6 +3493,9 @@ const Z = (() => {
       if (D.brand && z.hp > 0) z.brand = Math.min(ZT[z.k].boss ? BRAND_BOSS : 99, (z.brand || 0) + 1);
       if ((D.ignite || (u.t === 'tesla' && ally(st, 'short'))) && z.hp > 0)
         z.burnT = Math.max(z.burnT || 0, D.ignite || 3);
+      // v418 : un tir de feu allume la surface sous sa cible, un arc électrique passe dans l'eau
+      if (D.ignite) igniteCell(st, z.pos, ev);
+      if (D.elec) electrocute(st, z.pos, ev);
       if (D.stun && z.hp > 0 && (u.t !== 'k9' || u.stunT !== st.tick)) {
         z.cd += D.stun;
         u.stunT = st.tick;
@@ -3499,11 +3688,15 @@ const Z = (() => {
     if (!ranged && D.cat === 'wall') {
       if (u.fireT > 0) z.burnT = Math.max(z.burnT || 0, WALL_FIRE);
       else if (z.burnT > 0) igniteWall(st, n, u, ev);
-      if (pow && st._elec && st._elec.has(n)) hit(st, z, shockDmg(st), ev, n);
+      if (pow && st._elec && st._elec.has(n)) {
+        hit(st, z, shockDmg(st), ev, n);
+        electrocute(st, z.pos, ev);
+      }
     }
     if (!ranged && u.t === 'fen' && pow) {
       const el = (st._fl || {}).tech || 0;
       hit(st, z, shockDmg(st), ev, n);
+      electrocute(st, z.pos, ev);
       if (el >= 2) z.cd += 1;
       if (ally(st, 'short')) z.burnT = Math.max(z.burnT || 0, 3);
     }
@@ -3539,10 +3732,12 @@ const Z = (() => {
         edKill(st, u);
       }
     }
+    // v418 : la Butane frappée fuit (nuage de gaz) ; un zombie en feu la fait sauter aussitôt
     if (D.gas) {
       st.grid[n] = null;
       st._su = u;
-      explode(st, n, D.gas, ev);
+      leakGas(st, n, ev);
+      if (z.burnT > 0) igniteCell(st, n, ev);
       st._su = null;
       return;
     }
@@ -3590,12 +3785,12 @@ const Z = (() => {
   // 'flow' (agit en continu, s'use au passage des zombies). Butane (il bloque et saute) et Ronces de fer (mur tracé) restent à part.
   function trapKind(t) {
     const D = U[t];
-    if (!D || D.cat !== 'trap' || D.gas || D.wire || D.alarm) return null;
+    if (!D || D.cat !== 'trap' || D.gas || D.wire || D.alarm || D.wet) return null;
     if (D.burn || D.bleed) return 'flow';
     if (powerField(t)) return 'decay';
     return 'once';
   }
-  // les flaques offertes (Brasier, pneus en feu) restent comme avant : elles s'éteignent à l'aube
+  // les flaques en feu offertes (pneus en feu) restent comme avant : elles s'éteignent à l'aube
   const isDurableTrap = u => !!u && !u.gen && !!trapKind(u.t);
   const isTechU = u => !!u && u.hp > 0 && !!(U[u.t] || {}).tech;
   const techCount = st => st.grid.filter(isTechU).length;
@@ -3718,7 +3913,10 @@ const Z = (() => {
       mil = (st._fl || {}).mil >= 2 ? 3 : 0;
     // un piège bloqué ne fait plus rien (le Trou de loup ouvert ralentit encore)
     if (u.off && !D.pit) return;
-    if (trapKind(u.t) === 'flow') wearFlowTrap(st, n, u);
+    // v418 : une flaque d'essence pas encore allumée ralentit sans s'user
+    const dryFuel = isFuel(u) && !fuelLit(u);
+    if (trapKind(u.t) === 'flow' && !dryFuel) wearFlowTrap(st, n, u);
+    if (dryFuel) z.cd += 1;
     // puissance du piège à ce passage (dégâts ou durée), lue avant qu'il s'émousse
     const pw = trapKind(u.t) === 'decay' ? trapPower(st, u) : 0;
     if (D.cat === 'trap' && ally(st, 'incend')) z.burnT = Math.max(z.burnT || 0, 3);
@@ -3742,6 +3940,7 @@ const Z = (() => {
       dullTrap(st, n, u, z.id);
       st.z.filter(o => o.hp > 0 && cheb(o.pos, n) <= 2).forEach(o => hit(st, o, pw + tb + mil, ev, n, 1));
       ev.push({ i: n, k: 'boom' });
+      blastSurfaces(st, n, 2, ev);
     }
     if (D.firetrap) {
       dullTrap(st, n, u, z.id);
@@ -3752,6 +3951,7 @@ const Z = (() => {
           o.burnT = Math.max(o.burnT || 0, 3);
         });
       ev.push({ i: n, k: 'boom' });
+      blastSurfaces(st, n, 1, ev);
     }
     if (D.net) {
       z.cd += pw;
@@ -3831,6 +4031,7 @@ const Z = (() => {
     st._flood = pow && st.spot && st.spot.until >= st.tick ? [st.spot.i] : [];
     st._encl = new Set(enclosed(st));
     st._elec = pow ? electrified(st) : null;
+    st._wet = wetCells(st);
     burnWalls(st, ev);
     st._su = { t: 'x_burn' };
     for (const z of alive())
@@ -3995,7 +4196,7 @@ const Z = (() => {
             z.burnT = Math.max(z.burnT || 0, 2);
           });
       // v276 : une flaque en feu enflamme les murs en bois voisins
-      const burning = D.burn && e !== 'pluie' && !u.off;
+      const burning = (isFuel(u) ? fuelLit(u) : D.burn) && e !== 'pluie' && !u.off;
       if (burning) around(i).forEach(k => igniteWall(st, k, wallAt(st, k), ev));
       if (burning)
         alive()
@@ -4130,6 +4331,7 @@ const Z = (() => {
       enter(st, z, n, u, ev);
       st._su = null;
     }
+    surfaceTick(st, ev);
     for (const z of st.z)
       if (z.hp <= 0 && !z.dead) {
         z.dead = 1;
@@ -4218,11 +4420,14 @@ const Z = (() => {
     st.grid.forEach((u, i) => {
       if (u) resetTankNight(u);
       if (u && u.t === 'fire' && !isDurableTrap(u)) st.grid[i] = null;
+      else if (isFuel(u))
+        u.litT = u.burntN = 0; // v418 : la flaque d'essence se remplit à l'aube
       else if (u && u.trait === 'coriace' && u.hp > 0) u.hp = Math.min(maxHp(st, u), u.hp + 1);
       const w = wallAt(st, i);
       if (w) w.fireT = 0; // v276 : le feu des murs s'éteint à l'aube
     });
     st.z = [];
+    st.gasC = {};
     abriDawn(st);
     serviceTraps(st);
     st.side = -1;
@@ -4466,6 +4671,7 @@ const Z = (() => {
           z.burnT = Math.max(z.burnT || 0, 4);
         });
       ev.push({ i, k: 'molo', src: C });
+      [i, ...around(i)].forEach(j => igniteCell(st, j, ev));
     }
     if (t === 'horn') {
       // v283 : recul de 3 cases, arrêté par une défense
@@ -4523,14 +4729,25 @@ const Z = (() => {
         z.cd += 3;
         z.burnT = 0;
       });
+      // v418 : l'orage éteint les flammes (les flaques d'essence restent) et la foudre tombe dans l'eau
       st.grid.forEach((u, j) => {
         if (u && u.t === 'fire') {
-          if (isDurableTrap(u)) u.off = 1;
-          else st.grid[j] = null;
+          if (u.gen) st.grid[j] = null;
+          else u.litT = 0;
         }
         const w = wallAt(st, j);
         if (w) w.fireT = 0; // v276 : l'orage éteint aussi les murs en feu
       });
+      st._wet = wetCells(st);
+      const wet = al().filter(z => isWet(st, z.pos));
+      if (wet.length) {
+        st._su = { t: 'x_zap' };
+        wet.forEach(z => {
+          hit(st, z, STORM_ZAP, ev, -1, 1);
+          ev.push({ i: z.pos, k: 'zap' });
+        });
+        comboTxt(st, ev, wet[0].pos, _t`Foudre ×${wet.length} !`, '#7fd8ff', 'courant');
+      }
       ev.push({ i: C, k: 'horn' });
     }
     if (t === 'bomber') {
@@ -4564,13 +4781,13 @@ const Z = (() => {
         .filter(z => cheb(z.pos, i) <= 2)
         .forEach(z => hit(st, z, 15, ev, -1, 1));
       ev.push({ i, k: 'air' });
+      blastSurfaces(st, i, 2, ev);
     }
+    // v418 : Allumette, enflamme la zone visée et toute l'essence et tout le gaz du plateau
     if (t === 'napalm') {
-      around(i)
-        .concat(i)
-        .forEach(j => {
-          if (!isEdge(j) && j !== C && !st.grid[j]) st.grid[j] = { t: 'fire', hp: 1, gen: 1 };
-        });
+      [i, ...around(i)].forEach(j => igniteCell(st, j, ev));
+      st.grid.forEach((u, j) => fuelReady(st, u) && igniteCell(st, j, ev));
+      Object.keys(st.gasC || {}).forEach(k => igniteCell(st, +k, ev));
       al()
         .filter(z => cheb(z.pos, i) <= 1)
         .forEach(z => {
@@ -4823,6 +5040,12 @@ const Z = (() => {
     sol,
     ALLY,
     ALLY_MIN,
+    isFuel,
+    fuelLit,
+    fuelReady,
+    wetCells,
+    isWet,
+    gasAt,
     allies,
     wallGroup,
     LEGACY_KILLS,

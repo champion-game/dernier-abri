@@ -170,6 +170,110 @@ check('feu contagieux : un zombie qui brûle fort enflamme son voisin, une seule
   Z.step(st);
   eq(st.z[2].burnT || 0, 0);
 });
+/* ---------- v418 : combos d'éléments (essence, eau, gaz) ---------- */
+// une nuit vide, sans événement ni zombie à venir
+const comboNight = (ev = 'none') => {
+  const st = fresh();
+  st.night = 3;
+  Z.startNight(st, rng(3));
+  st.event = { id: ev };
+  st.z = [];
+  st.pending = [];
+  return st;
+};
+const zPose = (st, id, pos, extra) =>
+  st.z.push(Object.assign({ id, k: 'walk', pos, hp: 50, max: 50, cd: 99, style: 0 }, extra || {}));
+check('v418 Embrasement : un zombie en feu allume toute la flaque d’essence reliée', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 3;
+  st.grid[a] = { t: 'fire', hp: 1 };
+  st.grid[a + 1] = { t: 'fire', hp: 1 };
+  zPose(st, 1, a, { burnT: 3 });
+  zPose(st, 2, a + 2);
+  const { ev } = Z.step(st);
+  ok(st.grid[a].litT > 0 && st.grid[a + 1].litT > 0, 'les deux flaques doivent brûler');
+  ok(st.z[1].hp <= 50 - 6 && st.z[1].burnT >= 2, 'le voisin de la flaque doit prendre 6 et brûler');
+  ok(
+    ev.some(e => e.k === 'combo'),
+    'nom du combo absent',
+  );
+  // brûlée cette nuit : elle ne se rallume pas, puis se remplit à l'aube
+  for (let k = 0; k < 4; k++) Z.step(st);
+  ok(!Z.fuelLit(st.grid[a]) && !Z.fuelReady(st, st.grid[a]), 'la flaque brûlée doit rester sèche');
+  Z.endNight(st);
+  ok(Z.fuelReady(st, st.grid[a]), 'la flaque doit se remplir à l’aube');
+});
+check('v418 Flaque d’essence sèche : ralentit sans brûler ni s’user', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 3;
+  st.grid[a] = { t: 'fire', hp: 1 };
+  zPose(st, 1, a);
+  Z.step(st);
+  eq(st.z[0].hp, 50);
+  ok(!Z.fuelLit(st.grid[a]), 'elle ne doit pas brûler seule');
+});
+check('v418 Boule de feu : une grenade sur l’essence porte à 2 cases et enflamme', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 4;
+  st.grid[a + 1] = { t: 'fire', hp: 1 };
+  zPose(st, 1, a + 2 * Z.N);
+  const ev = Z.react(st, 'grenade', a);
+  ok(ev && ev.some(e => e.k === 'combo'), 'pas de Boule de feu');
+  ok(st.z[0].hp < 50 && st.z[0].burnT > 0, 'le zombie à 2 cases doit être soufflé et brûler');
+  ok(st.grid[a + 1].litT > 0, 'la flaque doit s’embraser');
+});
+check('v418 Déflagration : l’Allumette fait sauter tout le nuage de gaz', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 3;
+  st.gasC[a] = 5;
+  st.gasC[a + 1] = 5;
+  zPose(st, 2, a);
+  zPose(st, 3, a + 1);
+  const ev = Z.react(st, 'napalm', 2 * Z.N + 8);
+  ok(ev && ev.some(e => e.k === 'combo'), 'pas de Déflagration');
+  ok(
+    st.z.every(z => z.hp <= 50 - 12),
+    'chaque zombie du nuage doit prendre 12',
+  );
+  ok(!Z.gasAt(st, a), 'le nuage doit disparaître');
+});
+check('v418 Électrocution : l’arc de la Tour à éclairs passe dans l’eau de la Bouche d’incendie', () => {
+  const st = comboNight();
+  const a = 5 * Z.N + 3;
+  st.grid[a] = { t: 'hydrant', hp: 1 };
+  ok(Z.isWet(st, a + 1) && !Z.isWet(st, a + 3), 'zone mouillée fausse');
+  zPose(st, 1, a + 1);
+  zPose(st, 2, a - 1);
+  zPose(st, 3, a + 4);
+  st._wet = Z.wetCells(st);
+  st.event = { id: 'none' };
+  // un arc de Tour à éclairs touche le zombie 1
+  st.grid[a + Z.N * 2] = { t: 'tesla', hp: 4 };
+  for (let k = 0; k < 2; k++) Z.step(st);
+  ok(st.z[0].hp < 50 && st.z[1].hp <= 50 - 3, 'le zombie dans l’eau voisine doit être électrocuté');
+});
+check('v418 Orage : la foudre frappe les zombies dans l’eau ; Pluie = tout est mouillé', () => {
+  const st = comboNight('pluie');
+  zPose(st, 1, 4 * Z.N + 4);
+  zPose(st, 2, 6 * Z.N + 6);
+  Z.react(st, 'storm', -1);
+  ok(
+    st.z.every(z => z.hp === 50 - 4),
+    'sous la pluie, tous les zombies prennent la foudre',
+  );
+  const st2 = comboNight();
+  zPose(st2, 1, 4 * Z.N + 4);
+  Z.react(st2, 'storm', -1);
+  eq(st2.z[0].hp, 50);
+});
+check('v418 Vapeur : un zombie en feu qui entre dans l’eau s’éteint', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 3;
+  st.grid[a] = { t: 'hydrant', hp: 1 };
+  zPose(st, 1, a + 1, { burnT: 3 });
+  Z.step(st);
+  eq(st.z[0].burnT, 0);
+});
 /* ---------- v352 : habiletés des tanks ---------- */
 const at = (r, c) => r * Z.N + c,
   M = Z.MID;

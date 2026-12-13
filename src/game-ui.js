@@ -418,6 +418,18 @@ function playEventsBase(ev, types, now) {
       const p = tc(e.i);
       burst(p.x, p.y, '#ff9a2e', 8, 0.08, 2);
     }
+    // v418 : combos d'éléments (nom du combo, flaque qui s'embrase, arc dans l'eau)
+    if (e.k === 'combo') comboFx(e);
+    if (e.k === 'embrase') {
+      const p = tc(e.i);
+      addFX({ type: 'flash', x: p.x, y: p.y, r: 40, c: 'rgba(255,120,30,.85)', dur: 420, light: T * 2 });
+      burst(p.x, p.y, '#ff7a1e', 16, 0.14, 3);
+    }
+    if (e.k === 'zap') {
+      const p = tc(e.i);
+      addFX({ type: 'flash', x: p.x, y: p.y, r: 30, c: 'rgba(140,220,255,.9)', dur: 260, light: T * 1.4 });
+      burst(p.x, p.y, '#9fe6ff', 10, 0.18, 2);
+    }
     if (e.k === 'lure') lureFx(e.i);
     if (e.k === 'bite') {
       const v = V.get(e.zid),
@@ -1847,6 +1859,18 @@ function chainFx(e) {
     G.chainAch = G.night;
     setTimeout(() => floatTxt(CEN.x, CEN.y - 60, _t('Réaction en chaîne !'), '#ffd25a', 24), CHAIN_GAP * (e.dp + 1));
   }
+}
+// v418 : nom d'un combo d'éléments, gros et coloré, avec le son de son élément
+const COMBO_SND = { feu: 'ignite', gaz: 'boom', eau: 'smoke', courant: 'zap' };
+function comboFx(e) {
+  const p = tc(e.i);
+  floatTxt(p.x, p.y - 40, e.txt, e.c || '#ffd25a', 22);
+  addFX({ type: 'ring', x: p.x, y: p.y, r: 90, c: e.c || '#ffd25a', dur: 520 });
+  shake(performance.now(), e.el === 'gaz' ? 10 : 5);
+  vib(30);
+  try {
+    SFX.play(COMBO_SND[e.el] || 'boom');
+  } catch (x) {}
 }
 // leurre au toucher : anneaux qui pulsent sur la case pendant la durée du leurre
 function lureFx(i) {

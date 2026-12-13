@@ -912,6 +912,8 @@ function loadMeta() {
     m = JSON.parse(localStorage.getItem('abri-meta')) || {};
   } catch (e) {}
   if (m.cards) m.cards = m.cards.filter(t => Z.U[t]);
+  // v418 : les cartes de départ ajoutées après coup (Bouche d'incendie) rejoignent les collections existantes
+  if (m.cards && m.cards.length) Z.STARTER_CARDS.forEach(t => m.cards.includes(t) || m.cards.push(t));
   if (m.eds) m.eds = m.eds.filter(t => Z.U[t] && Z.edOf(t));
   if (m.decks)
     for (const k in m.decks) if (Array.isArray(m.decks[k])) m.decks[k] = trimCopies(m.decks[k].filter(t => Z.U[t]));

@@ -514,7 +514,12 @@ const MT_TABS = [
   ['hr', _t('Reçus')],
   ['dead', _t('Morts')],
 ];
-const MT_X = { x_burn: _t('Brûlures'), x_bleed: _t('Saignements'), x_shelter: _t('L’abri') };
+const MT_X = {
+  x_burn: _t('Brûlures'),
+  x_bleed: _t('Saignements'),
+  x_zap: _t('Électrocutions'),
+  x_shelter: _t('L’abri'),
+};
 const mtName = t => MT_X[t] || (Z.U[t] ? Z.U[t].n : t);
 const mtCol = t => {
   if (t === 'x_shelter') return '#c94a4a';

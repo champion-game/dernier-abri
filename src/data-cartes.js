@@ -276,13 +276,16 @@
       d: _t('Chaque zombie qui marche dessus subit 9 dégâts, puis le piège s’émousse'),
     },
     fire: {
-      n: _t('Nappe de feu'),
+      n: _t('Flaque d’essence'),
       cat: 'trap',
       hp: 1,
       block: 0,
-      burn: 1,
-      v: _t('1/tour'),
-      d: _t('Flaque enflammée : 1 dégât par tour aux zombies dessus'),
+      burn: 2,
+      fuel: 1,
+      v: _t('S’embrase'),
+      d: _t(
+        'Ralentit les zombies. Au premier feu (zombie en feu, tir de feu, explosion), toute la flaque s’embrase : 6 dégâts autour, puis 2 par tour pendant 3 tours',
+      ),
     },
     mine: {
       n: _t("Galette d'acier"),
@@ -317,8 +320,10 @@
       hp: 1,
       block: 1,
       gas: 12,
-      v: _t('12 zone'),
-      d: _t('Bloque. Explose quand un zombie la frappe : 12 dégâts sur la case et autour'),
+      v: _t('Gaz'),
+      d: _t(
+        'Bloque. Frappée, elle fuit : nuage de gaz autour pendant 5 tours. Le feu ou une explosion fait sauter tout le nuage : 12 dégâts à chaque zombie dedans',
+      ),
     },
     smoke: {
       n: _t('Fumée verte'),
@@ -636,8 +641,9 @@
       hits: 4,
       distinct: 1,
       needPow: 1,
+      elec: 1,
       v: _t('2 ×4 · P3'),
-      d: _t('Tous les 2 tours, un arc frappe 4 zombies (2 dégâts). Inactive pendant une coupure'),
+      d: _t('Tous les 2 tours, un arc frappe 4 zombies (2 dégâts) et passe dans l’eau. Inactive pendant une coupure'),
     },
     market: {
       n: _t('Vide-grenier'),
@@ -659,11 +665,13 @@
       d: _t('À chaque aube, la maison récupère 2 PV'),
     },
     napalm: {
-      n: _t('Brasier'),
+      n: _t('Allumette'),
       cat: 'react',
       react: 'cell',
-      v: _t('Feu zone'),
-      d: _t('Pendant la nuit : la case visée et autour s’embrasent (flaques de feu jusqu’à l’aube)'),
+      v: _t('Allume tout'),
+      d: _t(
+        'Pendant la nuit : les zombies de la case visée et autour brûlent 3 tours, et toute l’essence et tout le gaz du plateau s’enflamment',
+      ),
     },
     air: {
       n: _t('Bombardement'),
@@ -1231,6 +1239,18 @@
       v: _t('Saigne'),
       d: _t('Les zombies qui passent saignent : 2 dégâts par tour pendant 3 tours'),
     },
+    // v418 : surface d'eau, à combiner avec le courant (Électrocution) ou contre le feu (Vapeur)
+    hydrant: {
+      n: _t('Bouche d’incendie'),
+      cat: 'trap',
+      hp: 1,
+      block: 0,
+      wet: 1,
+      v: _t('Eau'),
+      d: _t(
+        'Mouille sa case et autour. Le courant (Grillage électrifié, arcs, Orage) électrocute les zombies dans l’eau : 3 dégâts et étourdis 2 tours. Le feu s’y change en vapeur qui désoriente',
+      ),
+    },
     rocks: {
       n: _t('Éboulement'),
       cat: 'trap',
@@ -1291,7 +1311,9 @@
       cat: 'react',
       react: 'any',
       v: _t('Ralentit'),
-      d: _t('Pendant la nuit : tous les zombies perdent 3 tours, mais le feu s’éteint'),
+      d: _t(
+        'Pendant la nuit : tous les zombies perdent 3 tours et le feu s’éteint. La foudre frappe les zombies dans l’eau : 4 dégâts',
+      ),
     },
     bomber: {
       n: _t('Raid aérien'),
@@ -1694,6 +1716,7 @@
       hits: 3,
       distinct: 1,
       evo: 1,
+      elec: 1,
       v: _t('2 ×3 · P3'),
       d: _t(
         'Professeur Volts et Professeur Hertz : un arc frappe 3 zombies à 3 cases (2 dégâts) à chaque tour, même sans courant',
@@ -1897,7 +1920,8 @@
     tesla: 3,
     market: 2,
     carp: 2,
-    napalm: 2,
+    napalm: 1,
+    hydrant: 1,
     air: 3,
     chief_police: 3,
     chief_care: 3,

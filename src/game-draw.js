@@ -4625,8 +4625,10 @@ function feuLayout() {
   const idx = [],
     murs = new Set();
   G.grid.forEach((u, j) => {
-    if (u && u.t === 'fire') idx.push(j);
-    else {
+    // v418 : seule une flaque d'essence allumée fait partie du brasier
+    if (u && u.t === 'fire') {
+      if (Z.fuelLit(u)) idx.push(j);
+    } else {
       const w = Z.wallAt(G, j);
       if (w && w.fireT > 0) idx.push(j), murs.add(j);
     }
@@ -4776,6 +4778,112 @@ function drawTrapStates() {
       ctx.fillRect(x0 + k * (w + gap), y, w, 3);
     }
   });
+}
+/* v418 : surfaces des combos d'éléments, dessinées au sol sous le brasier : eau des Bouches d'incendie (et la
+   bouche elle-même), flaques d'essence pas encore allumées (ou brûlées cette nuit), nuages de gaz de la Butane. */
+function surfCenter(j) {
+  const [r, c] = Z.rc(j);
+  return [(c + 0.5) * T, (r + 0.5) * T];
+}
+// chaque surface dessinée à part : une erreur n'empêche pas les autres
+function surfSafe(f) {
+  ctx.save();
+  try {
+    f();
+  } catch (e) {}
+  ctx.restore();
+}
+function drawSurfaces(now) {
+  if (!G || !G.grid) return;
+  Z.wetCells(G).forEach(j => surfSafe(() => drawWater(j, now)));
+  G.grid.forEach((u, j) => {
+    if (Z.isFuel(u) && !u.gen && !Z.fuelLit(u)) surfSafe(() => drawFuel(j, u, now));
+  });
+  G.grid.forEach((u, j) => {
+    if (u && u.t === 'hydrant') surfSafe(() => drawHydrant(j));
+  });
+  if (G.gasC) for (const k in G.gasC) surfSafe(() => drawGas(+k, G.gasC[k], now));
+}
+function drawWater(j, now) {
+  const [x, y] = surfCenter(j);
+  ctx.fillStyle = 'rgba(60,120,185,0.33)';
+  ctx.beginPath();
+  ctx.ellipse(x, y, T * 0.47, T * 0.38, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // ronds dans l'eau
+  const ph = (now / 1700 + j * 0.37) % 1;
+  ctx.strokeStyle = `rgba(200,235,255,${0.45 * (1 - ph)})`;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.ellipse(x + T * 0.08, y - T * 0.04, T * (0.06 + 0.26 * ph), T * (0.04 + 0.18 * ph), 0, 0, Math.PI * 2);
+  ctx.stroke();
+}
+function drawFuel(j, u, now) {
+  const [x, y] = surfCenter(j),
+    burnt = S.busy && u.burntN === G.night,
+    rnd = rng(j * 131 + 7);
+  ctx.fillStyle = burnt ? 'rgba(14,10,8,0.6)' : 'rgba(28,20,12,0.8)';
+  ctx.beginPath();
+  for (let k = 0; k < 4; k++) {
+    const ox = (rnd() - 0.5) * T * 0.3,
+      oy = (rnd() - 0.5) * T * 0.24,
+      rx = T * (0.3 + rnd() * 0.12);
+    ctx.moveTo(x + ox + rx, y + oy);
+    ctx.ellipse(x + ox, y + oy, rx, T * (0.22 + rnd() * 0.1), 0, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  if (burnt) return;
+  // reflets irisés de l'essence
+  const sh = Math.sin(now / 900 + j) * T * 0.15,
+    g = ctx.createLinearGradient(x - T * 0.4 + sh, y - T * 0.3, x + T * 0.4 + sh, y + T * 0.3);
+  g.addColorStop(0, 'rgba(160,80,220,0)');
+  g.addColorStop(0.35, 'rgba(160,80,220,0.28)');
+  g.addColorStop(0.55, 'rgba(70,200,170,0.28)');
+  g.addColorStop(0.75, 'rgba(240,210,80,0.24)');
+  g.addColorStop(1, 'rgba(240,210,80,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(x, y, T * 0.42, T * 0.28, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+}
+function drawHydrant(j) {
+  const [x, y] = surfCenter(j),
+    w = T * 0.3,
+    h = T * 0.56,
+    top = y - h * 0.55;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + h * 0.5, w * 1.1, w * 0.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#7a1712';
+  ctx.fillRect(x - w * 0.75, y + h * 0.38, w * 1.5, h * 0.12);
+  const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  g.addColorStop(0, '#8d1d16');
+  g.addColorStop(0.45, '#d8382a');
+  g.addColorStop(1, '#6e130e');
+  ctx.fillStyle = g;
+  ctx.fillRect(x - w / 2, top + h * 0.15, w, h * 0.8);
+  ctx.fillRect(x - w * 0.85, top + h * 0.42, w * 1.7, h * 0.16);
+  ctx.beginPath();
+  ctx.ellipse(x, top + h * 0.17, w * 0.55, w * 0.42, 0, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#c9c2b0';
+  ctx.fillRect(x - w * 0.12, top - w * 0.2, w * 0.24, w * 0.3);
+}
+function drawGas(j, left, now) {
+  const [x, y] = surfCenter(j),
+    a = Math.min(1, left / 3) * 0.55;
+  for (let k = 0; k < 3; k++) {
+    const px = x + Math.sin(now / 1300 + j + k * 2.1) * T * 0.22,
+      py = y + Math.cos(now / 1500 + j * 1.3 + k) * T * 0.16 - k * T * 0.06,
+      rr = T * (0.32 + 0.06 * k),
+      g = ctx.createRadialGradient(px, py, 0, px, py, rr);
+    g.addColorStop(0, `rgba(196,222,70,${a})`);
+    g.addColorStop(0.6, `rgba(170,200,60,${a * 0.5})`);
+    g.addColorStop(1, 'rgba(170,200,60,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+  }
 }
 function drawFireBeds(now) {
   feuLayout();
@@ -6545,7 +6653,7 @@ function lights(now) {
       ls.push({ x: p.x, y: p.y, r: T * 0.8, c: 'cold' });
     } else if (u.t === 'siren')
       ls.push({ x: p.x, y: p.y, r: T * (Math.floor(now / 300) % 2 ? 1.2 : 0.9), c: 'red', a: 0.3 });
-    else if (u.t === 'fire' && S.busy && G.event.id !== 'pluie')
+    else if (u.t === 'fire' && S.busy && Z.fuelLit(u) && G.event.id !== 'pluie')
       ls.push({ x: p.x, y: p.y, r: T * (1.05 + Math.sin(now / 80 + i) * 0.08), c: 'fire', a: 0.34 });
     else ls.push({ x: p.x, y: p.y, r: T * 0.95, a: 0.1 });
   });
@@ -7094,9 +7202,10 @@ function frameInner(now) {
   safe(() => drawGuide(now));
   safe(() => drawWires());
   safe(() => drawEnclosure());
+  safe(() => drawSurfaces(now));
   safe(() => drawFireBeds(now));
   G.grid.forEach((u, i) => {
-    if (u && !Z.U[u.t].block && u.t !== 'wire' && u.t !== 'fire') safe(() => drawUnit(i, u, now));
+    if (u && !Z.U[u.t].block && u.t !== 'wire' && u.t !== 'fire' && u.t !== 'hydrant') safe(() => drawUnit(i, u, now));
   });
   safe(() => drawTrapStates());
   const zs = [...V.values()].sort((a, b) => zpos(a, now).y - zpos(b, now).y);

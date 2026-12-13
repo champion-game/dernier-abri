@@ -963,8 +963,8 @@ I18N.en = {
   'Une rivière protège le nord : la horde arrive par les 3 autres côtés. Deux bottes de paille (barricades) au départ.':
     'A river protects the north: the horde comes from the other 3 sides. Two hay bales (barricades) to start.',
   'La station-service': 'The gas station',
-  'Deux Butanes et 10 ferraille au départ, la Nappe de feu ne coûte rien. Mais la horde est 15 % plus nombreuse.':
-    'Two Butanes and 10 scrap to start, Fire Slick costs nothing. But the horde is 15% larger.',
+  'Deux Butanes et 10 ferraille au départ, la Flaque d’essence ne coûte rien. Mais la horde est 15 % plus nombreuse.':
+    'Two Butanes and 10 scrap to start, the Petrol puddle costs nothing. But the horde is 15% larger.',
   'Le centre commercial': 'The mall',
   'Murs épais : l’abri a 15 PV au lieu de 10. Mais les zombies ont 15 % de PV en plus.':
     'Thick walls: the shelter has 15 HP instead of 10. But zombies have 15% more HP.',
@@ -2850,4 +2850,34 @@ I18N.en = {
   'Texte plus grand': 'Larger text',
   'Couleurs adaptées au daltonisme (barres de vie bleu, orange et rose)':
     'Colorblind-friendly colors (blue, orange and pink health bars)',
+  // combos d'éléments
+  'Flaque d’essence': 'Petrol puddle',
+  'S’embrase': 'Ignites',
+  'Ralentit les zombies. Au premier feu (zombie en feu, tir de feu, explosion), toute la flaque s’embrase : 6 dégâts autour, puis 2 par tour pendant 3 tours':
+    'Slows zombies. At the first fire (burning zombie, fire shot, explosion) the whole puddle ignites: 6 damage around, then 2 per turn for 3 turns',
+  Gaz: 'Gas',
+  'Bloque. Frappée, elle fuit : nuage de gaz autour pendant 5 tours. Le feu ou une explosion fait sauter tout le nuage : 12 dégâts à chaque zombie dedans':
+    'Blocks. When hit, it leaks: a gas cloud around it for 5 turns. Fire or an explosion blows up the whole cloud: 12 damage to every zombie inside',
+  Allumette: 'Match',
+  'Allume tout': 'Lights it all',
+  'Pendant la nuit : les zombies de la case visée et autour brûlent 3 tours, et toute l’essence et tout le gaz du plateau s’enflamment':
+    'During the night: zombies on the target tile and around burn for 3 turns, and all petrol and gas on the board ignite',
+  'Pendant la nuit : tous les zombies perdent 3 tours et le feu s’éteint. La foudre frappe les zombies dans l’eau : 4 dégâts':
+    'During the night: all zombies lose 3 turns and fire goes out. Lightning strikes zombies in water: 4 damage',
+  'Tous les 2 tours, un arc frappe 4 zombies (2 dégâts) et passe dans l’eau. Inactive pendant une coupure':
+    'Every 2 turns, an arc hits 4 zombies (2 damage) and runs through water. Inactive during a blackout',
+  'Bouche d’incendie': 'Fire hydrant',
+  Eau: 'Water',
+  'Mouille sa case et autour. Le courant (Grillage électrifié, arcs, Orage) électrocute les zombies dans l’eau : 3 dégâts et étourdis 2 tours. Le feu s’y change en vapeur qui désoriente':
+    'Soaks its tile and around. Electricity (electric fence, arcs, Storm) electrocutes zombies in the water: 3 damage and stunned 2 turns. Fire turns into steam there, which disorients',
+  'Boule de feu !': 'Fireball!',
+  'Embrasement ×{0} !': 'Blaze ×{0}!',
+  'Embrasement !': 'Blaze!',
+  'Déflagration !': 'Gas blast!',
+  'Vapeur !': 'Steam!',
+  'Électrocution ×{0} !': 'Electrocution ×{0}!',
+  'Électrocution !': 'Electrocution!',
+  'Fuite de gaz': 'Gas leak',
+  'Foudre ×{0} !': 'Lightning ×{0}!',
+  Électrocutions: 'Electrocutions',
 };
