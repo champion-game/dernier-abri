@@ -3175,6 +3175,71 @@ window.objets3D = function (THREE, MZ, PK) {
     },
   );
 
+  // v425 : Bouche d'incendie (combos d'éléments) : borne rouge en fonte, chaîne, flaque autour ; elle crache l'eau
+  // quand un zombie passe dans sa flaque
+  ajouter(
+    'Pièges',
+    'hydrant',
+    'Bouche d’incendie',
+    'Borne rouge en fonte, bouchons et chaîne, dans sa flaque d’eau. Mouille sa case et autour : le courant y électrocute, le feu y devient vapeur.',
+    ctx => {
+      const [r, c] = base();
+      // la flaque est dessinée en 2D sous la borne (elle s'étend sur les cases voisines) ; la borne, grossie pour se lire de haut
+      const borne = G();
+      borne.scale.setScalar(1.7);
+      c.add(borne);
+      const fonte = metal('#b3261c', 0.22),
+        sombre = metal('#6e1610', 0.3);
+      // socle à bride et ses boulons
+      P(CYL, metal('#4a4a48', 0.4), borne, [0, 0.02, 0], [0.13, 0.03, 0.13]);
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2;
+        P(CYL, C.acierC, borne, [Math.cos(a) * 0.11, 0.045, Math.sin(a) * 0.11], [0.014, 0.014, 0.014]);
+      }
+      // fût évasé puis chapeau en dôme
+      const fut = O.tour([
+        [0, 0],
+        [0.1, 0],
+        [0.085, 0.04],
+        [0.078, 0.3],
+        [0.095, 0.32],
+        [0.095, 0.35],
+        [0, 0.35],
+      ]);
+      P(fut, fonte, borne, [0, 0.035, 0], [1, 1, 1]);
+      P(SPH, fonte, borne, [0, 0.385, 0], [0.085, 0.07, 0.085]);
+      P(CYL, sombre, borne, [0, 0.47, 0], [0.028, 0.03, 0.028]);
+      // trois sorties : deux sur les côtés, une grosse devant, chacune avec son bouchon
+      const sortie = (x, z, ry, rr) => {
+        P(CYL, fonte, borne, [x, 0.24, z], [rr, 0.07, rr], [Math.PI / 2, ry, 0]);
+        P(CYL, sombre, borne, [x * 1.45, 0.24, z * 1.45], [rr * 1.12, 0.025, rr * 1.12], [Math.PI / 2, ry, 0]);
+      };
+      sortie(0.1, 0, Math.PI / 2, 0.032);
+      sortie(-0.1, 0, Math.PI / 2, 0.032);
+      sortie(0, 0.1, 0, 0.045);
+      // chaîne du bouchon, et bande blanche réfléchissante
+      P(TORE(0.05, Math.PI), C.acierC, borne, [0.07, 0.2, 0.06], [0.05, 0.04, 0.05], [0, 0.8, 0]);
+      P(CYL, '#e8e2d2', borne, [0, 0.33, 0], [0.097, 0.012, 0.097]);
+      let gicle = 0;
+      return piege(ctx, r, c, {
+        haut: 0.85,
+        anim(t, dt, act) {
+          borne.position.x = 0;
+        },
+        agir(t, dt, k, d) {
+          // le bouchon saute : un jet d'eau part de la grosse sortie, l'eau retombe en onde
+          borne.position.x = Math.sin(k * 60) * 0.004 * Math.max(0, 1 - k);
+          if ((gicle -= dt) < 0) {
+            gicle = 0.05;
+            ctx.fx.jet(monde(borne, 0, 0.24, 0.16), new THREE.Vector3(0, 0.5, 1), 0x8cc8f0, 3, 1.6, 0.022);
+          }
+          if (Math.floor((k - dt) / 0.8) !== Math.floor(k / 0.8) || d) ctx.fx.onde(monde(r), 0x6ab8e8, 1.1);
+          return true;
+        },
+      });
+    },
+  );
+
   ajouter(
     'Pièges',
     'mine',

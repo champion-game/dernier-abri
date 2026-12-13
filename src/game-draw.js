@@ -3527,6 +3527,8 @@ function drawUnit(i, u, now) {
     LABELS.push([p0.x, p0.y + 33, u.name.replace(/^(Le |La |L’)/, '') + (u.gold ? ' ' + stars(u) : '')]);
 }
 function drawUnitInner(i, u, now) {
+  // v425 : Bouche d'incendie sans 3D (Mode économie) : dessin simple
+  if (u.t === 'hydrant') return drawHydrant(i);
   const { x, y } = tc(i),
     dx = x - CEN.x,
     dy = y - CEN.y,
@@ -4803,9 +4805,6 @@ function drawSurfaces(now) {
   });
   surfSafe(() => drawWater([...Z.wetCells(G)], now));
   surfSafe(() => drawFuel(fuel, burnt, now));
-  G.grid.forEach((u, j) => {
-    if (u && u.t === 'hydrant') surfSafe(() => drawHydrant(j));
-  });
   if (G.gasC) surfSafe(() => drawGas(Object.keys(G.gasC).map(Number), now));
 }
 // v418 (demande d'Amine) : les flaques voisines de même type ne font qu'une. Chaque case pose une tache, reliée
@@ -4853,11 +4852,57 @@ function surfBlobPath(cells, rx, ry, wob) {
     });
   });
 }
+// reflets fixes d'une flaque (petits éclats clairs, toujours aux mêmes endroits de chaque case)
+function surfGlints(cells, c) {
+  ctx.fillStyle = c;
+  cells.forEach(j => {
+    const [x, y] = surfCenter(j),
+      rnd = rng(j * 977 + 3);
+    for (let k = 0; k < 2; k++) {
+      ctx.beginPath();
+      ctx.ellipse(
+        x + (rnd() - 0.5) * T * 0.5,
+        y + (rnd() - 0.5) * T * 0.36,
+        T * 0.07,
+        T * 0.025,
+        -0.35,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    }
+  });
+}
+// v425 : flaques en relief : bord sombre (la flaque est creusée), eau au centre, reflet du ciel qui glisse, éclats
 function drawWater(cells, now) {
   if (!cells.length) return;
-  surfBlobPath(cells, T * 0.47, T * 0.4, 0.08);
-  ctx.fillStyle = 'rgba(60,120,185,0.33)';
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.35)';
+  ctx.shadowBlur = T * 0.12;
+  ctx.shadowOffsetY = T * 0.04;
+  surfBlobPath(cells, T * 0.48, T * 0.41, 0.08);
+  ctx.fillStyle = 'rgba(16,40,70,0.42)';
   ctx.fill('nonzero');
+  ctx.restore();
+  surfBlobPath(cells, T * 0.4, T * 0.33, 0.08);
+  ctx.fillStyle = 'rgba(64,128,195,0.36)';
+  ctx.fill('nonzero');
+  ctx.save();
+  ctx.clip('nonzero');
+  const xs = cells.map(j => surfCenter(j)[0]),
+    ys = cells.map(j => surfCenter(j)[1]),
+    x0 = Math.min(...xs) - T,
+    x1 = Math.max(...xs) + T,
+    y0 = Math.min(...ys) - T,
+    y1 = Math.max(...ys) + T,
+    sl = ((now / 6000) % 1) * (x1 - x0),
+    g = ctx.createLinearGradient(x0 + sl - T, y0, x0 + sl + T, y1);
+  g.addColorStop(0, 'rgba(210,235,255,0)');
+  g.addColorStop(0.5, 'rgba(210,235,255,0.22)');
+  g.addColorStop(1, 'rgba(210,235,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  surfGlints(cells, 'rgba(235,248,255,0.4)');
   // ronds dans l'eau, un par case
   ctx.lineWidth = 1.2;
   cells.forEach(j => {
@@ -4865,9 +4910,10 @@ function drawWater(cells, now) {
       ph = (now / 1700 + j * 0.37) % 1;
     ctx.strokeStyle = `rgba(200,235,255,${0.45 * (1 - ph)})`;
     ctx.beginPath();
-    ctx.ellipse(x + T * 0.08, y - T * 0.04, T * (0.06 + 0.26 * ph), T * (0.04 + 0.18 * ph), 0, 0, Math.PI * 2);
+    ctx.ellipse(x + T * 0.08, y - T * 0.04, T * (0.06 + 0.24 * ph), T * (0.04 + 0.16 * ph), 0, 0, Math.PI * 2);
     ctx.stroke();
   });
+  ctx.restore();
 }
 function drawFuel(cells, burnt, now) {
   if (burnt.length) {
@@ -4876,8 +4922,16 @@ function drawFuel(cells, burnt, now) {
     ctx.fill('nonzero');
   }
   if (!cells.length) return;
-  surfBlobPath(cells, T * 0.44, T * 0.34, 0.25);
-  ctx.fillStyle = 'rgba(28,20,12,0.82)';
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.4)';
+  ctx.shadowBlur = T * 0.1;
+  ctx.shadowOffsetY = T * 0.035;
+  surfBlobPath(cells, T * 0.45, T * 0.35, 0.25);
+  ctx.fillStyle = 'rgba(10,7,4,0.9)';
+  ctx.fill('nonzero');
+  ctx.restore();
+  surfBlobPath(cells, T * 0.38, T * 0.28, 0.25);
+  ctx.fillStyle = 'rgba(42,30,17,0.92)';
   ctx.fill('nonzero');
   // reflets irisés de l'essence, coupés au bord de la flaque
   ctx.save();
@@ -4887,14 +4941,42 @@ function drawFuel(cells, burnt, now) {
       sh = Math.sin(now / 900 + j) * T * 0.15,
       g = ctx.createLinearGradient(x - T * 0.5 + sh, y - T * 0.35, x + T * 0.5 + sh, y + T * 0.35);
     g.addColorStop(0, 'rgba(160,80,220,0)');
-    g.addColorStop(0.35, 'rgba(160,80,220,0.26)');
-    g.addColorStop(0.55, 'rgba(70,200,170,0.26)');
-    g.addColorStop(0.75, 'rgba(240,210,80,0.22)');
+    g.addColorStop(0.35, 'rgba(160,80,220,0.3)');
+    g.addColorStop(0.55, 'rgba(70,200,170,0.3)');
+    g.addColorStop(0.75, 'rgba(240,210,80,0.26)');
     g.addColorStop(1, 'rgba(240,210,80,0)');
     ctx.fillStyle = g;
     ctx.fillRect(x - T * 0.75, y - T * 0.75, T * 1.5, T * 1.5);
   });
+  surfGlints(cells, 'rgba(255,250,235,0.35)');
   ctx.restore();
+}
+// Bouche d'incendie dessinée (repli sans 3D) : appelée par drawUnitInner, déjà grossie de 1,45 autour de la case
+function drawHydrant(j) {
+  const { x, y } = tc(j),
+    w = T * 0.21,
+    h = T * 0.39,
+    top = y - h * 0.55;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + h * 0.5, w * 1.1, w * 0.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#4a4a48';
+  ctx.fillRect(x - w * 0.75, y + h * 0.38, w * 1.5, h * 0.12);
+  const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  g.addColorStop(0, '#8d1d16');
+  g.addColorStop(0.45, '#d8382a');
+  g.addColorStop(1, '#6e130e');
+  ctx.fillStyle = g;
+  ctx.fillRect(x - w / 2, top + h * 0.15, w, h * 0.8);
+  ctx.fillRect(x - w * 0.85, top + h * 0.42, w * 1.7, h * 0.16);
+  ctx.beginPath();
+  ctx.ellipse(x, top + h * 0.17, w * 0.55, w * 0.42, 0, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#e8e2d2';
+  ctx.fillRect(x - w / 2, top + h * 0.3, w, h * 0.05);
+  ctx.fillStyle = '#c9c2b0';
+  ctx.fillRect(x - w * 0.12, top - w * 0.2, w * 0.24, w * 0.3);
 }
 function drawGas(cells, now) {
   if (!cells.length) return;
@@ -4920,30 +5002,6 @@ function drawGas(cells, now) {
     }
   });
   ctx.restore();
-}
-function drawHydrant(j) {
-  const [x, y] = surfCenter(j),
-    w = T * 0.3,
-    h = T * 0.56,
-    top = y - h * 0.55;
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.beginPath();
-  ctx.ellipse(x, y + h * 0.5, w * 1.1, w * 0.4, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#7a1712';
-  ctx.fillRect(x - w * 0.75, y + h * 0.38, w * 1.5, h * 0.12);
-  const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
-  g.addColorStop(0, '#8d1d16');
-  g.addColorStop(0.45, '#d8382a');
-  g.addColorStop(1, '#6e130e');
-  ctx.fillStyle = g;
-  ctx.fillRect(x - w / 2, top + h * 0.15, w, h * 0.8);
-  ctx.fillRect(x - w * 0.85, top + h * 0.42, w * 1.7, h * 0.16);
-  ctx.beginPath();
-  ctx.ellipse(x, top + h * 0.17, w * 0.55, w * 0.42, 0, Math.PI, 0);
-  ctx.fill();
-  ctx.fillStyle = '#c9c2b0';
-  ctx.fillRect(x - w * 0.12, top - w * 0.2, w * 0.24, w * 0.3);
 }
 function drawFireBeds(now) {
   feuLayout();
@@ -7265,7 +7323,7 @@ function frameInner(now) {
   safe(() => drawSurfaces(now));
   safe(() => drawFireBeds(now));
   G.grid.forEach((u, i) => {
-    if (u && !Z.U[u.t].block && u.t !== 'wire' && u.t !== 'fire' && u.t !== 'hydrant') safe(() => drawUnit(i, u, now));
+    if (u && !Z.U[u.t].block && u.t !== 'wire' && u.t !== 'fire') safe(() => drawUnit(i, u, now));
   });
   safe(() => drawTrapStates());
   const zs = [...V.values()].sort((a, b) => zpos(a, now).y - zpos(b, now).y);
