@@ -2418,8 +2418,8 @@ I18N.en = {
   '6 · P5': '6 · R5',
   '6 dégâts tous les 2 tours, portée 5': '6 damage every 2 turns, range 5',
   'Feu ×6 · P3': 'Fire ×6 · R3',
-  '2 dégâts à 6 zombies au plus à 3 cases, qui brûlent ensuite 3 tours':
-    '2 damage to up to 6 zombies within 3 tiles, which then burn for 3 turns',
+  '2 dégâts à 6 zombies au plus à 3 cases, qui brûlent ensuite 3 tours. Pyromane : tant qu’il est là, les flaques en feu font +2 dégâts par tour et l’Embrasement fait double dégâts':
+    '2 damage to up to 6 zombies within 3 tiles, which then burn for 3 turns. Pyromaniac: while he is here, burning puddles deal +2 damage per turn and Blaze deals double damage',
   '1 ×3 · P3': '1 ×3 · R3',
   'Montée par le Mécano stock-car : 3 tirs de 1 dégât par tour, portée 3':
     'Built by the Stock-Car Mechanic: 3 shots of 1 damage per turn, range 3',
