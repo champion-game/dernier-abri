@@ -2928,18 +2928,41 @@ const Z = (() => {
         ? EDGES.filter(i => ps.includes(sideOf(i)) && !(ps.indexOf(0) < 0 && rc(i)[0] === 0))
         : EDGES;
   }
-  // la route du boss : celle la plus proche du Tank qui a le plus de PV ; sans Tank, une route tirée au sort une fois
-  // par nuit (gardée dans la sauvegarde pour que l'annonce du jour et la nuit concordent)
-  function bossRoad(st, rnd) {
-    const edges = nightEdges(st);
-    let tank = -1;
+  // v435 (Amine) : un boss par Tank. Le chef sort par la route la plus proche du Tank qui a le plus de PV, chaque
+  // renfort par celle du Tank suivant ; un boss sans Tank prend une route tirée au sort une fois par nuit (de préférence
+  // une route libre), gardée dans la sauvegarde pour que l'annonce du jour et la nuit concordent.
+  function bossRoads(st, n, rnd) {
+    const edges = nightEdges(st),
+      tanks = [];
     st.grid.forEach((u, i) => {
-      if (u && isUnit(u.t) && roleOf(u.t) === 'tank' && (tank < 0 || u.hp > st.grid[tank].hp)) tank = i;
+      if (u && isUnit(u.t) && roleOf(u.t) === 'tank') tanks.push(i);
     });
-    if (tank >= 0) return edges.reduce((a, e) => (cheb(e, tank) < cheb(a, tank) ? e : a));
-    if (!st.bossAlea || st.bossAlea.n !== st.night || !edges.includes(st.bossAlea.pos))
-      st.bossAlea = { n: st.night, pos: edges[Math.floor((rnd || Math.random)() * edges.length)] };
-    return st.bossAlea.pos;
+    tanks.sort((a, b) => st.grid[b].hp - st.grid[a].hp || a - b);
+    const roads = tanks.slice(0, n).map(t => edges.reduce((a, e) => (cheb(e, t) < cheb(a, t) ? e : a)));
+    if (!st.bossAlea || st.bossAlea.n !== st.night || !Array.isArray(st.bossAlea.pos))
+      st.bossAlea = { n: st.night, pos: [] };
+    for (let j = roads.length; j < n; j++) {
+      let p = st.bossAlea.pos[j];
+      if (!edges.includes(p)) {
+        const libres = edges.filter(e => !roads.includes(e));
+        const pool = libres.length ? libres : edges;
+        p = st.bossAlea.pos[j] = pool[Math.floor((rnd || Math.random)() * pool.length)];
+      }
+      roads.push(p);
+    }
+    return roads;
+  }
+  const bossRoad = (st, rnd) => bossRoads(st, 1, rnd)[0];
+  // les boss de la nuit, dans leur ordre d'arrivée : le chef d'abord, puis les renforts
+  function bossList(st, w) {
+    w = w || waveList(st);
+    const bl = [],
+      L = leadBoss(st.night);
+    if (L && w[L]) for (let j = 0; j < w[L]; j++) bl.push(L);
+    BOSSES.forEach(k => {
+      if (k !== L) for (let j = 0; j < (w[k] || 0); j++) bl.push(k);
+    });
+    return bl;
   }
   function nextWave(st) {
     st.wave = (st.wave || 1) + 1;
@@ -2991,16 +3014,11 @@ const Z = (() => {
       at: 1 + Math.floor(j * 1.3),
       pos: edges[Math.floor(rnd() * edges.length)],
     }));
-    const bl = [];
-    const L = leadBoss(st.night);
-    if (L && w[L]) for (let j = 0; j < w[L]; j++) bl.push(L);
-    BOSSES.forEach(k => {
-      if (k !== L) for (let j = 0; j < (w[k] || 0); j++) bl.push(k);
-    });
+    const bl = bossList(st, w);
     // le boss arrive quand la seconde moitié de la horde entre (là où commençait l'ancienne 2ᵉ vague)
     const bossAt = big ? 10 + Math.floor((Math.ceil(list.length / WAVES_N) || 1) * 1.3) : 10,
-      road = bl.length ? bossRoad(st, rnd) : 0;
-    bl.forEach((k, j) => st.pending.push({ k, wave: 1, at: bossAt + j * 12, pos: road }));
+      roads = bossRoads(st, bl.length, rnd);
+    bl.forEach((k, j) => st.pending.push({ k, wave: 1, at: bossAt + j * 12, pos: roads[j] }));
     st.cap = Math.max(90, st.pending.reduce((m, p) => Math.max(m, p.at), 0) + 60);
     st.wend = st.pending.filter(p => (p.wave || 1) === 1).reduce((m, p) => Math.max(m, p.at), 0) + 60;
     st.z = [];
@@ -5391,6 +5409,8 @@ const Z = (() => {
     legacies,
     bigNight,
     bossRoad,
+    bossRoads,
+    bossList,
     nextWave,
     WAVES_N,
     AMMO_MAX,

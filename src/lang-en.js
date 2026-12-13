@@ -1222,8 +1222,8 @@ I18N.en = {
   '<p>{0} <b>Nuit rouge</b> : 15 % de zombies en plus, puis une mutation instable et une relique à l’aube.</p>':
     '<p>{0} <b>Red night</b>: 15% more zombies, then an unstable mutation and a relic at dawn.</p>',
   '<p>{0} <b>Nuit de répit</b> : 30 % de zombies en moins.</p>': '<p>{0} <b>Respite night</b>: 30% fewer zombies.</p>',
-  '<p>{0} <b>Nuit de boss : {1}</b>. Il sort par la route de ton Tank le plus solide (en rouge sur le plateau), au milieu de la nuit. {2}.</p>':
-    '<p>{0} <b>Boss night: {1}</b>. It comes along the road of your sturdiest Tank (red on the board), midway through the night. {2}.</p>',
+  '<p>{0} <b>Nuit de boss : {1}</b>. Il sort par la route de ton Tank le plus solide, chaque boss en renfort par celle du Tank suivant (en rouge sur le plateau), au milieu de la nuit. {2}.</p>':
+    '<p>{0} <b>Boss night: {1}</b>. It comes along the road of your sturdiest Tank, each backup boss along the road of the next Tank (red on the board), midway through the night. {2}.</p>',
   '<p>{0} <b>Frénésie meurtrière</b>  : +{1} % de PV pour tous les zombies (+10 % de plus chaque nuit).</p>':
     '<p>{0} <b>Killing frenzy</b>: +{1}% HP for all zombies (+10% more each night).</p>',
   '<h2 class="pw">Nuit {0}</h2>{1}<p><b>{2}</b> : {3}.</p>{4}{5}{6}{7}\n  <div class="deck">{8}</div><button type="button" class="go" data-a="closeov">Fermer</button>':
@@ -1265,8 +1265,8 @@ I18N.en = {
     ' <b>Wounded unit.</b> It goes to the reserve with its stars and levels, and comes back after 3 nights of rest. Careful: its next fall will be fatal.',
   ' <b>Nuit rouge ce soir.</b> 15 % de zombies en plus. À l’aube : une nouvelle mutation instable et une relique pour toi.':
     ' <b>Red night tonight.</b> 15% more zombies. At dawn: a new unstable mutation and a relic for you.',
-  ' <b>Nuit de boss.</b> Toutes les 10 nuits, un boss mène la horde : le Colosse (nuit 10), la Mère (20), le Patient Zéro (30). Il sort par la route la plus proche de ton Tank le plus solide (sans Tank, une route au hasard) : sa route s’affiche en rouge dès le jour. Pas de pause la nuit : prépare son chemin avec murs, Tank et pièges. Il fait 10 dégâts par coup et frappe l’abri sans mourir.':
-    ' <b>Boss night.</b> Every 10 nights, a boss leads the horde: the Colossus (night 10), the Mother (20), Patient Zero (30). It comes along the road closest to your sturdiest Tank (no Tank: a random road): its road shows in red from the day on. No pause at night: prepare its path with walls, a Tank and traps. It deals 10 damage per hit and hits the shelter without dying.',
+  ' <b>Nuit de boss.</b> Toutes les 10 nuits, un boss mène la horde : le Colosse (nuit 10), la Mère (20), le Patient Zéro (30). Il sort par la route la plus proche de ton Tank le plus solide, et chaque boss en renfort (nuits 20 et 30) par celle du Tank suivant ; un boss sans Tank prend une route au hasard. Les routes s’affichent en rouge dès le jour. Pas de pause la nuit : prépare son chemin avec murs, Tank et pièges. Il fait 10 dégâts par coup et frappe l’abri sans mourir.':
+    ' <b>Boss night.</b> Every 10 nights, a boss leads the horde: the Colossus (night 10), the Mother (20), Patient Zero (30). It comes along the road closest to your sturdiest Tank, and each backup boss (nights 20 and 30) along the road of the next Tank; a boss with no Tank takes a random road. The roads show in red from the day on. No pause at night: prepare its path with walls, a Tank and traps. It deals 10 damage per hit and hits the shelter without dying.',
   ' <b>La Mère attaque ce soir.</b> Elle pond un rampant tous les 4 tours, et en libère 2 en mourant. Les rampants passent sous les murs : garde des tireurs près de l’abri.':
     ' <b>The Mother attacks tonight.</b> She lays a crawler every 4 turns, and releases 2 when she dies. Crawlers slip under walls: keep shooters near the shelter.',
   ' <b>Le Patient Zéro, boss final.</b> Plus fragile que le Colosse mais plus rapide : les zombies autour de lui accélèrent. Abats-le vite, les munitions anti-Colosse marchent aussi sur lui.':

@@ -1981,6 +1981,35 @@ check('Nuit de boss : sans pause, le boss sort par la route du Tank le plus soli
     "le boss n'arrive jamais",
   );
   eq(pause, 0);
+  // v435 : un boss par Tank (nuit 20 : la Mère vers le Tank le plus solide, le Colosse vers le second)
+  const s3 = fresh();
+  s3.night = 20;
+  s3.grid[M * Z.N + M + 3] = { t: 'riot', hp: 30, max: 30 };
+  s3.grid[(M - 3) * Z.N + M] = { t: 'riot', hp: 5, max: 30 };
+  Z.startNight(s3, rng(2));
+  const b3 = s3.pending.filter(p => Z.ZT[p.k].boss);
+  eq(
+    b3.map(p => [p.k, p.pos]),
+    [
+      ['mere', est],
+      ['boss', M],
+    ],
+  );
+  // nuit 30 avec un seul Tank : le chef vers lui, les renforts par d'autres routes, les mêmes le jour et la nuit
+  const s4 = fresh();
+  s4.night = 30;
+  s4.grid[M * Z.N + M + 3] = { t: 'riot', hp: 30, max: 30 };
+  const jour = Z.bossRoads(s4, 3, rng(5));
+  eq(jour[0], est);
+  ok(
+    jour.slice(1).every(p => p !== est),
+    'un renfort sans Tank prend la route du Tank',
+  );
+  Z.startNight(s4, rng(6));
+  eq(
+    s4.pending.filter(p => Z.ZT[p.k].boss).map(p => p.pos),
+    jour,
+  );
   // sans Tank : une route tirée au sort, la même le jour et la nuit
   const s2 = fresh();
   s2.night = 10;

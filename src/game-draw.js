@@ -5716,15 +5716,16 @@ function drawKillZones(now) {
   }
   ctx.restore();
 }
-// v434 : la route du boss s'affiche dès le jour des nuits de boss (elle suit le Tank le plus solide), puis la nuit
+// v434 : la route de chaque boss s'affiche dès le jour des nuits de boss (un boss par Tank, v435), puis la nuit
 // jusqu'à son arrivée
 function drawBossRoute(now) {
   if (!G) return;
   let bp;
   if (!S.busy) {
     if (!Z.bigNight(G) || S.dawnWait) return;
-    const pos = Z.bossRoad(G);
-    bp = [{ k: Z.leadBoss(G.night) || 'boss', pos }];
+    const bl = Z.bossList(G),
+      roads = Z.bossRoads(G, bl.length);
+    bp = bl.map((k, j) => ({ k, pos: roads[j] }));
   } else bp = (G.pending || []).filter(p => (Z.ZT[p.k] || {}).boss);
   const ps = [...new Set(bp.map(p => p.pos))];
   if (!ps.length) return;
