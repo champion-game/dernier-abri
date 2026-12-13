@@ -2513,6 +2513,10 @@ I18N.en = {
   'Touche une carte pour en faire une titulaire.': 'Tap a card to make it a starter.',
   Titulaires: 'Starters',
   'Aube (min. {0})': 'Dawn (min. {0})',
+  'Plus ta sélection de l’aube est grande, plus tes combos sont rares : bannis les cartes qui ne te servent pas dans « Modifier le deck ».':
+    'The bigger your dawn selection, the rarer your combos: ban the cards you don’t need in “Edit deck”.',
+  '<b>{0}</b> cartes à l’aube : bannis celles qui ne te servent pas pour retomber plus souvent sur tes combos.':
+    '<b>{0}</b> cards for the dawn: ban the ones you don’t need to draw your combos more often.',
   Bannies: 'Banned',
   'Toucher une carte : aube, puis titulaire, puis bannie. Titulaires : les 12 cartes du départ (2 rares et 6 unités au plus, ni épique ni chef). Aube : les cartes qui peuvent t’être proposées. Bannie : jamais proposée.':
     'Tap a card: dawn, then starter, then banned. Starters: your 12 starting cards (2 rares and 6 units at most, no epic or leader). Dawn: cards that can be offered to you. Banned: never offered.',

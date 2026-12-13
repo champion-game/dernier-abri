@@ -10073,6 +10073,12 @@ html.artx .dkrule {
   color: #e6d2aa;
   margin: 2px 0 0;
 }
+/* v415 : conseil de bannir quand l'aube dépasse 60 cartes (préparation et éditeur de deck) */
+html.artx .aube-conseil {
+  font-size: 12.5px;
+  color: #f2c46b;
+  margin: 4px 0;
+}
 html.artx .dkbtns {
   display: grid;
   grid-template-columns: 1fr 1fr;

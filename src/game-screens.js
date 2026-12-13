@@ -840,6 +840,14 @@ const deckCount = d => {
 // v368 : rappel des règles du mode Survie (seul mode) sous le choix du deck
 const prepRulesHtml = () =>
   `<p>${_t('Tu pars avec tes <b>12 titulaires</b>. Tes cartes non jouées restent en main : chaque matin, tu complètes ta main jusqu’à 5 cartes, avec au moins 1 nouvelle carte (7 en main au plus). À chaque aube, 1 carte parmi 3 de ta <b>sélection de l’aube</b> est mélangée dans ta pioche : le choix est obligatoire.')}</p>`;
+// v415 : au-delà de ce nombre de cartes à l'aube, on rappelle qu'on peut en bannir (les combos se diluent)
+const AUBE_CONSEIL = 60;
+const aubeTrop = n => n > AUBE_CONSEIL;
+// conseil sous « Modifier le deck » (préparation), seulement quand le deck est prêt et l'aube trop grande
+const aubeConseilHtml = (sv, err) =>
+  !err && aubeTrop(Z.svAube(META.cards, sv.tit, sv.ban).length)
+    ? `<p class="aube-conseil">${_t('Plus ta sélection de l’aube est grande, plus tes combos sont rares : bannis les cartes qui ne te servent pas dans « Modifier le deck ».')}</p>`
+    : '';
 function prepScreen() {
   const u = Z.unlocks(META);
   PREP.menace = Math.max(0, Math.min(META.menace || 0, PREP.menace ?? META.menaceSel ?? 0));
@@ -869,7 +877,7 @@ function prepScreen() {
         }`
   }</p>
   <button type="button" class="skip" data-a="edit">Modifier le deck ${META.slot + 1}</button>
-${prepRulesHtml()}
+${aubeConseilHtml(sv, err) + prepRulesHtml()}
   <h3>Ton survivant</h3><div class="tabs wrap">${Object.keys(Z.CHARS)
     .map(k =>
       u.chars.includes(k)
