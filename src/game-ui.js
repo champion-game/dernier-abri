@@ -227,7 +227,11 @@ function playEventsBase(ev, types, now) {
         sp = tc(e.src);
       // direction du coup, pour le recul du zombie 3D (essai 5, game-3d.js) : seulement les tirs à distance
       if (v && t && Math.hypot(tp.x - sp.x, tp.y - sp.y) > T * 1.5)
-        v.reculTir = { t: now, a: Math.atan2(tp.y - sp.y, tp.x - sp.x) };
+        v.reculTir = {
+          t: now,
+          a: Math.atan2(tp.y - sp.y, tp.x - sp.x),
+          k: ['sht', 'snp', 'nightsnp', 'v_sniper'].includes(t) ? 1.8 : 1.2, // v432 : repoussé plus fort (tir B)
+        };
       if (t) {
         facing[e.src] = Math.atan2(tp.y - sp.y, tp.x - sp.x);
         atkT[e.src] = now;
@@ -270,47 +274,15 @@ function playEventsBase(ev, types, now) {
           'convoi',
         ].includes(t)
       ) {
-        // v336 : la balle part de la bouche de l'arme (point suivi pendant le dessin de l'unité)
-        const big = t === 'snp' || t === 'nightsnp' || t === 'v_sniper',
-          a = facing[e.src],
-          m = boucheArme(e.src);
-        addFX({
-          type: 'tracer',
-          src: e.src,
-          x1: m.x,
-          y1: m.y,
-          x2: tp.x,
-          y2: tp.y,
-          c: big ? '#fff4c8' : '#ffd27a',
-          w: big ? 2 : 1.5,
-          dur: big ? 300 : 200,
-          vit: big ? 3.2 : 2.6,
-          queue: big ? 90 : 40,
-          fumee: big,
-        });
-        addFX({ type: 'flash', src: e.src, a, x: m.x, y: m.y, r: big ? 7 : 5, c: '#ffd27a', dur: 90, light: T * 0.9 });
+        // v432 : tir « puissant » (game-draw.js) ; la balle part de la bouche de l'arme (v336)
+        const big = t === 'snp' || t === 'nightsnp' || t === 'v_sniper';
+        tirPuissant(e.src, boucheArme(e.src), tp, big ? 'gros' : 'balle');
       } else if (t === 'sht') {
-        const a = facing[e.src],
-          m = boucheArme(e.src);
+        // plombs en éventail : un seul tir par cible touchée dans le même instant
         if (!shots.has(e.src)) {
           shots.add(e.src);
-          addFX({ type: 'flash', src: e.src, a, x: m.x, y: m.y, r: 8, c: '#ffd27a', dur: 110, light: T });
-        }
-        // plombs : plusieurs petites traînées qui s'écartent
-        for (let k = 0; k < 3; k++)
-          addFX({
-            type: 'tracer',
-            src: e.src,
-            x1: m.x,
-            y1: m.y,
-            x2: tp.x + (Math.random() - 0.5) * 14,
-            y2: tp.y + (Math.random() - 0.5) * 14,
-            c: '#ffcf70',
-            w: 1.1,
-            dur: 170,
-            vit: 2.8,
-            queue: 22,
-          });
+          tirPuissant(e.src, boucheArme(e.src), tp, 'plombs');
+        } else impactTir(boucheArme(e.src), tp, 'plombs');
       } else if (t === 'rocket') {
         const m = boucheArme(e.src);
         addFX({ type: 'flash', src: e.src, a: facing[e.src], x: m.x, y: m.y, r: 9, c: '#ffb35c', dur: 140, light: T });
