@@ -4795,56 +4795,131 @@ function surfSafe(f) {
 }
 function drawSurfaces(now) {
   if (!G || !G.grid) return;
-  Z.wetCells(G).forEach(j => surfSafe(() => drawWater(j, now)));
+  const fuel = [],
+    burnt = [];
   G.grid.forEach((u, j) => {
-    if (Z.isFuel(u) && !u.gen && !Z.fuelLit(u)) surfSafe(() => drawFuel(j, u, now));
+    if (!Z.isFuel(u) || u.gen || Z.fuelLit(u)) return;
+    (S.busy && u.burntN === G.night ? burnt : fuel).push(j);
   });
+  surfSafe(() => drawWater([...Z.wetCells(G)], now));
+  surfSafe(() => drawFuel(fuel, burnt, now));
   G.grid.forEach((u, j) => {
     if (u && u.t === 'hydrant') surfSafe(() => drawHydrant(j));
   });
-  if (G.gasC) for (const k in G.gasC) surfSafe(() => drawGas(+k, G.gasC[k], now));
+  if (G.gasC) surfSafe(() => drawGas(Object.keys(G.gasC).map(Number), now));
 }
-function drawWater(j, now) {
-  const [x, y] = surfCenter(j);
+// v418 (demande d'Amine) : les flaques voisines de même type ne font qu'une. Chaque case pose une tache, reliée
+// à ses voisines (8 directions) par un pont aussi large qu'elle : un seul tracé, rempli une seule fois, sans
+// couture ni surépaisseur de couleur là où les cases se touchent.
+function surfBlobPath(cells, rx, ry, wob) {
+  const set = new Set(cells);
+  ctx.beginPath();
+  cells.forEach(j => {
+    const [x, y] = surfCenter(j),
+      rnd = rng(j * 131 + 7),
+      a = rx * (1 + (rnd() - 0.5) * wob),
+      b = ry * (1 + (rnd() - 0.5) * wob);
+    ctx.moveTo(x + a, y);
+    ctx.ellipse(x, y, a, b, 0, 0, Math.PI * 2);
+    const [r, c] = Z.rc(j);
+    // bloc de 4 cases : on bouche le creux entre les 4 taches
+    if (c + 1 < Z.N && set.has(j + 1) && set.has(j + Z.N) && set.has(j + Z.N + 1)) {
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + T, y);
+      ctx.lineTo(x + T, y + T);
+      ctx.lineTo(x, y + T);
+      ctx.closePath();
+    }
+    [
+      [0, 1],
+      [1, 0],
+      [1, 1],
+      [1, -1],
+    ].forEach(([dr, dc]) => {
+      const k = (r + dr) * Z.N + (c + dc);
+      if (c + dc < 0 || c + dc >= Z.N || !set.has(k)) return;
+      // diagonale : seulement si aucune des deux cases d'angle ne relie déjà les deux taches
+      if (dr && dc && (set.has(r * Z.N + c + dc) || set.has((r + dr) * Z.N + c))) return;
+      const [x2, y2] = surfCenter(k),
+        len = Math.hypot(x2 - x, y2 - y),
+        nx = (-(y2 - y) / len) * ry * 0.92,
+        ny = ((x2 - x) / len) * ry * 0.92;
+      // même sens de tracé que les ellipses : sinon le remplissage « nonzero » creuserait un trou au croisement
+      ctx.moveTo(x - nx, y - ny);
+      ctx.lineTo(x2 - nx, y2 - ny);
+      ctx.lineTo(x2 + nx, y2 + ny);
+      ctx.lineTo(x + nx, y + ny);
+      ctx.closePath();
+    });
+  });
+}
+function drawWater(cells, now) {
+  if (!cells.length) return;
+  surfBlobPath(cells, T * 0.47, T * 0.4, 0.08);
   ctx.fillStyle = 'rgba(60,120,185,0.33)';
-  ctx.beginPath();
-  ctx.ellipse(x, y, T * 0.47, T * 0.38, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // ronds dans l'eau
-  const ph = (now / 1700 + j * 0.37) % 1;
-  ctx.strokeStyle = `rgba(200,235,255,${0.45 * (1 - ph)})`;
+  ctx.fill('nonzero');
+  // ronds dans l'eau, un par case
   ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.ellipse(x + T * 0.08, y - T * 0.04, T * (0.06 + 0.26 * ph), T * (0.04 + 0.18 * ph), 0, 0, Math.PI * 2);
-  ctx.stroke();
+  cells.forEach(j => {
+    const [x, y] = surfCenter(j),
+      ph = (now / 1700 + j * 0.37) % 1;
+    ctx.strokeStyle = `rgba(200,235,255,${0.45 * (1 - ph)})`;
+    ctx.beginPath();
+    ctx.ellipse(x + T * 0.08, y - T * 0.04, T * (0.06 + 0.26 * ph), T * (0.04 + 0.18 * ph), 0, 0, Math.PI * 2);
+    ctx.stroke();
+  });
 }
-function drawFuel(j, u, now) {
-  const [x, y] = surfCenter(j),
-    burnt = S.busy && u.burntN === G.night,
-    rnd = rng(j * 131 + 7);
-  ctx.fillStyle = burnt ? 'rgba(14,10,8,0.6)' : 'rgba(28,20,12,0.8)';
-  ctx.beginPath();
-  for (let k = 0; k < 4; k++) {
-    const ox = (rnd() - 0.5) * T * 0.3,
-      oy = (rnd() - 0.5) * T * 0.24,
-      rx = T * (0.3 + rnd() * 0.12);
-    ctx.moveTo(x + ox + rx, y + oy);
-    ctx.ellipse(x + ox, y + oy, rx, T * (0.22 + rnd() * 0.1), 0, 0, Math.PI * 2);
+function drawFuel(cells, burnt, now) {
+  if (burnt.length) {
+    surfBlobPath(burnt, T * 0.42, T * 0.32, 0.25);
+    ctx.fillStyle = 'rgba(14,10,8,0.6)';
+    ctx.fill('nonzero');
   }
-  ctx.fill();
-  if (burnt) return;
-  // reflets irisés de l'essence
-  const sh = Math.sin(now / 900 + j) * T * 0.15,
-    g = ctx.createLinearGradient(x - T * 0.4 + sh, y - T * 0.3, x + T * 0.4 + sh, y + T * 0.3);
-  g.addColorStop(0, 'rgba(160,80,220,0)');
-  g.addColorStop(0.35, 'rgba(160,80,220,0.28)');
-  g.addColorStop(0.55, 'rgba(70,200,170,0.28)');
-  g.addColorStop(0.75, 'rgba(240,210,80,0.24)');
-  g.addColorStop(1, 'rgba(240,210,80,0)');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.ellipse(x, y, T * 0.42, T * 0.28, -0.3, 0, Math.PI * 2);
-  ctx.fill();
+  if (!cells.length) return;
+  surfBlobPath(cells, T * 0.44, T * 0.34, 0.25);
+  ctx.fillStyle = 'rgba(28,20,12,0.82)';
+  ctx.fill('nonzero');
+  // reflets irisés de l'essence, coupés au bord de la flaque
+  ctx.save();
+  ctx.clip('nonzero');
+  cells.forEach(j => {
+    const [x, y] = surfCenter(j),
+      sh = Math.sin(now / 900 + j) * T * 0.15,
+      g = ctx.createLinearGradient(x - T * 0.5 + sh, y - T * 0.35, x + T * 0.5 + sh, y + T * 0.35);
+    g.addColorStop(0, 'rgba(160,80,220,0)');
+    g.addColorStop(0.35, 'rgba(160,80,220,0.26)');
+    g.addColorStop(0.55, 'rgba(70,200,170,0.26)');
+    g.addColorStop(0.75, 'rgba(240,210,80,0.22)');
+    g.addColorStop(1, 'rgba(240,210,80,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - T * 0.75, y - T * 0.75, T * 1.5, T * 1.5);
+  });
+  ctx.restore();
+}
+function drawGas(cells, now) {
+  if (!cells.length) return;
+  const left = j => Math.min(1, (G.gasC[j] || 0) / 3);
+  // le nuage entier, puis des volutes qui bougent dedans
+  surfBlobPath(cells, T * 0.5, T * 0.44, 0.15);
+  ctx.fillStyle = `rgba(185,210,70,${0.22 * Math.max(...cells.map(left))})`;
+  ctx.fill('nonzero');
+  ctx.save();
+  ctx.clip('nonzero');
+  cells.forEach(j => {
+    const [x, y] = surfCenter(j),
+      a = left(j) * 0.35;
+    for (let k = 0; k < 2; k++) {
+      const px = x + Math.sin(now / 1300 + j + k * 2.1) * T * 0.25,
+        py = y + Math.cos(now / 1500 + j * 1.3 + k) * T * 0.2,
+        rr = T * 0.4,
+        g = ctx.createRadialGradient(px, py, 0, px, py, rr);
+      g.addColorStop(0, `rgba(215,235,100,${a})`);
+      g.addColorStop(1, 'rgba(215,235,100,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+    }
+  });
+  ctx.restore();
 }
 function drawHydrant(j) {
   const [x, y] = surfCenter(j),
@@ -4869,21 +4944,6 @@ function drawHydrant(j) {
   ctx.fill();
   ctx.fillStyle = '#c9c2b0';
   ctx.fillRect(x - w * 0.12, top - w * 0.2, w * 0.24, w * 0.3);
-}
-function drawGas(j, left, now) {
-  const [x, y] = surfCenter(j),
-    a = Math.min(1, left / 3) * 0.55;
-  for (let k = 0; k < 3; k++) {
-    const px = x + Math.sin(now / 1300 + j + k * 2.1) * T * 0.22,
-      py = y + Math.cos(now / 1500 + j * 1.3 + k) * T * 0.16 - k * T * 0.06,
-      rr = T * (0.32 + 0.06 * k),
-      g = ctx.createRadialGradient(px, py, 0, px, py, rr);
-    g.addColorStop(0, `rgba(196,222,70,${a})`);
-    g.addColorStop(0.6, `rgba(170,200,60,${a * 0.5})`);
-    g.addColorStop(1, 'rgba(170,200,60,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(px - rr, py - rr, rr * 2, rr * 2);
-  }
 }
 function drawFireBeds(now) {
   feuLayout();
