@@ -4798,7 +4798,7 @@ function drawSurfaces(now) {
   const fuel = [],
     burnt = [];
   G.grid.forEach((u, j) => {
-    if (!Z.isFuel(u) || u.gen || Z.fuelLit(u)) return;
+    if (!Z.isFuel(u) || u.blaze || Z.fuelLit(u)) return;
     (S.busy && u.burntN === G.night ? burnt : fuel).push(j);
   });
   surfSafe(() => drawWater([...Z.wetCells(G)], now));

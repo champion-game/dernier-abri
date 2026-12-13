@@ -266,6 +266,19 @@ check('v418 Orage : la foudre frappe les zombies dans l’eau ; Pluie = tout est
   Z.react(st2, 'storm', -1);
   eq(st2.z[0].hp, 50);
 });
+check('v422 Flaque d’essence et Bouche d’incendie se tracent : une carte, plusieurs flaques sèches', () => {
+  const st = fresh();
+  const a = 2 * Z.N + 2;
+  ok(Z.isTrace('fire') && Z.isTrace('hydrant'), 'pas à tracer');
+  const cells = Z.lineCells(st, 'fire', a, a + 3);
+  eq(cells.length, 4);
+  Z.placeLine(st, 'fire', cells, rng(1));
+  ok(
+    cells.every(j => st.grid[j] && Z.fuelReady(st, st.grid[j])),
+    'les 4 flaques doivent être posées et sèches',
+  );
+  eq(Z.lineCells(st, 'hydrant', a + Z.N * 3, a + Z.N * 3 + 3).length, 2);
+});
 check('v418 Vapeur : un zombie en feu qui entre dans l’eau s’éteint', () => {
   const st = comboNight();
   const a = 4 * Z.N + 3;

@@ -2369,14 +2369,15 @@ const Z = (() => {
   // Les cases se posent comme on veut : une par une, ou en ligne droite (1 à 4 cases d'un glissé), tant qu'il en reste.
   // La carte est payée à la 1ʳᵉ pose ; les cases suivantes sont gratuites. Elle part à la défausse quand ses 4 cases sont posées,
   // ou le soir. Plusieurs exemplaires de la même carte additionnent leurs cases.
-  const LINE = ['bar', 'fen', 'sand', 'tire', 'barrier', 'modwall', 'wire', 'palis', 'fourgon'],
+  // v422 : les flaques (essence, eau) se tracent aussi, pour faire de grandes flaques reliées (demande d'Amine)
+  const LINE = ['bar', 'fen', 'sand', 'tire', 'barrier', 'modwall', 'wire', 'palis', 'fourgon', 'fire', 'hydrant'],
     LINE_MAX = 4,
     TRACE = LINE,
     CHARGES = 4;
   const isTrace = t => TRACE.includes(t);
   // cases encore disponibles aujourd'hui pour une carte à tracer (déjà payée si reuse, sinon une nouvelle carte : 4 cases)
   // nombre de cases par carte : 4, sauf les murs les plus solides (3)
-  const CHG = { tire: 3, barrier: 3, modwall: 3, fourgon: 2 },
+  const CHG = { tire: 3, barrier: 3, modwall: 3, fourgon: 2, hydrant: 2 },
     chargesOf = t => CHG[t] || CHARGES;
   const charges = (st, t, reuse) => (reuse ? (st.charges || {})[t] || 0 : chargesOf(t));
   function useCharges(st, t, n, reuse) {
@@ -3187,8 +3188,8 @@ const Z = (() => {
     ZAP_RANGE = 2,
     STORM_ZAP = 4;
   const isFuel = u => !!u && !!(U[u.t] || {}).fuel;
-  const fuelLit = u => isFuel(u) && !u.off && (!!u.gen || u.litT > 0);
-  const fuelReady = (st, u) => isFuel(u) && !u.gen && !u.off && !(u.litT > 0) && u.burntN !== st.night;
+  const fuelLit = u => isFuel(u) && !u.off && (!!u.blaze || u.litT > 0);
+  const fuelReady = (st, u) => isFuel(u) && !u.blaze && !u.off && !(u.litT > 0) && u.burntN !== st.night;
   const noFire = st => st.event.id === 'pluie';
   const gasAt = (st, i) => !!(st.gasC && st.gasC[i] > 0);
   // cases mouillées par les Bouches d'incendie (la Pluie mouille tout, voir isWet)
@@ -3853,7 +3854,7 @@ const Z = (() => {
       return;
     }
     if (tu.hp <= 0 && breakWall(st, tn, tu, ev) && stat(st, tu.t).tire && !st.grid[tn])
-      st.grid[tn] = { t: 'fire', hp: 1, gen: 1 };
+      st.grid[tn] = { t: 'fire', hp: 1, gen: 1, blaze: 1 };
   }
   // v352 : ripostes des tanks après un coup reçu (chiens de Madame Pompon, Blindage du Mastodonte, piquants du Skateur)
   // et Brancard blindé du Convoi des secours
@@ -4530,7 +4531,7 @@ const Z = (() => {
     } catch (e) {}
     st.grid.forEach((u, i) => {
       if (u) resetTankNight(u);
-      if (u && u.t === 'fire' && !isDurableTrap(u)) st.grid[i] = null;
+      if (u && u.t === 'fire' && u.blaze) st.grid[i] = null;
       else if (isFuel(u))
         u.litT = u.burntN = 0; // v418 : la flaque d'essence se remplit à l'aube
       else if (u && u.trait === 'coriace' && u.hp > 0) u.hp = Math.min(maxHp(st, u), u.hp + 1);
@@ -4843,7 +4844,7 @@ const Z = (() => {
       // v418 : l'orage éteint les flammes (les flaques d'essence restent) et la foudre tombe dans l'eau
       st.grid.forEach((u, j) => {
         if (u && u.t === 'fire') {
-          if (u.gen) st.grid[j] = null;
+          if (u.blaze) st.grid[j] = null;
           else u.litT = 0;
         }
         const w = wallAt(st, j);
