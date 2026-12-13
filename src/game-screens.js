@@ -631,35 +631,75 @@ let optBack = null,
 function optionsScreen(back) {
   return avecAjouts('optionsScreen', optionsScreenBase, this, arguments);
 }
+// v416 : options rangées en onglets (Jeu, Audio, Affichage, Touches) ; onglet gardé d'une ouverture à l'autre
+let optTab = 'jeu';
 function optionsScreenBase(back) {
   if (back) optBack = back;
   const pc = v => Math.round(v * 100);
-  show(_t`<h2 class="pw">Options</h2><div class="opts">
-  <label>Langue<select data-o="lang"><option value="fr" ${OPT.lang === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${OPT.lang === 'en' ? 'selected' : ''}>English</option></select></label>
-  <label><span>Effets sonores <b>${pc(OPT.sfx)} %</b></span><input type="range" min="0" max="100" step="5" value="${pc(OPT.sfx)}" data-o="sfx"></label>
-  <label><span>Musique et ambiance <b>${pc(OPT.mus)} %</b></span><input type="range" min="0" max="100" step="5" value="${pc(OPT.mus)}" data-o="mus"></label>
-  <label>Vitesse de la nuit au départ<select data-o="speed">${[1, 2, 4].map(v => `<option value="${v}" ${OPT.speed == v ? 'selected' : ''}>× ${v}</option>`).join('')}</select></label>
-  ${!$('#fs').hidden ? _t`<label class="chk"><input type="checkbox" data-o="fs" ${document.fullscreenElement || document.webkitFullscreenElement ? 'checked' : ''}> Plein écran</label>` : ''}
-  ${
-    matchMedia('(pointer: fine)').matches
-      ? _t`<label>Curseur de la souris<select data-o="cur">${[
-          ['a', 'Survivant'],
-          ['b', 'Rouille'],
-          ['c', 'Zombie'],
-          ['sys', 'Système'],
-        ]
-          .map(([v, n]) => `<option value="${v}" ${(OPT.cur || 'a') === v ? 'selected' : ''}>${_t(n)}</option>`)
-          .join('')}</select></label>`
-      : ''
-  }
-  <label class="chk"><input type="checkbox" data-o="shake" ${OPT.shake ? 'checked' : ''}> Secousses de l’écran</label>
-  ${navigator.vibrate ? _t`<label class="chk"><input type="checkbox" data-o="vib" ${OPT.vib ? 'checked' : ''}> Vibrations du téléphone</label>` : ''}
+  const coche = (cle, texte) =>
+    `<label class="chk"><input type="checkbox" data-o="${cle}" ${OPT[cle] ? 'checked' : ''}> ${texte}</label>`;
+  const volume = (cle, texte) =>
+    `<label class="opt-vol"><span>${texte} <b>${pc(OPT[cle])}${LANG === 'fr' ? ' %' : '%'}</b></span><input type="range" min="0" max="100" step="5" value="${pc(OPT[cle])}" data-o="${cle}"></label>`;
+  const clavier = matchMedia('(hover: hover)').matches;
+  const onglets = [
+    ['jeu', _t('Jeu')],
+    ['audio', _t('Audio')],
+    ['affichage', _t('Affichage')],
+  ];
+  if (clavier) onglets.push(['touches', _t('Touches')]);
+  if (!onglets.some(o => o[0] === optTab)) optTab = 'jeu';
+  const barre = onglets
+    .map(
+      ([cle, nom]) =>
+        `<button type="button" role="tab" data-a="optab" data-v="${cle}" aria-selected="${cle === optTab}" class="${cle === optTab ? 'on' : ''}">${nom}</button>`,
+    )
+    .join('');
+  const curseur = matchMedia('(pointer: fine)').matches
+    ? _t`<label>Curseur de la souris<select data-o="cur">${[
+        ['a', 'Survivant'],
+        ['b', 'Rouille'],
+        ['c', 'Zombie'],
+        ['sys', 'Système'],
+      ]
+        .map(([v, n]) => `<option value="${v}" ${(OPT.cur || 'a') === v ? 'selected' : ''}>${_t(n)}</option>`)
+        .join('')}</select></label>`
+    : '';
+  show(`<h2 class="pw">${_t('Options')}</h2><div class="opt-onglets" role="tablist">${barre}</div>
+  <div class="opts opts2" data-onglet="${optTab}">
+  <div class="opt-sec" data-sec="jeu">
+  <label>${_t('Langue')}<select data-o="lang"><option value="fr" ${OPT.lang === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${OPT.lang === 'en' ? 'selected' : ''}>English</option></select></label>
+  <label>${_t('Vitesse de la nuit au départ')}<select data-o="speed">${[1, 2, 4].map(v => `<option value="${v}" ${OPT.speed == v ? 'selected' : ''}>× ${v}</option>`).join('')}</select></label>
   ${typeof META !== 'undefined' && META.wins > 0 ? _t`<label>Dos des cartes<select data-o="back"><option value="" ${OPT.back !== 'gold' ? 'selected' : ''}>Classique</option><option value="gold" ${OPT.back === 'gold' ? 'selected' : ''}>Doré (victoire)</option></select></label><label>Abri<select data-o="shelter"><option value="" ${OPT.shelter !== 'fort' ? 'selected' : ''}>Maison</option><option value="fort" ${OPT.shelter === 'fort' ? 'selected' : ''}>Maison fortifiée (victoire)</option></select></label>` : ''}
-  <label class="chk"><input type="checkbox" data-o="all" ${OPT.all ? 'checked' : ''}> Tout afficher dès le départ (factions, niveaux, collection), pour les joueurs habitués</label>
-  <label class="chk"><input type="checkbox" data-o="eco" ${OPT.eco ? 'checked' : ''}> Mode économie (petits téléphones : moins d’effets, plateau moins détaillé)</label>
-  <label class="chk"><input type="checkbox" data-o="text" ${OPT.text ? 'checked' : ''}> Texte plus grand</label>
-  <label class="chk"><input type="checkbox" data-o="cb" ${OPT.cb ? 'checked' : ''}> Couleurs adaptées au daltonisme (barres de vie bleu, orange et rose)</label>
- </div>${matchMedia('(hover: hover)').matches ? _t`<h3>Raccourcis clavier</h3><dl class="keys">${KEYS_HELP.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` : ''}<button type="button" class="go" data-a="optclose">Retour</button>`);
+  ${coche('all', _t('Tout afficher dès le départ (factions, niveaux, collection), pour les joueurs habitués'))}
+  </div>
+  <div class="opt-sec" data-sec="audio">
+  ${volume('sfx', _t('Effets sonores'))}
+  ${volume('mus', _t('Musique et ambiance'))}
+  </div>
+  <div class="opt-sec" data-sec="affichage">
+  ${!$('#fs').hidden ? _t`<label class="chk"><input type="checkbox" data-o="fs" ${document.fullscreenElement || document.webkitFullscreenElement ? 'checked' : ''}> Plein écran</label>` : ''}
+  ${curseur}
+  ${coche('shake', _t('Secousses de l’écran'))}
+  ${navigator.vibrate ? _t`<label class="chk"><input type="checkbox" data-o="vib" ${OPT.vib ? 'checked' : ''}> Vibrations du téléphone</label>` : ''}
+  ${coche('eco', _t('Mode économie (petits téléphones : moins d’effets, plateau moins détaillé)'))}
+  ${coche('text', _t('Texte plus grand'))}
+  ${coche('cb', _t('Couleurs adaptées au daltonisme (barres de vie bleu, orange et rose)'))}
+  </div>
+  ${clavier ? `<div class="opt-sec" data-sec="touches"><dl class="keys">${KEYS_HELP.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>` : ''}
+  </div><button type="button" class="go" data-a="optclose">${_t('Retour')}</button>`);
+  optionsSelecteurs();
+}
+// v416 : chaque menu déroulant des options devient un sélecteur à flèches (précédent / suivant) ;
+// le <select> reste dans la page, caché, et reçoit le choix : l'enregistrement des options ne change pas
+function optionsSelecteurs() {
+  panel.querySelectorAll('.opts2 select').forEach(sel => {
+    sel.classList.add('opt-cache');
+    sel.tabIndex = -1;
+    sel.insertAdjacentHTML(
+      'afterend',
+      `<span class="opt-pas"><button type="button" class="opt-prec" aria-label="${_t('Précédent')}"></button><output>${sel.options[sel.selectedIndex].text}</output><button type="button" class="opt-suiv" aria-label="${_t('Suivant')}"></button></span>`,
+    );
+  });
 }
 function runInfo() {
   onTitle = false;
@@ -1199,6 +1239,16 @@ const ACT = {
     ACT.tcards();
   },
   options: () => optionsScreen(onTitle ? 'title' : USERP || panel.querySelector('[data-a=presume]') ? 'pause' : 'game'),
+  // onglets des options (v416) : on change seulement la section visible
+  optab: v => {
+    optTab = v;
+    const o = panel.querySelector('.opts2');
+    if (o) o.dataset.onglet = v;
+    panel.querySelectorAll('.opt-onglets [data-a=optab]').forEach(b => {
+      b.classList.toggle('on', b.dataset.v === v);
+      b.setAttribute('aria-selected', b.dataset.v === v);
+    });
+  },
   optclose: () => {
     if (optBack === 'pause') pauseMenu();
     else if (optBack === 'game') {
@@ -1712,6 +1762,18 @@ panel.addEventListener('click', e => {
     if (c) c.checked = !!(document.fullscreenElement || document.webkitFullscreenElement);
   }),
 );
+// sélecteurs à flèches des options (v416)
+panel.addEventListener('click', e => {
+  const b = e.target.closest('.opt-prec, .opt-suiv');
+  if (!b) return;
+  e.preventDefault(); // le clic ne doit pas ouvrir le menu caché du <label>
+  const sel = b.closest('label').querySelector('select'),
+    n = sel.options.length;
+  sel.selectedIndex = (sel.selectedIndex + (b.classList.contains('opt-suiv') ? 1 : n - 1)) % n;
+  b.parentElement.querySelector('output').textContent = sel.options[sel.selectedIndex].text;
+  SFX.play('ui');
+  sel.dispatchEvent(new Event('input', { bubbles: true }));
+});
 panel.addEventListener('input', e => {
   const el = e.target.closest('[data-o]');
   if (!el) return;

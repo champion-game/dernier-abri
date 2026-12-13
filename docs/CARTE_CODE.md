@@ -6,7 +6,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2838 lignes)
+2. `src/lang-en.js` (2854 lignes)
 3. `src/data-cartes.js` (2257 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (75 lignes)
@@ -16,7 +16,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 9. `src/game.js` (1853 lignes)
 10. `src/game-draw.js` (7561 lignes)
 11. `src/game-ui.js` (2675 lignes)
-12. `src/game-screens.js` (1829 lignes)
+12. `src/game-screens.js` (1891 lignes)
 13. `src/game-menu.js` (893 lignes)
 14. `src/game-anim.js` (1317 lignes)
 15. `src/game-fiche.js` (693 lignes)
@@ -38,8 +38,8 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | Fonction | Définie dans | Enveloppée ensuite par (ordre de chargement) |
 |---|---|---|
 | `frameInner` | game-draw.js:6951 | game-artx.js:445, game-fx3.js:483, game-fx5.js:150 |
-| `collectionScreen` | game-screens.js:1072 | game-anim.js:433, game-coll.js:1247 |
-| `deckEditor` | game-screens.js:1041 | game-anim.js:441, game-coll.js:1256 |
+| `collectionScreen` | game-screens.js:1112 | game-anim.js:433, game-coll.js:1247 |
+| `deckEditor` | game-screens.js:1081 | game-anim.js:441, game-coll.js:1256 |
 | `drawFloats` | game-draw.js:6326 | game-fx5.js:741, game-fx5.js:887 |
 | `syncZ` | game-draw.js:2392 | game-fx2.js:201, game-artx.js:698 |
 | `unitAnim` | game-draw.js:3315 | game-fx3.js:330, game-3d.js:149 |
@@ -68,7 +68,7 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `playEvents` | game-ui.js:8 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
 | `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:549, après game-artx.js:920 |
 | `feltLayout` | game-ui.js:2507 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
-| `show` | game-screens.js:724 | après game-anim.js:1295, avant game-menufx.js:269, après game-menufx.js:279 |
+| `show` | game-screens.js:764 | après game-anim.js:1295, avant game-menufx.js:269, après game-menufx.js:279 |
 | `showAch` | game.js:993 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
 | `resumeWave` | game-ui.js:2358 | avant game-anim.js:999, après game-anim.js:1002 |
 | `tapCell` | game-ui.js:2199 | avant game-ui.js:2662, après game-ui.js:2669 |
@@ -76,20 +76,20 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `axGlow` | game-artx.js:259 | après game-accueil.js:251 |
 | `dawnStep` | game-screens.js:30 | après game-anim.js:332 |
 | `giftScreen` | game-screens.js:424 | après game-anim.js:765 |
-| `hide` | game-screens.js:783 | avant game-menufx.js:27 |
+| `hide` | game-screens.js:823 | avant game-menufx.js:27 |
 | `keepEnd` | game-menu.js:614 | avant game-fiche.js:205 |
 | `mergeFx` | game-ui.js:1799 | après game-anim.js:846 |
 | `nightBanner` | game-menu.js:253 | après game-fx2.js:283 |
-| `optionsScreen` | game-screens.js:634 | après game-artx.js:909 |
+| `optionsScreen` | game-screens.js:636 | après game-artx.js:909 |
 | `pilesHtml` | game.js:1690 | après game-artx.js:581 |
 | `shelHit` | game-ui.js:745 | après game-fx2.js:346 |
 | `zoomCf` | game-menu.js:276 | après game-anim.js:345 |
 
 ## Actions des boutons
 
-Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, ligne 1153).
+Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, ligne 1193).
 
-testmode:1154 · teststart:1161 · tcards:1179 · tadd:1195 · options:1201 · optclose:1202 · presume:1209 · pquit:1214 · prestart:1218 · prestart2:1222 · pmenu:1231 · closeov:1232 · bpick:1236 · artstyle:1244 · new:1251 · prepdeck:1262 · prepch:1267 · preppl:1271 · preprel:1282 · prepmen:1286 · start:1292 · edit:1312 · dkp:1313 · cfam:1321 · crole:1332 · cpg:1343 · cfmore:1347 · atel:1351 · dkdraw:1358 · dkm:1362 · dkreset:1371 · svc:1380 · svaube:1411 · coll:1419 · mdet:1427 · achs:1428 · gift:1429 · gyes:1430 · gno:1431 · gdone:1432 · mback:1433 · evo:1437 · unlock:1438 · load:1451 · title:1456 · close:1457 · rules:1458 · stats:1462 · rgo:1463 · retuto:1467 · deck:1479 · dawn:1487 · talsel:1489 · tal:1493 · talclose:1508 · relic:1513 · evc:1518 · todraft:1536 · draft:1537 · shop:1554 · trocclose:1555 · day:1616 · nightpick:1617 · nightgo:1623 · daily:1627 · wish:1630 · dpick:1640 · peek:1645
+testmode:1194 · teststart:1201 · tcards:1219 · tadd:1235 · options:1241 · optab:1243 · optclose:1252 · presume:1259 · pquit:1264 · prestart:1268 · prestart2:1272 · pmenu:1281 · closeov:1282 · bpick:1286 · artstyle:1294 · new:1301 · prepdeck:1312 · prepch:1317 · preppl:1321 · preprel:1332 · prepmen:1336 · start:1342 · edit:1362 · dkp:1363 · cfam:1371 · crole:1382 · cpg:1393 · cfmore:1397 · atel:1401 · dkdraw:1408 · dkm:1412 · dkreset:1421 · svc:1430 · svaube:1461 · coll:1469 · mdet:1477 · achs:1478 · gift:1479 · gyes:1480 · gno:1481 · gdone:1482 · mback:1483 · evo:1487 · unlock:1488 · load:1501 · title:1506 · close:1507 · rules:1508 · stats:1512 · rgo:1513 · retuto:1517 · deck:1529 · dawn:1537 · talsel:1539 · tal:1543 · talclose:1558 · relic:1563 · evc:1568 · todraft:1586 · draft:1587 · shop:1604 · trocclose:1605 · day:1666 · nightpick:1667 · nightgo:1673 · daily:1677 · wish:1680 · dpick:1690 · peek:1695
 
 Ajoutées ou remplacées ailleurs : unlock (game-anim.js:523) · dkp (game-anim.js:549) · dkm (game-anim.js:583) · prepdeck (game-anim.js:615) · start (game-anim.js:729) · gift (game-anim.js:798) · relic (game-anim.js:1152) · prepmen (game-anim.js:1228) · fshare (game-fiche.js:687) · credits (game-artx.js:902)
 
@@ -188,8 +188,8 @@ _t:19 _tPage:41
 
 > Dernier Abri : écrans (aube, options, collection, decks, préparation) et actions des bouto
 
-- **3** l'aube : relique, carte pour demain, boutique : dawn:5 afterRelic:21 dawnStep:27 dawnStepBase:30 survieWhy:69 survieDraft:85 dawnScreen:105 dawnTxt:113 piegesAube:148 talPourquoi:162 talentScreen:166 shopScreen:209 trocHtml:217 storeScreen:232 listScreen:246 removeCard:251 nightScreen:262 nextDay:276 victory:290 leaveWin:350 wishBtn:374 demoEnd:379 giftStart:406 giftLeft:416 giftScreen:421 giftScreenBase:424 giftSync:441 giftTap:462 giftTake:486 giftDone:489 statsScreen:507 logRun:531 end:546 zombieFace:614 optionsScreen:631 optionsScreenBase:634 runInfo:664 pfoot:703 show:721 showBase:724 countUp:762 hide:780 hideBase:783
-- **791** collection, decks et préparation de la partie : takeLegacy:793 ensureMeta:805 prepScreen:851 cfOpen:910 cfPool:920 cfList:930 cfTabs:946 cfBar:964 cfPips:983 cfBookHTML:991 cfBook:1002 cfSync:1035 deckEditor:1041 collectionScreen:1072 cfApply:1134 evoScreen:1141 nextUnlockTxt:1764 abriTag:1789 abriScreen:1795 abriDetail:1801
+- **3** l'aube : relique, carte pour demain, boutique : dawn:5 afterRelic:21 dawnStep:27 dawnStepBase:30 survieWhy:69 survieDraft:85 dawnScreen:105 dawnTxt:113 piegesAube:148 talPourquoi:162 talentScreen:166 shopScreen:209 trocHtml:217 storeScreen:232 listScreen:246 removeCard:251 nightScreen:262 nextDay:276 victory:290 leaveWin:350 wishBtn:374 demoEnd:379 giftStart:406 giftLeft:416 giftScreen:421 giftScreenBase:424 giftSync:441 giftTap:462 giftTake:486 giftDone:489 statsScreen:507 logRun:531 end:546 zombieFace:614 optionsScreen:631 optionsScreenBase:636 optionsSelecteurs:694 runInfo:704 pfoot:743 show:761 showBase:764 countUp:802 hide:820 hideBase:823
+- **831** collection, decks et préparation de la partie : takeLegacy:833 ensureMeta:845 prepScreen:891 cfOpen:950 cfPool:960 cfList:970 cfTabs:986 cfBar:1004 cfPips:1023 cfBookHTML:1031 cfBook:1042 cfSync:1075 deckEditor:1081 collectionScreen:1112 cfApply:1174 evoScreen:1181 nextUnlockTxt:1826 abriTag:1851 abriScreen:1857 abriDetail:1863
 
 ### src/game-menu.js
 
@@ -300,7 +300,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-17651 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1345 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+17831 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1378 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -657,3 +657,11 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17559 v377 : détail du talent choisi, bandeau sombre comme l'arbre
 - 17608 v403 : fluidité sur PC. La nuit (sauf cartes jouables) ou sous un écran ouvert, les reflet
 - 17618 v412 : pastille « N talents » sur « Affronter la nuit » quand un point de talent attend d'
+- 17651 ===== Options en onglets (v416) : une liste de réglages façon jeu, plus de menus déroulant
+- 17694 une ligne par réglage : le nom à gauche, la commande à droite
+- 17717 volumes : nom et valeur au-dessus, curseur sur toute la largeur
+- 17761 flèches dessinées en CSS (pas de caractère spécial)
+- 17787 ===== v416 : écran du jour sur téléphone, tailles minimales de texte et zones à toucher ==
+- 17788 « Nuit rouge dans N » était à 8 px : information importante, on la rend lisible
+- 17803 les petits boutons du haut (pause, son…) gardent leur taille mais se touchent sur 44 px de
+- 17813 ferraille du bouton Troc : petite pastille dans le coin (elle tombait sous le bouton, comm
