@@ -393,7 +393,7 @@
         vec2 d = mix(c.xy, c.zw, f.y);
         return mix(d.x, d.y, f.x);
       }`;
-    // v417 (option B3, choix d'Amine) : « encre noire » des personnages, comme les illustrations très encrées des cartes.
+    // v418 (option B3, choix d'Amine) : « encre noire » des personnages, comme les illustrations très encrées des cartes.
     // Le côté opposé au soleil devient une ombre presque noire, à bord net. Seuil sur la direction du soleil (première
     // lumière directionnelle) et non sur son intensité : la nuit, quand le soleil devient la lune, l'encre reste la même.
     const ENCRE = `
