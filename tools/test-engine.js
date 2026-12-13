@@ -266,10 +266,10 @@ check('v418 Orage : la foudre frappe les zombies dans l’eau ; Pluie = tout est
   Z.react(st2, 'storm', -1);
   eq(st2.z[0].hp, 50);
 });
-check('v422 Flaque d’essence et Bouche d’incendie se tracent : une carte, plusieurs flaques sèches', () => {
+check('v422 Flaque d’essence à tracer : une carte, plusieurs flaques sèches', () => {
   const st = fresh();
   const a = 2 * Z.N + 2;
-  ok(Z.isTrace('fire') && Z.isTrace('hydrant'), 'pas à tracer');
+  ok(Z.isTrace('fire') && !Z.isTrace('hydrant'), 'essence à tracer, une seule Bouche d’incendie par carte');
   const cells = Z.lineCells(st, 'fire', a, a + 3);
   eq(cells.length, 4);
   Z.placeLine(st, 'fire', cells, rng(1));
@@ -277,12 +277,11 @@ check('v422 Flaque d’essence et Bouche d’incendie se tracent : une carte, pl
     cells.every(j => st.grid[j] && Z.fuelReady(st, st.grid[j])),
     'les 4 flaques doivent être posées et sèches',
   );
-  eq(Z.lineCells(st, 'hydrant', a + Z.N * 3, a + Z.N * 3 + 3).length, 2);
 });
 check('v418 Vapeur : un zombie en feu qui entre dans l’eau s’éteint', () => {
   const st = comboNight();
   const a = 4 * Z.N + 3;
-  st.grid[a] = { t: 'hydrant', hp: 1 };
+  st.grid[a + 1] = { t: 'hydrant', hp: 1 };
   zPose(st, 1, a + 1, { burnT: 3 });
   Z.step(st);
   eq(st.z[0].burnT, 0);

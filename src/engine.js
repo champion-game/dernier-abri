@@ -2369,15 +2369,15 @@ const Z = (() => {
   // Les cases se posent comme on veut : une par une, ou en ligne droite (1 à 4 cases d'un glissé), tant qu'il en reste.
   // La carte est payée à la 1ʳᵉ pose ; les cases suivantes sont gratuites. Elle part à la défausse quand ses 4 cases sont posées,
   // ou le soir. Plusieurs exemplaires de la même carte additionnent leurs cases.
-  // v422 : les flaques (essence, eau) se tracent aussi, pour faire de grandes flaques reliées (demande d'Amine)
-  const LINE = ['bar', 'fen', 'sand', 'tire', 'barrier', 'modwall', 'wire', 'palis', 'fourgon', 'fire', 'hydrant'],
+  // v422 : la Flaque d'essence se trace aussi, pour faire de grandes flaques reliées (demande d'Amine)
+  const LINE = ['bar', 'fen', 'sand', 'tire', 'barrier', 'modwall', 'wire', 'palis', 'fourgon', 'fire'],
     LINE_MAX = 4,
     TRACE = LINE,
     CHARGES = 4;
   const isTrace = t => TRACE.includes(t);
   // cases encore disponibles aujourd'hui pour une carte à tracer (déjà payée si reuse, sinon une nouvelle carte : 4 cases)
   // nombre de cases par carte : 4, sauf les murs les plus solides (3)
-  const CHG = { tire: 3, barrier: 3, modwall: 3, fourgon: 2, hydrant: 2 },
+  const CHG = { tire: 3, barrier: 3, modwall: 3, fourgon: 2 },
     chargesOf = t => CHG[t] || CHARGES;
   const charges = (st, t, reuse) => (reuse ? (st.charges || {})[t] || 0 : chargesOf(t));
   function useCharges(st, t, n, reuse) {
@@ -3192,7 +3192,8 @@ const Z = (() => {
   const fuelReady = (st, u) => isFuel(u) && !u.blaze && !u.off && !(u.litT > 0) && u.burntN !== st.night;
   const noFire = st => st.event.id === 'pluie';
   const gasAt = (st, i) => !!(st.gasC && st.gasC[i] > 0);
-  // cases mouillées par les Bouches d'incendie (la Pluie mouille tout, voir isWet)
+  // cases mouillées par les Bouches d'incendie : sa case et autour. Une seule bouche par carte (v423, Amine : en
+  // tracer plusieurs, c'était trop) ; la Pluie mouille tout, voir isWet
   function wetCells(st) {
     const s = new Set();
     st.grid.forEach((u, i) => {
