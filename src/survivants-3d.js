@@ -4233,7 +4233,7 @@ ${fonctions}
     return best;
   }
   function peindre(mesh, Z) {
-    O.peindreCorps(mesh, couleursDe(Z), 0.05, 0, Object.assign({}, Z, { cuir: ['pieds'], propre: true, contour: 2.5 }));
+    O.peindreCorps(mesh, couleursDe(Z), 0.05, 0, Object.assign({}, Z, { cuir: ['pieds'], propre: true, contour: 4.2 }));
     if (Z.motifs) {
       const g = mesh.geometry,
         motifs = g.attributes.motif,

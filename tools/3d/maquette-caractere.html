@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Barricard : caractère de la 3D (studio)</title>
+<style>
+/* Studio de comparaison : la même petite scène (vrais modèles du jeu) rendue avec plusieurs styles.
+   ?style=actuel|gueules|encre|contre|tout  &zoom=px par case  &incline=degrés  &nuit=1 */
+html, body { margin: 0; background: #111; }
+#cadre { position: relative; background: url('../../assets/art/ui/plateau-herbe.webp') no-repeat; overflow: hidden; }
+#noir { position: absolute; inset: 0; pointer-events: none; z-index: 2; display: none; mix-blend-mode: multiply;
+  background: radial-gradient(circle at 22% 78%, #ffd9a8 0, #6a5a70 30%, #1c2140 62%, #0d1020 100%); }
+#cadre.nuit #noir { display: block; }
+#vue { position: absolute; inset: 0; display: block; }
+#etat { position: absolute; left: 4px; top: 4px; color: #fff; font: 12px monospace; }
+</style>
+</head>
+<body>
+<div id="cadre"><canvas id="vue"></canvas><div id="noir"></div><div id="etat">chargement</div></div>
+<script>
+const BASE = '../../';
+const Q = new URLSearchParams(location.search);
+const STYLE = Q.get('style') || 'actuel', ZOOM = +Q.get('zoom') || 160, INCLINE = +Q.get('incline') || 0, NUIT = Q.get('nuit') === '1';
+const COLS = 4, ROWS = 3, CASE_M = 1.2;
+const etat = document.getElementById('etat');
+const cadre = document.getElementById('cadre');
+cadre.style.width = COLS * ZOOM + 'px';
+cadre.style.height = ROWS * ZOOM + 'px';
+const K = ZOOM / 88.8; // cases du plateau d'Amine : 87,2 × 90,4 px à partir de (235, 214)
+cadre.style.backgroundSize = 1254 * K + 'px auto';
+cadre.style.backgroundPosition = -235 * K + 'px ' + -214 * K + 'px';
+if (NUIT) cadre.classList.add('nuit');
+
+// réglages de chaque style
+const STYLES = {
+  actuel: { tete: 1, mains: 1, grad: [85, 140, 190, 228], contourS: 2.5, contourZ: 1.9,
+    ciel: [0xdfe6ff, 0x5a4a30, 0.55], soleil: [0xfff0d8, 0.8, [-6, 6, 4]], contre: [0xa8c4ff, 0.35], filtre: '' },
+  gueules: { tete: 1.38, mains: 1.3, epaules: 1.12, grad: [85, 140, 190, 228], contourS: 2.5, contourZ: 1.9,
+    ciel: [0xdfe6ff, 0x5a4a30, 0.55], soleil: [0xfff0d8, 0.8, [-6, 6, 4]], contre: [0xa8c4ff, 0.35], filtre: '' },
+  encre: { tete: 1, mains: 1, grad: [95, 95, 235, 235], contourS: 4.2, contourZ: 3.4,
+    ciel: [0x7a6aa8, 0x3a2a40, 0.75], soleil: [0xffe2b0, 1.05, [-6, 6, 4]], contre: [0xa8c4ff, 0.0], filtre: 'saturate(1.25) contrast(1.08)' },
+  contre: { tete: 1, mains: 1, grad: [70, 120, 190, 240], contourS: 2.5, contourZ: 1.9,
+    ciel: [0x9fb0d8, 0x2a2018, 0.38], soleil: [0xffc890, 1.1, [-7, 4, 3]], contre: [0x9fd0ff, 1.1], filtre: 'contrast(1.12)' },
+  tout: { tete: 1.38, mains: 1.3, epaules: 1.12, grad: [95, 95, 235, 235], contourS: 4.2, contourZ: 3.4,
+    ciel: [0x7a6aa8, 0x3a2a40, 0.7], soleil: [0xffe0a8, 1.05, [-7, 5, 3]], contre: [0x9fd0ff, 0.9], filtre: 'saturate(1.25) contrast(1.1)' },
+};
+// option B développée : ombres teintées dans le shader (teinte = couleur de la famille ou encre noire)
+Object.assign(STYLES, {
+  b1: Object.assign({}, STYLES.encre, { traitAcc: 0.9 }),
+  b2: Object.assign({}, STYLES.encre, { traitAcc: 0.9, teinte: 'famille', force: 0.8, seuil: 0.62, soleil: [0xfff0d8, 1.0, [-7, 3.5, 3]], ciel: [0xdfe6ff, 0x5a4a30, 0.35], filtre: 'saturate(1.15)' }),
+  b3: Object.assign({}, STYLES.encre, { traitAcc: 1.2, teinte: 'noir', force: 0.85, seuil: 0.62, soleil: [0xfff0d8, 1.0, [-7, 3.5, 3]], ciel: [0xdfe6ff, 0x5a4a30, 0.35], filtre: 'saturate(1.2) contrast(1.05)' }),
+});
+const TEINTES = { tir: [0.55, 0.22, 0.06], melee: [0.5, 0.1, 0.08], soutien: [0.1, 0.24, 0.48], zombie: [0.2, 0.3, 0.1], noir: [0.05, 0.035, 0.03] };
+const ST = STYLES[STYLE];
+if (NUIT) Object.assign(ST, { ciel: [0x3a4a80, 0x101018, 0.4], soleil: [0xc8d4ff, ST.teinte ? 1.0 : 0.8, ST.teinte ? [-7, 3.5, 3] : [-6, 6, 4]], contre: [0x9fd0ff, 0.9] });
+
+const LIBS = ['assets/lib/three.min.js', 'assets/lib/fflate.min.js', 'assets/lib/FBXLoader.js', 'assets/lib/SkeletonUtils.js', 'assets/lib/BufferGeometryUtils.js', 'src/zombies-3d.js', 'src/survivants-3d.js'];
+(function charger(k) {
+  if (k >= LIBS.length) return demarrer();
+  const s = document.createElement('script'); s.src = BASE + LIBS[k]; s.onload = () => charger(k + 1); document.head.appendChild(s);
+})(0);
+
+function demarrer() {
+  Promise.all([
+    fetch(BASE + 'assets/3d/xbot.fbx').then(r => r.arrayBuffer()),
+    fetch(BASE + 'assets/3d/survivants-clips.json').then(r => r.json()),
+    fetch(BASE + 'assets/3d/zombies-clips.json').then(r => r.json()),
+  ]).then(([base, js, jz]) => scene3d(base, js, jz)).catch(e => { etat.textContent = 'Erreur ' + e.message; console.error(e); });
+}
+
+function scene3d(base, js, jz) {
+  const MZ = zombiesMixamo(THREE), MS = survivantsMixamo(THREE, MZ);
+  const parse = j => { const C = {}; for (const n in j) { C[n] = THREE.AnimationClip.parse(j[n]); C[n].uuid = THREE.MathUtils.generateUUID(); } return C; };
+  const CS = parse(js), CZ = parse(jz);
+  const corps = new THREE.FBXLoader().parse(base, '');
+  const toile = document.getElementById('vue');
+  const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  rendu.setPixelRatio(1);
+  rendu.setSize(COLS * ZOOM, ROWS * ZOOM);
+  rendu.setClearColor(0, 0);
+  toile.style.filter = ST.filtre;
+  const scene = new THREE.Scene();
+  const ciel = new THREE.HemisphereLight(ST.ciel[0], ST.ciel[1], ST.ciel[2]); scene.add(ciel);
+  const soleil = new THREE.DirectionalLight(ST.soleil[0], ST.soleil[1]); soleil.position.set(...ST.soleil[2]); scene.add(soleil);
+  const contre = new THREE.DirectionalLight(ST.contre[0], ST.contre[1]); contre.position.set(3, 6, -8); scene.add(contre);
+  if (NUIT) { // lampe chaude près des survivants, comme une torche du jeu
+    const lampe = new THREE.PointLight(0xffa04a, 2.2, 6, 1.5); lampe.position.set(-1.2, 1.6, 0.6); scene.add(lampe);
+  }
+  const W = COLS * CASE_M, H = ROWS * CASE_M;
+  const cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 50);
+  const a = INCLINE * Math.PI / 180;
+  cam.position.set(0, 20 * Math.cos(a), 20 * Math.sin(a) + 0.001); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
+  if (INCLINE) cam.up.set(0, 1, 0), cam.lookAt(0, 0, 0);
+
+  // ombre douce sous chaque personnage (comme ombrePortee du jeu)
+  const ombreTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c); })();
+  const ombreMat = new THREE.MeshBasicMaterial({ map: ombreTex, transparent: true, depthWrite: false });
+
+  const persos = [];
+  const os = (m, n) => { let b = null; m.traverse(o => { if (o.isBone && o.name.replace(':', '') === 'mixamorig' + n) b = o; }); return b; };
+  function poser(m, x, z, rot, clip, t0, echelle) {
+    m.scale.setScalar(0.01 * echelle);
+    m.position.set((x + 0.5) * CASE_M - W / 2, 0, (z + 0.5) * CASE_M - H / 2);
+    m.rotation.y = rot;
+    scene.add(m);
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), ombreMat); o.rotation.x = -Math.PI / 2; o.position.copy(m.position); o.position.y = 0.01; scene.add(o);
+    const mixer = new THREE.AnimationMixer(m);
+    const act = mixer.clipAction(clip); act.play(); mixer.setTime(t0);
+    const p = { m, mixer, tete: os(m, 'Head'), mg: os(m, 'LeftHand'), md: os(m, 'RightHand'), eg: os(m, 'LeftShoulder'), ed: os(m, 'RightShoulder') };
+    persos.push(p);
+  }
+  function exagerer(p) {
+    if (p.tete) p.tete.scale.setScalar(ST.tete);
+    if (p.mg) p.mg.scale.setScalar(ST.mains);
+    if (p.md) p.md.scale.setScalar(ST.mains);
+    if (ST.epaules) { if (p.eg) p.eg.scale.setScalar(ST.epaules); if (p.ed) p.ed.scale.setScalar(ST.epaules); }
+  }
+  // dégradé des aplats : partagé par toutes les matières toon
+  function teinter(root, fam) {
+    if (!ST.teinte) return;
+    const t = TEINTES[ST.teinte === 'noir' ? 'noir' : fam], F = ST.force.toFixed(2);
+    const v = 'vec3(' + t.map(x => x.toFixed(3)).join(',') + ')';
+    root.traverse(o => { if (!o.material) return; [].concat(o.material).forEach(mt => {
+      if (!mt.isMeshToonMaterial || mt._teinte) return; mt._teinte = 1;
+      const avant = mt.onBeforeCompile, cle = mt.customProgramCacheKey;
+      mt.onBeforeCompile = (sh, r) => { if (avant) avant.call(mt, sh, r);
+        sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+          `float lit = dot(reflectedLight.directDiffuse, vec3(.333)) / max(dot(diffuseColor.rgb, vec3(.333)), .03);
+           float on = smoothstep(${ST.seuil.toFixed(2)}, ${(ST.seuil + 0.06).toFixed(2)}, lit);
+           vec3 base = diffuseColor.rgb;
+           vec3 ombre = mix(base * .5, ${v} * (.45 + .9 * dot(base, vec3(.3, .5, .2))), ${F});
+           outgoingLight = mix(ombre, base * 1.02 + reflectedLight.indirectDiffuse * .25, on);
+           gl_FragColor = vec4( outgoingLight, diffuseColor.a );`); };
+      mt.customProgramCacheKey = () => (cle ? cle.call(mt) : '') + '|teinte' + v + F;
+      mt.needsUpdate = true; }); });
+  }
+  // trait des accessoires (fusionnés) plus épais : le contour est reporté dans la forme, on le regonfle
+  function traitAccessoires(root) {
+    if (!ST.traitAcc) return;
+    root.updateMatrixWorld(true);
+    const ws = new THREE.Vector3();
+    root.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || !o.material || o.material.side !== THREE.BackSide) return;
+      o.getWorldScale(ws); const e = (ST.traitAcc * 0.01) / ws.x, p = o.geometry.attributes.position, n = o.geometry.attributes.normal;
+      if (!n) return; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * e, p.getY(i) + n.getY(i) * e, p.getZ(i) + n.getZ(i) * e);
+      p.needsUpdate = true; });
+  }
+  function regleDegrade(root) {
+    root.traverse(o => { if (!o.material) return; [].concat(o.material).forEach(mt => {
+      if (mt.gradientMap && !mt.gradientMap._ok) { mt.gradientMap.image.data.set(ST.grad); mt.gradientMap.needsUpdate = true; mt.gradientMap._ok = 1; } }); });
+  }
+  const survivant = id => { const Z = Object.assign({}, MS.ROSTER.find(r => r.id === id)); Z.contour = ST.contourS;
+    const m = THREE.SkeletonUtils.clone(corps); m.traverse(o => { if (o.isSkinnedMesh) o.geometry = o.geometry.clone(); });
+    MS.habiller(m, Z); MS.fusionner(m); regleDegrade(m); teinter(m, /Tireu/.test(Z.cat) ? 'tir' : Z.cat === 'Mêlée' ? 'melee' : 'soutien'); return { m, Z }; };
+  const zombie = id => { const Z = Object.assign({}, MZ.ROSTER.find(r => r.id === id)); Z.contour = ST.contourZ;
+    const m = THREE.SkeletonUtils.clone(corps); m.traverse(o => { if (o.isSkinnedMesh) o.geometry = o.geometry.clone(); });
+    MZ.habiller(m, Z); MZ.fusionner(m); regleDegrade(m); teinter(m, 'zombie'); return { m, Z }; };
+
+  // survivants en bas (près de la maison), regard vers le haut ; zombies en haut, regard vers le bas
+  const PS = 1.3; // GROSSIR_SURVIVANTS du jeu
+  const S = [['gun', 0], ['axe', 1], ['med', 2], ['butch', 3]];
+  S.forEach(([id, x], k) => { const { m, Z } = survivant(id); const g = MS.geste(Z, k === 2 ? 'attendre' : 'viser'); poser(m, x, 2, Math.PI, CS[g[0]] || CS.repos, 0.4 + k * 0.3, PS * (Z.taille || 1)); });
+  const ZS = [['walk', 0, 'marche'], ['fat', 1, 'marche2'], ['run', 2, 'course'], ['armor', 3, 'attaque']];
+  ZS.forEach(([id, x, c], k) => { const { m, Z } = zombie(id); poser(m, x, 0.35, 0, CZ[c] || CZ.repos, 0.3 + k * 0.25, 1.0 * (Z.taille || 1)); });
+
+  persos.forEach(p => { p.mixer.update(0); exagerer(p); traitAccessoires(p.m); });
+  rendu.render(scene, cam);
+  etat.textContent = '';
+  document.title = 'pret';
+}
+</script>
+</body>
+</html>
