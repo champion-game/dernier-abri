@@ -5016,10 +5016,35 @@ function drawSmoke(now) {
 }
 function drawNuage(cells, now, left, fond, volute, fort = 1) {
   if (!cells.length) return;
-  // le nuage entier, puis des volutes qui bougent dedans
-  surfBlobPath(cells, T * 0.5, T * 0.44, 0.15);
-  ctx.fillStyle = `rgba(${fond},${0.22 * fort * Math.max(...cells.map(left))})`;
+  const plein = Math.max(...cells.map(left));
+  // v429 : en relief, comme les flaques : ombre au sol décalée vers le bas, puis le nuage, puis des boules
+  // éclairées par le haut qui bougent dedans
+  ctx.save();
+  ctx.translate(0, T * 0.14);
+  surfBlobPath(cells, T * 0.46, T * 0.38, 0.15);
+  ctx.fillStyle = `rgba(0,0,0,${0.16 * fort * plein})`;
   ctx.fill('nonzero');
+  ctx.restore();
+  surfBlobPath(cells, T * 0.5, T * 0.44, 0.15);
+  ctx.fillStyle = `rgba(${fond},${0.22 * fort * plein})`;
+  ctx.fill('nonzero');
+  cells.forEach(j => {
+    const [x, y] = surfCenter(j),
+      a = Math.min(0.9, left(j) * 0.45 * fort);
+    for (let k = 0; k < 3; k++) {
+      const px = x + Math.sin(now / 1700 + j * 0.7 + k * 2.1) * T * 0.22,
+        py = y - T * 0.06 + Math.cos(now / 1900 + j * 1.3 + k) * T * 0.16,
+        rr = T * (0.2 + 0.05 * k),
+        g = ctx.createRadialGradient(px - rr * 0.3, py - rr * 0.4, rr * 0.1, px, py, rr);
+      g.addColorStop(0, `rgba(${volute},${a})`);
+      g.addColorStop(0.6, `rgba(${fond},${a * 0.6})`);
+      g.addColorStop(1, `rgba(${fond},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(px, py, rr, 0, 7);
+      ctx.fill();
+    }
+  });
   ctx.save();
   ctx.clip('nonzero');
   cells.forEach(j => {

@@ -7152,6 +7152,24 @@ html.eco #hglow {
 .cf-edt {
   color: var(--blood);
 }
+/* v429 : ce que la carte déclenche sur les surfaces ; en petit, un coin orangé */
+.cf-combo {
+  color: #c2581a;
+}
+.cf-cmb {
+  position: absolute;
+  left: 50%;
+  bottom: -1.5cqw;
+  transform: translateX(-50%);
+  font: 700 7cqw var(--ax-head);
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: #c2581a;
+  border-radius: 2cqw;
+  padding: 0.4cqw 2.4cqw;
+  pointer-events: none;
+  z-index: 6;
+}
 @keyframes edShine {
   0% {
     background-position: 160% 0;

@@ -6,16 +6,16 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2928 lignes)
+2. `src/lang-en.js` (2935 lignes)
 3. `src/data-cartes.js` (2307 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (115 lignes)
-6. `src/engine.js` (5371 lignes)
+6. `src/engine.js` (5384 lignes)
 7. `src/audio.js` (969 lignes)
 8. `src/art-liste.js` (3 lignes)
-9. `src/game.js` (1870 lignes)
-10. `src/game-draw.js` (7823 lignes)
-11. `src/game-ui.js` (3042 lignes)
+9. `src/game.js` (1884 lignes)
+10. `src/game-draw.js` (7848 lignes)
+11. `src/game-ui.js` (3043 lignes)
 12. `src/game-screens.js` (1891 lignes)
 13. `src/game-menu.js` (898 lignes)
 14. `src/game-anim.js` (1317 lignes)
@@ -37,24 +37,24 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 
 | Fonction | Définie dans | Enveloppée ensuite par (ordre de chargement) |
 |---|---|---|
-| `frameInner` | game-draw.js:7212 | game-artx.js:445, game-fx3.js:483, game-fx5.js:150 |
+| `frameInner` | game-draw.js:7237 | game-artx.js:445, game-fx3.js:483, game-fx5.js:150 |
 | `collectionScreen` | game-screens.js:1112 | game-anim.js:433, game-coll.js:1251 |
 | `deckEditor` | game-screens.js:1081 | game-anim.js:441, game-coll.js:1260 |
-| `drawFloats` | game-draw.js:6587 | game-fx5.js:741, game-fx5.js:887 |
+| `drawFloats` | game-draw.js:6612 | game-fx5.js:741, game-fx5.js:887 |
 | `syncZ` | game-draw.js:2392 | game-fx2.js:201, game-artx.js:698 |
 | `unitAnim` | game-draw.js:3315 | game-fx3.js:330, game-3d.js:149 |
 | `buildGround` | game-draw.js:1310 | game-artx.js:38 |
-| `drawFX` | game-draw.js:6482 | game-fx5.js:631 |
-| `drawPlace` | game-draw.js:7100 | game-fx3.js:318 |
-| `drawRamparts` | game-draw.js:5273 | game-3d.js:190 |
-| `drawShelter` | game-draw.js:5778 | game-fx5.js:501 |
+| `drawFX` | game-draw.js:6507 | game-fx5.js:631 |
+| `drawPlace` | game-draw.js:7125 | game-fx3.js:318 |
+| `drawRamparts` | game-draw.js:5298 | game-3d.js:190 |
+| `drawShelter` | game-draw.js:5803 | game-fx5.js:501 |
 | `drawSpr` | game.js:287 | game-3d.js:101 |
 | `drawUnit` | game-draw.js:3408 | game-3d.js:135 |
 | `drawUnitInner` | game-draw.js:3529 | game-3d.js:178 |
-| `drawWires` | game-draw.js:5457 | game-3d.js:195 |
-| `drawZombie` | game-draw.js:5910 | game-3d.js:120 |
-| `lights` | game-draw.js:6789 | game-fx3.js:381 |
-| `placeHints` | game-draw.js:7814 | game-fx2.js:246 |
+| `drawWires` | game-draw.js:5482 | game-3d.js:195 |
+| `drawZombie` | game-draw.js:5935 | game-3d.js:120 |
+| `lights` | game-draw.js:6814 | game-fx3.js:381 |
+| `placeHints` | game-draw.js:7839 | game-fx2.js:246 |
 | `pushSpriteEyes` | game-draw.js:2852 | game-3d.js:130 |
 | `ringFog` | game-draw.js:2103 | game-artx.js:405 |
 
@@ -67,21 +67,21 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `render` | game-ui.js:833 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:546, après game-artx.js:595, après game-fx5.js:794 |
 | `playEvents` | game-ui.js:10 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
 | `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:549, après game-artx.js:920 |
-| `feltLayout` | game-ui.js:2874 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
+| `feltLayout` | game-ui.js:2875 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
 | `show` | game-screens.js:764 | après game-anim.js:1295, avant game-menufx.js:269, après game-menufx.js:279 |
-| `showAch` | game.js:995 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
-| `resumeWave` | game-ui.js:2725 | avant game-anim.js:999, après game-anim.js:1002 |
-| `tapCell` | game-ui.js:2566 | avant game-ui.js:3029, après game-ui.js:3036 |
+| `showAch` | game.js:1009 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
+| `resumeWave` | game-ui.js:2726 | avant game-anim.js:999, après game-anim.js:1002 |
+| `tapCell` | game-ui.js:2567 | avant game-ui.js:3030, après game-ui.js:3037 |
 | `title` | game-menu.js:480 | avant game-artx.js:326, après game-artx.js:334 |
 | `axGlow` | game-artx.js:259 | après game-accueil.js:251 |
 | `dawnStep` | game-screens.js:30 | après game-anim.js:332 |
 | `giftScreen` | game-screens.js:424 | après game-anim.js:765 |
 | `hide` | game-screens.js:823 | avant game-menufx.js:27 |
 | `keepEnd` | game-menu.js:619 | avant game-fiche.js:206 |
-| `mergeFx` | game-ui.js:1825 | après game-anim.js:846 |
+| `mergeFx` | game-ui.js:1826 | après game-anim.js:846 |
 | `nightBanner` | game-menu.js:253 | après game-fx2.js:283 |
 | `optionsScreen` | game-screens.js:636 | après game-artx.js:909 |
-| `pilesHtml` | game.js:1707 | après game-artx.js:581 |
+| `pilesHtml` | game.js:1721 | après game-artx.js:581 |
 | `shelHit` | game-ui.js:771 | après game-fx2.js:346 |
 | `zoomCf` | game-menu.js:276 | après game-anim.js:345 |
 
@@ -142,7 +142,7 @@ _t:19 _tPage:41
 - **1966** mode Survie (v364) : le deck se construit pendant la partie : survieKit:1993 svTitWhy:2039 svError:2054 svDefault:2062 survieOffer:2074 dailyPlan:2188 dailyState:2219 storeOffer:2240 buyStore:2253 pay:2259 fireAmmo:2271
 - **2291** pose des cartes : frees:2307 canMove:2320 move:2324 wallLinks:2336 fixLinks:2343 recall:2351 placeBench:2362 useCharges:2385 lineCells:2397 placeLine:2413 canPlace:2427 place:2453
 - **2544** fusion et évolutions : absorb:2560 merge:2585 mkey:2638 mtr:2644 cure:2657 blessWave:2678 reviveFall:2691 rebuildWall:2704 lose:2716 applyItem:2792
-- **2825** la nuit : waveList:2836 broodDeath:2884 zMaxHp:2890 newcomers:2900 spawn:2905 bigNight:2915 nextWave:2919 resetTankNight:2925 startNight:2930 chefsEnJeu:3001 chefMult:3009 chefSoinMult:3036 hit:3050 explode:3106 blastTrap:3144 spreadFire:3177 wetCells:3222 zoneFrom:3232 distZone:3242 comboTxt:3253 igniteCell:3258 embrase:3267 deflagrate:3291 vapeur:3317 electrocute:3331 toxify:3359 smokeCloud:3366 glisse:3373 blastSurfaces:3394 leakGas:3404 surfaceTick:3413 lureTarget:3441 nearestLure:3450 squad:3474 dmgParts:3486 pushZombie:3554 zombieBehind:3589 attack:3598 healTurn:3722 strike:3789 tankRetort:3955 trapKind:3992 trapLife:4010 trapRoll:4016 spendTrap:4023 dullTrap:4032 wearFlowTrap:4051 rearmTrap:4056 rearmNearTraps:4061 serviceTraps:4070 rearm:4102 disarm:4109 enter:4115 step:4214 endNight:4623 canReact:4711 lure:4729 cutAbri:4736 abriDawn:4744 abriTick:4752 mostHurt:4779 canCoup:4800 coup:4808 abriRemove:4829 abriMigrate:4837 react:4848 runNight:5045
+- **2825** la nuit : waveList:2836 broodDeath:2884 zMaxHp:2890 newcomers:2900 spawn:2905 bigNight:2915 nextWave:2919 resetTankNight:2925 startNight:2930 chefsEnJeu:3001 chefMult:3009 chefSoinMult:3036 hit:3050 explode:3106 blastTrap:3144 spreadFire:3177 wetCells:3222 zoneFrom:3232 distZone:3242 comboTxt:3253 igniteCell:3258 embrase:3267 deflagrate:3291 vapeur:3317 electrocute:3331 comboTags:3359 toxify:3371 smokeCloud:3378 glisse:3385 blastSurfaces:3406 leakGas:3416 surfaceTick:3425 lureTarget:3453 nearestLure:3462 squad:3486 dmgParts:3498 pushZombie:3566 zombieBehind:3601 attack:3610 healTurn:3734 strike:3801 tankRetort:3967 trapKind:4004 trapLife:4022 trapRoll:4028 spendTrap:4035 dullTrap:4044 wearFlowTrap:4063 rearmTrap:4068 rearmNearTraps:4073 serviceTraps:4082 rearm:4114 disarm:4121 enter:4127 step:4226 endNight:4635 canReact:4723 lure:4741 cutAbri:4748 abriDawn:4756 abriTick:4764 mostHurt:4791 canCoup:4812 coup:4820 abriRemove:4841 abriMigrate:4849 react:4860 runNight:5057
 
 ### src/audio.js
 
@@ -160,10 +160,10 @@ _t:19 _tPage:41
 
 > Rendu canvas, interface et boucle de jeu. Dépend de src/engine.js (global Z).
 
-- **1** (début) : avant:9 apres:12 lancerAjouts:16 avecAjouts:24 signalerErreur:141 loadSprites:264 sprK:281 drawSpr:287 hdArt:353 applyArt:368 applyArtBase:371 cardStats:414 ajouterDefsCartouches:494 cartoucheSvg:498 seen:524 novice:531 cardLook:556 bonusCoins:614 isNewCard:635 markCardSeen:642 cardFace:683 saveOpt:789 applyOpt:797 applyCur:817 toggleFs:836 unpause:858 R:866
-- **897** state
-- **899** progression entre les parties (localStorage) : trimCopies:901 loadMeta:909 endTest:933 saveMeta:938 ach:979 showAch:992 showAchBase:995 deckCanAdd:1028 svDeck:1037 edGain:1058 edCommit:1067 edDrop:1097 achCheck:1123 defiCheck:1149 achNight:1162 achScreen:1171 tuto:1190 guideStep:1221 guideOk:1365 tutoTip:1386 tutoHand:1398 tutoPicks:1421 tutoEnd:1426 newGame:1441 fillHand:1488 drawCards:1503 syncBoard:1535 rebuildPos:1567 cellRect:1578 fly:1583 animPiles:1645 pilesHtml:1704 pilesHtmlBase:1707
-- **1777** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1780 loadSave:1805 clearSave:1832 resume:1838
+- **1** (début) : avant:9 apres:12 lancerAjouts:16 avecAjouts:24 signalerErreur:141 loadSprites:264 sprK:281 drawSpr:287 hdArt:353 applyArt:368 applyArtBase:371 cardStats:414 ajouterDefsCartouches:494 cartoucheSvg:498 seen:524 novice:531 cardLook:556 bonusCoins:614 isNewCard:635 markCardSeen:642 cardFace:696 saveOpt:803 applyOpt:811 applyCur:831 toggleFs:850 unpause:872 R:880
+- **911** state
+- **913** progression entre les parties (localStorage) : trimCopies:915 loadMeta:923 endTest:947 saveMeta:952 ach:993 showAch:1006 showAchBase:1009 deckCanAdd:1042 svDeck:1051 edGain:1072 edCommit:1081 edDrop:1111 achCheck:1137 defiCheck:1163 achNight:1176 achScreen:1185 tuto:1204 guideStep:1235 guideOk:1379 tutoTip:1400 tutoHand:1412 tutoPicks:1435 tutoEnd:1440 newGame:1455 fillHand:1502 drawCards:1517 syncBoard:1549 rebuildPos:1581 cellRect:1592 fly:1597 animPiles:1659 pilesHtml:1718 pilesHtmlBase:1721
+- **1791** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1794 loadSave:1819 clearSave:1846 resume:1852
 
 ### src/game-draw.js
 
@@ -172,18 +172,18 @@ _t:19 _tPage:41
 - **3** canvas setup : fit:30 rng:50 leafTree:214 pineTree:267 rockDeco:308 logDeco:331 cactus:359 deadBush:387 carWreck:407 concreteBlock:434 barrel:451 rubble:476 deadTree:492 roofDeco:506 lampPost:583 puddle:604 manhole:614 mushroom:632 tumbleweed:649 skull:658 pumpkin:680 hayBale:705 snowdrift:728 snowman:742 boulderBig:772 buildCity:783 cityRing:800 proj:884 poly:888 tone:896 building3d:901 cactus3d:973 rock3d:1041 ringItem:1106 dirtRoad:1137 drawWoods:1229 setBiome:1302 buildGround:1310 boardEdge:1764 boardFrame:1948 ringFog:2103 drawEdgeNight:2128 clearDecals:2171 splat:2174
 - **2186** v274 : idée 8, le plateau garde les traces des nuits : resetMarks:2197 sampleHordeTrail:2205 buildTrail:2221 drawHordeTrail:2239 drawBloodMark:2252 addBloodMark:2287 redrawDecals:2294
 - **2302** live visual state : vib:2322 camZoom:2337 shake:2342 jit:2352 zFacing:2358 zpos:2375 syncZ:2392
-- **2443** dessin : un seul style pour tout le jeu (contour sombre, ombre portée, ombrage, petits dét : ell:2445 circ:2452 line:2459 oEll:2469 oCirc:2473 oLine:2477 oRect:2481 rrect:2487 oRound:2491 shade:2500 person:2668 dogShape:2793 zombieBlinkOpen:2835 lightAt:2841 pushSpriteEyes:2852 hpBar:2887 shieldBar:2892 drawBars:2895 socle:2916 etatDuSocle:2971 cheminSocle:2977 fissuresSocle:2989 peindreSocleMetal:3015 socleMetal:3095 refletEvolution:3112 trackBoard:3146 cracks:3237 crater:3258 groundCrack:3283 wallJit:3307 unitAnim:3315 drawUnit:3408 drawUnitInner:3529 wallSect:4299 wallPost:4531 drawPerched:4609 feuLayout:4628 feuPoint:4697 feuCellPath:4712 feuTongue:4733 drawTrapStates:4744 surfCenter:4789 surfSafe:4794 drawSurfaces:4801 surfBlobPath:4819 surfGlints:4862 drawWater:4883 drawFuel:4925 drawHydrant:4968 drawGas:4994 drawSmoke:4998 drawNuage:5017 drawFireBeds:5041 feuFlame:5091 drawFireFlames:5098 drawCurrent:5218 drawEnclosure:5246 murRelief:5264 drawRamparts:5273 wireSect:5430 wirePost:5453 drawWires:5457 drawGuide:5534 guideHand:5564 drawKillZones:5633 drawBossRoute:5667 drawAbriUpgrades:5722 drawShelter:5778 zAnim:5881 drawZombie:5910
-- **6062** effects : addFX:6063
-- **6068** v336 : les tirs partent de la bouche de l'arme : debutBouche:6080 noterBouche:6088 pointeImage:6098 noterBoucheImage:6139 boucheArme:6148 drawTir:6159 drawEclairBouche:6205 drawGrassBlade:6233 tapScale:6248 tapZoom:6259 boardTapFx:6268 risePuff:6316 pieceTapReact:6332 poseImpactFx:6358 drawPoseFx:6383 burst:6414 drawHealBolt:6433 drawHealGlow:6457 drawFX:6482 floatTxt:6584 drawFloats:6587 mkGlow:6657 drawSky:6678 drawGlow:6759 lights:6789 drawFog:6886 drawAmbient:6900 drawSpriteEyes:6978 drawDark:7009 suivreEtatPage:7067 frame:7074 drawPlace:7100 titleDeco:7159 frameInner:7212 safeTxt:7470
-- **7480** portée d'une unité touchée (v303, proposition C) : reachCells:7484 reachOutlinePath:7490 drawHealCross:7503 drawReticle:7512 drawReachZone:7534 edAura:7578 dmgCached:7669 bTag:7675 dmgBadge:7693 dmgLinks:7714 placeGain:7779 placeHints:7814
+- **2443** dessin : un seul style pour tout le jeu (contour sombre, ombre portée, ombrage, petits dét : ell:2445 circ:2452 line:2459 oEll:2469 oCirc:2473 oLine:2477 oRect:2481 rrect:2487 oRound:2491 shade:2500 person:2668 dogShape:2793 zombieBlinkOpen:2835 lightAt:2841 pushSpriteEyes:2852 hpBar:2887 shieldBar:2892 drawBars:2895 socle:2916 etatDuSocle:2971 cheminSocle:2977 fissuresSocle:2989 peindreSocleMetal:3015 socleMetal:3095 refletEvolution:3112 trackBoard:3146 cracks:3237 crater:3258 groundCrack:3283 wallJit:3307 unitAnim:3315 drawUnit:3408 drawUnitInner:3529 wallSect:4299 wallPost:4531 drawPerched:4609 feuLayout:4628 feuPoint:4697 feuCellPath:4712 feuTongue:4733 drawTrapStates:4744 surfCenter:4789 surfSafe:4794 drawSurfaces:4801 surfBlobPath:4819 surfGlints:4862 drawWater:4883 drawFuel:4925 drawHydrant:4968 drawGas:4994 drawSmoke:4998 drawNuage:5017 drawFireBeds:5066 feuFlame:5116 drawFireFlames:5123 drawCurrent:5243 drawEnclosure:5271 murRelief:5289 drawRamparts:5298 wireSect:5455 wirePost:5478 drawWires:5482 drawGuide:5559 guideHand:5589 drawKillZones:5658 drawBossRoute:5692 drawAbriUpgrades:5747 drawShelter:5803 zAnim:5906 drawZombie:5935
+- **6087** effects : addFX:6088
+- **6093** v336 : les tirs partent de la bouche de l'arme : debutBouche:6105 noterBouche:6113 pointeImage:6123 noterBoucheImage:6164 boucheArme:6173 drawTir:6184 drawEclairBouche:6230 drawGrassBlade:6258 tapScale:6273 tapZoom:6284 boardTapFx:6293 risePuff:6341 pieceTapReact:6357 poseImpactFx:6383 drawPoseFx:6408 burst:6439 drawHealBolt:6458 drawHealGlow:6482 drawFX:6507 floatTxt:6609 drawFloats:6612 mkGlow:6682 drawSky:6703 drawGlow:6784 lights:6814 drawFog:6911 drawAmbient:6925 drawSpriteEyes:7003 drawDark:7034 suivreEtatPage:7092 frame:7099 drawPlace:7125 titleDeco:7184 frameInner:7237 safeTxt:7495
+- **7505** portée d'une unité touchée (v303, proposition C) : reachCells:7509 reachOutlinePath:7515 drawHealCross:7528 drawReticle:7537 drawReachZone:7559 edAura:7603 dmgCached:7694 bTag:7700 dmgBadge:7718 dmgLinks:7739 placeGain:7804 placeHints:7839
 
 ### src/game-ui.js
 
 > Dernier Abri : interface du jour et de la nuit (fiche, main, plateau, déroulé de la nuit).
 
 - **3** combat events → visuals : playEvents:7 playEventsBase:10 weaponSoundByKind:644 sndPan:651 showHeal:659
-- **690** UI : ficheHtml:692 trackHtml:723 tagsHtml:740 shelHit:768 shelHitBase:771 placerActionsTelephone:792 trocSync:811 majHtml:824 render:830 renderBase:833 boutonsNiveau:1087 clicBoutonsAction:1096 fireAmmo:1138 updatePreview:1162 curAt:1366 useBuild:1387 spentTrace:1395 countPlay:1403 placeLineUI:1414 dmgInfo:1464 dmgSnap:1478 bonusMsg:1486 ficheUnite:1530 unitLine:1538 trapStateLine:1636 boutonsPiege:1647 actionPiege:1656 hint:1760 showHint:1769 checkHints:1797 mergeFx:1822 mergeFxBase:1825 chainFx:1865 comboFx:1879
-- **1890** v427 : animations des combos d'éléments : halo:1899 eclairEcran:1918 zigzag:1930 embraseFx:1962 ondeFx:1975 zapFx:2024 nuee:2059 deflagFx:2068 vapeurFx:2107 foudreFx:2136 bouleFx:2148 toxiqueFx:2174 glisseFx:2183 gelFx:2203 brisFx:2211 lureFx:2219 lureReady:2227 lureBtn:2231 toggleLure:2245 playLure:2252 coupReady:2265 coupBtns:2268 playCoup:2296 abriPostSel:2337 abvEl:2341 abvSlotHtml:2353 abriOvSync:2360 abvKeep:2408 abvClose:2424 abvClick:2434 abriPutSlot:2445 playReact:2470 snapUndo:2508 doUndo:2523 squadFx:2550 tapCell:2563 tapCellBase:2566 peekScreen:2697 wavePause:2710 resumeWave:2722 resumeWaveBase:2725 countBosses:2740 slowOnBoss:2743 night:2748 feltLayout:2871 feltLayoutBase:2874 ftPioche:2917 ftHorde:2941 ftJournal:2957 feltTabs:2985
+- **690** UI : ficheHtml:692 trackHtml:723 tagsHtml:740 shelHit:768 shelHitBase:771 placerActionsTelephone:792 trocSync:811 majHtml:824 render:830 renderBase:833 boutonsNiveau:1088 clicBoutonsAction:1097 fireAmmo:1139 updatePreview:1163 curAt:1367 useBuild:1388 spentTrace:1396 countPlay:1404 placeLineUI:1415 dmgInfo:1465 dmgSnap:1479 bonusMsg:1487 ficheUnite:1531 unitLine:1539 trapStateLine:1637 boutonsPiege:1648 actionPiege:1657 hint:1761 showHint:1770 checkHints:1798 mergeFx:1823 mergeFxBase:1826 chainFx:1866 comboFx:1880
+- **1891** v427 : animations des combos d'éléments : halo:1900 eclairEcran:1919 zigzag:1931 embraseFx:1963 ondeFx:1976 zapFx:2025 nuee:2060 deflagFx:2069 vapeurFx:2108 foudreFx:2137 bouleFx:2149 toxiqueFx:2175 glisseFx:2184 gelFx:2204 brisFx:2212 lureFx:2220 lureReady:2228 lureBtn:2232 toggleLure:2246 playLure:2253 coupReady:2266 coupBtns:2269 playCoup:2297 abriPostSel:2338 abvEl:2342 abvSlotHtml:2354 abriOvSync:2361 abvKeep:2409 abvClose:2425 abvClick:2435 abriPutSlot:2446 playReact:2471 snapUndo:2509 doUndo:2524 squadFx:2551 tapCell:2564 tapCellBase:2567 peekScreen:2698 wavePause:2711 resumeWave:2723 resumeWaveBase:2726 countBosses:2741 slowOnBoss:2744 night:2749 feltLayout:2872 feltLayoutBase:2875 ftPioche:2918 ftHorde:2942 ftJournal:2958 feltTabs:2986
 
 ### src/game-screens.js
 
@@ -301,7 +301,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-17831 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1378 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+17849 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1378 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -427,242 +427,243 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 6588 v175 : lueurs posées sur l'image d'accueil (#hglow suit le cadrage « cover » de l'image, v
 - 6697 v179 : grand écran PC : tapis vert collé à gauche (fiche de nuit, piste, jetons, pioche, d
 - 7111 v181 : éditions spéciales (cartes de collection) : liseré coloré sur le cadre (.cf-ed), ef
-- 7196 Dorée
-- 7230 Blindée
-- 7256 Fantôme
-- 7283 Holographique
-- 7315 Ensanglantée
-- 7381 v184 : carte choisie à la récompense : un tampon à l'encre sur l'illustration (remplace la
-- 7433 v185 : plus de rareté écrite sous les cartes offertes : le halo suffit ; une carte spécial
-- 7449 v186 : un seul code de halo partout : la couleur de la rareté (commune verte, rare bleue, 
-- 7502 v189 : fiche d'unité en pastilles (PV, dégâts, portée, victimes) et détail des bonus de dé
-- 7598 tutoriel : main qui montre le geste
-- 7640 v191 : bouton des trous, bouton de la nuit vivant, nuit rouge, maison touchée
-- 7742 ===== v196 : refonte de l'interface du style artiste (maquette d'Amine) — seulement sous h
-- 7763 Trois polices, trois rôles (v248) :
-- 7788 panneaux : encre sombre usée, liseré clair très fin
-- 7808 titre : bandeau sombre, capitales condensées, trait rouge à gauche
-- 7870 fiches de papier : parchemin crème, bord noir
-- 7889 boutons : parchemin, texte noir en capitales ; principal : rouge sang ; plus de bois ni de
-- 7948 icônes du haut : carrés sombres
-- 7962 onglets, choix, quantités : cases sombres ; le choisi en rouge
-- 8006 champs, menus déroulants, barre de filtres, étagère du bas
-- 8044 curseurs et cases : rouge ; les cases des Options deviennent des interrupteurs
-- 8086 succès et barres de progression
-- 8103 écran de jeu : fiche de nuit, main, tableau et tapis PC en encre sombre (plus de feutre ve
-- 8126 jour en cours : étiquette de parchemin, comme sur la maquette
-- 8152 v197 : écran de jeu d'après la 2e maquette d'Amine
-- 8153 téléphone en hauteur : grande étiquette « JOUR n » posée à gauche de la fiche de nuit
-- 8197 piste des nuits : cases sombres, nuit rouge en rouge sang, nuit en cours en parchemin
-- 8235 pastilles (survivants, menaces, ferraille) : parchemin à bord noir
-- 8258 énergie : cases jaunes dans une barre sombre ; Annuler : bouton sombre à bord vert
-- 8282 zombies de la horde : jetons ronds à liseré, chiffre sur pastille claire
-- 8286 v197 : boutons en métal usé (demande d'Amine) : acier brossé, rayures, rouille et rivets ;
-- 8326 onglets et icônes : métal sombre bruni, le choisi en tôle rouge
-- 8352 v198 : métal uniforme (plus de taches de rouille sur les bords, rayures discrètes) ; cadre
-- 8408 ===== v199 : relief (demande d'Amine) : métal éclairé et bosselé, biseaux, texte gravé ; p
-- 8429 panneaux et cadres : tôle épaisse bosselée, éclairée d'en haut, biseau clair en haut et so
-- 8465 boutons secondaires : plaque d'acier brossé épaisse, texte gravé
-- 8488 bouton principal : tôle peinte en rouge, bosselée
-- 8506 onglets : touches de métal, la choisie enfoncée et rouge
-- 8544 champs creusés dans le métal
-- 8561 « Affronter la nuit » : le panneau de la maquette (tôle rouge cabossée, cadre de métal noi
-- 8593 ===== v200 : refonte du jeu (maquettes validées par Amine), style artiste seulement (html.
-- 8594 v201 : retour au cadre cartoon (choix d'Amine) avec les illustrations de l'artiste ; son c
-- 8595 ---- PC (html.felton) : bandeau en haut, colonne d'infos à gauche, plateau au centre, fich
-- 8701 bandeau : étiquette du jour à gauche, icônes et abri à droite
-- 8749 cadres en métal fin et foncé : colonnes, plateau, main
-- 8772 pioche à droite de la main, défausse à gauche
-- 8838 ---- téléphone en hauteur : bandeau en fond du haut, bouton carré « Affronter la nuit » à 
-- 8907 bouton de vitesse (nuit) : plaque d'acier lisible
-- 8923 ===== v201 : PC — plateau sur toute la hauteur, colonnes gauche et droite de même hauteur 
-- 9045 ===== v202 : fonds d'Amine à l'accueil et derrière le jeu, lueurs de l'accueil sur ce déco
-- 9140 v203 : PC — panneau de droite : jour et icônes, fiche d'unité, grande carte (survolée ou c
-- 9187 v204 : PC — le plateau garde sa taille maximale ; sur grand écran, les panneaux prennent t
-- 9221 ===== v205 : PC — panneau gauche en 3 blocs (nuit, onglets Pioche/Horde/Journal, défausse 
-- 9414 ===== v206 : nuit (PC) — hors du canvas, l'image du plateau s'assombrit exactement comme l
-- 9418 v208 : nuit (PC) — canvas des brumes de la v195 prolongées sur la palissade (#axFx), fondu
-- 9422 v211 : PC — cadre en acier serré autour du plateau ; le canvas du jeu déborde jusqu'au cad
-- 9430 ===== v213 : collection et decks en classeur (style artiste seulement) (inspiré de Hearths
-- 9466 intercalaires : de vrais onglets de classeur, collés à la page ; l’onglet choisi se fond d
-- 9544 recherche + bouton Filtres sur une ligne ; les menus s’ouvrent dessous
-- 9594 puces de rôle et de type
-- 9630 le classeur : une page de papier réglé à anneaux
-- 9676 page qui tourne comme un livre, autour de la reliure à gauche
-- 9776 repères : « Nouveau », carte spéciale cachée derrière (coin doré)
-- 9805 Atelier : les cartes acquises s’éteignent, celles qu’on peut payer brillent
-- 9832 éditeur de deck : toucher une carte l’ajoute ; le deck est un tiroir en bas (téléphone) ou
-- 10076 v415 : conseil de bannir quand l'aube dépasse 60 cartes (préparation et éditeur de deck)
-- 10200 ===== v213 : le classeur dans le style artiste (acier, papier crème, rouge, capitales Oswa
-- 10364 le pied de la collection et le tiroir du deck : même plaque d’acier rivetée, liseré rouge
-- 10441 v214 (style artiste) : feuille avec de la profondeur (pile de pages, reliure, coin corné) 
-- 10565 v214 : lignes du deck de la même couleur crème que le papier des cartes (cadre.webp)
-- 10585 ===== v215 : pack « maquette » d'Amine (style artiste seulement) : images en découpe 9 cas
-- 10607 boutons secondaires : tuile charbon, texte crème
-- 10628 bouton principal : tôle rouge sang tachée, texte crème cerné de noir
-- 10654 « Affronter la nuit » : droit, mains de zombies par-dessus la tôle, sous le texte
-- 10674 onglets : tuile charbon, le choisi en rouge
-- 10684 boutons icônes (son, musique, plein écran)
-- 10696 étiquette du jour : parchemin brûlé
-- 10704 fiches et pastilles en papier : parchemin aux bords brûlés
-- 10727 énergie : cases jaunes à bord sombre
-- 10736 ===== v216 : nouvelle disposition du style artiste (maquettes d'Amine) : #ax3 (game-artx.j
-- 10778 formes communes : panneau noir
-- 10788 ciel du jour : jour (ou nuit) en haut à gauche, phrase dessous, tampon à côté
-- 10926 piste des nuits
-- 10983 camp : icônes et chiffres, sans pastilles
-- 11041 Deck (dos noir biohazard), Réserve et Défausse : trois formes séparées
-- 11169 onglets Pioche / Horde / Journal : liste en lignes sombres, liseré de couleur, illustratio
-- 11234 colonne de droite : logo et icônes centrés sur l'abri, abri, grande carte, énergie, bouton
-- 11376 v251 : « Affronter la nuit » au style de « Jouer » (panneau noir rougi, halo de braise), a
-- 11409 fond rouge du bouton, comme « Jouer »
-- 11424 sticker de zombies, à gauche du texte et à l'intérieur du bouton
-- 11439 police d'horreur sur « Affronter la nuit » (le bouton de vitesse, pendant la nuit, garde O
-- 11445 v253 : plus de carte jouable, « Affronter la nuit » brille et respire comme « Jouer ».
-- 11521 ---- ordinateur ----
-- 11565 ---- téléphone en hauteur ----
-- 11566 v250 : le décor couvre tout l'écran, recadré au centre et assombri (avant : bande de 270 p
-- 11739 v230 : plateau d'Amine avec la forêt (plateau-foret.webp) : l'image entière est sous le ca
-- 11805 v217 : bac de cartes en 3 couches : le fond (découpe 9 cases : les poteaux et la planche d
-- 11884 v217 : abri en panneau noir, texte crème
-- 11904 v217 : onglets en formes pleines (panneau noir) ; l'onglet ouvert a un trait rouge en haut
-- 11925 v217 : Deck, Réserve et Défausse toujours pleins ; vides ou pendant la nuit, seuls le chif
-- 11933 v217 : ordinateur : plateau et bac (même largeur, comme l'image d'Amine) au centre, colonn
-- 11965 v217 : téléphone : bac de la largeur du plateau, aussi haut que la place le permet
-- 11999 v219 : nouveaux cadres de carte de l'artiste (assets/art/ui/cadre-*.webp, fenêtre transpar
-- 12103 ===== v219 : les formes de la maquette d'Amine partout dans le style artiste (menus, écran
-- 12153 v250 : les boutons rouges reprennent le style de « Jouer » (panneau noir rougi, halo de br
-- 12224 v219 : accueil sans panneau (les boutons et les fiches se posent directement sur le fond)
-- 12231 v219 : pied des écrans à défilement (Options, Préparer la partie…) : plus de plaque de mét
-- 12249 ===== v222 : collection du style artiste reprise du laboratoire (interfaces/collection) : 
-- 12465 une carte de la grille : inclinaison 3D, reflet, lueur dorée quand elle est choisie
-- 12517 v268 : déblocage d’une carte (game-coll.js, LcBreak) : coque grise, fissures de lumière, é
-- 12525 v270 : les cartes de la collection respirent légèrement, décalées les unes des autres
-- 12687 cartes distribuées : elles tombent de haut en tournant
-- 12705 grande carte : se retourne, flotte, s’incline au survol
-- 12864 ordinateur : trois colonnes comme le laboratoire, la grille défile seule
-- 12994 v223 : grand écran : colonnes gauche et droite limitées à 440 px (sinon elles s'étirent et
-- 12999 v224 : écart plateau / colonnes de 12 px, jusqu'à 50 px quand l'écran a de la place (choix
-- 13003 ===== v225 : collection et deck sur le même écran, en pages (plus de défilement) =====
-- 13091 bas de l’écran : pages au-dessus des boutons sur téléphone, sur une ligne sur ordinateur
-- 13141 téléphone : grande carte par-dessus la grille
-- 13222 deck sur téléphone : le tiroir reste dans la page, sous la grille
-- 13237 effets des cartes
-- 13365 ordinateur : trois colonnes, rien ne défile
-- 13470 v225 : en jeu, une carte qu’on ne peut pas jouer est grisée (style artiste)
-- 13483 v226 : pas de barre de défilement dans la collection et le deck ; formes du jeu (panneau n
-- 13577 v227 : onde au clic sur les boutons (src/game-artx.js)
-- 13609 v227 : bouton qui reste enfoncé (filtre, onglet, option choisie) : 2 px plus bas, creusé, 
-- 13649 v228 : menus et panneau du deck dans le style du reste (panneaux noirs, texte crème, Oswal
-- 13686 v416 : téléphone, quatre filtres côte à côte : moins de marge pour que « Faction » ne soit
-- 13781 v229 : sous la liste du deck, les rôles (Tank, Soin, DPS) en tuiles et les maximums par ra
-- 13889 v232 : carte plus haute dans le style artiste (choix d'Amine : ni bande ni zoom). Les illu
-- 13976 v237 : téléphone tourné en style artiste : plateau encadré à gauche sur toute la hauteur, 
-- 14084 v292 : plateau à routes en croix d'Amine (plateau-herbe.webp, 1254 × 1254 px, cadre compri
-- 14114 v296 : téléphone en portrait : plateau à palissade sans forêt (plateau-mur.webp, cases de 
-- 14143 v241 : interface plus lisible (demande d'Amine)
-- 14144 1 : compteur d'énergie toujours visible le jour : gros chiffre, jetons, à gauche du texte
-- 14155 3 : le nom du jeu, coupé sur ordinateur (« Barric… »), n'est plus affiché pendant la parti
-- 14161 7 : plus d'énergie (ou plus rien à jouer) : le bouton de la nuit appelle clairement
-- 14193 téléphone en portrait
-- 14195 ===== v245 : accueil du style artiste sur le modèle d'Amine (game-artx.js, axTitleHtml) ==
-- 14212 v246 : les menus ouverts depuis l'accueil gardent son décor, assombri derrière le panneau
-- 14274 textes posés sur le décor, sans fiche beige
-- 14335 grands boutons (Collection et decks, Défi du jour) : panneau noir, icône, filet, libellé
-- 14370 « Jouer » : panneau noir rougi (version B)
-- 14413 « Jouer » respire : il grossit un peu et son halo s'élargit
-- 14440 barre du bas
-- 14523 PC peu haut et téléphone tourné : tout se resserre
-- 14561 téléphone en hauteur : logo dans le ciel, menu sous le plateau, barre de 4 icônes
-- 14646 entrée : le logo tombe et rebondit, les boutons glissent depuis la gauche, la barre monte 
-- 14703 lueurs du décor : étoiles, brume devant la forêt, lucioles
-- 14785 v246 : flamme de la lanterne de l'accueil plus forte (halo large qui vacille, mélangé en l
-- 14817 v248 : chiffres et étiquette de type des cartes en Oswald (lisibles en petit)
-- 14822 v249 : dégâts dans une bulle ronde (laiton, épée en filigrane), soin en vert ; PV d'un tan
-- 14892 v256 : téléphone tourné (large mais peu haut) : les 13 familles de la collection ne tienne
-- 14914 v257 : accueil sur PC : logo et boutons centrés en hauteur dans la colonne de gauche
-- 14920 v257 : collection sur téléphone tourné : 2 lignes de 5 cartes, grande carte plus haute ave
-- 14959 ===== v261 : énergie en cartouches de fusil (dessinées en SVG, cartoucheSvg dans game.js),
-- 14999 ===== v258 : points de la collection : écrou de ferraille sur le panneau noir =====
-- 15026 v260 : le décor de l'accueil reste fixe (ne suit plus la souris) ; lueurs et animations ga
-- 15031 v263 : nouveau cadre de carte d'Amine (assets/art/ui/cadre-barricard.webp, 728 × 1106, fen
-- 15082 reflet qui balaie l'illustration de temps en temps (coupé en mode économie et si l'apparei
-- 15102 v402 : le reflet glisse par transform (de -60 % à 130 % de la carte, soit 475 % de sa larg
-- 15149 dégâts et PV posés sur le bord bas du cadre : le parchemin reste au texte
-- 15187 v263 : coût, dégâts et PV en relief : pièces bombées (reflet en haut, ombre en bas, bord m
-- 15223 reflet bombé en haut de la pièce + éclat qui la traverse
-- 15267 chiffres gravés : clair en haut, ombre en bas, contour sombre
-- 15291 v263 : carte survolée (souris) ou touchée : elle grandit et monte au-dessus du bac pour se
-- 15331 v263 : fenêtre de choix de cartes plus grande, pour bien voir les cartes
-- 15340 v263 : onglets Pioche / Horde / Journal repliés : seule la rangée d'onglets reste
-- 15347 v264 : identité visuelle des cartes (game.js : cardLook). Couleurs de rôle de l'artiste :
-- 15376 liseré lumineux autour de l'illustration, teinte en bas de l'illustration, petite vie : da
-- 15387 au-dessus du cadre (sinon caché par son ombre intérieure), en lumière douce qui éclaire le
-- 15474 emblème de la bande (faction) imprimé en filigrane dans le parchemin
-- 15499 pierre de coût : couleur du rôle et forme selon le type (rond survivant, carré défense et 
-- 15519 Holographique : reflet arc-en-ciel qui glisse sur la carte, et paillettes
-- 15557 Légendaire animée : braises qui montent et lueur dorée qui respire
-- 15583 ===== v266 : idées validées pour les cartes (docs/IDEES_CARTES.md) =====
-- 15584 12 : lumière de la scène : chaude le jour, bleue la nuit, rouge pendant la nuit rouge (htm
-- 15605 11 : cadre métallique : un reflet glisse sur les ornements du cadre seulement (masque = le
-- 15663 9 : bonus visibles : pièce verte, petite flèche, et elle grossit la première fois qu'on la
-- 15712 10 : carte nouvelle : bandeau NOUVEAU et reflet (main) ; dans la collection, le même refle
-- 15760 Mode économie et appareils qui demandent moins de mouvement : pas d'effet en boucle
-- 15779 7 : douille éjectée quand on dépense de l'énergie (game-anim.js : ejectCartridge)
-- 15794 4 : pièce qui tourne quand sa valeur change ; la tranche est une ombre qui glisse sur le c
-- 15821 1 : récompense face cachée : une carte rare jaillit avec un éclat doré (game-anim.js : gol
-- 15880 6 : défausse qui brûle : la carte se consume de bas en haut (masque qui monte), ligne de b
-- 15940 5 : fusion spectaculaire (game-anim.js : fuseCardsFx)
-- 15984 2 : carte avec une épaisseur : feuillets empilés (translateZ) et dos, sous la grande carte
-- 16015 v267 (option B) : faction et rôle en un seul filigrane : plus de pastille en bas de la car
-- 16038 v288 (choix d’Amine) : retour au cadre à fenêtre carrée (assets/art/ui/cadre-noir.webp, 63
-- 16078 éditions spéciales : leur propre cadre carré de l’artiste
-- 16133 v290 : les petites cartes (main) affichent aussi leur texte, plus gros pour rester lisible
-- 16159 v289 : effets de la fenêtre (liseré, teinte, particules, reflet du métal) suivent la fenêt
-- 16198 v289 : coût des pièges (hexagone) et des objets et réactions (losange) : même relief que l
-- 16238 v295 : sur ordinateur, tout bouton cliquable grossit un peu au survol (demande d’Amine).
-- 16249 ===== v301 : nouvel accueil d'Amine (game-accueil.js, maquette-accueil.html) =====
-- 16288 téléphone : le bas de l'image se fond dans le noir sous le menu
-- 16295 PC : voile sombre à gauche derrière le menu
-- 16559 logo : respire avec une lueur rouge, tremble à chaque éclair
-- 16580 boutons : les anciens boutons de l'accueil, mais ils ne grossissent plus (ni au survol ni 
-- 16606 v302 : animations des menus (game-menufx.js) ; rien en Mode économie ni en « mouvement réd
-- 16607 1 : copie du panneau qui s'efface à la fermeture
-- 16626 2 : cascade, un bloc après l'autre (--mi posé par show)
-- 16637 3 : boutons qui s'enfoncent, vague au toucher, lueur sous la souris
-- 16671 4 : lignes de balayage d'un vieux poste radio à l'ouverture
-- 16701 5 : reflet rouge qui glisse de l'ancien onglet au nouveau ; interrupteurs qui rebondissent
-- 16724 6 : la pause floute et assombrit le plateau peu à peu
-- 16740 7 : médaille du succès (reflet, éclats) et cadenas qui secoue
-- 16785 8 : reflet sur les barres une fois remplies
-- 16798 9 : trop cher, le prix secoue en rouge
-- 16824 v347 : bouton du leurre (la nuit) : lueur ambrée tant qu'il est disponible, allumé quand i
-- 16855 v347 : en style artiste, le leurre est posé sur le coin bas gauche du plateau, en gros pou
-- 16876 v388 : coups de l'abri (Porte-voix, Monsieur Paille, Projo), empilés au-dessus du leurre
-- 16913 v391 : vue de l'abri sur le plateau : plateau flouté, abri net, 4 emplacements en cercles
-- 16973 les cercles sortent de l'abri un par un, avec un petit rebond
-- 17016 l'amélioration qui vient d'être installée arrive avec un choc
-- 17082 au nord, le nom passe au-dessus du cercle (sinon il touche l'abri)
-- 17147 v359 : « Rappeler » et « Annuler » sur téléphone, posés sur le mur du bas du plateau (touj
-- 17192 v360 : téléphone : la fiche d'une unité touchée (PV, dégâts, bonus) ne passe plus sous « A
-- 17220 les cases bleues et « Rappeler » (sur le plateau) suffisent : la phrase d'aide laisse la p
-- 17224 fiche d'unité ouverte : la bulle du tutoriel se retire le temps de la lire (sinon la main 
-- 17228 v362 : diagnostic d'erreur (signalerErreur, game.js) : petite bande en haut de l'écran, un
-- 17247 essai Survie : raison de la proposition sous la carte de l'aube
-- 17258 v368 : deck Survie : carte titulaire (cadre doré) et carte bannie (éteinte)
-- 17277 v370 : l'aube sur un seul écran (bandeau de mutation, résultat d'événement, carte choisie,
-- 17320 v372 : bouton du troc (le jour), bilan d'une ligne, détail de la nuit replié
-- 17356 v376 : un seul arbre de talents : portrait en haut, branches en colonnes, cases illustrées
-- 17395 le tronc : un trait sous le portrait, une barre qui relie les branches, un trait vers chac
-- 17513 v377 : icônes peintes des talents ; grisées tant que le talent est fermé
-- 17559 v377 : détail du talent choisi, bandeau sombre comme l'arbre
-- 17608 v403 : fluidité sur PC. La nuit (sauf cartes jouables) ou sous un écran ouvert, les reflet
-- 17618 v412 : pastille « N talents » sur « Affronter la nuit » quand un point de talent attend d'
-- 17651 ===== Options en onglets (v416) : une liste de réglages façon jeu, plus de menus déroulant
-- 17694 une ligne par réglage : le nom à gauche, la commande à droite
-- 17717 volumes : nom et valeur au-dessus, curseur sur toute la largeur
-- 17761 flèches dessinées en CSS (pas de caractère spécial)
-- 17787 ===== v416 : écran du jour sur téléphone, tailles minimales de texte et zones à toucher ==
-- 17788 « Nuit rouge dans N » était à 8 px : information importante, on la rend lisible
-- 17803 les petits boutons du haut (pause, son…) gardent leur taille mais se touchent sur 44 px de
-- 17813 ferraille du bouton Troc : petite pastille dans le coin (elle tombait sous le bouton, comm
+- 7155 v429 : ce que la carte déclenche sur les surfaces ; en petit, un coin orangé
+- 7214 Dorée
+- 7248 Blindée
+- 7274 Fantôme
+- 7301 Holographique
+- 7333 Ensanglantée
+- 7399 v184 : carte choisie à la récompense : un tampon à l'encre sur l'illustration (remplace la
+- 7451 v185 : plus de rareté écrite sous les cartes offertes : le halo suffit ; une carte spécial
+- 7467 v186 : un seul code de halo partout : la couleur de la rareté (commune verte, rare bleue, 
+- 7520 v189 : fiche d'unité en pastilles (PV, dégâts, portée, victimes) et détail des bonus de dé
+- 7616 tutoriel : main qui montre le geste
+- 7658 v191 : bouton des trous, bouton de la nuit vivant, nuit rouge, maison touchée
+- 7760 ===== v196 : refonte de l'interface du style artiste (maquette d'Amine) — seulement sous h
+- 7781 Trois polices, trois rôles (v248) :
+- 7806 panneaux : encre sombre usée, liseré clair très fin
+- 7826 titre : bandeau sombre, capitales condensées, trait rouge à gauche
+- 7888 fiches de papier : parchemin crème, bord noir
+- 7907 boutons : parchemin, texte noir en capitales ; principal : rouge sang ; plus de bois ni de
+- 7966 icônes du haut : carrés sombres
+- 7980 onglets, choix, quantités : cases sombres ; le choisi en rouge
+- 8024 champs, menus déroulants, barre de filtres, étagère du bas
+- 8062 curseurs et cases : rouge ; les cases des Options deviennent des interrupteurs
+- 8104 succès et barres de progression
+- 8121 écran de jeu : fiche de nuit, main, tableau et tapis PC en encre sombre (plus de feutre ve
+- 8144 jour en cours : étiquette de parchemin, comme sur la maquette
+- 8170 v197 : écran de jeu d'après la 2e maquette d'Amine
+- 8171 téléphone en hauteur : grande étiquette « JOUR n » posée à gauche de la fiche de nuit
+- 8215 piste des nuits : cases sombres, nuit rouge en rouge sang, nuit en cours en parchemin
+- 8253 pastilles (survivants, menaces, ferraille) : parchemin à bord noir
+- 8276 énergie : cases jaunes dans une barre sombre ; Annuler : bouton sombre à bord vert
+- 8300 zombies de la horde : jetons ronds à liseré, chiffre sur pastille claire
+- 8304 v197 : boutons en métal usé (demande d'Amine) : acier brossé, rayures, rouille et rivets ;
+- 8344 onglets et icônes : métal sombre bruni, le choisi en tôle rouge
+- 8370 v198 : métal uniforme (plus de taches de rouille sur les bords, rayures discrètes) ; cadre
+- 8426 ===== v199 : relief (demande d'Amine) : métal éclairé et bosselé, biseaux, texte gravé ; p
+- 8447 panneaux et cadres : tôle épaisse bosselée, éclairée d'en haut, biseau clair en haut et so
+- 8483 boutons secondaires : plaque d'acier brossé épaisse, texte gravé
+- 8506 bouton principal : tôle peinte en rouge, bosselée
+- 8524 onglets : touches de métal, la choisie enfoncée et rouge
+- 8562 champs creusés dans le métal
+- 8579 « Affronter la nuit » : le panneau de la maquette (tôle rouge cabossée, cadre de métal noi
+- 8611 ===== v200 : refonte du jeu (maquettes validées par Amine), style artiste seulement (html.
+- 8612 v201 : retour au cadre cartoon (choix d'Amine) avec les illustrations de l'artiste ; son c
+- 8613 ---- PC (html.felton) : bandeau en haut, colonne d'infos à gauche, plateau au centre, fich
+- 8719 bandeau : étiquette du jour à gauche, icônes et abri à droite
+- 8767 cadres en métal fin et foncé : colonnes, plateau, main
+- 8790 pioche à droite de la main, défausse à gauche
+- 8856 ---- téléphone en hauteur : bandeau en fond du haut, bouton carré « Affronter la nuit » à 
+- 8925 bouton de vitesse (nuit) : plaque d'acier lisible
+- 8941 ===== v201 : PC — plateau sur toute la hauteur, colonnes gauche et droite de même hauteur 
+- 9063 ===== v202 : fonds d'Amine à l'accueil et derrière le jeu, lueurs de l'accueil sur ce déco
+- 9158 v203 : PC — panneau de droite : jour et icônes, fiche d'unité, grande carte (survolée ou c
+- 9205 v204 : PC — le plateau garde sa taille maximale ; sur grand écran, les panneaux prennent t
+- 9239 ===== v205 : PC — panneau gauche en 3 blocs (nuit, onglets Pioche/Horde/Journal, défausse 
+- 9432 ===== v206 : nuit (PC) — hors du canvas, l'image du plateau s'assombrit exactement comme l
+- 9436 v208 : nuit (PC) — canvas des brumes de la v195 prolongées sur la palissade (#axFx), fondu
+- 9440 v211 : PC — cadre en acier serré autour du plateau ; le canvas du jeu déborde jusqu'au cad
+- 9448 ===== v213 : collection et decks en classeur (style artiste seulement) (inspiré de Hearths
+- 9484 intercalaires : de vrais onglets de classeur, collés à la page ; l’onglet choisi se fond d
+- 9562 recherche + bouton Filtres sur une ligne ; les menus s’ouvrent dessous
+- 9612 puces de rôle et de type
+- 9648 le classeur : une page de papier réglé à anneaux
+- 9694 page qui tourne comme un livre, autour de la reliure à gauche
+- 9794 repères : « Nouveau », carte spéciale cachée derrière (coin doré)
+- 9823 Atelier : les cartes acquises s’éteignent, celles qu’on peut payer brillent
+- 9850 éditeur de deck : toucher une carte l’ajoute ; le deck est un tiroir en bas (téléphone) ou
+- 10094 v415 : conseil de bannir quand l'aube dépasse 60 cartes (préparation et éditeur de deck)
+- 10218 ===== v213 : le classeur dans le style artiste (acier, papier crème, rouge, capitales Oswa
+- 10382 le pied de la collection et le tiroir du deck : même plaque d’acier rivetée, liseré rouge
+- 10459 v214 (style artiste) : feuille avec de la profondeur (pile de pages, reliure, coin corné) 
+- 10583 v214 : lignes du deck de la même couleur crème que le papier des cartes (cadre.webp)
+- 10603 ===== v215 : pack « maquette » d'Amine (style artiste seulement) : images en découpe 9 cas
+- 10625 boutons secondaires : tuile charbon, texte crème
+- 10646 bouton principal : tôle rouge sang tachée, texte crème cerné de noir
+- 10672 « Affronter la nuit » : droit, mains de zombies par-dessus la tôle, sous le texte
+- 10692 onglets : tuile charbon, le choisi en rouge
+- 10702 boutons icônes (son, musique, plein écran)
+- 10714 étiquette du jour : parchemin brûlé
+- 10722 fiches et pastilles en papier : parchemin aux bords brûlés
+- 10745 énergie : cases jaunes à bord sombre
+- 10754 ===== v216 : nouvelle disposition du style artiste (maquettes d'Amine) : #ax3 (game-artx.j
+- 10796 formes communes : panneau noir
+- 10806 ciel du jour : jour (ou nuit) en haut à gauche, phrase dessous, tampon à côté
+- 10944 piste des nuits
+- 11001 camp : icônes et chiffres, sans pastilles
+- 11059 Deck (dos noir biohazard), Réserve et Défausse : trois formes séparées
+- 11187 onglets Pioche / Horde / Journal : liste en lignes sombres, liseré de couleur, illustratio
+- 11252 colonne de droite : logo et icônes centrés sur l'abri, abri, grande carte, énergie, bouton
+- 11394 v251 : « Affronter la nuit » au style de « Jouer » (panneau noir rougi, halo de braise), a
+- 11427 fond rouge du bouton, comme « Jouer »
+- 11442 sticker de zombies, à gauche du texte et à l'intérieur du bouton
+- 11457 police d'horreur sur « Affronter la nuit » (le bouton de vitesse, pendant la nuit, garde O
+- 11463 v253 : plus de carte jouable, « Affronter la nuit » brille et respire comme « Jouer ».
+- 11539 ---- ordinateur ----
+- 11583 ---- téléphone en hauteur ----
+- 11584 v250 : le décor couvre tout l'écran, recadré au centre et assombri (avant : bande de 270 p
+- 11757 v230 : plateau d'Amine avec la forêt (plateau-foret.webp) : l'image entière est sous le ca
+- 11823 v217 : bac de cartes en 3 couches : le fond (découpe 9 cases : les poteaux et la planche d
+- 11902 v217 : abri en panneau noir, texte crème
+- 11922 v217 : onglets en formes pleines (panneau noir) ; l'onglet ouvert a un trait rouge en haut
+- 11943 v217 : Deck, Réserve et Défausse toujours pleins ; vides ou pendant la nuit, seuls le chif
+- 11951 v217 : ordinateur : plateau et bac (même largeur, comme l'image d'Amine) au centre, colonn
+- 11983 v217 : téléphone : bac de la largeur du plateau, aussi haut que la place le permet
+- 12017 v219 : nouveaux cadres de carte de l'artiste (assets/art/ui/cadre-*.webp, fenêtre transpar
+- 12121 ===== v219 : les formes de la maquette d'Amine partout dans le style artiste (menus, écran
+- 12171 v250 : les boutons rouges reprennent le style de « Jouer » (panneau noir rougi, halo de br
+- 12242 v219 : accueil sans panneau (les boutons et les fiches se posent directement sur le fond)
+- 12249 v219 : pied des écrans à défilement (Options, Préparer la partie…) : plus de plaque de mét
+- 12267 ===== v222 : collection du style artiste reprise du laboratoire (interfaces/collection) : 
+- 12483 une carte de la grille : inclinaison 3D, reflet, lueur dorée quand elle est choisie
+- 12535 v268 : déblocage d’une carte (game-coll.js, LcBreak) : coque grise, fissures de lumière, é
+- 12543 v270 : les cartes de la collection respirent légèrement, décalées les unes des autres
+- 12705 cartes distribuées : elles tombent de haut en tournant
+- 12723 grande carte : se retourne, flotte, s’incline au survol
+- 12882 ordinateur : trois colonnes comme le laboratoire, la grille défile seule
+- 13012 v223 : grand écran : colonnes gauche et droite limitées à 440 px (sinon elles s'étirent et
+- 13017 v224 : écart plateau / colonnes de 12 px, jusqu'à 50 px quand l'écran a de la place (choix
+- 13021 ===== v225 : collection et deck sur le même écran, en pages (plus de défilement) =====
+- 13109 bas de l’écran : pages au-dessus des boutons sur téléphone, sur une ligne sur ordinateur
+- 13159 téléphone : grande carte par-dessus la grille
+- 13240 deck sur téléphone : le tiroir reste dans la page, sous la grille
+- 13255 effets des cartes
+- 13383 ordinateur : trois colonnes, rien ne défile
+- 13488 v225 : en jeu, une carte qu’on ne peut pas jouer est grisée (style artiste)
+- 13501 v226 : pas de barre de défilement dans la collection et le deck ; formes du jeu (panneau n
+- 13595 v227 : onde au clic sur les boutons (src/game-artx.js)
+- 13627 v227 : bouton qui reste enfoncé (filtre, onglet, option choisie) : 2 px plus bas, creusé, 
+- 13667 v228 : menus et panneau du deck dans le style du reste (panneaux noirs, texte crème, Oswal
+- 13704 v416 : téléphone, quatre filtres côte à côte : moins de marge pour que « Faction » ne soit
+- 13799 v229 : sous la liste du deck, les rôles (Tank, Soin, DPS) en tuiles et les maximums par ra
+- 13907 v232 : carte plus haute dans le style artiste (choix d'Amine : ni bande ni zoom). Les illu
+- 13994 v237 : téléphone tourné en style artiste : plateau encadré à gauche sur toute la hauteur, 
+- 14102 v292 : plateau à routes en croix d'Amine (plateau-herbe.webp, 1254 × 1254 px, cadre compri
+- 14132 v296 : téléphone en portrait : plateau à palissade sans forêt (plateau-mur.webp, cases de 
+- 14161 v241 : interface plus lisible (demande d'Amine)
+- 14162 1 : compteur d'énergie toujours visible le jour : gros chiffre, jetons, à gauche du texte
+- 14173 3 : le nom du jeu, coupé sur ordinateur (« Barric… »), n'est plus affiché pendant la parti
+- 14179 7 : plus d'énergie (ou plus rien à jouer) : le bouton de la nuit appelle clairement
+- 14211 téléphone en portrait
+- 14213 ===== v245 : accueil du style artiste sur le modèle d'Amine (game-artx.js, axTitleHtml) ==
+- 14230 v246 : les menus ouverts depuis l'accueil gardent son décor, assombri derrière le panneau
+- 14292 textes posés sur le décor, sans fiche beige
+- 14353 grands boutons (Collection et decks, Défi du jour) : panneau noir, icône, filet, libellé
+- 14388 « Jouer » : panneau noir rougi (version B)
+- 14431 « Jouer » respire : il grossit un peu et son halo s'élargit
+- 14458 barre du bas
+- 14541 PC peu haut et téléphone tourné : tout se resserre
+- 14579 téléphone en hauteur : logo dans le ciel, menu sous le plateau, barre de 4 icônes
+- 14664 entrée : le logo tombe et rebondit, les boutons glissent depuis la gauche, la barre monte 
+- 14721 lueurs du décor : étoiles, brume devant la forêt, lucioles
+- 14803 v246 : flamme de la lanterne de l'accueil plus forte (halo large qui vacille, mélangé en l
+- 14835 v248 : chiffres et étiquette de type des cartes en Oswald (lisibles en petit)
+- 14840 v249 : dégâts dans une bulle ronde (laiton, épée en filigrane), soin en vert ; PV d'un tan
+- 14910 v256 : téléphone tourné (large mais peu haut) : les 13 familles de la collection ne tienne
+- 14932 v257 : accueil sur PC : logo et boutons centrés en hauteur dans la colonne de gauche
+- 14938 v257 : collection sur téléphone tourné : 2 lignes de 5 cartes, grande carte plus haute ave
+- 14977 ===== v261 : énergie en cartouches de fusil (dessinées en SVG, cartoucheSvg dans game.js),
+- 15017 ===== v258 : points de la collection : écrou de ferraille sur le panneau noir =====
+- 15044 v260 : le décor de l'accueil reste fixe (ne suit plus la souris) ; lueurs et animations ga
+- 15049 v263 : nouveau cadre de carte d'Amine (assets/art/ui/cadre-barricard.webp, 728 × 1106, fen
+- 15100 reflet qui balaie l'illustration de temps en temps (coupé en mode économie et si l'apparei
+- 15120 v402 : le reflet glisse par transform (de -60 % à 130 % de la carte, soit 475 % de sa larg
+- 15167 dégâts et PV posés sur le bord bas du cadre : le parchemin reste au texte
+- 15205 v263 : coût, dégâts et PV en relief : pièces bombées (reflet en haut, ombre en bas, bord m
+- 15241 reflet bombé en haut de la pièce + éclat qui la traverse
+- 15285 chiffres gravés : clair en haut, ombre en bas, contour sombre
+- 15309 v263 : carte survolée (souris) ou touchée : elle grandit et monte au-dessus du bac pour se
+- 15349 v263 : fenêtre de choix de cartes plus grande, pour bien voir les cartes
+- 15358 v263 : onglets Pioche / Horde / Journal repliés : seule la rangée d'onglets reste
+- 15365 v264 : identité visuelle des cartes (game.js : cardLook). Couleurs de rôle de l'artiste :
+- 15394 liseré lumineux autour de l'illustration, teinte en bas de l'illustration, petite vie : da
+- 15405 au-dessus du cadre (sinon caché par son ombre intérieure), en lumière douce qui éclaire le
+- 15492 emblème de la bande (faction) imprimé en filigrane dans le parchemin
+- 15517 pierre de coût : couleur du rôle et forme selon le type (rond survivant, carré défense et 
+- 15537 Holographique : reflet arc-en-ciel qui glisse sur la carte, et paillettes
+- 15575 Légendaire animée : braises qui montent et lueur dorée qui respire
+- 15601 ===== v266 : idées validées pour les cartes (docs/IDEES_CARTES.md) =====
+- 15602 12 : lumière de la scène : chaude le jour, bleue la nuit, rouge pendant la nuit rouge (htm
+- 15623 11 : cadre métallique : un reflet glisse sur les ornements du cadre seulement (masque = le
+- 15681 9 : bonus visibles : pièce verte, petite flèche, et elle grossit la première fois qu'on la
+- 15730 10 : carte nouvelle : bandeau NOUVEAU et reflet (main) ; dans la collection, le même refle
+- 15778 Mode économie et appareils qui demandent moins de mouvement : pas d'effet en boucle
+- 15797 7 : douille éjectée quand on dépense de l'énergie (game-anim.js : ejectCartridge)
+- 15812 4 : pièce qui tourne quand sa valeur change ; la tranche est une ombre qui glisse sur le c
+- 15839 1 : récompense face cachée : une carte rare jaillit avec un éclat doré (game-anim.js : gol
+- 15898 6 : défausse qui brûle : la carte se consume de bas en haut (masque qui monte), ligne de b
+- 15958 5 : fusion spectaculaire (game-anim.js : fuseCardsFx)
+- 16002 2 : carte avec une épaisseur : feuillets empilés (translateZ) et dos, sous la grande carte
+- 16033 v267 (option B) : faction et rôle en un seul filigrane : plus de pastille en bas de la car
+- 16056 v288 (choix d’Amine) : retour au cadre à fenêtre carrée (assets/art/ui/cadre-noir.webp, 63
+- 16096 éditions spéciales : leur propre cadre carré de l’artiste
+- 16151 v290 : les petites cartes (main) affichent aussi leur texte, plus gros pour rester lisible
+- 16177 v289 : effets de la fenêtre (liseré, teinte, particules, reflet du métal) suivent la fenêt
+- 16216 v289 : coût des pièges (hexagone) et des objets et réactions (losange) : même relief que l
+- 16256 v295 : sur ordinateur, tout bouton cliquable grossit un peu au survol (demande d’Amine).
+- 16267 ===== v301 : nouvel accueil d'Amine (game-accueil.js, maquette-accueil.html) =====
+- 16306 téléphone : le bas de l'image se fond dans le noir sous le menu
+- 16313 PC : voile sombre à gauche derrière le menu
+- 16577 logo : respire avec une lueur rouge, tremble à chaque éclair
+- 16598 boutons : les anciens boutons de l'accueil, mais ils ne grossissent plus (ni au survol ni 
+- 16624 v302 : animations des menus (game-menufx.js) ; rien en Mode économie ni en « mouvement réd
+- 16625 1 : copie du panneau qui s'efface à la fermeture
+- 16644 2 : cascade, un bloc après l'autre (--mi posé par show)
+- 16655 3 : boutons qui s'enfoncent, vague au toucher, lueur sous la souris
+- 16689 4 : lignes de balayage d'un vieux poste radio à l'ouverture
+- 16719 5 : reflet rouge qui glisse de l'ancien onglet au nouveau ; interrupteurs qui rebondissent
+- 16742 6 : la pause floute et assombrit le plateau peu à peu
+- 16758 7 : médaille du succès (reflet, éclats) et cadenas qui secoue
+- 16803 8 : reflet sur les barres une fois remplies
+- 16816 9 : trop cher, le prix secoue en rouge
+- 16842 v347 : bouton du leurre (la nuit) : lueur ambrée tant qu'il est disponible, allumé quand i
+- 16873 v347 : en style artiste, le leurre est posé sur le coin bas gauche du plateau, en gros pou
+- 16894 v388 : coups de l'abri (Porte-voix, Monsieur Paille, Projo), empilés au-dessus du leurre
+- 16931 v391 : vue de l'abri sur le plateau : plateau flouté, abri net, 4 emplacements en cercles
+- 16991 les cercles sortent de l'abri un par un, avec un petit rebond
+- 17034 l'amélioration qui vient d'être installée arrive avec un choc
+- 17100 au nord, le nom passe au-dessus du cercle (sinon il touche l'abri)
+- 17165 v359 : « Rappeler » et « Annuler » sur téléphone, posés sur le mur du bas du plateau (touj
+- 17210 v360 : téléphone : la fiche d'une unité touchée (PV, dégâts, bonus) ne passe plus sous « A
+- 17238 les cases bleues et « Rappeler » (sur le plateau) suffisent : la phrase d'aide laisse la p
+- 17242 fiche d'unité ouverte : la bulle du tutoriel se retire le temps de la lire (sinon la main 
+- 17246 v362 : diagnostic d'erreur (signalerErreur, game.js) : petite bande en haut de l'écran, un
+- 17265 essai Survie : raison de la proposition sous la carte de l'aube
+- 17276 v368 : deck Survie : carte titulaire (cadre doré) et carte bannie (éteinte)
+- 17295 v370 : l'aube sur un seul écran (bandeau de mutation, résultat d'événement, carte choisie,
+- 17338 v372 : bouton du troc (le jour), bilan d'une ligne, détail de la nuit replié
+- 17374 v376 : un seul arbre de talents : portrait en haut, branches en colonnes, cases illustrées
+- 17413 le tronc : un trait sous le portrait, une barre qui relie les branches, un trait vers chac
+- 17531 v377 : icônes peintes des talents ; grisées tant que le talent est fermé
+- 17577 v377 : détail du talent choisi, bandeau sombre comme l'arbre
+- 17626 v403 : fluidité sur PC. La nuit (sauf cartes jouables) ou sous un écran ouvert, les reflet
+- 17636 v412 : pastille « N talents » sur « Affronter la nuit » quand un point de talent attend d'
+- 17669 ===== Options en onglets (v416) : une liste de réglages façon jeu, plus de menus déroulant
+- 17712 une ligne par réglage : le nom à gauche, la commande à droite
+- 17735 volumes : nom et valeur au-dessus, curseur sur toute la largeur
+- 17779 flèches dessinées en CSS (pas de caractère spécial)
+- 17805 ===== v416 : écran du jour sur téléphone, tailles minimales de texte et zones à toucher ==
+- 17806 « Nuit rouge dans N » était à 8 px : information importante, on la rend lisible
+- 17821 les petits boutons du haut (pause, son…) gardent leur taille mais se touchent sur 44 px de
+- 17831 ferraille du bouton Troc : petite pastille dans le coin (elle tombait sous le bouton, comm

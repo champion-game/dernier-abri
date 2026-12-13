@@ -3355,6 +3355,18 @@ const Z = (() => {
       'courant',
     );
   }
+  // v429 : ce qu'une carte déclenche sur les surfaces (pour l'afficher sur la carte)
+  function comboTags(t) {
+    const D = U[t];
+    if (!D) return [];
+    const g = [];
+    if (D.ignite || D.molo || ['napalm', 'molotov', 'firetrap'].includes(t)) g.push('feu');
+    if (D.elec || t === 'fen' || t === 'storm') g.push('courant');
+    if (D.blast || D.mine || D.clay || D.dyn || D.rocks || ['grenade', 'air'].includes(t)) g.push('explosion');
+    if (D.push) g.push('poussee');
+    if (t === 'extinct') g.push('gel');
+    return g;
+  }
   // v428 : Fumée toxique, le feu prend dans le nuage de la Fumée verte : il brûle les zombies dedans
   function toxify(st, i, ev) {
     const cloud = zoneFrom(i, k => smokeAt(st, k) && !st.smokeC[k].tox);
@@ -5288,6 +5300,7 @@ const Z = (() => {
     gasAt,
     smokeAt,
     isOil,
+    comboTags,
     allies,
     wallGroup,
     LEGACY_KILLS,

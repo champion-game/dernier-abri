@@ -959,6 +959,7 @@ function renderBase() {
         : '') +
       _t`<b>${cardName(t)}</b> (${selCost()} énergie${selReuse() ? _t(', réutilisée') : ''}) : ${D.d}.` +
       keywordLine(t) +
+      comboLine(t) +
       (Z.isTrace(t)
         ? _t` Carte à tracer : ${Z.charges(G, t, selReuse())} case${Z.charges(G, t, selReuse()) > 1 ? 's' : ''} à poser aujourd’hui${selReuse() ? '' : _t(' pour le prix de la carte')}, une par une ou d’un glissé.`
         : '') +

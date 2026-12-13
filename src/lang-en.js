@@ -2924,4 +2924,11 @@ I18N.en = {
   'Bris de glace !': 'Shatter!',
   'Fumée toxique !': 'Toxic smoke!',
   'Glissade !': 'Slide!',
+  Combo: 'Combo',
+  COMBO: 'COMBO',
+  'allume l’essence, l’huile, le gaz et la fumée': 'ignites petrol, oil, gas and smoke',
+  'électrocute les zombies dans l’eau': 'electrocutes zombies in water',
+  'fait sauter le gaz, embrase l’essence et l’huile': 'blows up gas, ignites petrol and oil',
+  'fait glisser les zombies sur l’huile': 'makes zombies slide on oil',
+  'brise les zombies gelés au gros coup suivant': 'shatters frozen zombies on the next big hit',
 };

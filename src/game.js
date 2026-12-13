@@ -675,6 +675,19 @@ const cardKeyword = t => {
       (Z.trapKind(B) ? 'piege' : null);
   return k ? KEYWORDS[k] : null;
 };
+// v429 : ce que la carte déclenche sur les surfaces (essence, huile, eau, gaz, fumée)
+const COMBO_TXT = {
+  feu: _t('allume l’essence, l’huile, le gaz et la fumée'),
+  courant: _t('électrocute les zombies dans l’eau'),
+  explosion: _t('fait sauter le gaz, embrase l’essence et l’huile'),
+  poussee: _t('fait glisser les zombies sur l’huile'),
+  gel: _t('brise les zombies gelés au gros coup suivant'),
+};
+const comboText = t => {
+  const g = Z.comboTags(Z.baseOf(t)).filter(k => k !== 'gel');
+  return g.length ? _t('Combo') + ' : ' + g.map(k => COMBO_TXT[k]).join(', ') : '';
+};
+const comboLine = t => (comboText(t) ? ` <b class="cf-combo">${comboText(t)}</b>.` : '');
 // la ligne d'explication d'un mot-clé, pour la fiche et l'aide
 const keywordLine = t => {
   const kw = cardKeyword(t);
@@ -711,11 +724,12 @@ function cardFace(t, o = {}) {
         .replace(/^Che(?:f|ffe) d[^:]*: /, '')
         .replace(/\. (?:Les?|La) [^.]* gagne(?:nt)? un palier$/, _t('. Faction : +1 palier'))
     : U0.d;
-  return `<span class="cf r-${r}${look.cls}${neuf ? ' neuf' : ''}${o.mini ? ' mini' : ''}${D.up ? ' up' : ''}${o.gold ? ' gold' : ''}${E ? ' ed ed-' + E : ''}">${o.gold ? _t`<span class="cf-stars" title="Fusionnée">${'★'.repeat(o.gold)}</span>` : ''}
+  const combo = comboText(t);
+  return `<span class="cf r-${r}${look.cls}${combo ? ' combo' : ''}${neuf ? ' neuf' : ''}${o.mini ? ' mini' : ''}${D.up ? ' up' : ''}${o.gold ? ' gold' : ''}${E ? ' ed ed-' + E : ''}">${o.gold ? _t`<span class="cf-stars" title="Fusionnée">${'★'.repeat(o.gold)}</span>` : ''}
   <span class="cf-art"${u ? ` style="background-image:url('${u}')"` : ''}>${u ? '' : svg(B)}</span><span class="cf-vig"></span>${look.html}${u && popUrl(B) ? `<span class="cf-pop" style="background-image:url('${popUrl(B, o.big)}')"></span>` : ''}${E ? `<span class="cf-ed"></span><span class="cf-edb">${Z.EDS[E].n}</span>` : ''}
-  ${r !== 'com' ? `<span class="cf-rar" title="${Z.RARITY[r].n}"></span>` : ''}<span class="cf-cost${bonus.cost || ''}">${cost}</span>${neuf ? `<span class="cf-neuf">${_t('Nouveau')}</span>` : ''}
+  ${r !== 'com' ? `<span class="cf-rar" title="${Z.RARITY[r].n}"></span>` : ''}<span class="cf-cost${bonus.cost || ''}">${cost}</span>${combo && o.mini ? `<span class="cf-cmb">${_t('COMBO')}</span>` : ''}${neuf ? `<span class="cf-neuf">${_t('Nouveau')}</span>` : ''}
   ${look.wm}<span class="cf-name">${D.n}</span>
-  ${o.mini ? (atk || hp ? `<span class="cf-txt"><span>${txt}</span></span>` : `<span class="cf-v">${o.v || (U0.react ? _t('Nuit') : U0.v)}</span>`) + (o.tag ? `<span class="cf-tag">${o.tag}</span>` : '') : `<span class="cf-rule"></span><span class="cf-txt${txt.length > 80 ? ' xlong' : txt.length > 55 ? ' long' : ''}"><span>${txt}${cardKeyword(t) ? `. <b class="cf-kw">${cardKeyword(t)[0]}</b>` : ''}${D.rng > 1 && !/portée|range/i.test(U0.d) ? _t`. <b>Portée ${D.rng}</b>` : ''}${E ? `. <b class="cf-edt">${Z.EDS[E].d}</b>` : ''}</span></span>`}
+  ${o.mini ? (atk || hp ? `<span class="cf-txt"><span>${txt}</span></span>` : `<span class="cf-v">${o.v || (U0.react ? _t('Nuit') : U0.v)}</span>`) + (o.tag ? `<span class="cf-tag">${o.tag}</span>` : '') : `<span class="cf-rule"></span><span class="cf-txt${txt.length + combo.length > 80 ? ' xlong' : txt.length + combo.length > 55 ? ' long' : ''}"><span>${txt}${cardKeyword(t) ? `. <b class="cf-kw">${cardKeyword(t)[0]}</b>` : ''}${combo ? `. <b class="cf-combo">${combo}</b>` : ''}${D.rng > 1 && !/portée|range/i.test(U0.d) ? _t`. <b>Portée ${D.rng}</b>` : ''}${E ? `. <b class="cf-edt">${Z.EDS[E].d}</b>` : ''}</span></span>`}
   <span class="cf-foot">${atk || '<span></span>'}<span class="cf-marks">${o.mini ? '' : `<em>${CATL[U0.cat] || ''}</em>`}</span>${hp || '<span></span>'}</span></span>`;
 }
 const art = t => {
@@ -725,7 +739,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v428 · 13/12';
+const VERSION = 'v429 · 13/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
