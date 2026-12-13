@@ -1249,5 +1249,5 @@ Amine veut des combos actifs, pas des effets passifs : des surfaces au sol réag
 - **Allumette** (ancien Brasier, rare, 1 énergie) : les zombies de la zone visée brûlent 3 tours, et toute l’essence et tout le gaz du plateau s’enflamment. Elle ne laisse plus de flaques en feu.
 - **Orage** : la foudre frappe les zombies dans l’eau (4 dégâts, tous sous la Pluie) ; il éteint les flammes mais laisse les flaques d’essence.
 - Le Molotov et les cocktails de La Barmaid allument la surface où ils tombent ; le Bombardement et les roquettes font sauter le gaz et l’essence. Le Géant de feu enflamme enfin ses cibles (annoncé sur la carte, jamais appliqué avant).
-- **v419 (demande d’Amine)** : les flaques voisines de même type (essence, eau, gaz) se dessinent comme une seule flaque, sans couture ; pour les règles, elles agissaient déjà ensemble (une flaque reliée s’embrase ou s’électrise d’un coup).
+- **v420 (demande d’Amine)** : les flaques voisines de même type (essence, eau, gaz) se dessinent comme une seule flaque, sans couture ; pour les règles, elles agissaient déjà ensemble (une flaque reliée s’embrase ou s’électrise d’un coup).
 - À venir (accord d’Amine pour tout) : version 2 (huile et Glissade, fumée toxique, Extincteur et gel), version 3 (sang et Curée, ferraille et Ligne à haute tension, Pyromane et Professeur Volts).
