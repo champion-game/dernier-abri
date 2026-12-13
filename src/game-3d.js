@@ -484,7 +484,9 @@
       if (!u) return;
       const n = typeof nightAmt !== 'undefined' ? nightAmt : 0;
       u.flash.value = flash * 0.85;
-      if (bleu === 'gel') u.flashC.value.set(0.7, 0.9, 1.3);
+      if (bleu === 'tir')
+        u.flashC.value.set(1, 0.62, 0.25); // v432 : lueur orange de l'éclair de bouche
+      else if (bleu === 'gel') u.flashC.value.set(0.7, 0.9, 1.3);
       else if (bleu) u.flashC.value.set(0.35, 0.75, 1.6);
       else u.flashC.value.set(1, 1, 1);
       u.couleur.value.set(0, 0, 0);
@@ -940,7 +942,7 @@
       const t = (now - r.t) / RECUL_MS;
       if (t < 0 || t > 1) return;
       const lourd = Zm && Zm.taille > 1.1 ? 0.45 : 1,
-        d = RECUL_PX * lourd * Math.sin(Math.PI * Math.min(1, t * 1.6)) * (1 - t * 0.4);
+        d = RECUL_PX * (r.k || 1) * lourd * Math.sin(Math.PI * Math.min(1, t * 1.6)) * (1 - t * 0.4);
       ctx.translate(Math.cos(r.a) * d, Math.sin(r.a) * d);
     }
     // ex-essai 4 : la même animation de mort, mais le corps tombe selon l'arme (game-fx3.js pose v.mortArme) :
@@ -1457,6 +1459,67 @@
         k = t < 0 || t > 2 ? 0 : t < 0.07 ? t / 0.07 : Math.exp(-(t - 0.07) * 5); // à-coup en arrière, retour en douceur
       inst.obj.position.z = inst.z0 - r * k; // le modèle regarde vers +z : le recul l'emmène vers -z
     }
+    // v432 : visée droite. Les animations Mixamo tiennent l'arme de travers (pistolet 12 à 23°, fusil à genou 30 à 39°,
+    // fusils relevés de 18°) : le tir partait du canon mais pas dans son axe. Après l'animation, tout le corps tourne
+    // pour que l'axe du canon passe par la cible (le modèle regarde vers +z, la cible est à CIBLE_M mètres devant), puis
+    // le buste (Spine2) se penche pour le mettre à plat. Maquette : tools/3d/maquette-tirs.html.
+    const GESTES_VISEE = { attendre: 1, viser: 1, agir: 1, agir2: 1, genou: 1 },
+      vBout = new THREE.Vector3(),
+      vArr = new THREE.Vector3(),
+      vAxe = new THREE.Vector3(),
+      HAUT = new THREE.Vector3(0, 1, 0),
+      qPente = new THREE.Quaternion(),
+      qParentSp = new THREE.Quaternion(),
+      qInv = new THREE.Quaternion();
+    // axe du canon (de l'arrière de l'arme vers le repère « bout »), dans la scène
+    function axeCanon(bout) {
+      bout.updateWorldMatrix(true, false);
+      bout.getWorldPosition(vBout);
+      vArr.set(0, -0.3, 0).add(bout.position);
+      bout.parent.localToWorld(vArr);
+      return vAxe.subVectors(vBout, vArr).normalize();
+    }
+    function viserDroit(inst, dt) {
+      inst.obj.rotation.y = 0;
+      if (inst.repereBout === undefined) inst.repereBout = inst.obj.getObjectByName('bout') || null;
+      const bout = inst.repereBout;
+      if (!bout || MS.reculDe(inst.mod.Z)) return; // pas d'arme à feu, ou bazooka (déjà pointé par animerArmes)
+      const voulu = GESTES_VISEE[inst.geste] ? 1 : 0;
+      inst.wDroit = (inst.wDroit || 0) + (voulu - (inst.wDroit || 0)) * Math.min(1, dt * 6);
+      if (inst.wDroit < 0.01) return;
+      const D = Math.max(1, inst.cibleM || 4),
+        ox = inst.obj.position.x,
+        oz = inst.obj.position.z;
+      // lacet : la ligne du tir passe par la cible quand D·sin(cap) = s (s : décalage latéral du canon) ; deux passes
+      let lacet = 0;
+      for (let pass = 0; pass < 2; pass++) {
+        const d = axeCanon(bout).setY(0).normalize(),
+          s = d.x * (vBout.z - oz) - d.z * (vBout.x - ox),
+          but = Math.asin(Math.max(-0.9, Math.min(0.9, s / D)));
+        let e = but - Math.atan2(d.x, d.z);
+        e = Math.atan2(Math.sin(e), Math.cos(e));
+        lacet += e;
+        inst.obj.rotation.y = lacet * inst.wDroit;
+      }
+      // tangage : lissé, pour garder le relevé bref du recul de l'animation
+      if (inst.buste === undefined) {
+        inst.buste = null;
+        inst.obj.traverse(o => {
+          if (!inst.buste && o.isBone && /Spine2$/.test(o.name)) inst.buste = o;
+        });
+      }
+      const d = axeCanon(bout),
+        pente = Math.asin(Math.max(-1, Math.min(1, d.y)));
+      inst.pente = (inst.pente || 0) + (pente - (inst.pente || 0)) * Math.min(1, dt * 6);
+      const sp = inst.buste;
+      if (!sp) return;
+      d.setY(0).normalize();
+      vArr.crossVectors(d, HAUT).normalize(); // axe horizontal, à côté du canon
+      qPente.setFromAxisAngle(vArr, -inst.pente * 0.9 * inst.wDroit);
+      sp.parent.getWorldQuaternion(qParentSp);
+      qInv.copy(qParentSp).invert();
+      sp.quaternion.premultiply(qInv.multiply(qPente).multiply(qParentSp));
+    }
     // gestes des ex-essais 6 et 7 (absents des tables de src/survivants-3d.js)
     function gesteEssai(inst, geste) {
       if (geste === 'recharge') return [RECHARGES[MS.geste(inst.mod.Z, 'agir')[0]], 1.1];
@@ -1509,7 +1572,11 @@
       try {
         const { x, y } = tc(inst.i),
           a = facing[inst.i] ?? Math.atan2(y - CEN.y, x - CEN.x);
-        NUIT.regler(inst.obj, x, y, a - Math.PI / 2, flashCoup(inst.nowJeu, ouchT[inst.i]));
+        // v432 : le survivant s'éclaire en orange au moment du tir (TIR_T, game-draw.js), sauf s'il est touché
+        const coup = flashCoup(inst.nowJeu, ouchT[inst.i]),
+          tir = typeof TIR_T !== 'undefined' && performance.now() - (TIR_T[inst.i] || -1e9) < 70 ? 0.6 : 0;
+        if (tir > coup) NUIT.regler(inst.obj, x, y, a - Math.PI / 2, tir, 'tir');
+        else NUIT.regler(inst.obj, x, y, a - Math.PI / 2, coup);
         blessure(inst);
       } catch (e) {}
     }
@@ -1558,6 +1625,7 @@
           inst.mixer.update(dt);
           MS.animerFlammes(inst.obj, now / 1000);
           armeEtRecul(inst, now, dt);
+          viserDroit(inst, dt);
           eclairer(inst);
         }
         ambianceNuit();
@@ -1628,6 +1696,11 @@
         if (!inst) return false;
         inst.vu = performance.now();
         inst.nowJeu = now;
+        // v432 : distance de la cible en mètres du modèle (pour que la ligne du tir passe par elle)
+        if (typeof TIR_CIBLE !== 'undefined' && TIR_CIBLE[i]) {
+          const p = tc(i);
+          inst.cibleM = Math.hypot(TIR_CIBLE[i].x - p.x, TIR_CIBLE[i].y - p.y) / PX_M;
+        }
         if (inst.arrivee == null) {
           inst.arrivee = now - (bornT[i] || -1e9) < 4000; // carte tout juste posée (le modèle peut mettre un instant à se préparer)
           if (inst.arrivee && !inst.pack) reagirALaPose(inst);
