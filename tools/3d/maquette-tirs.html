@@ -22,6 +22,9 @@ p.intro { margin: 0 12px 10px; color: #c9bfa8; max-width: 1080px; }
   background-repeat: no-repeat; }
 .scene::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 95%, #3a3a5a55, #0b0e22cc 75%); }
 .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#styles { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+#styles button { background: #2c251d; color: #efe6d2; border: 1px solid #5a4a38; border-radius: 6px; padding: 8px 10px; font-size: 14px; min-height: 40px; }
+#styles button.on { background: #b8401f; border-color: #e0703a; }
 .pan ul { margin: 8px 0 0; padding-left: 18px; color: #d7ccb5; font-size: 14px; }
 #barre { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 12px 16px; }
 #barre button { background: #2c251d; color: #efe6d2; border: 1px solid #5a4a38; border-radius: 6px; padding: 8px 12px; font-size: 14px; }
@@ -39,15 +42,33 @@ Calibre 12 au fusil à pompe, la Biathlète à genou au fusil de précision) tir
   <div class="pan avant"><h2><b>AVANT</b>le jeu aujourd’hui</h2><div class="scene" id="sA"></div>
     <ul><li>L’animation tient le pistolet 12 à 23° de travers, la Biathlète 30 à 39°.</li>
     <li>Le tir part du canon mais pas dans l’axe : la balle semble sortir de côté.</li></ul></div>
-  <div class="pan apres"><h2><b>APRÈS</b>proposition</h2><div class="scene" id="sB"></div>
-    <ul><li>Le buste pivote pour que le canon vise la cible, à plat : le tir part droit.</li>
-    <li>Tirs à l’encre (comme les cartes) : traînée cernée de noir, éclair en étoile, fumée, impact, douilles.</li></ul></div>
+  <div class="pan apres"><h2><b>APRÈS</b>proposition</h2>
+    <div id="styles"><button data-s="encre">A · Encre</button><button data-s="puissant" class="on">B · Puissant</button><button data-s="bd">C · Puissant + BD</button></div>
+    <div class="scene" id="sB"></div>
+    <ul id="expl"></ul></div>
 </div>
 <script>
 const Q = new URLSearchParams(location.search);
 const BASE = Q.get('base') || '../../';
+document.head.insertAdjacentHTML('beforeend', '<style>@font-face{font-family:OswaldT;src:url("' + BASE + 'assets/fonts/oswald-600.woff2")}</style>');
+if (document.fonts) document.fonts.load('40px OswaldT').catch(() => {});
 document.querySelectorAll('.scene').forEach(s => (s.style.backgroundImage = `url('${BASE}assets/art/ui/plateau-herbe.webp')`));
-let LENT = Q.get('lent') === '1', LIGNES = false;
+let LENT = Q.get('lent') === '1', LIGNES = false, STYLE = Q.get('style') || 'puissant';
+const EXPL = {
+  encre: ['Le corps pivote pour que le canon vise la cible, à plat : le tir part droit.',
+    'Tirs à l’encre (comme les cartes) : traînée cernée de noir, éclair en étoile, petite fumée, impact, douilles.'],
+  puissant: ['Même visée droite.',
+    'Gros éclair de bouche avec une flamme vers l’avant, qui éclaire le sol et le tireur.',
+    'Étincelles, traînée chauffée à blanc avec halo, gerbe de sang à l’impact et tache au sol.',
+    'Le zombie est repoussé plus fort ; l’image tremble un peu au fusil à pompe et au fusil de précision.'],
+  bd: ['Tout le B, plus des bruitages dessinés comme dans une BD : PAN, BLAM, KRAK.'],
+};
+function majStyle() {
+  document.querySelectorAll('#styles button').forEach(b => b.classList.toggle('on', b.dataset.s === STYLE));
+  document.getElementById('expl').innerHTML = EXPL[STYLE].map(x => '<li>' + x + '</li>').join('');
+}
+document.querySelectorAll('#styles button').forEach(b => (b.onclick = () => ((STYLE = b.dataset.s), majStyle())));
+majStyle();
 const bLent = document.getElementById('lent'), bLig = document.getElementById('lignes');
 bLent.onclick = () => bLent.classList.toggle('on', (LENT = !LENT));
 bLig.onclick = () => bLig.classList.toggle('on', (LIGNES = !LIGNES));
@@ -93,13 +114,13 @@ function lancer(base, js, jz) {
     root.traverse(o => { if (!o.material) return;
       o.material = [].concat(o.material).map(m => {
         if (!m.isMeshToonMaterial) return m;
-        const c = m.clone(), f = avecFlash ? { value: 0 } : null;
-        if (f) (o.userData.flash = o.userData.flash || []).push(f);
+        const c = m.clone(), f = avecFlash ? { value: 0 } : null, fc = { value: new THREE.Vector3(1, 1, 1) };
+        if (f) (o.userData.flash = o.userData.flash || []).push(f), (o.userData.flashC = o.userData.flashC || []).push(fc);
         c.onBeforeCompile = sh => {
           sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', ENCRE);
-          if (f) { sh.uniforms.flashZ = f;
-            sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform float flashZ;\nvoid main() {')
-              .replace('#include <aomap_fragment>', 'totalEmissiveRadiance += vec3(1.0) * flashZ;\n#include <aomap_fragment>'); }
+          if (f) { sh.uniforms.flashZ = f; sh.uniforms.flashC = fc;
+            sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform float flashZ;\nuniform vec3 flashC;\nvoid main() {')
+              .replace('#include <aomap_fragment>', 'totalEmissiveRadiance += flashC * flashZ;\n#include <aomap_fragment>'); }
         };
         c.customProgramCacheKey = () => 'encre' + (f ? 'f' : '');
         return c;
@@ -108,7 +129,7 @@ function lancer(base, js, jz) {
     });
   }
   const cloner = () => { const m = THREE.SkeletonUtils.clone(corps); m.traverse(o => { if (o.isSkinnedMesh) o.geometry = o.geometry.clone(); }); return m; };
-  const survivant = id => { const Z = MS.ROSTER.find(r => r.id === id); const m = cloner(); MS.habiller(m, Z); MS.fusionner(m); encrer(m, false); return { m, Z }; };
+  const survivant = id => { const Z = MS.ROSTER.find(r => r.id === id); const m = cloner(); MS.habiller(m, Z); MS.fusionner(m); encrer(m, true); return { m, Z }; };
   const zombie = id => { const Z = MZ.ROSTER.find(r => r.id === id); const m = cloner(); MZ.habiller(m, Z); MZ.fusionner(m); encrer(m, true); return { m, Z }; };
 
   const scenes = [creerScene('sA', false), creerScene('sB', true)];
@@ -165,7 +186,9 @@ function lancer(base, js, jz) {
       const aV = mixer.clipAction(CS[gV[0]]); aV.timeScale = gV[1] * 1.4; aV.play(); aV.time = col * 0.4;
       const aA = mixer.clipAction(CS[gA[0]]); aA.setLoop(THREE.LoopOnce); aA.clampWhenFinished = true; aA.timeScale = gA[1] * 1.4;
       let os = {}; m.traverse(o => { if (o.isBone) { const n = o.name.replace(/^mixamorig:?/, ''); if (!os[n]) os[n] = o; } });
-      return { id, Z, m, mixer, aV, aA, bout: m.getObjectByName('bout'), os, x, z,
+      const flashs = [];
+      m.traverse(o => { if (o.userData.flash) flashs.push(...o.userData.flash); if (o.userData.flashC) o.userData.flashC.forEach(c => c.value.set(1, 0.62, 0.25)); });
+      return { flashs, id, Z, m, mixer, aV, aA, bout: m.getObjectByName('bout'), os, x, z,
         cap: Math.PI, prochain: 0.6 + col * 0.35, tir: false, lacet: 0, tangage: 0, recul: 0 };
     });
 
@@ -211,6 +234,8 @@ function lancer(base, js, jz) {
         for (let k = 0; k < nb; k++) plus({ type: 'trace', src: ti, x2: c.x + (nb > 1 ? (hasardFx() - 0.5) * 14 : 0), y2: cy + (nb > 1 ? (hasardFx() - 0.5) * 14 : 0),
           c: big ? '#fff4c8' : '#ffd27a', w: big ? 2 : nb > 1 ? 1.1 : 1.5, dur: big ? 0.3 : 0.2, vit: big ? 3.2 : 2.6, queue: big ? 90 : nb > 1 ? 22 : 40, fumee: big });
         plus({ type: 'eclair', src: ti, a: ti.cap - Math.PI / 2 + Math.PI, r: big ? 7 : ti.id === 'sht' ? 8 : 5, dur: 0.09 });
+      } else if (STYLE !== 'encre') {
+        tirPuissant(ti, zz, b, c, cy, a, axe, big);
       } else {
         const nb = ti.id === 'sht' ? 5 : 1;
         for (let k = 0; k < nb; k++) {
@@ -227,8 +252,48 @@ function lancer(base, js, jz) {
       // douille éjectée à droite de l'arme (même dessin des deux côtés, comme le jeu)
       DOUILLES.push({ x: b.x, y: b.y, vx: Math.cos(axe + 1.7) * 60, vy: Math.sin(axe + 1.7) * 60, rot: hasardFx() * 6, t0: t });
       plus({ type: 'lueur', x: b.x, y: b.y, r: big ? 60 : 46, dur: 0.12 });
-      zz.pv--; zz.flashT = t; zz.recule = 0.12;
+      zz.pv--; zz.flashT = t; zz.recule = apres && STYLE !== 'encre' && ti.id !== 'gun' ? 0.22 : 0.12;
+      if (apres && STYLE !== 'encre' && zz.pv <= 0) gerbe(c.x, cy, a, 16, 1.4, t + 0.03);
       if (zz.pv <= 0) zz.mort = 0.001;
+    }
+    // ===== B et C : tir puissant =====
+    const TACHES = [];
+    let secousse = 0;
+    function tirPuissant(ti, zz, b, c, cy, a, axe, big) {
+      const sht = ti.id === 'sht', d = Math.hypot(c.x - b.x, cy - b.y), arrivee = t + Math.min(0.08, d / (big ? 5000 : 3000));
+      const nb = sht ? 6 : 1;
+      for (let k = 0; k < nb; k++) {
+        const ec = nb > 1 ? (k / (nb - 1) - 0.5) * 0.46 + (hasardFx() - 0.5) * 0.08 : 0;
+        plus({ type: 'chaud', src: ti, x2: b.x + Math.cos(a + ec) * d, y2: b.y + Math.sin(a + ec) * d, w: big ? 4 : sht ? 2 : 3.2,
+          dur: big ? 0.5 : sht ? 0.2 : 0.24, vit: big ? 5 : sht ? 2.6 + hasardFx() * 0.6 : 3.4, queue: big ? 999 : sht ? 26 : 70, sniper: big, plomb: sht });
+      }
+      plus({ type: 'flamme', src: ti, r: big ? 17 : sht ? 19 : 13, dur: big ? 0.13 : 0.1, rot: hasardFx() * 0.6 });
+      plus({ type: 'sol', x: b.x, y: b.y, r: big ? 190 : sht ? 170 : 120, dur: 0.16 });
+      for (let k = 0; k < (sht ? 8 : big ? 7 : 5); k++) {
+        const ang = axe + (hasardFx() - 0.5) * (sht ? 1.1 : 0.8), v = 260 + hasardFx() * 260;
+        plus({ type: 'etincelle', x: b.x, y: b.y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, dur: 0.16 + hasardFx() * 0.14 });
+      }
+      for (let k = 0; k < (big || sht ? 3 : 2); k++)
+        plus({ type: 'fumee', x: b.x, y: b.y, vx: Math.cos(axe) * (35 + k * 20) + (hasardFx() - 0.5) * 16, vy: Math.sin(axe) * (35 + k * 20) + (hasardFx() - 0.5) * 16,
+          r: (big || sht ? 5 : 3.5) + k, dur: 0.5 + k * 0.12 });
+      plus({ type: 'impactFort', x: c.x, y: cy, a, dur: 0.28, t1: arrivee });
+      gerbe(c.x, cy, a, sht ? 12 : big ? 12 : 7, big ? 1.2 : 1, arrivee);
+      ti.flashT = t;
+      secousse = Math.max(secousse, big ? 5 : sht ? 4 : 1.2);
+      if (STYLE === 'bd') {
+        const mot = big ? 'KRAK !' : sht ? 'BLAM !' : 'PAN !', cote = hasardFx() < 0.5 ? -1 : 1;
+        plus({ type: 'mot', mot, x: b.x + Math.cos(axe + cote * 1.3) * 26, y: b.y + Math.sin(axe + cote * 1.3) * 26 - 6, taille: big || sht ? 22 : 17,
+          rot: (hasardFx() - 0.5) * 0.5, dur: 0.45 });
+      }
+    }
+    // gerbe de sang : gouttes projetées dans le sens du tir, puis une tache qui reste au sol
+    function gerbe(x, y, a, nb, force, t1) {
+      for (let k = 0; k < nb; k++) {
+        const ang = a + (hasardFx() - 0.5) * 1.3, v = (90 + hasardFx() * 180) * force;
+        plus({ type: 'goutte', x, y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, r: 1.4 + hasardFx() * 2.2 * force, dur: 0.45, t1 });
+      }
+      TACHES.push({ x: x + Math.cos(a) * 14 * force, y: y + Math.sin(a) * 14 * force, r: 5 + nb * 0.7, a, t0: t1, gouttes: Array.from({ length: 5 }, () => [hasardFx() - 0.3, hasardFx() - 0.5, hasardFx()]) });
+      if (TACHES.length > 14) TACHES.shift();
     }
     let gFx = 3;
     const hasardFx = () => ((gFx = (gFx * 48271) % 2147483647) / 2147483647);
@@ -317,6 +382,8 @@ function lancer(base, js, jz) {
           const k = (ti.id === 'sht' ? 0.08 : 0.04) * ti.recul;
           ti.m.position.x = ti.x - Math.sin(ti.cap) * k; ti.m.position.z = ti.z - Math.cos(ti.cap) * k;
         }
+        const fl = ti.flashT != null && t - ti.flashT < 0.07 ? 0.55 : 0;
+        ti.flashs.forEach(u => (u.value = fl));
         ti.prochain -= dt;
         if (cible && ti.prochain <= 0 && Math.abs(Math.atan2(Math.sin(Math.atan2(cible.x - ti.x, cible.z - ti.z) - ti.cap), 1)) < 0.25) {
           ti.prochain = CADENCE[ti.id];
@@ -325,11 +392,26 @@ function lancer(base, js, jz) {
       }
       rendu.render(scene, cam);
       dessinerFx(t);
+      // tremblement de l'image (B et C) : quelques pixels, qui s'éteignent en 0,15 s
+      if (apres) {
+        secousse = Math.max(0, secousse - dt * secousse * 14 - dt);
+        dom.style.transform = secousse > 0.05 ? `translate(${((hasardFx() - 0.5) * 2 * secousse).toFixed(1)}px, ${((hasardFx() - 0.5) * 2 * secousse).toFixed(1)}px)` : '';
+      }
     }
 
     // ---------- dessin des effets ----------
     function dessinerFx(t) {
       ctx.clearRect(0, 0, LARG, HAUT);
+      for (let k = TACHES.length - 1; k >= 0; k--) {
+        const s = TACHES[k], e = t - s.t0;
+        if (e < 0) continue;
+        if (e > 3) { TACHES.splice(k, 1); continue; }
+        ctx.save(); ctx.globalAlpha = Math.min(0.85, e * 8) * Math.min(1, (3 - e) * 1.5);
+        ctx.translate(s.x, s.y); ctx.rotate(s.a); ctx.fillStyle = '#5a0d08';
+        ctx.beginPath(); ctx.ellipse(0, 0, s.r * 1.4, s.r, 0, 0, 7); ctx.fill();
+        s.gouttes.forEach(([u, v, w]) => { ctx.beginPath(); ctx.arc(u * s.r * 4, v * s.r * 3, 1 + w * 2, 0, 7); ctx.fill(); });
+        ctx.restore();
+      }
       // douilles au sol (laiton cerné d'encre), elles s'effacent après 1,5 s
       for (let k = DOUILLES.length - 1; k >= 0; k--) {
         const d = DOUILLES[k], e = t - d.t0;
@@ -384,7 +466,96 @@ function lancer(base, js, jz) {
         const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r); g.addColorStop(0, 'rgba(255,200,110,1)'); g.addColorStop(1, 'rgba(255,140,40,0)');
         ctx.fillStyle = g; ctx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
       },
-      // ===== APRÈS : tirs à l'encre =====
+      // ===== B : tir puissant =====
+      // traînée chauffée à blanc : halo orange additif, trait d'encre, cœur blanc ; la balle laisse une longue queue
+      chaud(f, p) {
+        const m = bouche(f.src), x1 = m.x, y1 = m.y;
+        const dx = f.x2 - x1, dy = f.y2 - y1, len = Math.hypot(dx, dy) || 1, v = p * f.vit,
+          tete = Math.min(1, v), queue = f.sniper ? Math.max(0, (p - 0.3) / 0.7) : Math.min(1, Math.max(0, v - f.queue / len));
+        if (queue >= 1) return;
+        const ax = x1 + dx * queue, ay = y1 + dy * queue, bx = x1 + dx * tete, by = y1 + dy * tete;
+        ctx.lineCap = 'round';
+        const fond = f.sniper ? Math.min(1, (1 - p) * 2) : 1;
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 * fond;
+        const g = ctx.createLinearGradient(ax, ay, bx, by); g.addColorStop(0, 'rgba(255,90,20,0)'); g.addColorStop(1, 'rgba(255,150,50,1)');
+        ctx.strokeStyle = g; ctx.lineWidth = f.w * 4; ligne(ax, ay, bx, by);
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = fond;
+        ctx.strokeStyle = '#120b06'; ctx.lineWidth = f.w + 3; ligne(ax, ay, bx, by);
+        const g2 = ctx.createLinearGradient(ax, ay, bx, by); g2.addColorStop(0, '#ff7a1a'); g2.addColorStop(0.6, '#ffd860'); g2.addColorStop(1, '#ffffff');
+        ctx.strokeStyle = g2; ctx.lineWidth = f.w; ligne(ax, ay, bx, by);
+        if (tete < 1) {
+          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8;
+          const h = ctx.createRadialGradient(bx, by, 0, bx, by, f.w * 4); h.addColorStop(0, 'rgba(255,240,190,1)'); h.addColorStop(1, 'rgba(255,140,40,0)');
+          ctx.fillStyle = h; ctx.fillRect(bx - f.w * 4, by - f.w * 4, f.w * 8, f.w * 8);
+          ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+          rond(bx, by, f.w * 0.9 + 1.3, '#120b06'); rond(bx, by, f.w * 0.9, '#ffffff');
+        }
+      },
+      // gros éclair : flamme en goutte vers l'avant, étoile cernée d'encre, cœur blanc
+      flamme(f, p) {
+        const m = bouche(f.src), a = axeArme(f.src), k = p < 0.25 ? 0.75 + p * 1.6 : 1.15 - (p - 0.25) * 1.1, r = f.r * k;
+        ctx.translate(m.x, m.y); ctx.rotate(a); ctx.lineJoin = 'round';
+        const goutte = (L, l) => { ctx.beginPath(); ctx.moveTo(-r * 0.2, 0); ctx.quadraticCurveTo(r * 0.3, -l, L, 0); ctx.quadraticCurveTo(r * 0.3, l, -r * 0.2, 0); ctx.closePath(); };
+        goutte(r * 3.6, r * 0.9); ctx.fillStyle = '#ff7a1a'; ctx.fill(); ctx.strokeStyle = '#120b06'; ctx.lineWidth = 2.2; ctx.stroke();
+        const branches = 8, pts = [];
+        for (let j = 0; j < branches * 2; j++) {
+          const ang = (j / (branches * 2)) * Math.PI * 2 + f.rot, long = j % 2 ? 0.45 : 0.85 + ((j * 7) % 5) * 0.12;
+          pts.push([Math.cos(ang) * r * long + r * 0.4, Math.sin(ang) * r * long]);
+        }
+        const forme = s => { ctx.beginPath(); pts.forEach(([x, y], j) => (j ? ctx.lineTo(x * s, y * s) : ctx.moveTo(x * s, y * s))); ctx.closePath(); };
+        forme(1); ctx.fillStyle = '#ffc12e'; ctx.fill(); ctx.stroke();
+        goutte(r * 2.4, r * 0.45); ctx.fillStyle = '#ffe680'; ctx.fill();
+        forme(0.5); ctx.fillStyle = '#ffffff'; ctx.fill();
+      },
+      // le sol et l'herbe s'éclairent autour du tireur
+      sol(f, p) {
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - p) * (1 - p) * 0.75;
+        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r); g.addColorStop(0, 'rgba(255,210,130,1)'); g.addColorStop(0.35, 'rgba(255,150,60,.55)'); g.addColorStop(1, 'rgba(255,110,30,0)');
+        ctx.fillStyle = g; ctx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+      },
+      etincelle(f, p) {
+        const e = p * f.dur, x = f.x + f.vx * e * (1 - p * 0.4), y = f.y + f.vy * e * (1 - p * 0.4), L = 0.022;
+        ctx.globalAlpha = 1 - p; ctx.lineCap = 'round';
+        ctx.strokeStyle = '#120b06'; ctx.lineWidth = 3; ligne(x - f.vx * L, y - f.vy * L, x, y);
+        ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 1.4; ligne(x - f.vx * L, y - f.vy * L, x, y);
+      },
+      impactFort(f, p0, t) {
+        if (t < f.t1) return;
+        const p = (t - f.t1) / (f.dur - (f.t1 - f.t0));
+        if (p >= 1) return;
+        ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.lineCap = 'round';
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - p) * 0.7;
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 30); g.addColorStop(0, 'rgba(255,230,160,1)'); g.addColorStop(1, 'rgba(255,120,40,0)');
+        ctx.fillStyle = g; ctx.fillRect(-30, -30, 60, 60);
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1 - p;
+        const r1 = 4 + p * 14, r2 = 14 + p * 20;
+        for (let k = -3; k <= 3; k++) {
+          const ang = k * 0.42 + (k ? 0 : 0), lg = k ? 0.75 + (Math.abs(k) % 2) * 0.2 : 1.25;
+          const x1 = Math.cos(ang) * r1, y1 = Math.sin(ang) * r1, x2 = Math.cos(ang) * r2 * lg, y2 = Math.sin(ang) * r2 * lg;
+          ctx.strokeStyle = '#120b06'; ctx.lineWidth = 5; ligne(x1, y1, x2, y2);
+          ctx.strokeStyle = '#fff4c0'; ctx.lineWidth = 2.2; ligne(x1, y1, x2, y2);
+        }
+      },
+      goutte(f, p0, t) {
+        if (t < f.t1) return;
+        const e = t - f.t1, p = e / 0.34;
+        if (p >= 1) return;
+        const k = e * (1 - p * 0.5), x = f.x + f.vx * k, y = f.y + f.vy * k;
+        ctx.globalAlpha = Math.min(1, (1 - p) * 2);
+        rond(x, y, f.r + 1, '#120b06'); rond(x, y, f.r, '#b3160c');
+      },
+      // bruitage de BD : lettres jaunes cernées d'encre, qui sautent puis s'effacent
+      mot(f, p) {
+        const s = p < 0.15 ? 0.4 + (p / 0.15) * 0.9 : p < 0.3 ? 1.3 - ((p - 0.15) / 0.15) * 0.3 : 1;
+        ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.scale(s, s);
+        ctx.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1;
+        ctx.font = `${f.taille}px OswaldT, Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#120b06'; ctx.lineWidth = 5; ctx.strokeText(f.mot, 0, 0);
+        ctx.fillStyle = '#ffd23a'; ctx.fillText(f.mot, 0, 0);
+        ctx.fillStyle = '#fff6c8'; ctx.fillText(f.mot, 0, -1.2);
+        ctx.fillStyle = '#ffd23a'; ctx.save(); ctx.beginPath(); ctx.rect(-80, 0, 160, 40); ctx.clip(); ctx.fillText(f.mot, 0, 0); ctx.restore();
+      },
+      // ===== A : tirs à l'encre =====
       // traînée : trait d'encre noire sous un cœur jaune clair ; la balle est un tiret blanc cerné de noir
       encre(f, p) {
         const m = bouche(f.src), x1 = m.x, y1 = m.y;
