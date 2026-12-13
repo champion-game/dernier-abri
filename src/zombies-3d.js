@@ -100,16 +100,18 @@ window.zombiesMixamo = function (THREE) {
   };
 
   // ---------- Ombrage en aplats et contour sombre ----------
+  // v419 (encre noire) : deux tons nets au lieu de quatre paliers, comme les aplats des cartes
   const degrade = (() => {
-    const t = new THREE.DataTexture(new Uint8Array([85, 140, 190, 228]), 4, 1, THREE.LuminanceFormat);
+    const t = new THREE.DataTexture(new Uint8Array([95, 95, 235, 235]), 4, 1, THREE.LuminanceFormat);
     t.minFilter = t.magFilter = THREE.NearestFilter;
     t.needsUpdate = true;
     return t;
   })();
+  const TRAIT = 1.6; // v419 (encre noire) : trait des accessoires 1,6 fois plus épais
   const contourRigide = e =>
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
-      vertexShader: `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * ${e.toFixed(4)}, 1.0); }`,
+      vertexShader: `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * ${(e * TRAIT).toFixed(4)}, 1.0); }`,
       fragmentShader: 'void main(){ gl_FragColor = vec4(0.09,0.065,0.05,1.0); }',
     });
   // contour d'un corps qui se déforme : gonflé après le calcul de la peau
@@ -324,7 +326,7 @@ float bruitDoux(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. 
     g.setAttribute('motif', new THREE.BufferAttribute(motifs, 1));
     mesh.material = materiauPeint(Z.propre);
     mesh.castShadow = true;
-    const bord = new THREE.SkinnedMesh(g, contourSouple((Z && Z.contour) || 1.9)); // trait plus épais, comme l'encre des dessins (v341 : réglable, plus épais chez les survivants)
+    const bord = new THREE.SkinnedMesh(g, contourSouple((Z && Z.contour) || 3.4)); // trait plus épais, comme l'encre des dessins (v341 : réglable, plus épais chez les survivants)
     bord.bind(mesh.skeleton, mesh.bindMatrix);
     mesh.parent.add(bord);
   }

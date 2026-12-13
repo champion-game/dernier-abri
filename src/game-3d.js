@@ -393,7 +393,26 @@
         vec2 d = mix(c.xy, c.zw, f.y);
         return mix(d.x, d.y, f.x);
       }`;
-    const injecter = (shader, u, corps) => {
+    // v419 (option B3, choix d'Amine) : « encre noire » des personnages, comme les illustrations très encrées des cartes.
+    // Le côté opposé au soleil devient une ombre presque noire, à bord net. Seuil sur la direction du soleil (première
+    // lumière directionnelle) et non sur son intensité : la nuit, quand le soleil devient la lune, l'encre reste la même.
+    const ENCRE = `
+      #if NUM_DIR_LIGHTS > 0
+      {
+        float soleilN = dot(normal, directionalLights[0].direction);
+        float eclaire = smoothstep(0.26, 0.32, soleilN);
+        float clarte = dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2));
+        vec3 encre = mix(outgoingLight * 0.5, vec3(0.05, 0.035, 0.03) * (0.45 + 0.9 * clarte), 0.85);
+        outgoingLight = mix(encre, outgoingLight, eclaire);
+      }
+      #endif
+      gl_FragColor = vec4( outgoingLight, diffuseColor.a );`;
+    const injecter = (shader, u, corps, encre) => {
+      if (encre)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          'gl_FragColor = vec4( outgoingLight, diffuseColor.a );',
+          ENCRE,
+        );
       shader.uniforms.nuitDir = u.dir;
       shader.uniforms.nuitCouleur = u.couleur;
       shader.uniforms.nuitFlash = u.flash;
@@ -432,8 +451,10 @@
           #include <aomap_fragment>`,
         );
     };
-    function preparer(obj) {
+    // sansEncre : les objets (défenses, postes, pièges) gardent leur rendu ; l'encre est pour les personnages
+    function preparer(obj, sansEncre) {
       if (obj.userData.nuit) return obj.userData.nuit;
+      const encre = !sansEncre;
       const u = {
         dir: { value: new THREE.Vector3(0, 1, 0) },
         couleur: { value: new THREE.Vector3() },
@@ -444,8 +465,9 @@
         if (!m || !m.isMeshToonMaterial) return m;
         const c = m.clone();
         const corps = m.skinning;
-        c.onBeforeCompile = shader => injecter(shader, u, corps); // uniformes propres au modèle
-        if (corps) c.customProgramCacheKey = () => 'nuit-corps'; // programme à part : le corps a les taches
+        c.onBeforeCompile = shader => injecter(shader, u, corps, encre); // uniformes propres au modèle
+        // programme à part : le corps a les taches, les personnages ont l'encre
+        c.customProgramCacheKey = () => (corps ? 'nuit-corps' : 'nuit') + (encre ? '-encre' : '');
         return c;
       };
       obj.traverse(o => {
@@ -1756,7 +1778,7 @@
       const t = performance.now();
       if (inst.lumT && t - inst.lumT < 1500) return inst.lumCle;
       inst.lumT = t;
-      NUIT.preparer(inst.it.racine);
+      NUIT.preparer(inst.it.racine, true);
       const { x, y } = tc(inst.i);
       NUIT.regler(inst.it.racine, x, y, 0, 0);
       const u = inst.it.racine.userData.nuit,

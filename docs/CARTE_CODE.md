@@ -28,7 +28,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 21. `src/game-load.js` (216 lignes)
 22. `src/game-accueil.js` (267 lignes)
 23. `src/game-menufx.js` (299 lignes)
-24. `src/game-3d.js` (1975 lignes)
+24. `src/game-3d.js` (1997 lignes)
 
 ## Fonctions enveloppées
 
@@ -292,11 +292,11 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 > v304 : personnages en 3D dans le vrai jeu. v394 : la 3D est la seule version (sauf Mode éc
 
-- **589** Zombies en 3D en direct
-- **1007** Survivants en 3D en direct (v316)
-- **1101** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
-- **1620** v331 : défenses, postes et pièges en 3D (src/objets-3d.js)
-- **1808** rendu : les animations d'abord, puis les images à refaire
+- **611** Zombies en 3D en direct
+- **1029** Survivants en 3D en direct (v316)
+- **1123** v329 : le pack 3D (tourelles, chiens-cowboys, groupes, véhicules)
+- **1642** v331 : défenses, postes et pièges en 3D (src/objets-3d.js)
+- **1830** rendu : les animations d'abord, puis les images à refaire
 
 ## src/style.css
 
