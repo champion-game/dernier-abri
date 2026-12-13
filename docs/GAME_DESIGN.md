@@ -1252,6 +1252,7 @@ Amine veut des combos actifs, pas des effets passifs : des surfaces au sol réag
 - **v420 (demande d’Amine)** : les flaques voisines de même type (essence, eau, gaz) se dessinent comme une seule flaque, sans couture ; pour les règles, elles agissaient déjà ensemble (une flaque reliée s’embrase ou s’électrise d’un coup).
 - **v422 (demande d’Amine)** : la Flaque d’essence et la Bouche d’incendie se **tracent** comme les défenses (Bouche d’incendie retirée en v423) : une carte pose 4 flaques d’essence ou 2 Bouches d’incendie dans la journée (1ʳᵉ pose payée, les suivantes gratuites), une par une ou d’un glissé en ligne. Elles restent sur le plateau d’une nuit à l’autre. Les flaques en feu des pneus gardent leur propre marque (`blaze`) et s’éteignent à l’aube.
 - **v423 (Amine : « la bouche d’incendie c’est trop », « une seule bouche à poser »)** : la Bouche d’incendie ne se trace plus : une carte = une bouche, qui mouille sa case et les 8 autour. Seule la Flaque d’essence se trace (4 flaques par carte).
+- **v424 (choix d’Amine)** : l’eau seule ralentit : un zombie qui entre dans l’eau d’une Bouche d’incendie perd 1 tour (pas les boss, et pas sous la Pluie, où tout le plateau est mouillé).
 - À venir (accord d’Amine pour tout) : version 2 (huile et Glissade, fumée toxique, Extincteur et gel), version 3 (sang et Curée, ferraille et Ligne à haute tension, Pyromane et Professeur Volts).
 
 ## v421 : défis de déblocage et légendaires qui cassent le jeu (décision d’Amine, 13/12/2026)

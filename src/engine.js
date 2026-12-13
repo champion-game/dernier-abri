@@ -4443,6 +4443,8 @@ const Z = (() => {
       st._su = u || null;
       enter(st, z, n, u, ev);
       st._su = null;
+      // v424 : l'eau d'une Bouche d'incendie ralentit (perd 1 tour) ; pas sous la Pluie, où tout est mouillé
+      if (st._wet && st._wet.has(n) && !T.boss) z.cd += 1;
     }
     surfaceTick(st, ev);
     for (const z of st.z)

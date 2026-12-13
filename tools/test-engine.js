@@ -278,6 +278,18 @@ check('v422 Flaque d’essence à tracer : une carte, plusieurs flaques sèches'
     'les 4 flaques doivent être posées et sèches',
   );
 });
+check('v424 l’eau seule ralentit (pas sous la Pluie)', () => {
+  const st = comboNight();
+  st.grid[Z.C - 2 * Z.N] = { t: 'hydrant', hp: 1 };
+  zPose(st, 1, Z.C - 4 * Z.N, { cd: 1 });
+  let slowed = false;
+  for (let k = 0; k < 6 && !slowed; k++) {
+    Z.step(st);
+    const z = st.z[0];
+    if (z && Z.isWet(st, z.pos) && z.cd > Z.zspd(st, z.k)) slowed = true;
+  }
+  ok(slowed, 'le zombie entré dans l’eau doit perdre un tour');
+});
 check('v418 Vapeur : un zombie en feu qui entre dans l’eau s’éteint', () => {
   const st = comboNight();
   const a = 4 * Z.N + 3;

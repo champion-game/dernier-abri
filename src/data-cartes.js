@@ -1248,7 +1248,7 @@
       wet: 1,
       v: _t('Eau'),
       d: _t(
-        'Mouille sa case et autour. Le courant (Grillage électrifié, arcs, Orage) électrocute les zombies dans l’eau : 3 dégâts et étourdis 2 tours. Le feu s’y change en vapeur qui désoriente',
+        'Mouille sa case et autour : les zombies y sont ralentis. Le courant (Grillage électrifié, arcs, Orage) électrocute les zombies dans l’eau : 3 dégâts et étourdis 2 tours. Le feu s’y change en vapeur qui désoriente',
       ),
     },
     rocks: {

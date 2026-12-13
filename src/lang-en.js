@@ -2901,8 +2901,8 @@ I18N.en = {
     'Every 2 turns, an arc hits 4 zombies (2 damage) and runs through water. Inactive during a blackout',
   'Bouche d’incendie': 'Fire hydrant',
   Eau: 'Water',
-  'Mouille sa case et autour. Le courant (Grillage électrifié, arcs, Orage) électrocute les zombies dans l’eau : 3 dégâts et étourdis 2 tours. Le feu s’y change en vapeur qui désoriente':
-    'Soaks its tile and around. Electricity (electric fence, arcs, Storm) electrocutes zombies in the water: 3 damage and stunned 2 turns. Fire turns into steam there, which disorients',
+  'Mouille sa case et autour : les zombies y sont ralentis. Le courant (Grillage électrifié, arcs, Orage) électrocute les zombies dans l’eau : 3 dégâts et étourdis 2 tours. Le feu s’y change en vapeur qui désoriente':
+    'Soaks its tile and around: zombies are slowed there. Electricity (electric fence, arcs, Storm) electrocutes zombies in the water: 3 damage and stunned 2 turns. Fire turns into steam there, which disorients',
   'Boule de feu !': 'Fireball!',
   'Embrasement ×{0} !': 'Blaze ×{0}!',
   'Embrasement !': 'Blaze!',
