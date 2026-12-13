@@ -464,6 +464,8 @@ Leurs PV restent stables jusqu'à la nuit 10, puis augmentent de 12 % par nuit (
 
 **v291 (demande d’Amine, jeu trop facile)** : chaque nuit amène **20 % de zombies ordinaires en plus** que les tables de vagues (`WAVE_MULT` dans `engine.js`), avant les autres bonus (lune, nuit rouge, lieu, mutations). Ni le tutoriel (nuit rouge comprise) ni le défi du jour ne changent.
 
+**Nuits de boss sans pause (v434, décision d’Amine)** : les nuits 10, 20, 30… se jouent d’un seul tenant, sans pause ni déplacement des unités pendant la nuit. En échange, le joueur choisit où le boss arrive : il sort par la route la plus proche de son **Tank le plus solide** (le plus de PV) ; sans Tank, par une route tirée au sort une fois par nuit. La route s’affiche en rouge dès le jour et suit le Tank quand on le pose ou le déplace. Tous les boss de la nuit (renforts compris) prennent cette route, et entrent quand la seconde moitié de la horde arrive (là où commençait l’ancienne 2ᵉ vague). Avant la décision, une simulation (200 nuits, défense fixe) montrait que le repositionnement pendant la pause changeait peu le résultat à la nuit 10 (≈ 11 PV d’abri perdus avec, 12 sans) : pas d’autre compensation.
+
 **v300 (demande d’Amine)** : dès qu’un boss (Colosse, Mère, Patient Zéro) entre sur le plateau, la vitesse de la nuit repasse à ×1 pour qu’on le voie arriver ; le bouton de vitesse permet de réaccélérer aussitôt.
 Les zombies apparaissent de façon échelonnée pendant la nuit, à une position aléatoire de la forêt (d'un seul côté après une Fusée de détresse). Les Colosses arrivent à partir du 10ᵉ tour des nuits 10, 20, 30…
 
@@ -836,7 +838,7 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 - Cartes de construction réutilisables dans la journée puis défaussées le soir, glisser-déposer des cartes, plus aucune portée illimitée (demande d'Amine).
 - Carte 9 × 9, murs tracés en ligne (1 énergie par case en plus), portées réduites ; le jeu vise d'abord Steam (PC), en restant jouable sur téléphone (demande d'Amine).
 - Zombies ordinaires +20 % de PV (le Colosse non : il était déjà la cause des défaites), munitions anti-Colosse au troc, compte à rebours, Lance-roquettes (demande d'Amine : début trop facile, mort systématique au Colosse).
-- Pause en pleine nuit réservée à la nuit du Colosse (2 vagues), avec déplacements libres pendant la pause (demande d'Amine).
+- Pause en pleine nuit réservée à la nuit du Colosse (2 vagues), avec déplacements libres pendant la pause (demande d'Amine). **Retiré en v434** (voir « Nuits de boss sans pause »).
 - Le deck est fermé pendant la partie : plus aucune carte ajoutée (l'aube propose 3 cartes de sa propre pioche pour la main du lendemain, plus d'achat de carte au troc, la Nuit de pillage et les événements donnent de la ferraille, des soins ou un survivant). Héritage relevé à 100 victimes (demande d'Amine).
 - Très grosses nuits en 3 vagues avec pause, alliances entre factions, murs reliés, héritage des survivants tombés (demande d'Amine).
 - Solidarité entre voisins de même faction, riposte et renfort du corps à corps, combattants pour les Soignants, les Bricoleurs et la Communauté (Amine : des factions ne pouvaient pas se défendre, le corps à corps était injouable).
@@ -974,7 +976,7 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 
 **v87** :
 - **Convalescence de 3 nuits** : une unité tombée la nuit N revient au jour N+4, avec tous ses PV.
-- **Route du Colosse** : pendant la pause de sa nuit, sa route s’affiche en rouge (flèche animée de la route jusqu’à l’abri).
+- **Route du Colosse** : sa route s’affiche en rouge (flèche animée de la route jusqu’à l’abri) ; depuis la v434, dès le jour de la nuit de boss.
 - **Conseils au bon moment** : une bulle, une seule fois par joueur, la première fois qu’une situation arrive (fusion, évolution, bonus de faction, équipe complète, escouade, limite d’unités, poste, équipement, unité blessée, nuit rouge, Colosse, pause, nuit de répit, mutation). Les cartes, elles, se débloquent déjà progressivement (22 au départ, les autres achetées avec les points).
 - **Sensations** : chiffres de dégâts plus gros et orange à partir de 10 (avec secousse), éclaboussure et anneau à chaque mort, éclair et secousse à la mort des gros zombies, secousse plus forte quand l’abri est touché.
 

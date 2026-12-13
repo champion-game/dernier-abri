@@ -1261,7 +1261,7 @@ $('#event').addEventListener('click', () => {
     fz = Z.frenzy(G),
     dm = Z.dmgBonus(G.night);
   SFX.play('ui');
-  show(_t`<h2 class="pw">Nuit ${G.night}</h2>${G.event.p ? `<p class="poem">${G.event.p}</p>` : ''}<p><b>${G.event.n}</b> : ${G.event.d}.</p>${Z.pressure(G.night) ? _t`<p>${ii('drop')} <b>Nuit rouge</b> : 15 % de zombies en plus, puis une mutation instable et une relique à l’aube.</p>` : ''}${Z.respite(G.night, G) ? _t`<p>${ii('moon')} <b>Nuit de répit</b> : 30 % de zombies en moins.</p>` : ''}${Z.bigNight(G, w) ? _t`<p>${ii('skull')} <b>Nuit de boss : ${bossName(G.night)}</b>. La horde arrive en 2 vagues, le boss dans la seconde. ${Z.ZT[Z.leadBoss(G.night) || 'boss'].info.replace(/^[^:]*: /, '')}.</p>` : ''}${fz ? _t`<p>${ii('drop')} <b>Frénésie meurtrière</b>  : +${fz} % de PV pour tous les zombies (+10 % de plus chaque nuit).</p>` : ''}
+  show(_t`<h2 class="pw">Nuit ${G.night}</h2>${G.event.p ? `<p class="poem">${G.event.p}</p>` : ''}<p><b>${G.event.n}</b> : ${G.event.d}.</p>${Z.pressure(G.night) ? _t`<p>${ii('drop')} <b>Nuit rouge</b> : 15 % de zombies en plus, puis une mutation instable et une relique à l’aube.</p>` : ''}${Z.respite(G.night, G) ? _t`<p>${ii('moon')} <b>Nuit de répit</b> : 30 % de zombies en moins.</p>` : ''}${Z.bigNight(G, w) ? _t`<p>${ii('skull')} <b>Nuit de boss : ${bossName(G.night)}</b>. Il sort par la route de ton Tank le plus solide (en rouge sur le plateau), au milieu de la nuit. ${Z.ZT[Z.leadBoss(G.night) || 'boss'].info.replace(/^[^:]*: /, '')}.</p>` : ''}${fz ? _t`<p>${ii('drop')} <b>Frénésie meurtrière</b>  : +${fz} % de PV pour tous les zombies (+10 % de plus chaque nuit).</p>` : ''}
   <div class="deck">${Z.ZK.filter(k => w[k])
     .map(
       k =>
@@ -1701,11 +1701,8 @@ const HINTS = {
   boss:
     ii('skull') +
     _t(
-      ' <b>Nuit de boss.</b> Toutes les 10 nuits, un boss mène la horde : le Colosse (nuit 10), la Mère (20), le Patient Zéro (30). La horde arrive en 2 vagues. Pendant la pause, sa route s’affiche en rouge : mets-y murs, Tank et pièges. Il fait 10 dégâts par coup et frappe l’abri sans mourir.',
+      ' <b>Nuit de boss.</b> Toutes les 10 nuits, un boss mène la horde : le Colosse (nuit 10), la Mère (20), le Patient Zéro (30). Il sort par la route la plus proche de ton Tank le plus solide (sans Tank, une route au hasard) : sa route s’affiche en rouge dès le jour. Pas de pause la nuit : prépare son chemin avec murs, Tank et pièges. Il fait 10 dégâts par coup et frappe l’abri sans mourir.',
     ),
-  pause: _t(
-    '⏸️ <b>Pause entre les vagues.</b> Le boss arrivera par la route en rouge. Déplace tes cartes sur son chemin, puis relance.',
-  ),
   mere:
     ii('skull') +
     _t(
@@ -1779,7 +1776,6 @@ function checkHints() {
     if (G.grid.some(u => u && Z.eqOf(u).length)) hint('equip');
     if ((G.bench || []).some(u => u.koUntil)) hint('ko');
     if (G.muts && G.muts.length) hint('mut');
-    if (S.pause) hint('pause');
     if (!S.busy && ov.hidden) {
       if (Z.bigNight(G)) {
         hint('boss');

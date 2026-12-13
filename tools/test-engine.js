@@ -1955,24 +1955,41 @@ check('Boss : Colosse nuit 10, la Mère nuit 20 (+1 Colosse), le Patient Zéro n
     const b = st.pending.filter(p => Z.ZT[p.k].boss);
     eq(b.length, nb);
     eq(b[0].k, lead);
-    ok(st.waves === 2, 'pas de pause entre les vagues nuit ' + n);
+    ok(!st.waves, 'la nuit de boss ne doit plus avoir de pause, nuit ' + n);
   }
 });
-check("Nuit de boss : un zombie bloqué en 1re vague n'empêche pas le boss d'arriver", () => {
+check('Nuit de boss : sans pause, le boss sort par la route du Tank le plus solide', () => {
   const st = fresh();
   st.night = 10;
   st.shelter = st.maxS = 1e6;
+  const M = (Z.N - 1) / 2,
+    est = M * Z.N + Z.N - 1;
+  st.grid[M * Z.N + M + 3] = { t: 'riot', hp: 30, max: 30 };
+  st.grid[(M - 3) * Z.N + M] = { t: 'riot', hp: 5, max: 30 };
+  eq(Z.bossRoad(st), est);
   Z.startNight(st, rng(1));
-  st.pending = st.pending.filter(p => p.wave === 2);
-  st.z = [{ id: 950, k: 'spit', pos: 1 * Z.N + 4, hp: 1e6, max: 1e6, cd: 1e6, style: 0 }];
-  let t = 0;
-  while (!st.z.some(z => Z.ZT[z.k].boss) && t < 400) {
-    Z.step(st);
+  const b = st.pending.filter(p => Z.ZT[p.k].boss);
+  ok(b.length && b.every(p => p.pos === est), 'le boss ne sort pas à l’est');
+  let t = 0,
+    pause = 0;
+  while (!st.z.some(z => Z.ZT[z.k].boss) && t < 600) {
+    if (Z.step(st).pause) pause++;
     t++;
   }
   ok(
     st.z.some(z => Z.ZT[z.k].boss),
-    "le boss n'arrive jamais (vague " + st.wave + ')',
+    "le boss n'arrive jamais",
+  );
+  eq(pause, 0);
+  // sans Tank : une route tirée au sort, la même le jour et la nuit
+  const s2 = fresh();
+  s2.night = 10;
+  const r = Z.bossRoad(s2, rng(3));
+  eq(Z.bossRoad(s2), r);
+  Z.startNight(s2, rng(4));
+  ok(
+    s2.pending.filter(p => Z.ZT[p.k].boss).every(p => p.pos === r),
+    'route du boss changée à la tombée de la nuit',
   );
 });
 check('Cracheur : après 3 crachats sur un mur, il avance au contact', () => {

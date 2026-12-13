@@ -1376,7 +1376,8 @@ const Z = (() => {
   // pas d'un boss : en ligne droite, sans entrer dans la forêt
   const bossStep = (p, t, style) => {
     const m = moves(p, t, style);
-    return m.find(j => !isForest(j)) ?? m[0];
+    // cible au bord (ex. un bruit lancé sur la forêt) : il rentre vers la maison plutôt que de longer la forêt
+    return m.find(j => !isForest(j)) ?? moves(p, C, style).find(j => !isForest(j)) ?? m[0];
   };
   /* ---------- chemins des zombies ----------
     Chaque tour, une carte des distances jusqu'à la cible (l'abri ou un leurre) est calculée pour toute la carte.
@@ -2910,12 +2911,35 @@ const Z = (() => {
     st.spawned = (st.spawned || 0) + 1;
     return z;
   }
-  // nuit du Colosse : la horde arrive en 2 vagues (le Colosse dans la 2ᵉ), avec une pause entre les deux où l'on déplace librement ses unités.
-  // Toutes les autres nuits arrivent d'un seul tenant.
+  // v434 (Amine) : les nuits de boss se jouent d'un seul tenant, sans pause ni déplacement. Le boss sort par la route
+  // du côté du Tank le plus solide (le joueur choisit donc pendant le jour où il arrive) ; sans Tank, par une route tirée
+  // au sort et annoncée dès le jour.
   const WAVES_N = 2;
   function bigNight(st, w) {
     w = w || waveList(st);
     return BOSSES.some(k => w[k] > 0);
+  }
+  // routes par où la horde peut entrer cette nuit (Fusée de détresse, lieu)
+  function nightEdges(st) {
+    const ps = (PLACES[st.place] || {}).sides;
+    return st.side >= 0
+      ? EDGES.filter(i => sideOf(i) === st.side)
+      : ps
+        ? EDGES.filter(i => ps.includes(sideOf(i)) && !(ps.indexOf(0) < 0 && rc(i)[0] === 0))
+        : EDGES;
+  }
+  // la route du boss : celle la plus proche du Tank qui a le plus de PV ; sans Tank, une route tirée au sort une fois
+  // par nuit (gardée dans la sauvegarde pour que l'annonce du jour et la nuit concordent)
+  function bossRoad(st, rnd) {
+    const edges = nightEdges(st);
+    let tank = -1;
+    st.grid.forEach((u, i) => {
+      if (u && isUnit(u.t) && roleOf(u.t) === 'tank' && (tank < 0 || u.hp > st.grid[tank].hp)) tank = i;
+    });
+    if (tank >= 0) return edges.reduce((a, e) => (cheb(e, tank) < cheb(a, tank) ? e : a));
+    if (!st.bossAlea || st.bossAlea.n !== st.night || !edges.includes(st.bossAlea.pos))
+      st.bossAlea = { n: st.night, pos: edges[Math.floor((rnd || Math.random)() * edges.length)] };
+    return st.bossAlea.pos;
   }
   function nextWave(st) {
     st.wave = (st.wave || 1) + 1;
@@ -2955,33 +2979,28 @@ const Z = (() => {
     st.alarmT = 0;
     for (const k of ZK) if (!ZT[k].boss) for (let j = 0; j < w[k]; j++) list.push(k);
     shuffle(list, rnd);
-    const ps = (PLACES[st.place] || {}).sides,
-      edges =
-        st.side >= 0
-          ? EDGES.filter(i => sideOf(i) === st.side)
-          : ps
-            ? EDGES.filter(i => ps.includes(sideOf(i)) && !(ps.indexOf(0) < 0 && rc(i)[0] === 0))
-            : EDGES;
-    const per = Math.ceil(list.length / WAVES_N) || 1;
-    st.waves = big ? WAVES_N : 0;
+    const edges = nightEdges(st);
+    st.waves = 0;
     st.freeMove = 0;
     st.wave = 1;
     st.wtick = 0;
     st.rush = 0;
-    st.pending = list.map((k, j) => {
-      const wv = big ? 1 + Math.floor(j / per) : 1,
-        jj = big ? j - (wv - 1) * per : j;
-      return { k, wave: wv, at: 1 + Math.floor(jj * 1.3), pos: edges[Math.floor(rnd() * edges.length)] };
-    });
+    st.pending = list.map((k, j) => ({
+      k,
+      wave: 1,
+      at: 1 + Math.floor(j * 1.3),
+      pos: edges[Math.floor(rnd() * edges.length)],
+    }));
     const bl = [];
     const L = leadBoss(st.night);
     if (L && w[L]) for (let j = 0; j < w[L]; j++) bl.push(L);
     BOSSES.forEach(k => {
       if (k !== L) for (let j = 0; j < (w[k] || 0); j++) bl.push(k);
     });
-    bl.forEach((k, j) =>
-      st.pending.push({ k, wave: big ? WAVES_N : 1, at: 10 + j * 12, pos: edges[Math.floor(rnd() * edges.length)] }),
-    );
+    // le boss arrive quand la seconde moitié de la horde entre (là où commençait l'ancienne 2ᵉ vague)
+    const bossAt = big ? 10 + Math.floor((Math.ceil(list.length / WAVES_N) || 1) * 1.3) : 10,
+      road = bl.length ? bossRoad(st, rnd) : 0;
+    bl.forEach((k, j) => st.pending.push({ k, wave: 1, at: bossAt + j * 12, pos: road }));
     st.cap = Math.max(90, st.pending.reduce((m, p) => Math.max(m, p.at), 0) + 60);
     st.wend = st.pending.filter(p => (p.wave || 1) === 1).reduce((m, p) => Math.max(m, p.at), 0) + 60;
     st.z = [];
@@ -5371,6 +5390,7 @@ const Z = (() => {
     LEGACY_KILLS,
     legacies,
     bigNight,
+    bossRoad,
     nextWave,
     WAVES_N,
     AMMO_MAX,

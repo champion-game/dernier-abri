@@ -453,6 +453,8 @@ async function run(vp, label, lang = 'fr') {
       await p.evaluate(() => {
         G.maxS = G.shelter = 200;
       });
+      // v434 : jour de la nuit du Colosse, sa route (côté du Tank) s'affiche en rouge
+      if (n === 10) await shot('09-route-colosse');
       await click('#go');
       await p.evaluate(() => {
         SPEED = 16;
@@ -465,13 +467,10 @@ async function run(vp, label, lang = 'fr') {
         await p.evaluate(() => {
           if (SPEED === 1) SPEED = 16;
         });
-        // nuit du Colosse : pause entre les 2 vagues, on relance
+        // v434 : plus de pause pendant les nuits de boss
         if (await p.evaluate(() => !!S.pause)) {
-          if (n === 10) await shot('09-pause-colosse');
+          problems.push(`${label} : pause pendant la nuit ${n}`);
           await click('#go');
-          await p.evaluate(() => {
-            SPEED = 16;
-          });
         }
         if (t === 8) {
           const fps = await p.evaluate(
