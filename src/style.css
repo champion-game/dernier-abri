@@ -17648,3 +17648,183 @@ html.ecran-ouvert .hand :is(.cf, .cf *)::after {
     animation: none;
   }
 }
+/* ===== Options en onglets (v416) : une liste de réglages façon jeu, plus de menus déroulants de site web ===== */
+html.artx .panel .opt-onglets {
+  display: flex;
+  margin: 0 0 6px;
+  border-bottom: 1px solid rgba(241, 230, 207, 0.14);
+}
+html.artx .panel .opt-onglets button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  box-shadow: none;
+  color: #8d806b;
+  font: 600 14px var(--ax-head);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+html.artx .panel .opt-onglets button.on {
+  color: var(--axcr, #f1e6cf);
+  border-bottom-color: var(--lantern);
+}
+html.artx .panel .opts.opts2 {
+  display: block !important;
+  min-height: 400px; /* la fenêtre ne saute pas en changeant d'onglet */
+}
+html.artx .opts2 .opt-sec {
+  display: none;
+  flex-direction: column;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(241, 230, 207, 0.1);
+  overflow: hidden;
+}
+html.artx .opts2[data-onglet='jeu'] [data-sec='jeu'],
+html.artx .opts2[data-onglet='audio'] [data-sec='audio'],
+html.artx .opts2[data-onglet='affichage'] [data-sec='affichage'],
+html.artx .opts2[data-onglet='touches'] [data-sec='touches'] {
+  display: flex;
+}
+/* une ligne par réglage : le nom à gauche, la commande à droite */
+html.artx .opts2 .opt-sec > label {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--axcr, #f1e6cf);
+  border-bottom: 1px solid rgba(241, 230, 207, 0.08);
+}
+html.artx .opts2 .opt-sec > label:last-child {
+  border-bottom: 0;
+}
+html.artx .opts2 .opt-sec > label.chk {
+  flex-direction: row-reverse;
+}
+html.artx .opts2 .opt-sec > label.chk input {
+  margin-left: auto;
+}
+/* volumes : nom et valeur au-dessus, curseur sur toute la largeur */
+html.artx .opts2 label.opt-vol {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 14px 12px;
+}
+html.artx .opts2 label.opt-vol span {
+  display: flex;
+  justify-content: space-between;
+}
+html.artx .opts2 label.opt-vol b {
+  font: 600 15px var(--ax-head);
+  color: var(--lantern);
+}
+html.artx .panel .opts2 select.opt-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+html.artx .opts2 .opt-pas {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+html.artx .opts2 .opt-pas output {
+  min-width: 96px;
+  text-align: center;
+  font: 600 15px var(--ax-head);
+  letter-spacing: 0.03em;
+}
+html.artx .opts2 .opt-pas button {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+/* flèches dessinées en CSS (pas de caractère spécial) */
+html.artx .opts2 .opt-pas button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: solid var(--lantern);
+  border-width: 0 0 3px 3px;
+  transform: translate(-30%, -50%) rotate(45deg);
+}
+html.artx .opts2 .opt-pas .opt-suiv::before {
+  transform: translate(-70%, -50%) rotate(-135deg);
+}
+html.artx .opts2 .opt-pas button:active {
+  background: rgba(241, 230, 207, 0.08);
+}
+html.artx .opts2 .opt-pas button:focus-visible {
+  outline: 2px solid var(--lantern);
+  outline-offset: -2px;
+}
+html.artx .opts2 [data-sec='touches'] .keys {
+  margin: 0;
+  padding: 12px 14px;
+}
+/* ===== v416 : écran du jour sur téléphone, tailles minimales de texte et zones à toucher ===== */
+/* « Nuit rouge dans N » était à 8 px : information importante, on la rend lisible */
+html.artx.ax3:not(.felton) #axSky #round .axn {
+  font-size: 10.5px !important;
+}
+html.artx.ax3:not(.felton) #horde .tc {
+  font-size: 12px !important;
+}
+html.artx.ax3:not(.felton) .axpt em {
+  font-size: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+html.artx.ax3:not(.felton) #ax3 #info {
+  font-size: 12px;
+}
+/* les petits boutons du haut (pause, son…) gardent leur taille mais se touchent sur 44 px de haut */
+html.artx.ax3:not(.felton) #axIcons > button {
+  position: relative;
+}
+html.artx.ax3:not(.felton) #axIcons > button::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute;
+  inset: -9px -1px;
+}
+/* ferraille du bouton Troc : petite pastille dans le coin (elle tombait sous le bouton, comme un « 0 » perdu) */
+html.artx.ax3 #axIcons > #troc {
+  position: relative;
+}
+html.artx.ax3 #axIcons #trocN {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  min-width: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: #0d0b09;
+  border: 1px solid #4a3c30;
+  font-size: 10px;
+  line-height: 13px;
+  text-align: center;
+  pointer-events: none;
+}

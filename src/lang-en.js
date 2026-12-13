@@ -1406,9 +1406,6 @@ I18N.en = {
     '<label class="chk"><input type="checkbox" data-o="vib" {0}> Phone vibration</label>',
   '<label>Dos des cartes<select data-o="back"><option value="" {0}>Classique</option><option value="gold" {1}>Doré (victoire)</option></select></label><label>Abri<select data-o="shelter"><option value="" {2}>Maison</option><option value="fort" {3}>Maison fortifiée (victoire)</option></select></label>':
     '<label>Card back<select data-o="back"><option value="" {0}>Classic</option><option value="gold" {1}>Gold (victory)</option></select></label><label>Shelter<select data-o="shelter"><option value="" {2}>House</option><option value="fort" {3}>Fortified house (victory)</option></select></label>',
-  '<h3>Raccourcis clavier</h3><dl class="keys">{0}</dl>': '<h3>Keyboard shortcuts</h3><dl class="keys">{0}</dl>',
-  '<h2 class="pw">Options</h2><div class="opts">\n  <label>Langue<select data-o="lang"><option value="fr" {0}>Français</option><option value="en" {1}>English</option></select></label>\n  <label><span>Effets sonores <b>{2} %</b></span><input type="range" min="0" max="100" step="5" value="{3}" data-o="sfx"></label>\n  <label><span>Musique et ambiance <b>{4} %</b></span><input type="range" min="0" max="100" step="5" value="{5}" data-o="mus"></label>\n  <label>Vitesse de la nuit au départ<select data-o="speed">{6}</select></label>\n  {7}\n  {8}\n  <label class="chk"><input type="checkbox" data-o="shake" {9}> Secousses de l’écran</label>\n  {10}\n  {11}\n  <label class="chk"><input type="checkbox" data-o="all" {12}> Tout afficher dès le départ (factions, niveaux, collection), pour les joueurs habitués</label>\n  <label class="chk"><input type="checkbox" data-o="eco" {13}> Mode économie (petits téléphones : moins d’effets, plateau moins détaillé)</label>\n  <label class="chk"><input type="checkbox" data-o="text" {14}> Texte plus grand</label>\n  <label class="chk"><input type="checkbox" data-o="cb" {15}> Couleurs adaptées au daltonisme (barres de vie bleu, orange et rose)</label>\n </div>{16}<button type="button" class="go" data-a="optclose">Retour</button>':
-    '<h2 class="pw">Options</h2><div class="opts">\n  <label>Language<select data-o="lang"><option value="fr" {0}>Français</option><option value="en" {1}>English</option></select></label>\n  <label><span>Sound effects <b>{2}%</b></span><input type="range" min="0" max="100" step="5" value="{3}" data-o="sfx"></label>\n  <label><span>Music and ambience <b>{4}%</b></span><input type="range" min="0" max="100" step="5" value="{5}" data-o="mus"></label>\n  <label>Starting night speed<select data-o="speed">{6}</select></label>\n  {7}\n  {8}\n  <label class="chk"><input type="checkbox" data-o="shake" {9}> Screen shake</label>\n  {10}\n  {11}\n  <label class="chk"><input type="checkbox" data-o="all" {12}> Show everything from the start (factions, levels, collection), for experienced players</label>\n  <label class="chk"><input type="checkbox" data-o="eco" {13}> Power saving mode (small phones: fewer effects, less detailed board)</label>\n  <label class="chk"><input type="checkbox" data-o="text" {14}> Larger text</label>\n  <label class="chk"><input type="checkbox" data-o="cb" {15}> Colorblind-friendly colors (blue, orange and pink health bars)</label>\n </div>{16}<button type="button" class="go" data-a="optclose">Back</button>',
   '<label class="chk"><input type="checkbox" data-o="fs" {0}> Plein écran</label>':
     '<label class="chk"><input type="checkbox" data-o="fs" {0}> Fullscreen</label>',
   '<label>Curseur de la souris<select data-o="cur">{0}</select></label>':
@@ -2834,4 +2831,23 @@ I18N.en = {
   'Reconstruit !': 'Rebuilt!',
   '{0} PV soignés ou réparés · 5 PV = 1 zombie tué': '{0} HP healed or repaired · 5 HP = 1 zombie killed',
   'PV soignés ou réparés': 'HP healed or repaired',
+  // v416 : options en onglets
+  Jeu: 'Game',
+  Audio: 'Audio',
+  Affichage: 'Display',
+  Touches: 'Keys',
+  Précédent: 'Previous',
+  Suivant: 'Next',
+  Langue: 'Language',
+  'Vitesse de la nuit au départ': 'Starting night speed',
+  'Effets sonores': 'Sound effects',
+  'Musique et ambiance': 'Music and ambience',
+  'Secousses de l’écran': 'Screen shake',
+  'Tout afficher dès le départ (factions, niveaux, collection), pour les joueurs habitués':
+    'Show everything from the start (factions, levels, collection), for experienced players',
+  'Mode économie (petits téléphones : moins d’effets, plateau moins détaillé)':
+    'Power saving mode (small phones: fewer effects, less detailed board)',
+  'Texte plus grand': 'Larger text',
+  'Couleurs adaptées au daltonisme (barres de vie bleu, orange et rose)':
+    'Colorblind-friendly colors (blue, orange and pink health bars)',
 };
