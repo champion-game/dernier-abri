@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barricard : tirs et visée (avant / après)</title>
+<meta name="claude:search" content="Démo animée avant / après des tirs d'un jeu de cartes de survie zombie vu du dessus. Trois tireurs 3D tirent sur des zombies qui avancent ; à droite, l'arme vise droit la cible et les tirs sont dessinés à l'encre. Boutons pour ralentir et afficher l'axe des armes.">
+<style>
+/* Maquette « tirs » : les vrais modèles 3D du jeu (survivants-3d.js, zombies-3d.js, mêmes animations), la même scène
+   jouée deux fois : AVANT (le jeu actuel) et APRÈS (arme alignée sur la cible + nouveaux effets de tir).
+   ?base=chemin vers la racine du jeu (défaut ../../)  &lent=1 (ralenti ×0,35) */
+html, body { margin: 0; background: #17130f; color: #efe6d2; font: 15px/1.4 system-ui, sans-serif; }
+h1 { font-size: 19px; margin: 14px 12px 4px; }
+p.intro { margin: 0 12px 10px; color: #c9bfa8; max-width: 1080px; }
+#panneaux { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 12px 12px; }
+.pan { flex: 1 1 340px; max-width: 540px; }
+.pan h2 { font-size: 16px; margin: 4px 0 6px; letter-spacing: .5px; }
+.pan h2 b { display: inline-block; padding: 1px 8px; border-radius: 4px; margin-right: 6px; }
+.avant h2 b { background: #6b5d4a; }
+.apres h2 b { background: #b8401f; }
+.scene { position: relative; width: 100%; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px #000a;
+  background-repeat: no-repeat; }
+.scene::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 95%, #3a3a5a55, #0b0e22cc 75%); }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pan ul { margin: 8px 0 0; padding-left: 18px; color: #d7ccb5; font-size: 14px; }
+#barre { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 12px 16px; }
+#barre button { background: #2c251d; color: #efe6d2; border: 1px solid #5a4a38; border-radius: 6px; padding: 8px 12px; font-size: 14px; }
+#barre button.on { background: #b8401f; border-color: #e0703a; }
+#etat { padding: 0 12px; color: #9c917c; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Tirs et visée des tireurs</h1>
+<p class="intro">Même scène, mêmes modèles et mêmes animations que dans le jeu. Trois tireurs (Miss One-Colt au pistolet,
+Calibre 12 au fusil à pompe, la Biathlète à genou au fusil de précision) tirent sur les zombies qui arrivent.</p>
+<div id="barre"><button id="lent">Ralenti</button><button id="lignes">Afficher l’axe des armes</button></div>
+<div id="etat">Chargement des modèles…</div>
+<div id="panneaux">
+  <div class="pan avant"><h2><b>AVANT</b>le jeu aujourd’hui</h2><div class="scene" id="sA"></div>
+    <ul><li>L’animation tient le pistolet 12 à 23° de travers, la Biathlète 30 à 39°.</li>
+    <li>Le tir part du canon mais pas dans l’axe : la balle semble sortir de côté.</li></ul></div>
+  <div class="pan apres"><h2><b>APRÈS</b>proposition</h2><div class="scene" id="sB"></div>
+    <ul><li>Le buste pivote pour que le canon vise la cible, à plat : le tir part droit.</li>
+    <li>Tirs à l’encre (comme les cartes) : traînée cernée de noir, éclair en étoile, fumée, impact, douilles.</li></ul></div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search);
+const BASE = Q.get('base') || '../../';
+document.querySelectorAll('.scene').forEach(s => (s.style.backgroundImage = `url('${BASE}assets/art/ui/plateau-herbe.webp')`));
+let LENT = Q.get('lent') === '1', LIGNES = false;
+const bLent = document.getElementById('lent'), bLig = document.getElementById('lignes');
+bLent.onclick = () => bLent.classList.toggle('on', (LENT = !LENT));
+bLig.onclick = () => bLig.classList.toggle('on', (LIGNES = !LIGNES));
+if (LENT) bLent.classList.add('on');
+const etat = document.getElementById('etat');
+const LIBS = ['assets/lib/three.min.js', 'assets/lib/fflate.min.js', 'assets/lib/FBXLoader.js', 'assets/lib/SkeletonUtils.js',
+  'assets/lib/BufferGeometryUtils.js', 'src/zombies-3d.js', 'src/survivants-3d.js'];
+(function charger(k) {
+  if (k >= LIBS.length) return demarrer();
+  const s = document.createElement('script');
+  s.src = BASE + LIBS[k];
+  s.onload = () => charger(k + 1);
+  s.onerror = () => (etat.textContent = 'Fichier introuvable : ' + LIBS[k]);
+  document.head.appendChild(s);
+})(0);
+
+function demarrer() {
+  Promise.all([
+    fetch(BASE + 'assets/3d/xbot.fbx').then(r => r.arrayBuffer()),
+    fetch(BASE + 'assets/3d/survivants-clips-jeu.json').then(r => r.json()),
+    fetch(BASE + 'assets/3d/zombies-clips.json').then(r => r.json()),
+  ]).then(([b, js, jz]) => lancer(b, js, jz)).catch(e => { etat.textContent = 'Erreur : ' + e.message; console.error(e); });
+}
+
+// encre noire des personnages (option B3 du jeu, v419) : ombre presque noire à bord net, côté opposé au soleil
+const ENCRE = `
+  #if NUM_DIR_LIGHTS > 0
+  { float soleilN = dot(normal, directionalLights[0].direction);
+    float eclaire = smoothstep(0.26, 0.32, soleilN);
+    float clarte = dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2));
+    vec3 encre = mix(outgoingLight * 0.5, vec3(0.05, 0.035, 0.03) * (0.45 + 0.9 * clarte), 0.85);
+    outgoingLight = mix(encre, outgoingLight, eclaire); }
+  #endif
+  gl_FragColor = vec4( outgoingLight, diffuseColor.a );`;
+
+function lancer(base, js, jz) {
+  const MZ = zombiesMixamo(THREE), MS = survivantsMixamo(THREE, MZ);
+  const parse = j => { const C = {}; for (const n in j) { C[n] = THREE.AnimationClip.parse(j[n]); C[n].uuid = THREE.MathUtils.generateUUID(); } return C; };
+  const CS = parse(js), CZ = parse(jz);
+  const corps = new THREE.FBXLoader().parse(base, '');
+  const flash = { value: 0 };
+  function encrer(root, avecFlash) {
+    root.traverse(o => { if (!o.material) return;
+      o.material = [].concat(o.material).map(m => {
+        if (!m.isMeshToonMaterial) return m;
+        const c = m.clone(), f = avecFlash ? { value: 0 } : null;
+        if (f) (o.userData.flash = o.userData.flash || []).push(f);
+        c.onBeforeCompile = sh => {
+          sh.fragmentShader = sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', ENCRE);
+          if (f) { sh.uniforms.flashZ = f;
+            sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform float flashZ;\nvoid main() {')
+              .replace('#include <aomap_fragment>', 'totalEmissiveRadiance += vec3(1.0) * flashZ;\n#include <aomap_fragment>'); }
+        };
+        c.customProgramCacheKey = () => 'encre' + (f ? 'f' : '');
+        return c;
+      });
+      if (o.material.length === 1) o.material = o.material[0];
+    });
+  }
+  const cloner = () => { const m = THREE.SkeletonUtils.clone(corps); m.traverse(o => { if (o.isSkinnedMesh) o.geometry = o.geometry.clone(); }); return m; };
+  const survivant = id => { const Z = MS.ROSTER.find(r => r.id === id); const m = cloner(); MS.habiller(m, Z); MS.fusionner(m); encrer(m, false); return { m, Z }; };
+  const zombie = id => { const Z = MZ.ROSTER.find(r => r.id === id); const m = cloner(); MZ.habiller(m, Z); MZ.fusionner(m); encrer(m, true); return { m, Z }; };
+
+  const scenes = [creerScene('sA', false), creerScene('sB', true)];
+  window.SCENES = scenes;
+  etat.textContent = '';
+  // une seule horloge pour les deux scènes : les zombies arrivent au même moment des deux côtés
+  let prec = performance.now(), t = 0;
+  const avancer = dt => { t += dt; scenes.forEach(s => { try { s.maj(dt, t); } catch (e) { console.error(e); } }); };
+  window.avancer = avancer; // ?pas=1 : horloge pilotée de l'extérieur (captures image par image)
+  if (Q.get('pas') !== '1')
+    (function boucle(now) {
+      avancer(Math.min(0.05, (now - prec) / 1000) * (LENT ? 0.35 : 1));
+      prec = now;
+      requestAnimationFrame(boucle);
+    })(prec);
+
+  function creerScene(idDom, apres) {
+    const dom = document.getElementById(idDom);
+    const COLS = 3, ROWS = 4, CASE_M = 1.2, W = COLS * CASE_M, H = ROWS * CASE_M;
+    const LARG = Math.round(Math.min(540, dom.clientWidth || 360)), HAUT = Math.round(LARG * ROWS / COLS);
+    dom.style.height = HAUT + 'px';
+    // herbe du plateau du jeu à la même échelle : une case du dessin = une case de 1,2 m
+    const K = LARG / COLS / 88.8;
+    dom.style.backgroundSize = 1254 * K + 'px auto';
+    dom.style.backgroundPosition = -235 * K + 'px ' + -214 * K + 'px';
+    const DPR = Math.min(2, window.devicePixelRatio || 1);
+    const toile = document.createElement('canvas'), fxT = document.createElement('canvas');
+    dom.append(toile, fxT);
+    const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true });
+    rendu.setPixelRatio(DPR); rendu.setSize(LARG, HAUT, false); rendu.setClearColor(0, 0);
+    fxT.width = LARG * DPR; fxT.height = HAUT * DPR;
+    const ctx = fxT.getContext('2d'); ctx.scale(DPR, DPR);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0x8a9ad8, 0x201a20, 0.75));
+    const lune = new THREE.DirectionalLight(0xdde4ff, 1.05); lune.position.set(-7, 3.5, 3); scene.add(lune);
+    const contre = new THREE.DirectionalLight(0x9fd0ff, 0.5); contre.position.set(3, 6, -8); scene.add(contre);
+    const cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 50);
+    cam.position.set(0, 20, 0.001); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
+    const PXM = LARG / W; // pixels par mètre
+    const vers2D = v => ({ x: (v.x + W / 2) * PXM, y: (v.z + H / 2) * PXM });
+    const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
+    const HAUT_Y = new THREE.Vector3(0, 1, 0);
+
+    // ---------- tireurs ----------
+    const CADENCE = { gun: 0.85, sht: 1.35, snp: 2.1 };
+    const tireurs = [['gun', 0], ['sht', 1], ['snp', 2]].map(([id, col]) => {
+      const { m, Z } = survivant(id);
+      m.scale.setScalar(0.01 * 1.3 * (Z.taille || 1));
+      const x = (col + 0.5) * CASE_M - W / 2, z = H / 2 - 0.62 * CASE_M;
+      m.position.set(x, 0, z);
+      scene.add(m);
+      const mixer = new THREE.AnimationMixer(m);
+      const gV = MS.geste(Z, 'viser'), gA = MS.geste(Z, 'agir');
+      const aV = mixer.clipAction(CS[gV[0]]); aV.timeScale = gV[1] * 1.4; aV.play(); aV.time = col * 0.4;
+      const aA = mixer.clipAction(CS[gA[0]]); aA.setLoop(THREE.LoopOnce); aA.clampWhenFinished = true; aA.timeScale = gA[1] * 1.4;
+      let os = {}; m.traverse(o => { if (o.isBone) { const n = o.name.replace(/^mixamorig:?/, ''); if (!os[n]) os[n] = o; } });
+      return { id, Z, m, mixer, aV, aA, bout: m.getObjectByName('bout'), os, x, z,
+        cap: Math.PI, prochain: 0.6 + col * 0.35, tir: false, lacet: 0, tangage: 0, recul: 0 };
+    });
+
+    // ---------- zombies : ils arrivent du haut, sous des angles variés ----------
+    const NOMS_Z = ['walk', 'run', 'fat'];
+    const zombies = NOMS_Z.map((id, k) => {
+      const { m, Z } = zombie(id);
+      m.scale.setScalar(0.01 * (Z.taille || 1));
+      scene.add(m);
+      const mixer = new THREE.AnimationMixer(m);
+      const a = mixer.clipAction(CZ[k === 1 ? 'course' : k === 2 ? 'marche2' : 'marche']); a.play();
+      const zz = { id, m, mixer, a, flashs: [], pv: 0, mort: 0, k };
+      m.traverse(o => o.userData.flash && zz.flashs.push(...o.userData.flash));
+      apparaitre(zz, k * 1.4);
+      return zz;
+    });
+    function apparaitre(zz, retard) {
+      const xs = [-1.4, -0.7, 0, 0.7, 1.4];
+      zz.x = xs[(zz.k * 2 + Math.floor((zz.vies = (zz.vies || 0) + 1) * 1.7)) % 5];
+      zz.z = -H / 2 - 0.4 - (retard || 0);
+      zz.cible = tireurs[(zz.k + zz.vies) % 3];
+      zz.vit = zz.k === 1 ? 0.95 : zz.k === 2 ? 0.42 : 0.55;
+      zz.pv = zz.k === 2 ? 6 : 3; zz.mort = 0; zz.recule = 0;
+      zz.m.visible = true; zz.m.position.y = 0;
+      zz.a.time = zz.k * 0.3;
+    }
+
+    // ---------- effets 2D ----------
+    const FX = [], DOUILLES = [];
+    const plus = f => (f.t0 = t, FX.push(f));
+
+    function tirer(ti, zz) {
+      ti.aA.reset().play(); ti.aA.crossFadeFrom(ti.aV, 0.08, false); ti.tir = true; ti.recul = 1;
+      ti.m.updateMatrixWorld(true);
+      const b = vers2D(ti.bout.getWorldPosition(v1));
+      const c = vers2D(zz.m.position), cy = c.y - 4;
+      const a = Math.atan2(cy - b.y, c.x - b.x);
+      const axe = axeArme(ti); // direction réelle du canon, vue du dessus
+      const big = ti.id === 'snp';
+      if (!apres) {
+        // le jeu actuel : drawTir et drawEclairBouche (game-draw.js), orientés sur la cible
+        const nb = ti.id === 'sht' ? 3 : 1;
+        for (let k = 0; k < nb; k++) plus({ type: 'trace', src: ti, x2: c.x + (nb > 1 ? (hasardFx() - 0.5) * 14 : 0), y2: cy + (nb > 1 ? (hasardFx() - 0.5) * 14 : 0),
+          c: big ? '#fff4c8' : '#ffd27a', w: big ? 2 : nb > 1 ? 1.1 : 1.5, dur: big ? 0.3 : 0.2, vit: big ? 3.2 : 2.6, queue: big ? 90 : nb > 1 ? 22 : 40, fumee: big });
+        plus({ type: 'eclair', src: ti, a: ti.cap - Math.PI / 2 + Math.PI, r: big ? 7 : ti.id === 'sht' ? 8 : 5, dur: 0.09 });
+      } else {
+        const nb = ti.id === 'sht' ? 5 : 1;
+        for (let k = 0; k < nb; k++) {
+          const ec = nb > 1 ? (k / (nb - 1) - 0.5) * 0.42 + (hasardFx() - 0.5) * 0.08 : 0, d = Math.hypot(c.x - b.x, cy - b.y);
+          plus({ type: 'encre', src: ti, x2: b.x + Math.cos(a + ec) * d, y2: b.y + Math.sin(a + ec) * d, w: big ? 3 : nb > 1 ? 1.7 : 2.4,
+            dur: big ? 0.45 : 0.22, vit: big ? 4 : nb > 1 ? 2.4 + hasardFx() * 0.8 : 2.8, queue: big ? 999 : nb > 1 ? 14 : 34, sniper: big, plomb: nb > 1 });
+        }
+        plus({ type: 'etoile', src: ti, r: big ? 15 : ti.id === 'sht' ? 15 : 11, dur: 0.1, rot: hasardFx() * 0.6 });
+        for (let k = 0; k < (big || ti.id === 'sht' ? 3 : 2); k++)
+          plus({ type: 'fumee', x: b.x, y: b.y, vx: Math.cos(axe) * (30 + k * 16) + (hasardFx() - 0.5) * 14, vy: Math.sin(axe) * (30 + k * 16) + (hasardFx() - 0.5) * 14,
+            r: (big || ti.id === 'sht' ? 4 : 3) + k, dur: 0.4 + k * 0.1 });
+        plus({ type: 'impact', x: c.x, y: cy, a, dur: 0.24, retard: Math.min(0.1, Math.hypot(c.x - b.x, cy - b.y) / (big ? 4000 : 2600)) });
+      }
+      // douille éjectée à droite de l'arme (même dessin des deux côtés, comme le jeu)
+      DOUILLES.push({ x: b.x, y: b.y, vx: Math.cos(axe + 1.7) * 60, vy: Math.sin(axe + 1.7) * 60, rot: hasardFx() * 6, t0: t });
+      plus({ type: 'lueur', x: b.x, y: b.y, r: big ? 60 : 46, dur: 0.12 });
+      zz.pv--; zz.flashT = t; zz.recule = 0.12;
+      if (zz.pv <= 0) zz.mort = 0.001;
+    }
+    let gFx = 3;
+    const hasardFx = () => ((gFx = (gFx * 48271) % 2147483647) / 2147483647);
+    function axeArme(ti) {
+      ti.m.updateMatrixWorld(true);
+      const p1 = ti.bout.getWorldPosition(v2), p0 = v3.set(0, -0.3, 0).add(ti.bout.position);
+      ti.bout.parent.localToWorld(p0);
+      return Math.atan2(p1.z - p0.z, p1.x - p0.x);
+    }
+
+    // ---------- APRÈS : le canon vise la cible ----------
+    // Après l'animation, on mesure l'axe du canon (du repère « bout » vers l'arrière de l'arme). Le corps entier tourne
+    // sur lui-même pour que cet axe passe par la cible (lacet), puis le buste (Spine2) se penche pour le mettre à plat
+    // (tangage). Les deux corrections sont lissées : les à-coups de l'animation (recul du pistolet) restent visibles.
+    function viserDroit(ti, cx, cz, dt) {
+      // lacet : tout le corps tourne sur lui-même (les tireurs se tiennent de biais, comme en vrai). Le canon est
+      // décalé du centre du corps (s : distance de son axe au pivot) : la ligne du tir passe par la cible quand
+      // r·sin(cap - angle de la cible) = s. Deux passes suffisent (la seconde corrige le léger effet de la rotation).
+      for (let pass = 0; pass < 2; pass++) {
+        ti.m.updateMatrixWorld(true);
+        const p1 = ti.bout.getWorldPosition(v1), p0 = v2.set(0, -0.3, 0).add(ti.bout.position);
+        ti.bout.parent.localToWorld(p0);
+        const d = v3.subVectors(p1, p0).setY(0).normalize();
+        const ox = ti.m.position.x, oz = ti.m.position.z;
+        const s = d.x * (p1.z - oz) - d.z * (p1.x - ox); // décalage latéral de l'axe du canon
+        const tx = cx - ox, tz = cz - oz, r = Math.hypot(tx, tz);
+        const voulu = Math.atan2(tx, tz) + Math.asin(Math.max(-0.9, Math.min(0.9, s / Math.max(r, 0.01))));
+        let e = voulu - Math.atan2(d.x, d.z); e = Math.atan2(Math.sin(e), Math.cos(e));
+        ti.m.rotation.y += e;
+      }
+      // tangage : on vise le niveau du torse du zombie (1 m) depuis le canon, lissé pour garder le recul de l'animation
+      ti.m.updateMatrixWorld(true);
+      const p1 = ti.bout.getWorldPosition(v1), p0 = v2.set(0, -0.3, 0).add(ti.bout.position);
+      ti.bout.parent.localToWorld(p0);
+      const d = v3.subVectors(p1, p0).normalize();
+      const pente = Math.asin(Math.max(-1, Math.min(1, d.y)));
+      ti.tangage += (pente - ti.tangage) * Math.min(1, dt * 6);
+      const sp = ti.os.Spine2 || ti.os.Spine1;
+      if (sp) {
+        const axe = new THREE.Vector3().crossVectors(d.setY(0).normalize(), HAUT_Y).normalize(); // horizontal, à côté du canon
+        q1.setFromAxisAngle(axe, -ti.tangage * 0.9);
+        sp.parent.getWorldQuaternion(q2);
+        const inv = q2.clone().invert();
+        sp.quaternion.premultiply(inv.multiply(q1).multiply(q2));
+      }
+    }
+
+    function maj(dt, t) {
+      // zombies : avancent vers leur tireur, reculent d'un pas quand ils sont touchés, s'effondrent au dernier tir
+      for (const zz of zombies) {
+        zz.mixer.update(zz.mort ? 0 : dt);
+        if (zz.mort) {
+          zz.mort += dt;
+          zz.m.position.y = -zz.mort * 0.9;
+          zz.m.rotation.x = Math.min(1.4, zz.mort * 5);
+          if (zz.mort > 0.8) { zz.m.rotation.x = 0; apparaitre(zz, 0.3); }
+        } else {
+          const dx = zz.cible.x - zz.x, dz = zz.cible.z - 0.9 - zz.z, d = Math.hypot(dx, dz) || 1;
+          const v = zz.recule > 0 ? -1.4 : zz.vit;
+          zz.recule = Math.max(0, zz.recule - dt);
+          if (d > 0.15) { zz.x += (dx / d) * v * dt; zz.z += (dz / d) * v * dt; }
+          else apparaitre(zz, 0.5);
+          zz.m.rotation.y = Math.atan2(dx, dz);
+        }
+        zz.m.position.x = zz.x; zz.m.position.z = zz.z;
+        const f = zz.flashT != null && t - zz.flashT < 0.09 ? 0.75 : 0;
+        zz.flashs.forEach(u => (u.value = f));
+      }
+      // tireurs : se tournent vers le zombie le plus proche (comme facing dans le jeu) et tirent à leur cadence
+      for (const ti of tireurs) {
+        let cible = null, best = 1e9;
+        for (const zz of zombies) { if (zz.mort || zz.z < -H / 2 + 0.3) continue; const d = Math.hypot(zz.x - ti.x, zz.z - ti.z); if (d < best) (best = d), (cible = zz); }
+        if (cible) {
+          const voulu = Math.atan2(cible.x - ti.x, cible.z - ti.z);
+          let e = voulu - ti.cap; e = Math.atan2(Math.sin(e), Math.cos(e));
+          ti.cap += e * Math.min(1, dt * 10);
+        }
+        if (ti.tir && !ti.aA.isRunning()) { ti.aV.reset().play(); ti.aV.crossFadeFrom(ti.aA, 0.25, false); ti.tir = false; }
+        ti.mixer.update(dt);
+        ti.m.rotation.y = ti.cap;
+        ti.recul = Math.max(0, ti.recul - dt * 7);
+        if (cible) ti.vise = { x: cible.x, z: cible.z }; // sans cible, il garde la visée de la dernière
+        if (apres && ti.vise) {
+          viserDroit(ti, ti.vise.x, ti.vise.z, dt);
+          // petit recul du corps vers l'arrière à chaque coup (4 cm, 8 pour le fusil à pompe)
+          const k = (ti.id === 'sht' ? 0.08 : 0.04) * ti.recul;
+          ti.m.position.x = ti.x - Math.sin(ti.cap) * k; ti.m.position.z = ti.z - Math.cos(ti.cap) * k;
+        }
+        ti.prochain -= dt;
+        if (cible && ti.prochain <= 0 && Math.abs(Math.atan2(Math.sin(Math.atan2(cible.x - ti.x, cible.z - ti.z) - ti.cap), 1)) < 0.25) {
+          ti.prochain = CADENCE[ti.id];
+          tirer(ti, cible);
+        }
+      }
+      rendu.render(scene, cam);
+      dessinerFx(t);
+    }
+
+    // ---------- dessin des effets ----------
+    function dessinerFx(t) {
+      ctx.clearRect(0, 0, LARG, HAUT);
+      // douilles au sol (laiton cerné d'encre), elles s'effacent après 1,5 s
+      for (let k = DOUILLES.length - 1; k >= 0; k--) {
+        const d = DOUILLES[k], e = t - d.t0;
+        if (e > 1.6) { DOUILLES.splice(k, 1); continue; }
+        const s = Math.min(e, 0.25);
+        ctx.save(); ctx.globalAlpha = Math.min(1, (1.6 - e) * 3);
+        ctx.translate(d.x + d.vx * s * (1 - s * 2), d.y + d.vy * s * (1 - s * 2) - Math.sin(Math.min(1, e / 0.25) * Math.PI) * 6);
+        ctx.rotate(d.rot + Math.min(e, 0.25) * 30);
+        ctx.fillStyle = '#d9a640'; ctx.strokeStyle = '#1a120a'; ctx.lineWidth = 1;
+        ctx.fillRect(-2.5, -1.2, 5, 2.4); ctx.strokeRect(-2.5, -1.2, 5, 2.4);
+        ctx.restore();
+      }
+      for (let k = FX.length - 1; k >= 0; k--) {
+        const f = FX[k], p = (t - f.t0) / f.dur;
+        if (p >= 1) { FX.splice(k, 1); continue; }
+        ctx.save();
+        try { DESSINS[f.type](f, Math.max(0, p), t); } catch (e) { console.error(e); }
+        ctx.restore();
+      }
+      // axe réel des armes (repère pour comparer) : trait pointillé blanc
+      if (LIGNES) for (const ti of tireurs) {
+        const b = vers2D(ti.bout.getWorldPosition(v1)), a = axeArme(ti);
+        ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + Math.cos(a) * 400, b.y + Math.sin(a) * 400); ctx.stroke(); ctx.restore();
+      }
+    }
+    const bouche = ti => vers2D(ti.bout.getWorldPosition(v1));
+    const DESSINS = {
+      // ===== AVANT : copie de drawTir / drawEclairBouche (game-draw.js) =====
+      trace(f, p) {
+        const m = bouche(f.src), x1 = m.x, y1 = m.y;
+        const dx = f.x2 - x1, dy = f.y2 - y1, len = Math.hypot(dx, dy) || 1, v = p * f.vit,
+          tete = Math.min(1, v), queue = Math.min(1, Math.max(0, v - f.queue / len));
+        if (queue >= 1) return;
+        const ax = x1 + dx * queue, ay = y1 + dy * queue, bx = x1 + dx * tete, by = y1 + dy * tete;
+        ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        const gr = ctx.createLinearGradient(ax, ay, bx, by); gr.addColorStop(0, 'rgba(255,200,120,0)'); gr.addColorStop(1, f.c);
+        ctx.globalAlpha = 0.35; ctx.strokeStyle = gr; ctx.lineWidth = f.w * 3.2; ligne(ax, ay, bx, by);
+        ctx.globalAlpha = 1; ctx.lineWidth = f.w; ligne(ax, ay, bx, by);
+        if (tete < 1) rond(bx, by, f.w * 0.9, '#fffbe8');
+        if (f.fumee) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 0.18 * (1 - p); ctx.strokeStyle = 'rgb(230,225,215)'; ctx.lineWidth = f.w * 2.5 * (1 + p); ligne(x1, y1, bx, by); }
+      },
+      eclair(f, p) {
+        const m = bouche(f.src), r = f.r * (1 - p * 0.4);
+        ctx.translate(m.x, m.y); ctx.rotate(Math.PI / 2 - f.src.cap); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - p; ctx.fillStyle = '#ffd27a';
+        ctx.beginPath(); ctx.moveTo(-r * 0.3, 0); ctx.lineTo(r * 0.2, -r * 0.55); ctx.lineTo(r * 2.2, 0); ctx.lineTo(r * 0.2, r * 0.55); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -r * 0.2); ctx.lineTo(r * 0.5, -r * 1.2); ctx.lineTo(r * 0.6, 0); ctx.lineTo(r * 0.5, r * 1.2); ctx.lineTo(0, r * 0.2); ctx.closePath(); ctx.fill();
+        rond(r * 0.3, 0, r * 0.45, '#fffbe8');
+      },
+      lueur(f, p) {
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - p) * 0.55;
+        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r); g.addColorStop(0, 'rgba(255,200,110,1)'); g.addColorStop(1, 'rgba(255,140,40,0)');
+        ctx.fillStyle = g; ctx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+      },
+      // ===== APRÈS : tirs à l'encre =====
+      // traînée : trait d'encre noire sous un cœur jaune clair ; la balle est un tiret blanc cerné de noir
+      encre(f, p) {
+        const m = bouche(f.src), x1 = m.x, y1 = m.y;
+        const dx = f.x2 - x1, dy = f.y2 - y1, len = Math.hypot(dx, dy) || 1, v = p * f.vit,
+          tete = Math.min(1, v), queue = f.sniper ? Math.max(0, (p - 0.35) / 0.65) : Math.min(1, Math.max(0, v - f.queue / len));
+        if (queue >= 1) return;
+        const ax = x1 + dx * queue, ay = y1 + dy * queue, bx = x1 + dx * tete, by = y1 + dy * tete;
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = f.sniper ? Math.min(1, (1 - p) * 2.2) : 1;
+        ctx.strokeStyle = '#120b06'; ctx.lineWidth = f.w + 3; ligne(ax, ay, bx, by);
+        const gr = ctx.createLinearGradient(ax, ay, bx, by); gr.addColorStop(0, '#ff9a2e'); gr.addColorStop(1, '#fff3b0');
+        ctx.strokeStyle = gr; ctx.lineWidth = f.w; ligne(ax, ay, bx, by);
+        if (tete < 1 && f.plomb) { rond(bx, by, 2.6, '#120b06'); rond(bx, by, 1.4, '#fff3b0'); }
+        else if (tete < 1) {
+          const ux = dx / len, uy = dy / len, L = f.w * 3.2;
+          ctx.strokeStyle = '#120b06'; ctx.lineWidth = f.w * 2 + 2.6; ligne(bx - ux * L, by - uy * L, bx, by);
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = f.w * 2; ligne(bx - ux * L, by - uy * L, bx, by);
+        }
+      },
+      // éclair de bouche en étoile de BD : branches jaunes cernées d'encre, cœur blanc, une pointe longue vers la cible
+      etoile(f, p) {
+        const m = bouche(f.src), a = axeArme(f.src), r = f.r * (p < 0.3 ? 0.7 + p : 1.3 - p * 0.9);
+        ctx.translate(m.x, m.y); ctx.rotate(a);
+        const branches = 7, pts = [];
+        for (let k = 0; k < branches * 2; k++) {
+          const ang = (k / (branches * 2)) * Math.PI * 2 + f.rot, long = k % 2 ? 0.42 : k === 0 ? 2.1 : 1;
+          pts.push([Math.cos(ang) * r * long + r * 0.5, Math.sin(ang) * r * long * 0.8]);
+        }
+        const forme = (s) => { ctx.beginPath(); pts.forEach(([x, y], k) => (k ? ctx.lineTo(x * s, y * s) : ctx.moveTo(x * s, y * s))); ctx.closePath(); };
+        ctx.lineJoin = 'round';
+        forme(1); ctx.fillStyle = '#ffc12e'; ctx.fill(); ctx.strokeStyle = '#120b06'; ctx.lineWidth = 2; ctx.stroke();
+        forme(0.55); ctx.fillStyle = '#fff6c8'; ctx.fill();
+      },
+      // bouffée de fumée grise cernée d'encre, qui avance un peu, gonfle et s'efface
+      fumee(f, p) {
+        const e = p * f.dur, x = f.x + f.vx * e, y = f.y + f.vy * e, r = f.r * (1 + p * 1.6);
+        ctx.globalAlpha = (1 - p) * 0.55;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#c8c2b6'; ctx.fill(); ctx.strokeStyle = 'rgba(30,24,20,.7)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.45, 0, 7); ctx.fillStyle = '#ddd8cc'; ctx.fill();
+      },
+      // impact : éclats d'encre en étoile dans l'axe du tir et deux gouttes de sang
+      impact(f, p0) {
+        const p = (p0 * f.dur - f.retard) / (f.dur - f.retard);
+        if (p < 0) return;
+        ctx.translate(f.x, f.y); ctx.rotate(f.a); ctx.lineCap = 'round';
+        const r1 = 5 + p * 12, r2 = 12 + p * 16;
+        ctx.globalAlpha = 1 - p;
+        for (let k = -2; k <= 2; k++) {
+          const ang = k * 0.45, x1 = Math.cos(ang) * r1, y1 = Math.sin(ang) * r1, x2 = Math.cos(ang) * r2 * (k ? 0.8 : 1.1), y2 = Math.sin(ang) * r2 * (k ? 0.8 : 1.1);
+          ctx.strokeStyle = '#120b06'; ctx.lineWidth = 4; ligne(x1, y1, x2, y2);
+          ctx.strokeStyle = '#fff0b0'; ctx.lineWidth = 1.8; ligne(x1, y1, x2, y2);
+        }
+        rond(6 + p * 16, -4 - p * 6, 2.4 * (1 - p * 0.5), '#8a1a12');
+        rond(10 + p * 20, 5 + p * 7, 1.8 * (1 - p * 0.5), '#8a1a12');
+      },
+    };
+    function ligne(a, b, c, d) { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+    function rond(x, y, r, c) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = c; ctx.fill(); }
+
+    return { maj, tireurs, axeArme };
+  }
+}
+</script>
+</body>
+</html>
