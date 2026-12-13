@@ -197,11 +197,11 @@ check('v418 Embrasement : un zombie en feu allume toute la flaque d’essence re
     ev.some(e => e.k === 'combo'),
     'nom du combo absent',
   );
-  // v426 : elle brûle jusqu'à la fin de la nuit, puis a disparu à l'aube
+  // v426 : elle brûle jusqu'à la fin de la nuit ; v432 : à l'aube elle s'éteint et perd une case
   for (let k = 0; k < 6; k++) Z.step(st);
   ok(Z.fuelLit(st.grid[a]), 'la flaque doit brûler toute la nuit');
   Z.endNight(st);
-  eq(st.grid[a], null);
+  eq([st.grid[a], st.grid[a + 1]].filter(Boolean).length, 1);
 });
 check('v427 Animations : le feu court dans la flaque, l’onde du courant part du point touché', () => {
   const st = comboNight();
@@ -321,6 +321,25 @@ check('v431 Pyromane : avec le Géant de feu, l’Embrasement fait double dégâ
   zPose(st, 2, a + 1);
   Z.step(st);
   ok(st.z[1].hp <= 50 - 12, 'Embrasement doublé attendu');
+});
+check('v432 Une flaque qui a brûlé perd une case à chaque aube (4, 3, 2, 1)', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 2;
+  [0, 1, 2, 3].forEach(k => (st.grid[a + k] = { t: 'fire', hp: 1 }));
+  const reste = () => [0, 1, 2, 3].filter(k => st.grid[a + k]).length;
+  for (let n = 3; n >= 0; n--) {
+    const k0 = [0, 1, 2, 3].find(k => st.grid[a + k]);
+    st.z = [];
+    zPose(st, 1, a + k0, { burnT: 3 });
+    Z.step(st);
+    Z.endNight(st);
+    eq(reste(), n);
+    ok(
+      [0, 1, 2, 3].every(k => !st.grid[a + k] || !Z.fuelLit(st.grid[a + k])),
+      'éteinte à l’aube',
+    );
+    st.night++;
+  }
 });
 check('v418 Flaque d’essence sèche : ralentit sans brûler ni s’user', () => {
   const st = comboNight();

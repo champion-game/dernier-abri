@@ -284,7 +284,7 @@
       fuel: 1,
       v: _t('S’embrase'),
       d: _t(
-        'Ralentit les zombies. Au premier feu (zombie en feu, tir de feu, explosion), toute la flaque s’embrase : 6 dégâts autour, puis 2 par tour jusqu’à la fin de la nuit. Brûlée, elle a disparu à l’aube',
+        'Ralentit les zombies. Au premier feu (zombie en feu, tir de feu, explosion), toute la flaque s’embrase : 6 dégâts autour, puis 2 par tour jusqu’à la fin de la nuit. À chaque aube après avoir brûlé, elle s’éteint et perd une case',
       ),
     },
     mine: {
@@ -1260,7 +1260,7 @@
       oil: 1,
       v: _t('Glisse'),
       d: _t(
-        'Ralentit les zombies. Un zombie repoussé sur l’huile glisse jusqu’au bout de la flaque, puis d’une case : s’il y a un piège, il se déclenche. Au premier feu, elle s’embrase comme l’essence et brûle plus fort : 3 par tour jusqu’à la fin de la nuit',
+        'Ralentit les zombies. Un zombie repoussé sur l’huile glisse jusqu’au bout de la flaque, puis d’une case : s’il y a un piège, il se déclenche. Au premier feu, elle s’embrase comme l’essence et brûle plus fort : 3 par tour jusqu’à la fin de la nuit. À chaque aube après avoir brûlé, elle s’éteint et perd une case',
       ),
     },
     // v418 : surface d'eau, à combiner avec le courant (Électrocution) ou contre le feu (Vapeur)

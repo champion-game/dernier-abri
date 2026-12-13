@@ -4681,6 +4681,21 @@ const Z = (() => {
       nextWave(st);
     return { ev, done };
   }
+  // v432 (Amine) : une flaque d'essence ou d'huile qui a brûlé s'éteint à l'aube et perd une case (4, 3, 2, 1, puis
+  // plus rien) ; on retire une case du bout pour que le reste de la flaque reste d'un seul tenant
+  function reduireFlaques(st) {
+    const brulee = j => isFuel(st.grid[j]) && st.grid[j].burntN === st.night,
+      vues = new Set();
+    st.grid.forEach((u, i) => {
+      if (!brulee(i) || vues.has(i)) return;
+      const zone = zoneFrom(i, k => brulee(k) && isOil(st.grid[k]) === isOil(u), 99);
+      zone.forEach(k => vues.add(k));
+      const voisins = k => around(k).filter(j => zone.includes(j)).length,
+        bout = zone.reduce((a, k) => (voisins(k) < voisins(a) || (voisins(k) === voisins(a) && k > a) ? k : a));
+      zone.forEach(k => (st.grid[k].litT = 0));
+      st.grid[bout] = null;
+    });
+  }
   // l'aube : l'essence s'éteint, les soins et la ferraille de l'aube s'appliquent
   function endNight(st) {
     // historique pour le Journal : zombies tués et dégâts infligés de chaque nuit
@@ -4688,11 +4703,10 @@ const Z = (() => {
       const d = Object.values(st.mtN || {}).reduce((a, r) => a + (r.dmg || 0), 0);
       (st.hist = st.hist || [])[st.night - 1] = { k: Math.max(0, (st.kills || 0) - (st.k0 || 0)), d: Math.round(d) };
     } catch (e) {}
+    reduireFlaques(st);
     st.grid.forEach((u, i) => {
       if (u) resetTankNight(u);
       if (u && u.t === 'fire' && u.blaze) st.grid[i] = null;
-      else if (isFuel(u) && u.burntN === st.night)
-        st.grid[i] = null; // v426 : brûlée, la flaque a disparu
       else if (u && u.trait === 'coriace' && u.hp > 0) u.hp = Math.min(maxHp(st, u), u.hp + 1);
       const w = wallAt(st, i);
       if (w) w.fireT = 0; // v276 : le feu des murs s'éteint à l'aube

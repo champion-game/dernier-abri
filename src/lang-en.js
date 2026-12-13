@@ -2886,8 +2886,8 @@ I18N.en = {
   // combos d'éléments
   'Flaque d’essence': 'Petrol puddle',
   'S’embrase': 'Ignites',
-  'Ralentit les zombies. Au premier feu (zombie en feu, tir de feu, explosion), toute la flaque s’embrase : 6 dégâts autour, puis 2 par tour jusqu’à la fin de la nuit. Brûlée, elle a disparu à l’aube':
-    'Slows zombies. At the first fire (burning zombie, fire shot, explosion) the whole puddle ignites: 6 damage around, then 2 per turn until the end of the night. Once burnt, it is gone at dawn',
+  'Ralentit les zombies. Au premier feu (zombie en feu, tir de feu, explosion), toute la flaque s’embrase : 6 dégâts autour, puis 2 par tour jusqu’à la fin de la nuit. À chaque aube après avoir brûlé, elle s’éteint et perd une case':
+    'Slows zombies. At the first fire (burning zombie, fire shot, explosion) the whole puddle ignites: 6 damage around, then 2 per turn until the end of the night. Each dawn after burning, it goes out and loses one tile',
   Gaz: 'Gas',
   'Bloque. Frappée, elle fuit : nuage de gaz autour pendant 5 tours. Le feu ou une explosion fait sauter tout le nuage : 12 dégâts à chaque zombie dedans':
     'Blocks. When hit, it leaks: a gas cloud around it for 5 turns. Fire or an explosion blows up the whole cloud: 12 damage to every zombie inside',
@@ -2915,8 +2915,8 @@ I18N.en = {
   Électrocutions: 'Electrocutions',
   'Bidon d’huile': 'Oil drum',
   Glisse: 'Slick',
-  'Ralentit les zombies. Un zombie repoussé sur l’huile glisse jusqu’au bout de la flaque, puis d’une case : s’il y a un piège, il se déclenche. Au premier feu, elle s’embrase comme l’essence et brûle plus fort : 3 par tour jusqu’à la fin de la nuit':
-    'Slows zombies. A zombie pushed onto the oil slides to the end of the puddle, then one more tile: if there is a trap, it goes off. At the first fire it ignites like petrol and burns hotter: 3 per turn until the end of the night',
+  'Ralentit les zombies. Un zombie repoussé sur l’huile glisse jusqu’au bout de la flaque, puis d’une case : s’il y a un piège, il se déclenche. Au premier feu, elle s’embrase comme l’essence et brûle plus fort : 3 par tour jusqu’à la fin de la nuit. À chaque aube après avoir brûlé, elle s’éteint et perd une case':
+    'Slows zombies. A zombie pushed onto the oil slides to the end of the puddle, then one more tile: if there is a trap, it goes off. At the first fire it ignites like petrol and burns hotter: 3 per turn until the end of the night. Each dawn after burning, it goes out and loses one tile',
   Extincteur: 'Extinguisher',
   Gèle: 'Freezes',
   'Pendant la nuit : les zombies de la case visée et autour sont gelés 2 tours (1 pour un boss) et s’éteignent. Le prochain coup de 4 ou plus sur un zombie gelé le brise : dégâts doublés. Éteint aussi les flaques en feu de la zone':
