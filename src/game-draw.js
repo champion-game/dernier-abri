@@ -4622,6 +4622,9 @@ const FEU_LICKS = [],
   FEU_SPARKS = [],
   FEU_SMOKE = [];
 // recalcule régions et points de flamme seulement quand les cases en feu changent
+// v427 : case → moment où ses flammes apparaissent (le feu court dans la flaque, voir embraseFx dans game-ui.js)
+const FEU_DEB = new Map();
+const feuArrive = j => !(FEU_DEB.get(j) > performance.now());
 function feuLayout() {
   // v278 : un mur en bois en feu fait partie du brasier, comme une Nappe
   const idx = [],
@@ -4629,7 +4632,7 @@ function feuLayout() {
   G.grid.forEach((u, j) => {
     // v418 : seule une flaque d'essence allumée fait partie du brasier
     if (u && u.t === 'fire') {
-      if (Z.fuelLit(u)) idx.push(j);
+      if (Z.fuelLit(u) && feuArrive(j)) idx.push(j);
     } else {
       const w = Z.wallAt(G, j);
       if (w && w.fireT > 0) idx.push(j), murs.add(j);
@@ -4800,7 +4803,7 @@ function drawSurfaces(now) {
   const fuel = [],
     burnt = [];
   G.grid.forEach((u, j) => {
-    if (!Z.isFuel(u) || u.blaze || Z.fuelLit(u)) return;
+    if (!Z.isFuel(u) || u.blaze || (Z.fuelLit(u) && feuArrive(j))) return;
     (S.busy && u.burntN === G.night ? burnt : fuel).push(j);
   });
   surfSafe(() => drawWater([...Z.wetCells(G)], now));
@@ -6771,7 +6774,7 @@ function lights(now) {
       ls.push({ x: p.x, y: p.y, r: T * 0.8, c: 'cold' });
     } else if (u.t === 'siren')
       ls.push({ x: p.x, y: p.y, r: T * (Math.floor(now / 300) % 2 ? 1.2 : 0.9), c: 'red', a: 0.3 });
-    else if (u.t === 'fire' && S.busy && Z.fuelLit(u) && G.event.id !== 'pluie')
+    else if (u.t === 'fire' && S.busy && Z.fuelLit(u) && feuArrive(i) && G.event.id !== 'pluie')
       ls.push({ x: p.x, y: p.y, r: T * (1.05 + Math.sin(now / 80 + i) * 0.08), c: 'fire', a: 0.34 });
     else ls.push({ x: p.x, y: p.y, r: T * 0.95, a: 0.1 });
   });

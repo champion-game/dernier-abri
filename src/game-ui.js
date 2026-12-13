@@ -431,16 +431,14 @@ function playEventsBase(ev, types, now) {
     }
     // v418 : combos d'éléments (nom du combo, flaque qui s'embrase, arc dans l'eau)
     if (e.k === 'combo') comboFx(e);
-    if (e.k === 'embrase') {
-      const p = tc(e.i);
-      addFX({ type: 'flash', x: p.x, y: p.y, r: 40, c: 'rgba(255,120,30,.85)', dur: 420, light: T * 2 });
-      burst(p.x, p.y, '#ff7a1e', 16, 0.14, 3);
-    }
-    if (e.k === 'zap') {
-      const p = tc(e.i);
-      addFX({ type: 'flash', x: p.x, y: p.y, r: 30, c: 'rgba(140,220,255,.9)', dur: 260, light: T * 1.4 });
-      burst(p.x, p.y, '#9fe6ff', 10, 0.18, 2);
-    }
+    // v427 (démo validée par Amine) : le feu court dans la flaque, l'onde traverse l'eau
+    if (e.k === 'embrase') embraseFx(e);
+    if (e.k === 'zapwave') ondeFx(e);
+    if (e.k === 'zap') zapFx(e);
+    if (e.k === 'deflag') deflagFx(e);
+    if (e.k === 'vapeur') vapeurFx(e);
+    if (e.k === 'foudre') foudreFx(e);
+    if (e.k === 'fireball') bouleFx(e);
     if (e.k === 'lure') lureFx(e.i);
     if (e.k === 'bite') {
       const v = V.get(e.zid),
@@ -1882,6 +1880,290 @@ function comboFx(e) {
   try {
     SFX.play(COMBO_SND[e.el] || 'boom');
   } catch (x) {}
+}
+
+/* ---------- v427 : animations des combos d'éléments ----------
+   Choix d'Amine sur la page de démo : Embrasement A (le feu court de case en case), Électrocution B (une onde
+   bleue traverse l'eau et frappe chaque zombie quand elle l'atteint). Tout se dessine dans drawFX (type 'fn'). */
+const EMB_PAS = 170, // ms entre deux cases de la flaque qui prennent feu
+  ZAP_PAS = 110, // ms pour que l'onde du courant avance d'une case
+  FB_VOL = 320; // ms de vol des gouttes de la Boule de feu
+// plus tard, sans bloquer : tout de suite si d est nul
+const plusTard = (f, d) => (d > 0 ? setTimeout(f, d) : f());
+// halo qui grandit puis s'efface (rgb : « r,g,b »)
+function halo(x, y, r0, r1, rgb, dur, a = 0.9) {
+  addFX({
+    type: 'fn',
+    dur,
+    fn: p => {
+      const r = r0 + (r1 - r0) * (1 - (1 - p) * (1 - p)),
+        g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${rgb},${a * (1 - p)})`);
+      g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 7);
+      ctx.fill();
+    },
+  });
+}
+// tout le plateau s'éclaire un instant (gros combos)
+function eclairEcran(rgb, a, dur) {
+  addFX({
+    type: 'fn',
+    dur,
+    fn: p => {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = `rgba(${rgb},${a * (1 - p) * (1 - p)})`;
+      ctx.fillRect(-T * 4, -T * 4, T * (Z.N + 8), T * (Z.N + 8));
+    },
+  });
+}
+// éclair en zigzag (graine : même forme pendant un instant, puis il crépite)
+function zigzag(x1, y1, x2, y2, graine, a, w = 1) {
+  const r = rng(Math.floor(graine) * 97 + 13),
+    n = 8,
+    dx = x2 - x1,
+    dy = y2 - y1,
+    L = Math.hypot(dx, dy) || 1,
+    px = -dy / L,
+    py = dx / L;
+  const pts = [[x1, y1]];
+  for (let k = 1; k < n; k++) {
+    const o = (r() - 0.5) * L * 0.25;
+    pts.push([x1 + (dx * k) / n + px * o, y1 + (dy * k) / n + py * o]);
+  }
+  pts.push([x2, y2]);
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineJoin = ctx.lineCap = 'round';
+  [
+    [8 * w, `rgba(80,160,255,${0.35 * a})`],
+    [3.5 * w, `rgba(150,215,255,${0.7 * a})`],
+    [1.5 * w, `rgba(255,255,255,${a})`],
+  ].forEach(([lw, c]) => {
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = c;
+    ctx.beginPath();
+    pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+// Embrasement : chaque case de la flaque prend feu à son tour (dp pas depuis la case touchée)
+function embraseFx(e) {
+  const d = Math.min(12, e.dp || 0) * EMB_PAS + (e.fb ? FB_VOL : 0);
+  FEU_DEB.set(e.i, performance.now() + d);
+  if (FEU_DEB.size > 300) FEU_DEB.clear();
+  plusTard(() => {
+    const p = tc(e.i);
+    halo(p.x, p.y, T * 0.2, T * 1.1, '255,235,170', 320);
+    addFX({ type: 'flash', x: p.x, y: p.y, r: 34, c: 'rgba(255,140,40,.8)', dur: 360, light: T * 2 });
+    burst(p.x, p.y, '#ff8a2a', 10, 0.12, 3);
+    if (e.dp) SFX.play('ignite', 0.25);
+  }, d);
+}
+// Électrocution : onde bleue qui part de e.i et traverse l'eau (cases e.cells), étincelles sur les bords
+function ondeFx(e) {
+  const cells = e.cells || [e.i],
+    o = tc(e.i),
+    vit = T / ZAP_PAS,
+    loin = Math.max(T, ...cells.map(j => Math.hypot(tc(j).x - o.x, tc(j).y - o.y) + T * 0.5)),
+    retard = e.big ? 200 : 0,
+    dur = loin / vit + 450;
+  plusTard(
+    () =>
+      addFX({
+        type: 'fn',
+        dur,
+        fn: (p, now) => {
+          const el = p * dur,
+            R = el * vit,
+            fin = 1 - p;
+          ctx.globalAlpha = 1;
+          surfBlobPath(cells, T * 0.48, T * 0.41, 0.08);
+          ctx.clip();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = `rgba(90,180,255,${0.28 * fin})`;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, R, 0, 7);
+          ctx.fill();
+          [0, 1, 2].forEach(k => {
+            const rr = R - k * T * 0.6;
+            if (rr <= 0) return;
+            ctx.lineWidth = 7 - k * 2;
+            ctx.strokeStyle = `rgba(170,230,255,${fin * (1 - k * 0.3)})`;
+            ctx.beginPath();
+            ctx.arc(o.x, o.y, rr, 0, 7);
+            ctx.stroke();
+          });
+          // étincelles sur le bord de l'eau déjà atteinte
+          const g = rng(Math.floor(now / 70) * 31 + 7);
+          for (let k = 0; k < 10; k++) {
+            const [x0, y0] = surfCenter(cells[Math.floor(g() * cells.length)]),
+              an = g() * 6.28,
+              x = x0 + Math.cos(an) * T * 0.44,
+              y = y0 + Math.sin(an) * T * 0.38;
+            if (Math.hypot(x - o.x, y - o.y) < R)
+              zigzag(x, y, x + (g() - 0.5) * T * 0.4, y + (g() - 0.5) * T * 0.4, now / 40 + k, 0.8 * fin, 0.4);
+          }
+        },
+      }),
+    retard,
+  );
+}
+// un zombie touché par le courant : frappé quand l'onde l'atteint, silhouette bleue qui tremble (3D)
+function zapFx(e) {
+  plusTard(
+    () => {
+      const v = e.zid != null ? V.get(e.zid) : null,
+        now = performance.now(),
+        p = v && !v.dying ? zpos(v, now) : tc(e.i);
+      if (v) v.zapT = now;
+      addFX({ type: 'flash', x: p.x, y: p.y, r: 30, c: 'rgba(140,220,255,.9)', dur: 260, light: T * 1.4 });
+      burst(p.x, p.y, '#9fe6ff', 10, 0.18, 2);
+      // petits arcs autour du zombie pendant qu'il est secoué
+      addFX({
+        type: 'fn',
+        dur: 520,
+        fn: (q, t) => {
+          const z = v && !v.dying ? zpos(v, t) : p,
+            g = rng(Math.floor(t / 50) + (e.zid || 0) * 7);
+          for (let k = 0; k < 2; k++) {
+            const an = g() * 6.28;
+            zigzag(
+              z.x,
+              z.y - T * 0.2,
+              z.x + Math.cos(an) * T * 0.45,
+              z.y + Math.sin(an) * T * 0.4,
+              t / 50 + k,
+              1 - q,
+              0.5,
+            );
+          }
+        },
+      });
+    },
+    (e.dp || 0) * ZAP_PAS + (e.big ? 200 : 0),
+  );
+}
+// nuage en boule (trois ronds)
+function nuee(x, y, r, c) {
+  ctx.fillStyle = c;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 7);
+  ctx.arc(x + r * 0.7, y + r * 0.2, r * 0.75, 0, 7);
+  ctx.arc(x - r * 0.7, y + r * 0.25, r * 0.7, 0, 7);
+  ctx.fill();
+}
+// Déflagration : le nuage vire au jaune puis à l'orange depuis le point d'impact, onde de choc, fumée noire
+function deflagFx(e) {
+  const cells = e.cells || [e.i],
+    o = tc(e.i),
+    dur = 1800;
+  eclairEcran('255,230,170', 0.75, 380);
+  addFX({ type: 'ring', x: o.x, y: o.y, r: T * 4, c: '#ffdca0', dur: 650 });
+  shake(performance.now(), 14);
+  addFX({
+    type: 'fn',
+    dur,
+    fn: p => {
+      const el = p * dur;
+      ctx.globalAlpha = 1;
+      cells.forEach(j => {
+        const [x0, y0] = surfCenter(j),
+          g = rng(j * 17 + 3),
+          a = el - Math.hypot(x0 - o.x, y0 - o.y) * 1.2;
+        for (let k = 0; k < 4; k++) {
+          const x = x0 + (g() - 0.5) * T * 0.7,
+            y = y0 + (g() - 0.5) * T * 0.6,
+            r = T * (0.24 + g() * 0.14);
+          if (a < 0) nuee(x, y, r, 'rgba(170,205,90,.3)');
+          else if (a < 350) {
+            ctx.globalCompositeOperation = 'lighter';
+            nuee(x, y, r * (1 + a / 140), `rgba(255,${(210 - a * 0.4) | 0},60,${0.9 - a / 400})`);
+            ctx.globalCompositeOperation = 'source-over';
+          } else
+            nuee(
+              x,
+              y - (a - 350) * 0.03,
+              r * (1.4 + a / 2000),
+              `rgba(40,34,30,${0.5 * Math.max(0, 1 - (a - 350) / 1300)})`,
+            );
+        }
+      });
+    },
+  });
+}
+// Vapeur : grand jet de vapeur blanche, gouttes projetées
+function vapeurFx(e) {
+  const p = tc(e.i),
+    dur = 2200;
+  halo(p.x, p.y, T * 0.3, T * 1.3, '255,255,255', 300, 0.7);
+  burst(p.x, p.y, '#cfeaff', 14, 0.16, 2);
+  addFX({
+    type: 'fn',
+    dur,
+    fn: q => {
+      const el = q * dur,
+        g = rng(e.i * 7 + 1);
+      ctx.globalAlpha = 1;
+      for (let k = 0; k < 14; k++) {
+        const age = el - g() * 600,
+          dx = (g() - 0.5) * T * 2,
+          ph = g() * 6;
+        if (age < 0 || age > 1700) continue;
+        const a = age / 1700;
+        nuee(
+          p.x + dx + Math.sin(age / 300 + ph) * 8,
+          p.y - age * 0.045,
+          T * (0.18 + a * 0.3),
+          `rgba(235,242,248,${0.55 * (1 - a)})`,
+        );
+      }
+    },
+  });
+}
+// Foudre : l'éclair tombe du ciel sur l'eau, tout le plateau blanchit
+function foudreFx(e) {
+  const p = tc(e.i);
+  eclairEcran('230,240,255', 0.85, 300);
+  shake(performance.now(), 12);
+  addFX({
+    type: 'fn',
+    dur: 320,
+    fn: (q, t) => zigzag(p.x + T * 0.6, p.y - T * 7, p.x, p.y, t / 40, 1 - q, 2.2),
+  });
+  halo(p.x, p.y, T * 0.4, T * 2, '170,220,255', 450);
+}
+// Boule de feu : boule de feu sur l'explosion, gouttes enflammées qui retombent sur l'essence voisine
+function bouleFx(e) {
+  const o = tc(e.i);
+  halo(o.x, o.y - 8, T * 0.2, T * 1.1, '255,170,60', 900);
+  (e.cells || []).forEach((j, n) => {
+    const c = tc(j);
+    addFX({
+      type: 'fn',
+      dur: FB_VOL,
+      fn: q => {
+        const x = o.x + (c.x - o.x) * q,
+          y = o.y + (c.y - o.y) * q - Math.sin(q * Math.PI) * T * 0.9,
+          g = ctx.createRadialGradient(x, y, 0, x, y, 12);
+        g.addColorStop(0, 'rgba(255,240,170,1)');
+        g.addColorStop(0.4, 'rgba(255,140,40,.9)');
+        g.addColorStop(1, 'rgba(255,80,20,0)');
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, 12, 0, 7);
+        ctx.fill();
+      },
+    });
+  });
 }
 // leurre au toucher : anneaux qui pulsent sur la case pendant la durée du leurre
 function lureFx(i) {

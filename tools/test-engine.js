@@ -203,6 +203,30 @@ check('v418 Embrasement : un zombie en feu allume toute la flaque d’essence re
   Z.endNight(st);
   eq(st.grid[a], null);
 });
+check('v427 Animations : le feu court dans la flaque, l’onde du courant part du point touché', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 2;
+  [0, 1, 2, 3].forEach(k => (st.grid[a + k] = { t: 'fire', hp: 1 }));
+  zPose(st, 1, a, { burnT: 3 });
+  const { ev } = Z.step(st);
+  const pas = ev.filter(e => e.k === 'embrase').map(e => e.dp);
+  eq(pas.sort().join(','), '0,1,2,3');
+  const st2 = comboNight();
+  const b = 5 * Z.N + 3;
+  st2.grid[b] = { t: 'hydrant', hp: 1 };
+  zPose(st2, 1, b + 1);
+  st2.grid[b + Z.N * 2] = { t: 'tesla', hp: 4 };
+  const evs = [];
+  for (let k = 0; k < 2; k++) evs.push(...Z.step(st2).ev);
+  ok(
+    evs.some(e => e.k === 'zapwave' && e.cells.length > 1),
+    'onde dans l’eau absente',
+  );
+  ok(
+    evs.some(e => e.k === 'zap' && e.zid === 1 && e.dp >= 0),
+    'zombie électrocuté sans zid ni distance',
+  );
+});
 check('v418 Flaque d’essence sèche : ralentit sans brûler ni s’user', () => {
   const st = comboNight();
   const a = 4 * Z.N + 3;

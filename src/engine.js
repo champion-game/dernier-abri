@@ -3114,10 +3114,16 @@ const Z = (() => {
         if ((fiery || fuel) && st.event.id !== 'pluie') o.burnT = Math.max(o.burnT || 0, CHAIN_BURN);
       });
     ev.push({ i, k: 'boom', dp });
-    if (fuel) comboTxt(st, ev, i, _t('Boule de feu !'), '#ff6a1a', 'feu');
+    if (fuel) {
+      // v427 : gouttes enflammées projetées vers l'essence voisine
+      ev.push({ i, k: 'fireball', cells: cells.filter(j => fuelReady(st, st.grid[j])) });
+      comboTxt(st, ev, i, _t('Boule de feu !'), '#ff6a1a', 'feu');
+    }
     if (fiery && st.event.id !== 'pluie') ev.push({ i, k: 'chainfire', dp });
     for (const j of around(i)) if (isBlastTrap(st, st.grid[j])) blastTrap(st, j, ev, dp + 1);
+    st._fb = fuel;
     blastSurfaces(st, i, 1, ev);
+    st._fb = false;
   }
   const isBlastTrap = (st, u) => {
     if (!u || u.off || u.chainId === st.chainId) return false;
@@ -3217,6 +3223,17 @@ const Z = (() => {
     }
     return [...seen];
   }
+  // nombre de pas (8 voisins) de chaque case de la zone depuis i : l'animation se propage dans cet ordre
+  function distZone(zone, i) {
+    const dans = new Set(zone),
+      d = new Map([[i, 0]]),
+      file = [i];
+    while (file.length) {
+      const a = file.shift();
+      for (const k of around(a)) if (dans.has(k) && !d.has(k)) d.set(k, d.get(a) + 1), file.push(k);
+    }
+    return d;
+  }
   // nom du combo à l'écran ; el (feu, gaz, eau, courant) choisit le son
   function comboTxt(st, ev, i, txt, c, el) {
     st.comboN = (st.comboN || 0) + 1;
@@ -3232,12 +3249,14 @@ const Z = (() => {
   }
   // Embrasement : toute la flaque d'essence reliée prend feu d'un coup
   function embrase(st, i, ev) {
-    const zone = zoneFrom(i, k => fuelReady(st, st.grid[k]));
+    const zone = zoneFrom(i, k => fuelReady(st, st.grid[k])),
+      pas = distZone(zone, i);
     zone.forEach(j => {
       const u = st.grid[j];
       u.litT = FUEL_BURN;
       u.burntN = st.night;
-      ev.push({ i: j, k: 'embrase' });
+      // v427 : dp = pas depuis la case touchée, pour que le feu coure dans la flaque à l'écran
+      ev.push({ i: j, k: 'embrase', dp: pas.get(j), fb: st._fb ? 1 : 0 });
     });
     const su = st._su;
     st._su = { t: 'x_burn' };
@@ -3265,7 +3284,9 @@ const Z = (() => {
         if (!noFire(st)) z.burnT = Math.max(z.burnT || 0, 3);
       });
     st._su = su;
-    cloud.forEach((k, n) => ev.push({ i: k, k: 'boom', dp: n ? 1 : 0 }));
+    const pasG = distZone(cloud, i);
+    ev.push({ i, k: 'deflag', cells: cloud });
+    cloud.forEach(k => ev.push({ i: k, k: 'boom', dp: Math.min(3, pasG.get(k) || 0) }));
     comboTxt(st, ev, i, _t('Déflagration !'), '#ffd23a', 'gaz');
     // le souffle fait sauter les pièges explosifs et allume l'essence autour du nuage
     st.chainId = (st.chainId || 0) + 1;
@@ -3287,7 +3308,7 @@ const Z = (() => {
       z.burnT = 0;
       if (!ZT[z.k].boss) z.cd += 2;
     });
-    ev.push({ i, k: 'smoke' });
+    ev.push({ i, k: 'vapeur' });
     comboTxt(st, ev, i, _t('Vapeur !'), '#cfe6f2', 'eau');
   }
   // Électrocution : le courant arrive dans l'eau en i et frappe les zombies de l'eau reliée (à ZAP_RANGE cases)
@@ -3301,10 +3322,12 @@ const Z = (() => {
     if (!zs.length) return;
     const su = st._su;
     st._su = { t: 'x_zap' };
+    // v427 : l'onde part de i et traverse l'eau ; chaque zombie est frappé quand elle l'atteint
+    ev.push({ i, k: 'zapwave', cells: zone });
     zs.forEach(z => {
       hit(st, z, ZAP_DMG, ev, -1, 1);
       if (!ZT[z.k].boss) z.cd += 2;
-      ev.push({ i: z.pos, k: 'zap' });
+      ev.push({ i: z.pos, k: 'zap', zid: z.id, dp: cheb(z.pos, i) });
     });
     st._su = su;
     comboTxt(
@@ -4863,9 +4886,14 @@ const Z = (() => {
       const wet = al().filter(z => isWet(st, z.pos));
       if (wet.length) {
         st._su = { t: 'x_zap' };
+        // v427 : l'éclair tombe du ciel au milieu de l'eau, puis l'onde la traverse
+        const cible = wet[0].pos,
+          eau = st.event.id === 'pluie' ? wet.map(z => z.pos) : [...st._wet];
+        ev.push({ i: cible, k: 'foudre' });
+        ev.push({ i: cible, k: 'zapwave', cells: eau, big: 1 });
         wet.forEach(z => {
           hit(st, z, STORM_ZAP, ev, -1, 1);
-          ev.push({ i: z.pos, k: 'zap' });
+          ev.push({ i: z.pos, k: 'zap', zid: z.id, dp: cheb(z.pos, cible), big: 1 });
         });
         comboTxt(st, ev, wet[0].pos, _t`Foudre ×${wet.length} !`, '#7fd8ff', 'courant');
       }

@@ -416,6 +416,7 @@
       shader.uniforms.nuitDir = u.dir;
       shader.uniforms.nuitCouleur = u.couleur;
       shader.uniforms.nuitFlash = u.flash;
+      shader.uniforms.nuitFlashC = u.flashC;
       shader.uniforms.nuitBlesse = u.blesse;
       if (corps) {
         shader.vertexShader = shader.vertexShader.replace(
@@ -438,7 +439,7 @@
       shader.fragmentShader = shader.fragmentShader
         .replace(
           'void main() {',
-          'uniform vec3 nuitDir;\nuniform vec3 nuitCouleur;\nuniform float nuitFlash;\nvoid main() {',
+          'uniform vec3 nuitDir;\nuniform vec3 nuitCouleur;\nuniform float nuitFlash;\nuniform vec3 nuitFlashC;\nvoid main() {',
         )
         .replace(
           '#include <aomap_fragment>',
@@ -447,7 +448,7 @@
             float nl = dot(normal, dirVue);
             float palier = 0.75 * smoothstep(0.05, 0.15, nl) + 0.25 * smoothstep(-0.35, -0.2, nl);
             reflectedLight.directDiffuse += diffuseColor.rgb * nuitCouleur * palier;
-            totalEmissiveRadiance += vec3(nuitFlash); }
+            totalEmissiveRadiance += nuitFlashC * nuitFlash; }
           #include <aomap_fragment>`,
         );
     };
@@ -459,6 +460,7 @@
         dir: { value: new THREE.Vector3(0, 1, 0) },
         couleur: { value: new THREE.Vector3() },
         flash: { value: 0 },
+        flashC: { value: new THREE.Vector3(1, 1, 1) }, // v427 : couleur du flash (bleu quand il est électrocuté)
         blesse: { value: 0 },
       };
       const copier = m => {
@@ -477,11 +479,13 @@
     }
     // x, y : position sur le plateau ; rot : rotation de l'image de la case quand le jeu la recopie ; flash de 0 à 1
     const somme = new THREE.Vector3();
-    function regler(obj, x, y, rot, flash) {
+    function regler(obj, x, y, rot, flash, bleu) {
       const u = obj.userData.nuit;
       if (!u) return;
       const n = typeof nightAmt !== 'undefined' ? nightAmt : 0;
       u.flash.value = flash * 0.85;
+      if (bleu) u.flashC.value.set(0.35, 0.75, 1.6);
+      else u.flashC.value.set(1, 1, 1);
       u.couleur.value.set(0, 0, 0);
       if (n < 0.02 || typeof LAST_LIGHTS === 'undefined') return;
       somme.set(0, 0, 0);
@@ -544,6 +548,12 @@
   }
   // flash blanc au coup : 1 à l'instant du coup, 0 après 120 ms
   const flashCoup = (now, t) => Math.max(0, 1 - (now - (t || -1e9)) / 120);
+  // v427 : électrocuté, il clignote en bleu pendant 600 ms (silhouette bleue de la démo)
+  const ZAP_3D = 600;
+  const flashZap = (now, t) => {
+    const d = now - (t || -1e9);
+    return d < 0 || d > ZAP_3D ? 0 : (Math.floor(d / 55) % 2 ? 1.1 : 0.45) * (1 - (d / ZAP_3D) * 0.6);
+  };
 
   let niveau3D = 0;
   const coupures = []; // une fonction par grille 3D, appelée si l'appareil ne suit vraiment pas
@@ -865,7 +875,9 @@
     function eclairer(inst) {
       try {
         const p = zpos(inst.v, inst.nowJeu);
-        NUIT.regler(inst.obj, p.x, p.y, inst.rot || 0, flashCoup(inst.nowJeu, inst.v.flash));
+        const zap = flashZap(performance.now(), inst.v.zapT);
+        if (zap) NUIT.regler(inst.obj, p.x, p.y, inst.rot || 0, zap, true);
+        else NUIT.regler(inst.obj, p.x, p.y, inst.rot || 0, flashCoup(inst.nowJeu, inst.v.flash));
       } catch (e) {}
     }
     function image(now) {
