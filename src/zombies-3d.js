@@ -100,14 +100,14 @@ window.zombiesMixamo = function (THREE) {
   };
 
   // ---------- Ombrage en aplats et contour sombre ----------
-  // v418 (encre noire) : deux tons nets au lieu de quatre paliers, comme les aplats des cartes
+  // v419 (encre noire) : deux tons nets au lieu de quatre paliers, comme les aplats des cartes
   const degrade = (() => {
     const t = new THREE.DataTexture(new Uint8Array([95, 95, 235, 235]), 4, 1, THREE.LuminanceFormat);
     t.minFilter = t.magFilter = THREE.NearestFilter;
     t.needsUpdate = true;
     return t;
   })();
-  const TRAIT = 1.6; // v418 (encre noire) : trait des accessoires 1,6 fois plus épais
+  const TRAIT = 1.6; // v419 (encre noire) : trait des accessoires 1,6 fois plus épais
   const contourRigide = e =>
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
