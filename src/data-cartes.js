@@ -284,7 +284,7 @@
       fuel: 1,
       v: _t('S’embrase'),
       d: _t(
-        'Ralentit les zombies. Au premier feu (zombie en feu, tir de feu, explosion), toute la flaque s’embrase : 6 dégâts autour, puis 2 par tour pendant 3 tours',
+        'Ralentit les zombies. Au premier feu (zombie en feu, tir de feu, explosion), toute la flaque s’embrase : 6 dégâts autour, puis 2 par tour jusqu’à la fin de la nuit. Brûlée, elle a disparu à l’aube',
       ),
     },
     mine: {
@@ -1243,12 +1243,12 @@
     hydrant: {
       n: _t('Bouche d’incendie'),
       cat: 'trap',
-      hp: 1,
-      block: 0,
+      hp: 10,
+      block: 1,
       wet: 1,
       v: _t('Eau'),
       d: _t(
-        'Mouille sa case et autour : les zombies y sont ralentis. Le courant (Grillage électrifié, arcs, Orage) électrocute les zombies dans l’eau : 3 dégâts et étourdis 2 tours. Le feu s’y change en vapeur qui désoriente',
+        'Bloque, 10 PV. Mouille sa case et autour : les zombies y sont ralentis. Le courant (Grillage électrifié, arcs, Orage) électrocute les zombies dans l’eau : 3 dégâts et étourdis 2 tours. Le feu s’y change en vapeur qui désoriente. Détruite, son eau sèche à l’aube',
       ),
     },
     rocks: {

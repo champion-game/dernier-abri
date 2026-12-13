@@ -10,7 +10,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 3. `src/data-cartes.js` (2281 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (115 lignes)
-6. `src/engine.js` (5248 lignes)
+6. `src/engine.js` (5255 lignes)
 7. `src/audio.js` (969 lignes)
 8. `src/art-liste.js` (3 lignes)
 9. `src/game.js` (1870 lignes)
@@ -141,8 +141,8 @@ _t:19 _tPage:41
 - **1857** améliorations et reliques : statistiques réelles d'une carte : upgDesc:1859 stat:1876 upgrade:1926 addRelic:1930 relicChoices:1940 draftChoices:1946
 - **1964** mode Survie (v364) : le deck se construit pendant la partie : survieKit:1991 svTitWhy:2037 svError:2052 svDefault:2060 survieOffer:2072 dailyPlan:2186 dailyState:2217 storeOffer:2238 buyStore:2251 pay:2257 fireAmmo:2269
 - **2289** pose des cartes : frees:2305 canMove:2318 move:2322 wallLinks:2334 fixLinks:2341 recall:2349 placeBench:2360 useCharges:2383 lineCells:2395 placeLine:2411 canPlace:2425 place:2451
-- **2542** fusion et évolutions : absorb:2558 merge:2583 mkey:2636 mtr:2642 cure:2655 blessWave:2676 reviveFall:2689 rebuildWall:2702 lose:2714 applyItem:2788
-- **2821** la nuit : waveList:2832 broodDeath:2880 zMaxHp:2886 newcomers:2896 spawn:2901 bigNight:2911 nextWave:2915 resetTankNight:2921 startNight:2926 chefsEnJeu:2995 chefMult:3003 chefSoinMult:3030 hit:3044 explode:3093 blastTrap:3125 spreadFire:3158 wetCells:3197 zoneFrom:3206 comboTxt:3216 igniteCell:3221 embrase:3229 deflagrate:3251 vapeur:3275 electrocute:3289 blastSurfaces:3315 leakGas:3324 surfaceTick:3333 lureTarget:3349 nearestLure:3358 squad:3382 dmgParts:3394 pushZombie:3462 zombieBehind:3496 attack:3505 healTurn:3629 strike:3696 tankRetort:3862 trapKind:3899 trapLife:3917 trapRoll:3923 spendTrap:3930 dullTrap:3939 wearFlowTrap:3958 rearmTrap:3963 rearmNearTraps:3968 serviceTraps:3977 rearm:4009 disarm:4016 enter:4022 step:4120 endNight:4529 canReact:4615 lure:4633 cutAbri:4640 abriDawn:4648 abriTick:4656 mostHurt:4683 canCoup:4704 coup:4712 abriRemove:4733 abriMigrate:4741 react:4752 runNight:4926
+- **2542** fusion et évolutions : absorb:2558 merge:2583 mkey:2636 mtr:2642 cure:2655 blessWave:2676 reviveFall:2689 rebuildWall:2702 lose:2714 applyItem:2790
+- **2823** la nuit : waveList:2834 broodDeath:2882 zMaxHp:2888 newcomers:2898 spawn:2903 bigNight:2913 nextWave:2917 resetTankNight:2923 startNight:2928 chefsEnJeu:2998 chefMult:3006 chefSoinMult:3033 hit:3047 explode:3096 blastTrap:3128 spreadFire:3161 wetCells:3201 zoneFrom:3211 comboTxt:3221 igniteCell:3226 embrase:3234 deflagrate:3256 vapeur:3280 electrocute:3294 blastSurfaces:3320 leakGas:3329 surfaceTick:3338 lureTarget:3354 nearestLure:3363 squad:3387 dmgParts:3399 pushZombie:3467 zombieBehind:3501 attack:3510 healTurn:3634 strike:3701 tankRetort:3867 trapKind:3904 trapLife:3922 trapRoll:3928 spendTrap:3935 dullTrap:3944 wearFlowTrap:3963 rearmTrap:3968 rearmNearTraps:3973 serviceTraps:3982 rearm:4014 disarm:4021 enter:4027 step:4125 endNight:4534 canReact:4621 lure:4639 cutAbri:4646 abriDawn:4654 abriTick:4662 mostHurt:4689 canCoup:4710 coup:4718 abriRemove:4739 abriMigrate:4747 react:4758 runNight:4932
 
 ### src/audio.js
 

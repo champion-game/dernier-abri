@@ -1254,6 +1254,7 @@ Amine veut des combos actifs, pas des effets passifs : des surfaces au sol réag
 - **v423 (Amine : « la bouche d’incendie c’est trop », « une seule bouche à poser »)** : la Bouche d’incendie ne se trace plus : une carte = une bouche, qui mouille sa case et les 8 autour. Seule la Flaque d’essence se trace (4 flaques par carte).
 - **v424 (choix d’Amine)** : l’eau seule ralentit : un zombie qui entre dans l’eau d’une Bouche d’incendie perd 1 tour (pas les boss, et pas sous la Pluie, où tout le plateau est mouillé).
 - **v425 (demande d’Amine)** : flaques en relief (bord sombre creusé et ombre portée, reflet du ciel qui glisse sur l’eau, éclats clairs sur l’eau et l’essence) ; la Bouche d’incendie devient un vrai objet 3D (borne rouge en fonte, bouchons, chaîne, bande blanche, jet d’eau quand elle agit), avec un dessin de repli en Mode économie.
+- **v426 (décisions d’Amine)** : une Flaque d’essence allumée brûle **jusqu’à la fin de la nuit** (2 dégâts par tour), puis elle a disparu à l’aube (sa carte est déjà à la défausse : c’est sa durabilité) ; une flaque jamais allumée reste. La Bouche d’incendie **bloque et a 10 PV** : les zombies peuvent la détruire ; détruite, son eau reste jusqu’à l’aube puis sèche.
 - À venir (accord d’Amine pour tout) : version 2 (huile et Glissade, fumée toxique, Extincteur et gel), version 3 (sang et Curée, ferraille et Ligne à haute tension, Pyromane et Professeur Volts).
 
 ## v421 : défis de déblocage et légendaires qui cassent le jeu (décision d’Amine, 13/12/2026)

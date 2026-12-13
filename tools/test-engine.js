@@ -197,11 +197,11 @@ check('v418 Embrasement : un zombie en feu allume toute la flaque d’essence re
     ev.some(e => e.k === 'combo'),
     'nom du combo absent',
   );
-  // brûlée cette nuit : elle ne se rallume pas, puis se remplit à l'aube
-  for (let k = 0; k < 4; k++) Z.step(st);
-  ok(!Z.fuelLit(st.grid[a]) && !Z.fuelReady(st, st.grid[a]), 'la flaque brûlée doit rester sèche');
+  // v426 : elle brûle jusqu'à la fin de la nuit, puis a disparu à l'aube
+  for (let k = 0; k < 6; k++) Z.step(st);
+  ok(Z.fuelLit(st.grid[a]), 'la flaque doit brûler toute la nuit');
   Z.endNight(st);
-  ok(Z.fuelReady(st, st.grid[a]), 'la flaque doit se remplir à l’aube');
+  eq(st.grid[a], null);
 });
 check('v418 Flaque d’essence sèche : ralentit sans brûler ni s’user', () => {
   const st = comboNight();
@@ -289,6 +289,18 @@ check('v424 l’eau seule ralentit (pas sous la Pluie)', () => {
     if (z && Z.isWet(st, z.pos) && z.cd > Z.zspd(st, z.k)) slowed = true;
   }
   ok(slowed, 'le zombie entré dans l’eau doit perdre un tour');
+});
+check('v426 Bouche d’incendie détruite : son eau reste jusqu’à l’aube', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 4;
+  st.grid[a] = { t: 'hydrant', hp: 1 };
+  ok(Z.U.hydrant.block && Z.U.hydrant.hp > 1, 'la bouche doit bloquer et avoir des PV');
+  st.grid[a].hp = 0;
+  Z.lose(st, a, st.grid[a], []);
+  st.grid[a] = null;
+  ok(Z.isWet(st, a + 1), 'l’eau doit rester cette nuit');
+  Z.endNight(st);
+  ok(!Z.isWet(st, a + 1), 'l’eau doit sécher à l’aube');
 });
 check('v418 Vapeur : un zombie en feu qui entre dans l’eau s’éteint', () => {
   const st = comboNight();

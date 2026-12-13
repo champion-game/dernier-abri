@@ -2741,6 +2741,8 @@ const Z = (() => {
       );
       return false;
     }
+    // v426 : une Bouche d'incendie détruite laisse son eau jusqu'à l'aube
+    if (U[u.t].wet) (st.wetLeft = st.wetLeft || []).push(j);
     // convalescence : une unité qui tombe pour la 1ʳᵉ fois part blessée en réserve (elle garde tout) et se repose 3 nuits.
     // Elle garde une cicatrice : la fois suivante, elle tombe pour de bon.
     const dlog = ko => {
@@ -2944,6 +2946,7 @@ const Z = (() => {
     st.chainN = 0;
     st.comboN = 0;
     st.gasC = {};
+    st.wetLeft = [];
     st.alarmT = 0;
     for (const k of ZK) if (!ZT[k].boss) for (let j = 0; j < w[k]; j++) list.push(k);
     shuffle(list, rnd);
@@ -3175,12 +3178,13 @@ const Z = (() => {
   /* v418 : combos d'éléments (demande d'Amine : des interactions actives entre pièges, unités et réactions).
     Des surfaces au sol réagissent aux éléments :
     - Flaque d'essence (piège 'fire', `fuel`) : ralentit ; au premier feu elle s'embrase (Embrasement), puis brûle
-      FUEL_BURN tours et reste sèche jusqu'à l'aube. Une explosion dessus devient une Boule de feu.
+      jusqu'à la fin de la nuit, puis elle a disparu à l'aube (v426). Une explosion dessus devient une Boule de feu.
     - Eau (Bouche d'incendie : sa case et autour ; toutes les cases sous la Pluie) : le courant électrocute les
       zombies dans l'eau reliée (Électrocution), le feu s'y change en vapeur qui désoriente (Vapeur).
     - Gaz (fuite de la Butane frappée) : le feu ou une explosion fait sauter tout le nuage (Déflagration).
     Le feu passe par les zombies en feu (n'importe quelle source), les flaques allumées et les tirs de feu. */
-  const FUEL_BURN = 3,
+  // v426 (Amine) : une flaque allumée brûle jusqu'à la fin de la nuit, puis elle a disparu à l'aube
+  const FUEL_BURN = 9999,
     EMBRASE_DMG = 6,
     DEFLAG_DMG = 12,
     GAS_TURNS = 5,
@@ -3199,6 +3203,7 @@ const Z = (() => {
     st.grid.forEach((u, i) => {
       if (u && !u.off && (U[u.t] || {}).wet) [i, ...around(i)].forEach(j => j !== C && s.add(j));
     });
+    (st.wetLeft || []).forEach(i => [i, ...around(i)].forEach(j => j !== C && s.add(j)));
     return s;
   }
   const isWet = (st, i) => st.event.id === 'pluie' || !!(st._wet || wetCells(st)).has(i);
@@ -4535,14 +4540,15 @@ const Z = (() => {
     st.grid.forEach((u, i) => {
       if (u) resetTankNight(u);
       if (u && u.t === 'fire' && u.blaze) st.grid[i] = null;
-      else if (isFuel(u))
-        u.litT = u.burntN = 0; // v418 : la flaque d'essence se remplit à l'aube
+      else if (isFuel(u) && u.burntN === st.night)
+        st.grid[i] = null; // v426 : brûlée, la flaque a disparu
       else if (u && u.trait === 'coriace' && u.hp > 0) u.hp = Math.min(maxHp(st, u), u.hp + 1);
       const w = wallAt(st, i);
       if (w) w.fireT = 0; // v276 : le feu des murs s'éteint à l'aube
     });
     st.z = [];
     st.gasC = {};
+    st.wetLeft = [];
     abriDawn(st);
     serviceTraps(st);
     st.side = -1;
@@ -5160,6 +5166,7 @@ const Z = (() => {
     ALLY,
     ALLY_MIN,
     isFuel,
+    lose,
     fuelLit,
     fuelReady,
     wetCells,

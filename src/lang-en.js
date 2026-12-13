@@ -2886,8 +2886,8 @@ I18N.en = {
   // combos d'éléments
   'Flaque d’essence': 'Petrol puddle',
   'S’embrase': 'Ignites',
-  'Ralentit les zombies. Au premier feu (zombie en feu, tir de feu, explosion), toute la flaque s’embrase : 6 dégâts autour, puis 2 par tour pendant 3 tours':
-    'Slows zombies. At the first fire (burning zombie, fire shot, explosion) the whole puddle ignites: 6 damage around, then 2 per turn for 3 turns',
+  'Ralentit les zombies. Au premier feu (zombie en feu, tir de feu, explosion), toute la flaque s’embrase : 6 dégâts autour, puis 2 par tour jusqu’à la fin de la nuit. Brûlée, elle a disparu à l’aube':
+    'Slows zombies. At the first fire (burning zombie, fire shot, explosion) the whole puddle ignites: 6 damage around, then 2 per turn until the end of the night. Once burnt, it is gone at dawn',
   Gaz: 'Gas',
   'Bloque. Frappée, elle fuit : nuage de gaz autour pendant 5 tours. Le feu ou une explosion fait sauter tout le nuage : 12 dégâts à chaque zombie dedans':
     'Blocks. When hit, it leaks: a gas cloud around it for 5 turns. Fire or an explosion blows up the whole cloud: 12 damage to every zombie inside',
@@ -2901,8 +2901,8 @@ I18N.en = {
     'Every 2 turns, an arc hits 4 zombies (2 damage) and runs through water. Inactive during a blackout',
   'Bouche d’incendie': 'Fire hydrant',
   Eau: 'Water',
-  'Mouille sa case et autour : les zombies y sont ralentis. Le courant (Grillage électrifié, arcs, Orage) électrocute les zombies dans l’eau : 3 dégâts et étourdis 2 tours. Le feu s’y change en vapeur qui désoriente':
-    'Soaks its tile and around: zombies are slowed there. Electricity (electric fence, arcs, Storm) electrocutes zombies in the water: 3 damage and stunned 2 turns. Fire turns into steam there, which disorients',
+  'Bloque, 10 PV. Mouille sa case et autour : les zombies y sont ralentis. Le courant (Grillage électrifié, arcs, Orage) électrocute les zombies dans l’eau : 3 dégâts et étourdis 2 tours. Le feu s’y change en vapeur qui désoriente. Détruite, son eau sèche à l’aube':
+    'Blocks, 10 HP. Soaks its tile and around: zombies are slowed there. Electricity (electric fence, arcs, Storm) electrocutes zombies in the water: 3 damage and stunned 2 turns. Fire turns into steam there, which disorients. Once destroyed, its water dries up at dawn',
   'Boule de feu !': 'Fireball!',
   'Embrasement ×{0} !': 'Blaze ×{0}!',
   'Embrasement !': 'Blaze!',
