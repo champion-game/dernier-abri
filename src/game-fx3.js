@@ -425,8 +425,9 @@ function fx3Weather(now, g, w, h, sc) {
   g.lineWidth = Math.max(1, sc);
   g.beginPath();
   for (const d of FX3.drops) {
-    d.y += d.v * 16 * sc;
-    d.x -= d.v * 3 * sc;
+    const pas = FX3.pasPluie || 1;
+    d.y += d.v * 16 * sc * pas;
+    d.x -= d.v * 3 * sc * pas;
     if (d.y > h) {
       d.y = -d.l * sc;
       d.x = Math.random() * w * 1.1;
@@ -488,9 +489,13 @@ function fx3Layer() {
       fx3Idle(now);
       const c = fx3Layer();
       if (c) {
-        const W = c.clientWidth,
-          H = c.clientHeight,
-          dpr = Math.min(2, OPT.eco ? 1 : devicePixelRatio || 1),
+        // v436 : la pluie est dessinée à la taille de l'écran sans le surplus de netteté (dpr 1 : des traits flous de
+        // toute façon) et 30 fois par seconde au plus ; sa taille n'est relue que deux fois par seconde (sinon le
+        // navigateur recalcule la mise en page à chaque image). Diagnostic d'Amine sur PC : 18 → 30 images/s sans elle.
+        if (!c.taille || now - c.taille.t > 500) c.taille = { t: now, W: c.clientWidth, H: c.clientHeight };
+        const W = c.taille.W,
+          H = c.taille.H,
+          dpr = 1,
           w = Math.round(W * dpr),
           h = Math.round(H * dpr);
         if (c.width !== w || c.height !== h) {
@@ -514,10 +519,16 @@ function fx3Layer() {
             c.style.visibility = '';
             c.vide = false;
           }
-          const g = c.getContext('2d');
-          g.setTransform(1, 0, 0, 1, 0, 0);
-          g.clearRect(0, 0, w, h);
-          fx3Weather(now, g, w, h, (dpr * W) / 600);
+          const ecoule = now - (c.dernier || 0);
+          if (ecoule >= 32) {
+            FX3.pasPluie = Math.min(3, ecoule / 16.7); // les gouttes avancent selon le temps écoulé, pas par image
+            c.dernier = now;
+            const g = c.getContext('2d');
+            g.setTransform(1, 0, 0, 1, 0, 0);
+            g.clearRect(0, 0, w, h);
+            fx3Weather(now, g, w, h, (dpr * W) / 600);
+            FX3.pasPluie = 1;
+          }
         }
       } else {
         ctx.save();

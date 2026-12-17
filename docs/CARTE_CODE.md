@@ -23,7 +23,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 16. `src/game-fx2.js` (355 lignes)
 17. `src/game-artx.js` (930 lignes)
 18. `src/game-coll.js` (1269 lignes)
-19. `src/game-fx3.js` (558 lignes)
+19. `src/game-fx3.js` (569 lignes)
 20. `src/game-fx5.js` (894 lignes)
 21. `src/game-load.js` (216 lignes)
 22. `src/game-accueil.js` (267 lignes)
@@ -37,7 +37,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 
 | Fonction | Définie dans | Enveloppée ensuite par (ordre de chargement) |
 |---|---|---|
-| `frameInner` | game-draw.js:7552 | game-artx.js:445, game-fx3.js:483, game-fx5.js:150 |
+| `frameInner` | game-draw.js:7552 | game-artx.js:445, game-fx3.js:484, game-fx5.js:150 |
 | `collectionScreen` | game-screens.js:1112 | game-anim.js:433, game-coll.js:1251 |
 | `deckEditor` | game-screens.js:1081 | game-anim.js:441, game-coll.js:1260 |
 | `drawFloats` | game-draw.js:6927 | game-fx5.js:741, game-fx5.js:887 |
@@ -256,7 +256,7 @@ _t:19 _tPage:41
 
 > v230 : quatrième série d'effets (validée par Amine). Affichage seulement, aucune règle ne 
 
-fx3Reset:67 fx3Events:81 fx3DawnK:221 fx3Corpses:227 fx3Idle:364 fx3Weather:407 fx3Layer:468 fx3Cam:535
+fx3Reset:67 fx3Events:81 fx3DawnK:221 fx3Corpses:227 fx3Idle:364 fx3Weather:407 fx3Layer:469 fx3Cam:546
 
 ### src/game-fx5.js
 
