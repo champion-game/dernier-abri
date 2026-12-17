@@ -1278,7 +1278,9 @@ const Z = (() => {
   'car tire snp xbow flame butch monk radio mech mine spike kit flare roadmap'
     .split(' ')
     .forEach(t => (RAR[t] = 'rare'));
-  'v_heli v_hmg v_radio v_medic v_sniper v_mines v_napalm v_apc'.split(' ').forEach(t => (RAR[t] = 'leg'));
+  // v437 (Amine) : 9 légendaires seulement, les 7 chefs + Pluie de caisses et Terre brûlée ; les 6 autres cartes de victoire passent épiques
+  'v_heli v_napalm'.split(' ').forEach(t => (RAR[t] = 'leg'));
+  'v_hmg v_radio v_medic v_sniper v_mines v_apc'.split(' ').forEach(t => (RAR[t] = 'epic'));
   'door sht mg molo siren lead solar gas dyn coffee rush'.split(' ').forEach(t => (RAR[t] = 'epic'));
   'grenade shot patch'.split(' ').forEach(t => (RAR[t] = 'com'));
   'k9 barrier clay firetrap net hunter pitch scare turret modwall market amb doc nailer ranger'
@@ -4383,7 +4385,7 @@ const Z = (() => {
           1 +
           (around(i).some(j => {
             const L = st.grid[j] && U[st.grid[j].t];
-            return L && L.lead && st.tick % (L.chief ? 3 : 2) === 0;
+            return L && L.lead && st.tick % 2 === 0; // v437 : la Présidente a le rythme du Coach
           })
             ? 1
             : 0) +

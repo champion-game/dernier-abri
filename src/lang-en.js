@@ -2778,8 +2778,8 @@ I18N.en = {
   'Chef de la Police : 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Compte pour 2 dans la faction Police. Un zombie qu’elle étourdit prend double dégâts':
     'Police Chief: 2 damage per turn, range 3, and each shot stuns the zombie for 1 turn (not bosses). Counts as 2 in the Police faction. A zombie she stuns takes double damage',
   '3 · Réarme': '3 · Rearms',
-  'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs. Les pièges à 2 cases ou moins de lui font double dégâts':
-    'Trappers Chief: 3 damage every 2 turns, range 4. Once per night, rearms every jammed or dulled trap within 2 tiles. Counts as 2 Trappers. Traps within 2 tiles of him deal double damage',
+  'Chef des Trappeurs : 3 dégâts par tour, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs. Les pièges à 2 cases ou moins de lui font double dégâts':
+    'Trappers Chief: 3 damage per turn, range 4. Once per night, rearms every jammed or dulled trap within 2 tiles. Counts as 2 Trappers. Traps within 2 tiles of him deal double damage',
   'Utilise-le sur l’abri : +2 énergie aujourd’hui, pioche 2 cartes, et ta prochaine carte du jour coûte 0':
     'Use it on the shelter: +2 energy today, draw 2 cards, and your next card today costs 0',
   '2 ×2 · Perce': '2 ×2 · Pierces',

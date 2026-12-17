@@ -790,16 +790,16 @@
     chief_trap: {
       n: _t('Akela'),
       cat: 'shoot',
-      hp: 4,
+      hp: 6,
       block: 1,
       rng: 4,
       dmg: 3,
-      every: 2,
+      every: 1, // v437 : 3 dégâts par tour et 6 PV, pour tenir au front près de ses pièges
       chief: 'trap',
       rearmNear: 2, // v406 : effet de légendaire, réarme les pièges proches une fois par nuit
       v: _t('3 · Réarme'),
       d: _t(
-        'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs. Les pièges à 2 cases ou moins de lui font double dégâts',
+        'Chef des Trappeurs : 3 dégâts par tour, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs. Les pièges à 2 cases ou moins de lui font double dégâts',
       ),
     },
     chief_farm: {

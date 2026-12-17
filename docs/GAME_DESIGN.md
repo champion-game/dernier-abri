@@ -1280,3 +1280,10 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
   - Le Roi de la casse : réparations doublées pour les défenses et postes à 2 cases ou moins de lui.
 - **Mode infini sans plafond** : après la nuit 30, les plafonds des bonus du joueur sautent (Méditation du Moine, bonus des techniciens sur les pièges, marques du Fer rouge sur les boss). Les malus (curée) restent plafonnés.
 - **Le montrer** : un coup de 25 dégâts ou plus s’affiche en très gros chiffre orange et secoue l’écran ; la fiche de fin montre le « plus gros coup » de la partie (à la place du nombre de reliques).
+
+## v437 : 9 légendaires au lieu de 15 (décision d’Amine, 17/12/2026)
+
+- Restent légendaires : les 7 chefs de faction (ceux qui doublent) et deux cartes de victoire sans équivalent, Pluie de caisses et Terre brûlée.
+- Passent épiques (toujours cartes de victoire, mêmes déblocages en Mutation, jamais à l’aube) : Calibre 50, L’Œil des secours, Toubib des secours, Champ de mines, Radio des secours, Le Mastodonte. Leur force correspond à celle d’une épique, sans changement de chiffres.
+- Akela : 3 dégâts par tour (au lieu de tous les 2 tours) et 6 PV (au lieu de 4), pour tenir au front près de ses pièges.
+- La Présidente : son rythme joue tous les 2 tours, comme le Coach (avant : tous les 3 tours, moins bien qu’une épique).
