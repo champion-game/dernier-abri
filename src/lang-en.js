@@ -2935,4 +2935,5 @@ I18N.en = {
   'laisse du sang : les chiens y mordent +2': 'leaves blood: dogs bite +2 there',
   'reliée à un Grillage électrifié, elle électrocute': 'linked to an electric fence, it electrocutes',
   'met le courant dans l’eau qui touche un Grillage': 'electrifies water touching a fence',
+  'Spéciale {0} : {1}': 'Special {0}: {1}',
 };

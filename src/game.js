@@ -743,7 +743,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v437 · 17/12';
+const VERSION = 'v438 · 17/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1073,6 +1073,19 @@ const edName = t => {
   return e ? Z.U[b].n + ' · ' + Z.EDS[e].n : Z.U[t].n;
 };
 const edOn = () => !(G && (G.daily || G.oneNight)) && !(Z.isDemo && Z.isDemo()) && !TEST;
+// v438 (Amine) : en mode Survie, une spéciale gagnée remplace automatiquement sa carte normale (titulaire ou carte de
+// l'aube), ED_MAX au plus par partie et une seule par carte ; la plus forte édition possédée passe d'abord
+const ED_ORDRE = ['fan', 'dor', 'arm', 'sang', 'holo'];
+function edSwap(t, deck) {
+  if (!edOn() || !Z.U[t] || Z.edOf(t)) return t;
+  const eds = META.eds || [],
+    specs = deck.filter(v => Z.edOf(v));
+  if (specs.length >= Z.ED_MAX || specs.some(v => Z.baseOf(v) === t)) return t;
+  const e = ED_ORDRE.find(e => eds.includes(t + '~' + e));
+  return e ? t + '~' + e : t;
+}
+// toute une liste (deck de départ) : chaque carte voit les spéciales déjà prises avant elle
+const edSwapAll = ts => ts.reduce((d, t) => (d.push(edSwap(t, d)), d), []);
 function edGain(t) {
   const E = (META.eds = META.eds || []);
   if (!Z.U[t] || E.includes(t)) return false;
@@ -1472,8 +1485,10 @@ function newGame(ch, pl, daily, deck, plan) {
   setBiome(G.biome); // terrain purement graphique
   S = {
     draw: shuffle(
-      [...(tut ? TUTO_DECK : deck || META.decks[META.slot] || Z.STARTER_DECK)].map(t =>
-        edOn() && (META.eds || []).includes(t) ? t : Z.baseOf(t),
+      edSwapAll(
+        [...(tut ? TUTO_DECK : deck || META.decks[META.slot] || Z.STARTER_DECK)].map(t =>
+          edOn() && (META.eds || []).includes(t) ? t : Z.baseOf(t),
+        ),
       ),
     ),
     board: G.grid.filter(Boolean),

@@ -82,10 +82,13 @@ function survieWhy(w) {
               : _t('Trouvaille');
   return `<span class="why">${txt}</span>`;
 }
+// v438 : une carte spéciale proposée à l'aube le dit sous la carte (édition et effet)
+const edWhy = t =>
+  Z.edOf(t) ? `<span class="why">${_t`Spéciale ${Z.EDS[Z.edOf(t)].n} : ${Z.EDS[Z.edOf(t)].d}`}</span>` : '';
 function survieDraft(picks) {
   if (!picks) {
     const o = Z.survieOffer(G, deckList(), R);
-    S.picks = o.slice();
+    S.picks = o.map(t => edSwap(t, deckList())); // v438 : la spéciale possédée apparaît à la place de sa carte
     S.pickWhy = o.why;
   } else S.picks = picks;
   if (!S.picks.length) return dawnStep('shop');
@@ -95,7 +98,9 @@ function survieDraft(picks) {
     ? _t`Après la nuit du boss, un <b>chef</b> propose de rejoindre l’abri.`
     : _t`Des survivants et du matériel trouvés dans les ruines.`;
   const cartes = S.picks
-    .map((t, k) => pickBtn(t, 'draft', t).replace('</button>', survieWhy((S.pickWhy || [])[k]) + '</button>'))
+    .map((t, k) =>
+      pickBtn(t, 'draft', t).replace('</button>', survieWhy((S.pickWhy || [])[k]) + edWhy(t) + '</button>'),
+    )
     .join('');
   return dawnScreen(
     _t`<p>${intro} Choisis-en une : elle est <b>mélangée dans ta pioche</b>.</p><div class="picks">${cartes}</div>`,

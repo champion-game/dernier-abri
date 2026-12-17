@@ -6,17 +6,17 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2939 lignes)
+2. `src/lang-en.js` (2940 lignes)
 3. `src/data-cartes.js` (2309 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (115 lignes)
 6. `src/engine.js` (5491 lignes)
 7. `src/audio.js` (969 lignes)
 8. `src/art-liste.js` (3 lignes)
-9. `src/game.js` (1888 lignes)
+9. `src/game.js` (1903 lignes)
 10. `src/game-draw.js` (8163 lignes)
 11. `src/game-ui.js` (3019 lignes)
-12. `src/game-screens.js` (1891 lignes)
+12. `src/game-screens.js` (1896 lignes)
 13. `src/game-menu.js` (898 lignes)
 14. `src/game-anim.js` (1317 lignes)
 15. `src/game-fiche.js` (694 lignes)
@@ -38,8 +38,8 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | Fonction | Définie dans | Enveloppée ensuite par (ordre de chargement) |
 |---|---|---|
 | `frameInner` | game-draw.js:7552 | game-artx.js:445, game-fx3.js:484, game-fx5.js:150 |
-| `collectionScreen` | game-screens.js:1112 | game-anim.js:433, game-coll.js:1251 |
-| `deckEditor` | game-screens.js:1081 | game-anim.js:441, game-coll.js:1260 |
+| `collectionScreen` | game-screens.js:1117 | game-anim.js:433, game-coll.js:1251 |
+| `deckEditor` | game-screens.js:1086 | game-anim.js:441, game-coll.js:1260 |
 | `drawFloats` | game-draw.js:6927 | game-fx5.js:741, game-fx5.js:887 |
 | `syncZ` | game-draw.js:2392 | game-fx2.js:201, game-artx.js:698 |
 | `unitAnim` | game-draw.js:3315 | game-fx3.js:330, game-3d.js:149 |
@@ -68,28 +68,28 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `playEvents` | game-ui.js:10 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
 | `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:549, après game-artx.js:920 |
 | `feltLayout` | game-ui.js:2851 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
-| `show` | game-screens.js:764 | après game-anim.js:1295, avant game-menufx.js:269, après game-menufx.js:279 |
+| `show` | game-screens.js:769 | après game-anim.js:1295, avant game-menufx.js:269, après game-menufx.js:279 |
 | `showAch` | game.js:1013 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
 | `resumeWave` | game-ui.js:2702 | avant game-anim.js:999, après game-anim.js:1002 |
 | `tapCell` | game-ui.js:2543 | avant game-ui.js:3006, après game-ui.js:3013 |
 | `title` | game-menu.js:480 | avant game-artx.js:326, après game-artx.js:334 |
 | `axGlow` | game-artx.js:259 | après game-accueil.js:251 |
 | `dawnStep` | game-screens.js:30 | après game-anim.js:332 |
-| `giftScreen` | game-screens.js:424 | après game-anim.js:765 |
-| `hide` | game-screens.js:823 | avant game-menufx.js:27 |
+| `giftScreen` | game-screens.js:429 | après game-anim.js:765 |
+| `hide` | game-screens.js:828 | avant game-menufx.js:27 |
 | `keepEnd` | game-menu.js:619 | avant game-fiche.js:206 |
 | `mergeFx` | game-ui.js:1794 | après game-anim.js:846 |
 | `nightBanner` | game-menu.js:253 | après game-fx2.js:283 |
-| `optionsScreen` | game-screens.js:636 | après game-artx.js:909 |
-| `pilesHtml` | game.js:1725 | après game-artx.js:581 |
+| `optionsScreen` | game-screens.js:641 | après game-artx.js:909 |
+| `pilesHtml` | game.js:1740 | après game-artx.js:581 |
 | `shelHit` | game-ui.js:743 | après game-fx2.js:346 |
 | `zoomCf` | game-menu.js:276 | après game-anim.js:345 |
 
 ## Actions des boutons
 
-Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, ligne 1193).
+Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, ligne 1198).
 
-testmode:1194 · teststart:1201 · tcards:1219 · tadd:1235 · options:1241 · optab:1243 · optclose:1252 · presume:1259 · pquit:1264 · prestart:1268 · prestart2:1272 · pmenu:1281 · closeov:1282 · bpick:1286 · artstyle:1294 · new:1301 · prepdeck:1312 · prepch:1317 · preppl:1321 · preprel:1332 · prepmen:1336 · start:1342 · edit:1362 · dkp:1363 · cfam:1371 · crole:1382 · cpg:1393 · cfmore:1397 · atel:1401 · dkdraw:1408 · dkm:1412 · dkreset:1421 · svc:1430 · svaube:1461 · coll:1469 · mdet:1477 · achs:1478 · gift:1479 · gyes:1480 · gno:1481 · gdone:1482 · mback:1483 · evo:1487 · unlock:1488 · load:1501 · title:1506 · close:1507 · rules:1508 · stats:1512 · rgo:1513 · retuto:1517 · deck:1529 · dawn:1537 · talsel:1539 · tal:1543 · talclose:1558 · relic:1563 · evc:1568 · todraft:1586 · draft:1587 · shop:1604 · trocclose:1605 · day:1666 · nightpick:1667 · nightgo:1673 · daily:1677 · wish:1680 · dpick:1690 · peek:1695
+testmode:1199 · teststart:1206 · tcards:1224 · tadd:1240 · options:1246 · optab:1248 · optclose:1257 · presume:1264 · pquit:1269 · prestart:1273 · prestart2:1277 · pmenu:1286 · closeov:1287 · bpick:1291 · artstyle:1299 · new:1306 · prepdeck:1317 · prepch:1322 · preppl:1326 · preprel:1337 · prepmen:1341 · start:1347 · edit:1367 · dkp:1368 · cfam:1376 · crole:1387 · cpg:1398 · cfmore:1402 · atel:1406 · dkdraw:1413 · dkm:1417 · dkreset:1426 · svc:1435 · svaube:1466 · coll:1474 · mdet:1482 · achs:1483 · gift:1484 · gyes:1485 · gno:1486 · gdone:1487 · mback:1488 · evo:1492 · unlock:1493 · load:1506 · title:1511 · close:1512 · rules:1513 · stats:1517 · rgo:1518 · retuto:1522 · deck:1534 · dawn:1542 · talsel:1544 · tal:1548 · talclose:1563 · relic:1568 · evc:1573 · todraft:1591 · draft:1592 · shop:1609 · trocclose:1610 · day:1671 · nightpick:1672 · nightgo:1678 · daily:1682 · wish:1685 · dpick:1695 · peek:1700
 
 Ajoutées ou remplacées ailleurs : unlock (game-anim.js:523) · dkp (game-anim.js:549) · dkm (game-anim.js:583) · prepdeck (game-anim.js:615) · start (game-anim.js:729) · gift (game-anim.js:798) · relic (game-anim.js:1152) · prepmen (game-anim.js:1228) · fshare (game-fiche.js:688) · credits (game-artx.js:902)
 
@@ -162,8 +162,8 @@ _t:19 _tPage:41
 
 - **1** (début) : avant:9 apres:12 lancerAjouts:16 avecAjouts:24 signalerErreur:141 loadSprites:264 sprK:281 drawSpr:287 hdArt:353 applyArt:368 applyArtBase:371 cardStats:414 ajouterDefsCartouches:494 cartoucheSvg:498 seen:524 novice:531 cardLook:556 bonusCoins:614 isNewCard:635 markCardSeen:642 cardFace:700 saveOpt:807 applyOpt:815 applyCur:835 toggleFs:854 unpause:876 R:884
 - **915** state
-- **917** progression entre les parties (localStorage) : trimCopies:919 loadMeta:927 endTest:951 saveMeta:956 ach:997 showAch:1010 showAchBase:1013 deckCanAdd:1046 svDeck:1055 edGain:1076 edCommit:1085 edDrop:1115 achCheck:1141 defiCheck:1167 achNight:1180 achScreen:1189 tuto:1208 guideStep:1239 guideOk:1383 tutoTip:1404 tutoHand:1416 tutoPicks:1439 tutoEnd:1444 newGame:1459 fillHand:1506 drawCards:1521 syncBoard:1553 rebuildPos:1585 cellRect:1596 fly:1601 animPiles:1663 pilesHtml:1722 pilesHtmlBase:1725
-- **1795** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1798 loadSave:1823 clearSave:1850 resume:1856
+- **917** progression entre les parties (localStorage) : trimCopies:919 loadMeta:927 endTest:951 saveMeta:956 ach:997 showAch:1010 showAchBase:1013 deckCanAdd:1046 svDeck:1055 edSwap:1079 edGain:1089 edCommit:1098 edDrop:1128 achCheck:1154 defiCheck:1180 achNight:1193 achScreen:1202 tuto:1221 guideStep:1252 guideOk:1396 tutoTip:1417 tutoHand:1429 tutoPicks:1452 tutoEnd:1457 newGame:1472 fillHand:1521 drawCards:1536 syncBoard:1568 rebuildPos:1600 cellRect:1611 fly:1616 animPiles:1678 pilesHtml:1737 pilesHtmlBase:1740
+- **1810** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1813 loadSave:1838 clearSave:1865 resume:1871
 
 ### src/game-draw.js
 
@@ -190,8 +190,8 @@ _t:19 _tPage:41
 
 > Dernier Abri : écrans (aube, options, collection, decks, préparation) et actions des bouto
 
-- **3** l'aube : relique, carte pour demain, boutique : dawn:5 afterRelic:21 dawnStep:27 dawnStepBase:30 survieWhy:69 survieDraft:85 dawnScreen:105 dawnTxt:113 piegesAube:148 talPourquoi:162 talentScreen:166 shopScreen:209 trocHtml:217 storeScreen:232 listScreen:246 removeCard:251 nightScreen:262 nextDay:276 victory:290 leaveWin:350 wishBtn:374 demoEnd:379 giftStart:406 giftLeft:416 giftScreen:421 giftScreenBase:424 giftSync:441 giftTap:462 giftTake:486 giftDone:489 statsScreen:507 logRun:531 end:546 zombieFace:614 optionsScreen:631 optionsScreenBase:636 optionsSelecteurs:694 runInfo:704 pfoot:743 show:761 showBase:764 countUp:802 hide:820 hideBase:823
-- **831** collection, decks et préparation de la partie : takeLegacy:833 ensureMeta:845 prepScreen:891 cfOpen:950 cfPool:960 cfList:970 cfTabs:986 cfBar:1004 cfPips:1023 cfBookHTML:1031 cfBook:1042 cfSync:1075 deckEditor:1081 collectionScreen:1112 cfApply:1174 evoScreen:1181 nextUnlockTxt:1826 abriTag:1851 abriScreen:1857 abriDetail:1863
+- **3** l'aube : relique, carte pour demain, boutique : dawn:5 afterRelic:21 dawnStep:27 dawnStepBase:30 survieWhy:69 survieDraft:88 dawnScreen:110 dawnTxt:118 piegesAube:153 talPourquoi:167 talentScreen:171 shopScreen:214 trocHtml:222 storeScreen:237 listScreen:251 removeCard:256 nightScreen:267 nextDay:281 victory:295 leaveWin:355 wishBtn:379 demoEnd:384 giftStart:411 giftLeft:421 giftScreen:426 giftScreenBase:429 giftSync:446 giftTap:467 giftTake:491 giftDone:494 statsScreen:512 logRun:536 end:551 zombieFace:619 optionsScreen:636 optionsScreenBase:641 optionsSelecteurs:699 runInfo:709 pfoot:748 show:766 showBase:769 countUp:807 hide:825 hideBase:828
+- **836** collection, decks et préparation de la partie : takeLegacy:838 ensureMeta:850 prepScreen:896 cfOpen:955 cfPool:965 cfList:975 cfTabs:991 cfBar:1009 cfPips:1028 cfBookHTML:1036 cfBook:1047 cfSync:1080 deckEditor:1086 collectionScreen:1117 cfApply:1179 evoScreen:1186 nextUnlockTxt:1831 abriTag:1856 abriScreen:1862 abriDetail:1868
 
 ### src/game-menu.js
 
