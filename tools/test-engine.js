@@ -759,6 +759,23 @@ check('provocation : un zombie garde le tank qu’il vise même s’il sort de p
   st.grid[tank] = null; // le tank meurt : retour vers l’abri
   eq(Z.lureTarget(st, z.pos, z), Z.C);
 });
+check('épouvantail : prime sur les tanks, même plus loin, et le zombie lâche le tank', () => {
+  const st = fresh(),
+    tank = Z.C - 2,
+    paille = Z.C - 4 * Z.N;
+  st.grid[tank] = { t: 'riot', hp: 20 };
+  const z = { pos: tank - 2 };
+  eq(Z.lureTarget(st, z.pos, z), tank); // pas encore d'épouvantail
+  st.grid[paille] = { t: 'scare', hp: 6 };
+  z.pos = paille + 2; // à 2 cases de l'épouvantail, à 4 du tank
+  eq(Z.lureTarget(st, z.pos, z), paille);
+  st.grid[paille] = null;
+  z.pos = tank - 2;
+  eq(Z.lureTarget(st, z.pos, z), tank); // l'épouvantail tombe : retour au tank à portée
+  st.grid[paille] = { t: 'balpaille', hp: 16 }; // Bal (3 cases) à 3 cases, tank à 1 case : le Bal l'emporte
+  const pres = { pos: Z.C - Z.N - 1 };
+  eq(Z.lureTarget(st, pres.pos, pres), paille);
+});
 check('deck de départ valide', () => eq(Z.deckError(Z.STARTER_DECK, Z.STARTER_CARDS), ''));
 check('cartes offertes : 0/1/2/3 selon les nuits', () =>
   eq([4, 5, 9, 10, 19, 20, 30].map(Z.giftCount), [0, 1, 1, 2, 2, 3, 3]),

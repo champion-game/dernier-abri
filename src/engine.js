@@ -3465,17 +3465,29 @@ const Z = (() => {
     if (st.rush) return C;
     if (st.noise && st.noise.until >= st.tick && !(st.noise.lure && z && ZT[z.k].boss)) return st.noise.i;
     if (z && z.provT >= st.tick && st.grid[z.provI] && U[st.grid[z.provI].t].taunt) return z.provI;
+    // v441 (Amine) : l'épouvantail prime sur les tanks. Un zombie à sa portée le vise même si un tank est plus près,
+    // et lâche le tank auquel il était accroché ; il garde ensuite l'épouvantail (même verrou que pour les tanks).
+    if (z && z.lk != null && isEpouv(st.grid[z.lk])) return z.lk;
+    const epouv = nearestLure(st, p, isEpouv);
+    if (epouv !== C) {
+      if (z) z.lk = epouv;
+      return epouv;
+    }
     if (z && z.lk != null && lureRange(st.grid[z.lk])) return z.lk;
     const best = nearestLure(st, p);
     if (z) z.lk = best === C ? null : best;
     return best;
   }
-  function nearestLure(st, p) {
+  // les épouvantails : Monsieur Paille et le Bal des épouvantails
+  const EPOUVANTAILS = ['scare', 'balpaille'];
+  const isEpouv = u => !!u && EPOUVANTAILS.includes(u.t);
+  // l'attirant le plus proche qui a le zombie à sa portée (seulement parmi ceux que garde le filtre, s'il y en a un)
+  function nearestLure(st, p, filtre) {
     let best = C,
       bd = 99;
     for (let j = 0; j < st.grid.length; j++) {
       const u = st.grid[j];
-      if (!u) continue;
+      if (!u || (filtre && !filtre(u))) continue;
       const r = lureRange(u);
       if (!r) continue;
       const d = cheb(p, j);

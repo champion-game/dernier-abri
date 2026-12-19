@@ -2708,8 +2708,8 @@ I18N.en = {
   'Soigne 1 PV à chaque tour à l’unité la plus blessée du plateau':
     'Heals 1 HP each turn to the most wounded unit on the board',
   Leurre: 'Decoy',
-  'Coup de l’abri, une fois par nuit : pose un épouvantail de 6 PV sur une case libre jusqu’à l’aube. Il attire les zombies à 2 cases ou moins':
-    'Shelter strike, once per night: places a 6 HP scarecrow on a free square until dawn. It draws zombies within 2 squares',
+  'Coup de l’abri, une fois par nuit : pose un épouvantail de 6 PV sur une case libre jusqu’à l’aube. Il attire les zombies à 2 cases ou moins, avant les tanks':
+    'Shelter strike, once per night: places a 6 HP scarecrow on a free square until dawn. It draws zombies within 2 squares, ahead of tanks',
   'Répare 1 PV à chaque tour à la défense la plus abîmée du plateau':
     'Repairs 1 HP each turn to the most damaged defense on the board',
   'Tous les tireurs font +1 dégât': 'All shooters deal +1 damage',

@@ -598,7 +598,7 @@
       lure: 2,
       v: _t('Leurre'),
       d: _t(
-        'Coup de l’abri, une fois par nuit : pose un épouvantail de 6 PV sur une case libre jusqu’à l’aube. Il attire les zombies à 2 cases ou moins',
+        'Coup de l’abri, une fois par nuit : pose un épouvantail de 6 PV sur une case libre jusqu’à l’aube. Il attire les zombies à 2 cases ou moins, avant les tanks',
       ),
     },
     turret: {
