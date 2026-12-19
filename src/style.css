@@ -17622,6 +17622,106 @@ html.artx .lc.sv-ban .lc-n.sv {
   flex: 1;
   margin: 0;
 }
+/* v442 : talents provisoires (bord vert en pointillés, « − » pour retirer), cases grises et cadenas quand on ne peut
+   pas les prendre, ronds des points restants */
+.panel .tr-t.ferme {
+  border-color: #4a443b;
+  box-shadow: inset 0 0 0 1px #000;
+}
+.panel .tr-t.ferme .tr-img {
+  filter: grayscale(1) brightness(0.45);
+}
+.panel .tr-t.ferme .tr-r {
+  color: #6a6256;
+}
+.panel .tr-branches .tr-t.ferme::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -10px;
+  border: 1px solid #6a6256;
+  border-radius: 50%;
+  background: #0d0b09
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a59c8a' stroke-width='2.4'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")
+    center / 12px no-repeat;
+  pointer-events: none;
+}
+.panel .tr-t.prov {
+  border: 2px dashed #9fd86b;
+  box-shadow:
+    inset 0 0 0 1px #000,
+    0 0 14px rgba(159, 216, 107, 0.9);
+}
+.panel .tr-t.prov .tr-r {
+  background: #9fd86b;
+  color: #0d0b09;
+}
+.panel .tr-moins {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #9fd86b;
+  border-radius: 50%;
+  background: #2a1a14;
+  color: #9fd86b;
+  font: 700 17px/19px var(--ax-head);
+  text-align: center;
+  cursor: pointer;
+}
+.panel .tr-prov {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: #9fd86b;
+  color: #0d0b09;
+  font-family: var(--ax-head);
+  font-size: 11px;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.panel .tr-det p.tr-req.vert {
+  color: #9fd86b;
+}
+.panel .tr-racine .tr-pts {
+  flex-direction: row;
+}
+.panel .tr-pts {
+  display: flex;
+  gap: 4px;
+  margin-top: 3px;
+}
+.panel .tr-pts i {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #9fd86b;
+  border-radius: 50%;
+}
+.panel .tr-pts i.on {
+  background: #9fd86b;
+}
+html.artx .panel .tr-btns > button:is(.go, .skip) {
+  min-width: 0;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+.panel .tr-btns > .go {
+  flex: 1.3;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+.panel .tr-btns > .go.off {
+  opacity: 0.45;
+  cursor: default;
+}
+.panel > .go + .tr-btns {
+  margin-top: 8px;
+}
 
 /* v403 : fluidité sur PC. La nuit (sauf cartes jouables) ou sous un écran ouvert, les reflets animés des cartes de la
    main se figent : chacun faisait repeindre sa carte et son ombre à chaque image. Le liseré vert des cartes jouables

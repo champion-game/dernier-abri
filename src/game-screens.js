@@ -168,46 +168,117 @@ function talPourquoi(u, k, x) {
   const q = Z.talLock(u, x.id) === 'req' && Z.talReq(u, k, x);
   return q ? _t`Nécessite ${q.n} ${q.max}/${q.max}` : '';
 }
+// v442 : rangs provisoires (demande d'Amine) : un clic ajoute un rang en attente (u.talP), « Valider » les apprend.
+// Ils restent en attente si l'on ferme l'arbre ; la nuit demande de les valider ou de les abandonner.
+const talProvN = u => Object.values((u && u.talP) || {}).reduce((a, n) => a + n, 0);
+// l'unité vue avec ses rangs provisoires, pour que les règles du moteur (verrous, points restants) en tiennent compte
+function talVue(u) {
+  const tal = { ...u.tal };
+  for (const id in u.talP || {}) tal[id] = (tal[id] || 0) + u.talP[id];
+  return { ...u, tal };
+}
+// les talents de l'unité dans l'ordre de l'arbre (le prérequis passe toujours avant)
+const talOrdre = u => Z.talTabs(u).flatMap(k => Z.talList(u, k).map(x => ({ k, x })));
+// garde seulement les rangs provisoires encore possibles (après un retrait, ceux qui en dépendaient tombent)
+function talProvNettoyer(u) {
+  const ancien = u.talP || {};
+  u.talP = {};
+  for (const { x } of talOrdre(u))
+    for (let n = 0; n < (ancien[x.id] || 0); n++) {
+      const v = talVue(u);
+      if (Z.lvPending(v) > 0 && !Z.talLock(v, x.id)) u.talP[x.id] = (u.talP[x.id] || 0) + 1;
+    }
+  if (!talProvN(u)) delete u.talP;
+}
+// apprend pour de bon les rangs provisoires de l'unité en case i ; renvoie le nombre de rangs appris
+function talValider(i) {
+  const u = G.grid[i];
+  if (!u || !u.talP) return 0;
+  const attente = u.talP;
+  delete u.talP;
+  let n = 0;
+  for (const { x } of talOrdre(u)) for (let k = 0; k < (attente[x.id] || 0); k++) if (Z.levelUp(G, i, x.id)) n++;
+  return n;
+}
+// petite fête sur le plateau quand des rangs sont validés
+function talFete(i, n) {
+  const p = tc(i);
+  floatTxt(p.x, p.y - 20, `+${plural(n, _t('talent'), _t('talents'))}`, '#9fd86b', 15);
+  addFX({ type: 'ring', x: p.x, y: p.y, r: 44, c: '#9fd86b', dur: 500 });
+}
+// cases dont des rangs attendent d'être validés
+const talEnAttente = () => G.grid.map((u, i) => (talProvN(u) ? i : -1)).filter(i => i >= 0);
 function talentScreen(i, sel) {
   const u = G.grid[i];
   if (!u) return;
   Z.talNorm(u);
+  talProvNettoyer(u);
   S.talI = i;
-  const pts = Z.lvPending(u);
-  const libre = x => !Z.talLock(u, x.id) && pts > 0;
-  const tabs = Z.talTabs(u);
-  const tous = tabs.flatMap(k => Z.talList(u, k).map(x => ({ k, x })));
+  const v = talVue(u);
+  const pts = Z.lvPending(v),
+    total = Z.lvPending(u),
+    nProv = talProvN(u);
+  const prov = id => (u.talP && u.talP[id]) || 0;
+  const libre = x => pts > 0 && !Z.talLock(v, x.id);
+  const tous = talOrdre(u);
   const choisi = tous.find(o => o.x.id === sel) || tous.find(o => libre(o.x)) || tous[0];
+  // prov : rang en attente ; max : doré ; dispo : prenable (halo vert) ; ok : déjà appris ; ferme : gris et cadenas
+  const etatDe = x => {
+    const r = Z.talR(v, x.id);
+    return prov(x.id) ? 'prov' : r >= x.max ? 'max' : libre(x) ? 'dispo' : r > 0 ? 'ok' : 'ferme';
+  };
+  const moins = x =>
+    prov(x.id)
+      ? `<span class="tr-moins" role="button" data-a="talmoins" data-v="${x.id}" aria-label="${_t('Retirer')}">−</span>`
+      : '';
   // une branche : son titre puis ses cases, reliées par des flèches (dorées quand la case d'avant est au maximum)
   const branche = k =>
     `<div class="tr-br"><h3>${TAL_NOMS[k]()}</h3>${Z.talList(u, k)
       .map((x, n, L) => {
-        const r = Z.talR(u, x.id),
-          etat = r >= x.max ? 'max' : libre(x) ? 'dispo' : Z.talLock(u, x.id) ? 'ferme' : 'ok';
-        const fl = n ? `<i class="tr-fl${Z.talR(u, L[n - 1].id) >= L[n - 1].max ? ' on' : ''}"></i>` : '';
-        return `${fl}<button type="button" class="tr-t ${etat}${x.id === choisi.x.id ? ' sel' : ''}" data-a="talsel" data-v="${x.id}" aria-label="${x.n}">${talImg(x)}<span class="tr-r">${r}/${x.max}</span></button>`;
+        const r = Z.talR(v, x.id);
+        const fl = n ? `<i class="tr-fl${Z.talR(v, L[n - 1].id) >= L[n - 1].max ? ' on' : ''}"></i>` : '';
+        return `${fl}<button type="button" class="tr-t ${etatDe(x)}${x.id === choisi.x.id ? ' sel' : ''}" data-a="talsel" data-v="${x.id}" aria-label="${x.n}">${talImg(x)}<span class="tr-r">${r}/${x.max}</span>${moins(x)}</button>`;
       })
       .join('')}</div>`;
   const x = choisi.x,
-    r = Z.talR(u, x.id),
-    pourquoi = talPourquoi(u, choisi.k, x);
-  // v377 : bandeau sombre (icône, nom, rang, effet) puis Fermer et Apprendre côte à côte
-  const etat = r >= x.max ? 'max' : libre(x) ? 'dispo' : Z.talLock(u, x.id) ? 'ferme' : 'ok';
-  const detail = `<div class="tr-det"><span class="tr-t ${etat}">${talImg(x)}</span><div><b>${x.n}</b> <span class="tr-rang">${_t`Rang ${r}/${x.max}`}</span><p>${x.d}</p>${pourquoi ? `<p class="tr-req">${pourquoi}</p>` : ''}</div></div>`;
+    r = Z.talR(v, x.id),
+    etat = etatDe(x);
+  const prochain = Z.lvKills(Z.lvOf(u.kills || 0) + 1);
+  // la ligne d'aide du détail : ce qui manque, ou comment retirer un rang provisoire
+  let aide = talPourquoi(v, choisi.k, x);
+  if (prov(x.id))
+    aide = libre(x)
+      ? _t('Touche encore pour le rang suivant. Le « − » retire ce rang.')
+      : _t('Le « − » retire ce rang.');
+  else if (!aide && r < x.max && !pts)
+    aide = nProv ? _t('Plus de point : valide, ou retire un rang.') : _t`Prochain point : ${prochain} zombies`;
+  const badge = prov(x.id) ? ` <span class="tr-prov">${_t('Provisoire')}</span>` : '';
+  const detail = `<div class="tr-det"><span class="tr-t ${etat}">${talImg(x)}</span><div><b>${x.n}</b>${badge} <span class="tr-rang">${_t`Rang ${r}/${x.max}`}</span><p>${x.d}</p>${aide ? `<p class="tr-req${prov(x.id) ? ' vert' : ''}">${aide}</p>` : ''}</div></div>`;
   const fermer = `<button type="button" class="skip" data-a="talclose">${_t('Fermer')}</button>`;
-  const boutons = libre(x)
-    ? `<div class="tr-btns">${fermer}<button type="button" class="go" data-a="tal" data-v="${x.id}">${_t('Apprendre')}</button></div>`
+  const annuler = nProv ? `<button type="button" class="skip" data-a="talannul">${_t('Annuler')}</button>` : '';
+  const boutons = total
+    ? `<div class="tr-btns">${annuler}${fermer}<button type="button" class="go${nProv ? '' : ' off'}" data-a="tal"${nProv ? '' : ' disabled'}>${_t`Valider (${nProv})`}</button></div>`
     : fermer;
   // portrait : l'illustration du survivant (comme les icônes peintes), l'icône au trait si elle manque
   const art = artUrl(u.t);
   const moi = art
     ? `<i class="tr-moi art" style="background-image:url('${art}')"></i>`
     : `<i class="tr-moi">${svg(Z.baseOf(u.t))}</i>`;
-  const prochain = Z.lvKills(Z.lvOf(u.kills || 0) + 1);
+  // un rond par point : plein tant qu'il reste à dépenser
+  const ronds = total
+    ? `<span class="tr-pts">${Array.from({ length: total }, (_, n) => `<i${n < pts ? ' class="on"' : ''}></i>`).join('')}</span>`
+    : '';
   show(
     `<h2 class="ok">${_t`Talents de ${u.name || cardName(u.t)}`}</h2><div class="tr-arbre"><div class="tr-racine">${moi}<span><b>${_t`Niveau ${Z.lvOf(u.kills || 0)}`}</b>${
-      pts ? _t`${plural(pts, _t('point'), _t('points'))} à dépenser` : _t`Prochain point : ${prochain} zombies`
-    }</span></div><div class="tr-branches" style="--nb:${tabs.length}">${tabs.map(branche).join('')}</div></div>${detail}${boutons}`,
+      total ? _t`Points restants : ${pts} sur ${total}` + ronds : _t`Prochain point : ${prochain} zombies`
+    }</span></div><div class="tr-branches" style="--nb:${Z.talTabs(u).length}">${Z.talTabs(u).map(branche).join('')}</div></div>${detail}${boutons}`,
+  );
+}
+// avant la nuit : des rangs choisis mais pas validés (choix d'Amine : ils attendent jusque-là)
+function talAvertir() {
+  const n = talEnAttente().reduce((a, i) => a + talProvN(G.grid[i]), 0);
+  show(
+    `<h2>${_t('Talents non validés')}</h2><p class="dline">${_t`Talents choisis mais pas validés : ${n}. Ils seront perdus si tu ne les valides pas.`}</p><button type="button" class="go" data-a="talnuitval">${_t('Valider et affronter la nuit')}</button><div class="tr-btns"><button type="button" class="skip" data-a="talclose">${_t('Retour')}</button><button type="button" class="skip" data-a="talnuitsans">${_t('Les abandonner')}</button></div>`,
   );
 }
 // le troc (v372) : ouvert le jour par le bouton de ferraille, il ne touche pas aux phases de l'aube
@@ -1508,30 +1579,71 @@ const ACT = {
         .join('')}</div><button type="button" class="go" data-a="title">Retour</button>`,
     ),
   dawn: () => dawn(),
-  // v376 : arbre de talents (choix d'une case, apprendre un rang)
+  // v376 : arbre de talents ; v442 : un clic ajoute un rang provisoire, « Valider » les apprend tous
   talsel: v => {
-    SFX.play('ui');
+    const u = G.grid[S.talI];
+    if (S.busy || !u) return;
+    Z.talNorm(u);
+    talProvNettoyer(u);
+    const vue = talVue(u);
+    if (Z.lvPending(vue) > 0 && !Z.talLock(vue, v)) {
+      u.talP = u.talP || {};
+      u.talP[v] = (u.talP[v] || 0) + 1;
+      SFX.play('place');
+      save();
+    } else SFX.play('ui');
     talentScreen(S.talI, v);
   },
-  tal: v => {
+  talmoins: v => {
+    const u = G.grid[S.talI];
+    if (S.busy || !u || !u.talP || !u.talP[v]) return;
+    u.talP[v]--;
+    talProvNettoyer(u);
+    SFX.play('ui');
+    save();
+    talentScreen(S.talI, v);
+  },
+  talannul: () => {
+    const u = G.grid[S.talI];
+    if (!u) return;
+    delete u.talP;
+    SFX.play('ui');
+    save();
+    talentScreen(S.talI);
+  },
+  tal: () => {
     const i = S.talI;
-    if (S.busy || i == null || !Z.levelUp(G, i, v)) return;
-    const p = tc(i);
-    const u = G.grid[i];
-    const x = Z.talTabs(u)
-      .flatMap(k => Z.talList(u, k))
-      .find(y => y.id === v);
-    floatTxt(p.x, p.y - 20, x ? x.n : '+', '#9fd86b', 15);
-    addFX({ type: 'ring', x: p.x, y: p.y, r: 44, c: '#9fd86b', dur: 500 });
+    if (S.busy || i == null) return;
+    const n = talValider(i);
+    if (!n) return;
+    talFete(i, n);
     SFX.play('lvl');
     save();
+    S.talI = null;
+    hide();
     render();
-    talentScreen(i, v);
   },
   talclose: () => {
     S.talI = null;
     hide();
     render();
+  },
+  // avertissement avant la nuit : valider tous les rangs en attente, ou les abandonner, puis lancer la nuit
+  talnuitval: () => {
+    talEnAttente().forEach(i => {
+      const n = talValider(i);
+      if (n) talFete(i, n);
+    });
+    SFX.play('lvl');
+    save();
+    hide();
+    night();
+  },
+  talnuitsans: () => {
+    G.grid.forEach(u => u && delete u.talP);
+    save();
+    hide();
+    night();
   },
   relic: v => {
     Z.addRelic(G, v);
@@ -1783,6 +1895,7 @@ $('#go').addEventListener('click', () => {
   } else {
     const g = guideStep();
     if (g && !g.go) return;
+    if (talEnAttente().length) return talAvertir();
     night();
   }
 });

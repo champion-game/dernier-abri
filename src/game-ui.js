@@ -2725,6 +2725,8 @@ function slowOnBoss(before) {
 async function night() {
   if (S.busy || S.dawnWait) return;
   S.busy = true;
+  // v442 : les rangs de talent non validés ne passent pas la nuit
+  G.grid.forEach(u => u && delete u.talP);
   SPEED = OPT.speed || 1;
   S.sel = null;
   S.drag = null;

@@ -2642,6 +2642,20 @@ I18N.en = {
   'Rafale : deux attaques 1 tour sur 2': 'Burst: two attacks every other turn',
   'Nécessite {0} points en {1}': 'Requires {0} points in {1}',
   'Nécessite {0} {1}/{2}': 'Requires {0} {1}/{2}',
+  // v442 : talents provisoires
+  'Touche encore pour le rang suivant. Le « − » retire ce rang.':
+    'Tap again for the next rank. The « − » removes this rank.',
+  'Le « − » retire ce rang.': 'The « − » removes this rank.',
+  'Plus de point : valide, ou retire un rang.': 'No points left: confirm, or remove a rank.',
+  Annuler: 'Cancel',
+  Provisoire: 'Pending',
+  'Valider ({0})': 'Confirm ({0})',
+  'Points restants : {0} sur {1}': 'Points left: {0} of {1}',
+  'Talents non validés': 'Unconfirmed talents',
+  'Talents choisis mais pas validés : {0}. Ils seront perdus si tu ne les valides pas.':
+    'Talents picked but not confirmed: {0}. They will be lost if you do not confirm them.',
+  'Valider et affronter la nuit': 'Confirm and face the night',
+  'Les abandonner': 'Drop them',
   'Rang {0}/{1}': 'Rank {0}/{1}',
   Apprendre: 'Learn',
   '<b>{0} à dépenser</b> · niveau {1}': '<b>{0} to spend</b> · level {1}',
