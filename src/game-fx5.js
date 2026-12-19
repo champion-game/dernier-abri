@@ -861,7 +861,7 @@ function nivDessin(now) {
       }
     ctx.restore();
   }
-  // chevrons verts du jour au-dessus de la tête
+  // chevrons du jour au-dessus de la tête (dorés depuis la v443, demande d'Amine)
   if (S.busy || TTL) return;
   for (const { u, i } of nivUnites()) {
     if (Z.lvPending(u) <= 0) continue;
@@ -869,15 +869,15 @@ function nivDessin(now) {
       y = p.y - 44 + Math.sin(now / 380 + i) * 3,
       pulse = 0.5 + 0.5 * Math.sin(now / 260);
     ctx.save();
-    ctx.shadowColor = 'rgba(159,216,107,.9)';
+    ctx.shadowColor = 'rgba(242,194,61,.9)';
     ctx.shadowBlur = OPT.eco ? 0 : 6 + 6 * pulse;
     ctx.lineJoin = 'round';
     nivChevrons(p.x, y - 4, 15);
-    ctx.fillStyle = '#9fd86b';
+    ctx.fillStyle = '#ffd04a';
     ctx.fill();
     ctx.shadowBlur = 0;
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#1d2a12';
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#4a3208';
     ctx.stroke();
     ctx.restore();
   }
