@@ -524,7 +524,7 @@ function statsScreen() {
           .slice(0, 10)
           .map(
             x =>
-              _t`<div class="hrow${x.w ? ' win' : ''}"><span class="hn">${x.w ? ii('trophy') : ii('skull')} ${x.n} nuits</span><span>${Z.CHARS[x.ch] ? Z.CHARS[x.ch].n : ''} · ${Z.PLACES[x.pl] ? Z.PLACES[x.pl].n : ''}${x.m ? _t` · Mutation ${x.m}` : ''}</span><span class="hk">${x.k} zombies</span></div>`,
+              _t`<div class="hrow${x.w ? ' win' : ''}"><span class="hn">${x.w ? ii('trophy') : ii('skull')} ${x.n} nuits</span><span>${x.m ? _t`Mutation ${x.m}` : ''}</span><span class="hk">${x.k} zombies</span></div>`,
           )
           .join('')}</div>`
       : _t('<p>Aucune partie terminée pour l’instant.</p>')
@@ -559,8 +559,7 @@ function end() {
   else logRun(1);
   clearSave();
   const nights = G.night - 1;
-  const before = Z.unlocks(META),
-    newRec = nights > META.best && nights > 0;
+  const newRec = nights > META.best && nights > 0;
   const legs = G.daily ? [] : Z.legacies(G);
   if (legs.length) {
     META.legacy = [...(META.legacy || []), ...legs.map(f => ({ name: f.name, t: f.t, kills: f.kills }))]
@@ -580,15 +579,10 @@ function end() {
   try {
     edDrop(nights);
   } catch (e) {}
-  const best = META.best,
-    after = Z.unlocks(META);
-  const fresh = [
-    ...after.chars.filter(k => !before.chars.includes(k)).map(k => _t('Personnage : ') + Z.CHARS[k].n),
-    ...after.places.filter(k => !before.places.includes(k)).map(k => _t('Lieu : ') + Z.PLACES[k].n),
-  ];
+  const best = META.best;
   const dailyTxt = G.daily ? dailyEnd(nights) : '';
   show(
-    _t`<i class="bigstamp ko">Tombé</i><h2 class="ko">L’abri est tombé</h2><p>La horde est entrée pendant la nuit <b>${G.night}</b>.</p><div class="big">${plural(nights, _t('nuit survécue'), _t('nuits survécues'))}</div><p><b>${G.kills}</b> zombies éliminés. Record : <b>${plural(best, _t('nuit'), _t('nuits'))}</b>${newRec ? _t(' (nouveau record !)') : ''}.</p>${dailyTxt}${legs.length ? _t`<p>${ii('medal')} <b>Héritage :</b> ${legs.map(f => _t`${f.name} (${Z.U[f.t].n}, ${f.kills} zombies)`).join(', ')} ${legs.length > 1 ? _t('laissent') : _t('laisse')} un souvenir pour ta prochaine partie : le premier ${legs.length > 1 ? _t('survivant du même métier') : Z.U[legs[0].t].n} posé aura +1 dégât et +2 PV.</p>` : ''}${pts ? _t`<p>+<b>${pts}</b> points de survie (total : ${META.points}). Débloque de nouvelles cartes dans la <b>Collection</b>.</p>` : ''}${fresh.length ? _t`<h3>Débloqué !</h3><ul>${fresh.map(f => `<li><b>${f}</b></li>`).join('')}</ul>` : ''}<h3>Mémorial</h3>${memorialHtml()}<button type="button" class="go" data-a="new">Rejouer</button>${detBtn()}<button type="button" class="skip" data-a="coll">Collection</button><button type="button" class="skip" data-a="title">Accueil</button>`,
+    _t`<i class="bigstamp ko">Tombé</i><h2 class="ko">L’abri est tombé</h2><p>La horde est entrée pendant la nuit <b>${G.night}</b>.</p><div class="big">${plural(nights, _t('nuit survécue'), _t('nuits survécues'))}</div><p><b>${G.kills}</b> zombies éliminés. Record : <b>${plural(best, _t('nuit'), _t('nuits'))}</b>${newRec ? _t(' (nouveau record !)') : ''}.</p>${dailyTxt}${legs.length ? _t`<p>${ii('medal')} <b>Héritage :</b> ${legs.map(f => _t`${f.name} (${Z.U[f.t].n}, ${f.kills} zombies)`).join(', ')} ${legs.length > 1 ? _t('laissent') : _t('laisse')} un souvenir pour ta prochaine partie : le premier ${legs.length > 1 ? _t('survivant du même métier') : Z.U[legs[0].t].n} posé aura +1 dégât et +2 PV.</p>` : ''}${pts ? _t`<p>+<b>${pts}</b> points de survie (total : ${META.points}). Débloque de nouvelles cartes dans la <b>Collection</b>.</p>` : ''}<h3>Mémorial</h3>${memorialHtml()}<button type="button" class="go" data-a="new">Rejouer</button>${detBtn()}<button type="button" class="skip" data-a="coll">Collection</button><button type="button" class="skip" data-a="title">Accueil</button>`,
   );
   keepEnd();
   if (META.gift) giftScreen();
@@ -710,7 +704,7 @@ function runInfo() {
   onTitle = false;
   const counts = {};
   deckList().forEach(t => (counts[t] = (counts[t] || 0) + 1));
-  show(_t`<h2 class="pw">${Z.CHARS[G.char].n}</h2><p><b>${G.kills}</b> zombies éliminés · <b>${G.scrap}</b> ferraille</p>
+  show(_t`<h2 class="pw">${Z.CHARS.surv.n}</h2><p><b>${G.kills}</b> zombies éliminés · <b>${G.scrap}</b> ferraille</p>
   <h3>Reliques</h3>${G.relics.length ? `<div class="deck">${G.relics.map(r => `<div class="dk" style="--cc:var(--lantern)">${relicIc(r)}<span><b>${Z.RELICS[r].n}</b>${Z.RELICS[r].d}</span></div>`).join('')}</div>` : _t('<p>Aucune pour l’instant. Tu en trouves une toutes les 5 nuits.</p>')}
   <h3>Mutation instable de la horde</h3>${G.muts.length ? `<div class="deck">${G.muts.map(m => `<div class="dk" style="--cc:var(--blood)">${svg('mut')}<span><b>${Z.MUTS[m].n}</b>${Z.MUTS[m].d}</span></div>`).join('')}</div>` : _t('<p>Aucune pour l’instant. Mutation instable toutes les 5 nuits.</p>')}
   ${seen('fam1') ? '' : '<!--'}<h3>Factions</h3><div class="deck">${Object.keys(Z.FAM)
@@ -896,8 +890,6 @@ const aubeConseilHtml = (sv, err) =>
 function prepScreen() {
   const u = Z.unlocks(META);
   PREP.menace = Math.max(0, Math.min(META.menace || 0, PREP.menace ?? META.menaceSel ?? 0));
-  if (!u.chars.includes(PREP.ch)) PREP.ch = 'surv';
-  if (!u.places.includes(PREP.pl)) PREP.pl = 'bois';
   const sv = svDeck(),
     d = sv.tit,
     err = svDeckError(),
@@ -923,22 +915,6 @@ function prepScreen() {
   }</p>
   <button type="button" class="skip" data-a="edit">Modifier le deck ${META.slot + 1}</button>
 ${aubeConseilHtml(sv, err) + prepRulesHtml()}
-  <h3>Ton survivant</h3><div class="tabs wrap">${Object.keys(Z.CHARS)
-    .map(k =>
-      u.chars.includes(k)
-        ? `<button type="button" class="tab${k === PREP.ch ? ' on' : ''}" data-a="prepch" data-v="${k}">${Z.CHARS[k].n}</button>`
-        : `<button type="button" class="tab" disabled${DEMO && !Z.DEMO_CHARS.includes(k) ? _t` title="Dans le jeu complet"` : ''}>${ii('lock')} ${Z.CHARS[k].n}</button>`,
-    )
-    .join('')}</div>
-  <p>${Z.CHARS[PREP.ch].d}</p>
-  <h3>Ton lieu</h3><div class="tabs wrap">${Object.keys(Z.PLACES)
-    .map(k =>
-      u.places.includes(k)
-        ? `<button type="button" class="tab${k === PREP.pl ? ' on' : ''}" data-a="preppl" data-v="${k}">${Z.PLACES[k].n}</button>`
-        : `<button type="button" class="tab" disabled${DEMO && !Z.DEMO_PLACES.includes(k) ? _t` title="Dans le jeu complet"` : ''}>${ii('lock')} ${Z.PLACES[k].n}</button>`,
-    )
-    .join('')}</div>
-  <p>${Z.PLACES[PREP.pl].d}</p>
   <h3>Mutation de la horde</h3>${menaceTabs()}<p>${menaceTxt(PREP.menace)}</p>
   <h3>Relique de départ</h3>${(META.startPool || []).length ? _t`<div class="tabs wrap"><button type="button" class="tab${!PREP.relic ? ' on' : ''}" data-a="preprel" data-v="">Aucune</button>${META.startPool.map(r => `<button type="button" class="tab${PREP.relic === r ? ' on' : ''}" data-a="preprel" data-v="${r}">${Z.RELICS[r].n}</button>`).join('')}</div><p>${PREP.relic ? `<b>${Z.RELICS[PREP.relic].n}</b> : ${Z.RELICS[PREP.relic].d}.` : _t('Tu commences sans relique en plus.')}</p>` : _t('<p>Chaque victoire ajoute une relique à ta réserve : tu pourras en choisir une ici avant la partie.</p>')}
   ${legacyTxt()}<button type="button" class="go" data-a="start" ${err ? 'disabled' : ''}>Commencer</button>
@@ -1317,14 +1293,6 @@ const ACT = {
   prepdeck: v => {
     META.slot = +v;
     saveMeta(META);
-    prepScreen();
-  },
-  prepch: v => {
-    PREP.ch = v;
-    prepScreen();
-  },
-  preppl: v => {
-    PREP.pl = v;
     prepScreen();
   },
   'win-leave': () => leaveWin(),
@@ -1831,21 +1799,12 @@ $('#tip').addEventListener('click', e => {
 function nextUnlockTxt() {
   const u = Z.unlocks(META),
     nx = [];
-  for (const k in Z.UNLOCK.chars)
-    if (!u.chars.includes(k) && (!DEMO || Z.DEMO_CHARS.includes(k)))
-      nx.push([
-        Z.UNLOCK.chars[k] - META.total,
-        _t`${Z.CHARS[k].n} dans ${Z.UNLOCK.chars[k] - META.total} nuits au total`,
-      ]);
   for (const k in Z.UNLOCK.cards)
     if (!u.pool.includes(k))
       nx.push([
         Z.UNLOCK.cards[k] - META.total,
         _t`la carte ${Z.U[k].n} dans ${Z.UNLOCK.cards[k] - META.total} nuits au total`,
       ]);
-  for (const k in Z.UNLOCK.places)
-    if (!u.places.includes(k) && (!DEMO || Z.DEMO_PLACES.includes(k)))
-      nx.push([99, _t`${Z.PLACES[k].n} avec un record de ${Z.UNLOCK.places[k]} nuits`]);
   nx.sort((a, b) => a[0] - b[0]);
   return nx.length ? _t`<p>Prochain déblocage : ${nx[0][1]}.</p>` : '';
 }

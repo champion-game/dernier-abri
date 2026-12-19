@@ -45,8 +45,6 @@ function ficheData() {
     wall,
     deck: types.slice(0, 12),
     deckN: deck.length,
-    ch: (Z.CHARS[G.char] || {}).n || '',
-    pl: (Z.PLACES[G.place] || {}).n || '',
     m: G.menace || 0,
     ev: (G.event && G.event.n) || '',
     best: META.best || 0,
@@ -66,16 +64,15 @@ const fStamp = d =>
     : d.kind === 'demo'
       ? [_t('DÉMO'), _t('TERMINÉE')]
       : [_t('TOMBÉ'), _t`NUIT ${d.night}`];
-const fWho = d => [
-  `<b>${d.ch}</b> · ${d.pl}`,
+// v439 : plus de ligne « survivant · lieu » (un seul survivant et un seul lieu) ; reste la ligne des conditions
+const fWho = d =>
   [
     d.m ? _t`Mutation ${d.m}` : '',
     d.daily ? _t('Défi du jour') : '',
     d.kind === 'win' ? _t('Parti avec les secours') : d.kind === 'lose' && d.ev ? d.ev : '',
   ]
     .filter(Boolean)
-    .join(' · '),
-];
+    .join(' · ');
 const fNum = n => n.toLocaleString(LANG === 'fr' ? 'fr-FR' : 'en-GB');
 // contour déchiré du papier (même tirage à chaque fois) : coin haut droit corné, bas gauche arraché, bas droit brûlé
 function ficheEdge() {
@@ -166,7 +163,7 @@ function rapportHtml(d) {
  <div class="fiche" style="clip-path:polygon(${FEDGE.map(([x, y]) => x.toFixed(2) + '% ' + y.toFixed(2) + '%').join(',')})">
  <div class="fh"><div><h3>${_t('RAPPORT DE SURVIE')}</h3><small>${_t`Dossier n° ${d.no}`} · ${d.date}</small></div><img src="${uiUrl('barricard.webp')}" alt=""></div>
  <div class="fst ${d.kind}">${st[0]}<small>${st[1]}</small></div>
- <p class="fwho">${who[0]}${who[1] ? '<br>' + who[1] : ''}</p>
+ ${who ? `<p class="fwho">${who}</p>` : ''}
  <div class="fnum"><div><b>${d.nights}</b><small>${d.nights > 1 ? _t('nuits') : _t('nuit')}</small></div><div><b>${fNum(d.kills)}</b><small>${_t('zombies')}</small></div><div><b>${fNum(d.dmg)}</b><small>${_t('dégâts')}</small></div><div><b>${fNum(d.coup)}</b><small>${_t('plus gros coup')}</small></div></div>
  ${p1 || p2 ? `<div class="fmvp${p1 && p2 ? '' : ' one'}">${p1}${p2}</div>` : ''}
  <div class="fdk"><h4>${_t`Le deck (${d.deckN} cartes)`}</h4><div class="row">${d.deck.map(t => `<i style="background-image:url('${A(t)}')"></i>`).join('')}</div></div>
@@ -424,14 +421,9 @@ async function ficheCanvas(d) {
   g.stroke();
   g.setLineDash([]);
   const who = fWho(d);
-  g.fillStyle = ink;
-  g.font = "700 30px 'Atkinson Hyperlegible'";
-  g.fillText(d.ch, L0, py + 250);
-  const wch = g.measureText(d.ch).width;
   g.font = "30px 'Atkinson Hyperlegible'";
   g.fillStyle = '#4a3018';
-  g.fillText(' · ' + d.pl, L0 + wch, py + 250);
-  if (who[1]) g.fillText(who[1].replace(/<[^>]+>/g, ''), L0, py + 292);
+  if (who) g.fillText(who.replace(/<[^>]+>/g, ''), L0, py + 250);
   // tampon
   {
     const st = fStamp(d),

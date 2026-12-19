@@ -1360,9 +1360,8 @@ I18N.en = {
   'Mutation vaincue': 'Mutation beaten',
   parties: 'runs',
   'nuits au total': 'nights in total',
-  ' · Mutation {0}': ' · Mutation {0}',
-  '<div class="hrow{0}"><span class="hn">{1} {2} nuits</span><span>{3} · {4}{5}</span><span class="hk">{6} zombies</span></div>':
-    '<div class="hrow{0}"><span class="hn">{1} {2} nights</span><span>{3} · {4}{5}</span><span class="hk">{6} zombies</span></div>',
+  '<div class="hrow{0}"><span class="hn">{1} {2} nuits</span><span>{3}</span><span class="hk">{4} zombies</span></div>':
+    '<div class="hrow{0}"><span class="hn">{1} {2} nights</span><span>{3}</span><span class="hk">{4} zombies</span></div>',
   '<p>Moyenne : <b>{0}</b> nuits.</p><div class="hist">{1}</div>':
     '<p>Average: <b>{0}</b> nights.</p><div class="hist">{1}</div>',
   '<p>Aucune partie terminée pour l’instant.</p>': '<p>No finished runs yet.</p>',
@@ -1370,8 +1369,6 @@ I18N.en = {
   '<p>Joue quelques parties pour voir tes cartes préférées.</p>': '<p>Play a few runs to see your favorite cards.</p>',
   '<h2 class="pw">Statistiques</h2><div class="stiles">{0}{1}{2}{3}{4}{5}</div>\n  <h3>Dernières parties</h3>{6}\n  <h3>Tes cartes préférées</h3>{7}\n  <button type="button" class="skip" data-a="achs">{8} Succès</button><button type="button" class="go" data-a="title">Retour</button>':
     '<h2 class="pw">Statistics</h2><div class="stiles">{0}{1}{2}{3}{4}{5}</div>\n  <h3>Recent runs</h3>{6}\n  <h3>Your favorite cards</h3>{7}\n  <button type="button" class="skip" data-a="achs">{8} Achievements</button><button type="button" class="go" data-a="title">Back</button>',
-  'Personnage : ': 'Character: ',
-  'Lieu : ': 'Location: ',
   nuit: 'night',
   nuits: 'nights',
   ' (nouveau record !)': ' (new record!)',
@@ -1383,9 +1380,8 @@ I18N.en = {
     '<p>{0} <b>Legacy:</b> {1} {2} a memento for your next run: the first {3} placed will have +1 damage and +2 HP.</p>',
   '<p>+<b>{0}</b> points de survie (total : {1}). Débloque de nouvelles cartes dans la <b>Collection</b>.</p>':
     '<p>+<b>{0}</b> survival points (total: {1}). Unlock new cards in the <b>Collection</b>.</p>',
-  '<h3>Débloqué !</h3><ul>{0}</ul>': '<h3>Unlocked!</h3><ul>{0}</ul>',
-  '<i class="bigstamp ko">Tombé</i><h2 class="ko">L’abri est tombé</h2><p>La horde est entrée pendant la nuit <b>{0}</b>.</p><div class="big">{1}</div><p><b>{2}</b> zombies éliminés. Record : <b>{3}</b>{4}.</p>{5}{6}{7}{8}<h3>Mémorial</h3>{9}<button type="button" class="go" data-a="new">Rejouer</button>{10}<button type="button" class="skip" data-a="coll">Collection</button><button type="button" class="skip" data-a="title">Accueil</button>':
-    '<i class="bigstamp ko">Fallen</i><h2 class="ko">The shelter has fallen</h2><p>The horde broke in during night <b>{0}</b>.</p><div class="big">{1}</div><p><b>{2}</b> zombies killed. Record: <b>{3}</b>{4}.</p>{5}{6}{7}{8}<h3>Memorial</h3>{9}<button type="button" class="go" data-a="new">Play again</button>{10}<button type="button" class="skip" data-a="coll">Collection</button><button type="button" class="skip" data-a="title">Home</button>',
+  '<i class="bigstamp ko">Tombé</i><h2 class="ko">L’abri est tombé</h2><p>La horde est entrée pendant la nuit <b>{0}</b>.</p><div class="big">{1}</div><p><b>{2}</b> zombies éliminés. Record : <b>{3}</b>{4}.</p>{5}{6}{7}<h3>Mémorial</h3>{8}<button type="button" class="go" data-a="new">Rejouer</button>{9}<button type="button" class="skip" data-a="coll">Collection</button><button type="button" class="skip" data-a="title">Accueil</button>':
+    '<i class="bigstamp ko">Fallen</i><h2 class="ko">The shelter has fallen</h2><p>The horde broke in during night <b>{0}</b>.</p><div class="big">{1}</div><p><b>{2}</b> zombies killed. Record: <b>{3}</b>{4}.</p>{5}{6}{7}<h3>Memorial</h3>{8}<button type="button" class="go" data-a="new">Play again</button>{9}<button type="button" class="skip" data-a="coll">Collection</button><button type="button" class="skip" data-a="title">Home</button>',
   Défenses: 'Defenses',
   'Postes de soutien': 'Support posts',
   Tireurs: 'Shooters',
@@ -1448,8 +1444,8 @@ I18N.en = {
     '<div class="tabs wrap"><button type="button" class="tab{0}" data-a="preprel" data-v="">None</button>{1}</div><p>{2}</p>',
   '<p>Chaque victoire ajoute une relique à ta réserve : tu pourras en choisir une ici avant la partie.</p>':
     '<p>Each victory adds a relic to your stash: you can pick one here before the run.</p>',
-  '<h2 class="pw">Préparer la partie</h2>\n  <h3>Ton deck</h3><div class="tabs">{0}</div>\n  <p>{1}</p>\n  <button type="button" class="skip" data-a="edit">Modifier le deck {2}</button>\n{3}\n  <h3>Ton survivant</h3><div class="tabs wrap">{4}</div>\n  <p>{5}</p>\n  <h3>Ton lieu</h3><div class="tabs wrap">{6}</div>\n  <p>{7}</p>\n  <h3>Mutation de la horde</h3>{8}<p>{9}</p>\n  <h3>Relique de départ</h3>{10}\n  {11}<button type="button" class="go" data-a="start" {12}>Commencer</button>\n  <div class="bgrid"><button type="button" class="skip" data-a="coll">Collection · {13} pts</button><button type="button" class="skip" data-a="title">Retour</button></div>':
-    '<h2 class="pw">Prepare the run</h2>\n  <h3>Your deck</h3><div class="tabs">{0}</div>\n  <p>{1}</p>\n  <button type="button" class="skip" data-a="edit">Edit deck {2}</button>\n{3}\n  <h3>Your survivor</h3><div class="tabs wrap">{4}</div>\n  <p>{5}</p>\n  <h3>Your location</h3><div class="tabs wrap">{6}</div>\n  <p>{7}</p>\n  <h3>Horde mutation</h3>{8}<p>{9}</p>\n  <h3>Starting relic</h3>{10}\n  {11}<button type="button" class="go" data-a="start" {12}>Start</button>\n  <div class="bgrid"><button type="button" class="skip" data-a="coll">Collection · {13} pts</button><button type="button" class="skip" data-a="title">Back</button></div>',
+  '<h2 class="pw">Préparer la partie</h2>\n  <h3>Ton deck</h3><div class="tabs">{0}</div>\n  <p>{1}</p>\n  <button type="button" class="skip" data-a="edit">Modifier le deck {2}</button>\n{3}\n  <h3>Mutation de la horde</h3>{4}<p>{5}</p>\n  <h3>Relique de départ</h3>{6}\n  {7}<button type="button" class="go" data-a="start" {8}>Commencer</button>\n  <div class="bgrid"><button type="button" class="skip" data-a="coll">Collection · {9} pts</button><button type="button" class="skip" data-a="title">Retour</button></div>':
+    '<h2 class="pw">Prepare the run</h2>\n  <h3>Your deck</h3><div class="tabs">{0}</div>\n  <p>{1}</p>\n  <button type="button" class="skip" data-a="edit">Edit deck {2}</button>\n{3}\n  <h3>Horde mutation</h3>{4}<p>{5}</p>\n  <h3>Starting relic</h3>{6}\n  {7}<button type="button" class="go" data-a="start" {8}>Start</button>\n  <div class="bgrid"><button type="button" class="skip" data-a="coll">Collection · {9} pts</button><button type="button" class="skip" data-a="title">Back</button></div>',
   '<select data-f="own" aria-label="Débloquées"><option value="">Toutes</option><option value="y">Débloquées</option><option value="n">À débloquer</option><option value="b">À portée</option></select>':
     '<select data-f="own" aria-label="Unlocked"><option value="">All</option><option value="y">Unlocked</option><option value="n">Locked</option><option value="b">Affordable</option></select>',
   '<div class="cfbar"><input type="search" data-f="q" placeholder="Chercher une carte…" value="{0}" aria-label="Chercher une carte">\n <select data-f="sort" aria-label="Trier"><option value="cat">Par type</option><option value="cost">Par coût</option><option value="rar">Par rareté</option><option value="name">Par nom</option><option value="fam">Par faction</option></select>\n <select data-f="role" aria-label="Rôle ou type"><option value="">Tous les rôles</option><optgroup label="Rôle"><option value="tank">Tank</option><option value="heal">Soin</option><option value="dps">DPS</option></optgroup><optgroup label="Type">{1}</optgroup></select>\n <select data-f="fam" aria-label="Faction"><option value="">Toutes les factions</option>{2}<option value="-">Sans faction</option></select>\n {3}</div>':
@@ -1491,9 +1487,7 @@ I18N.en = {
     'All cards of this type will be upgraded, including those already placed.',
   'Une carte de ce type quitte ton deck pour cette partie (les unités posées ne comptent pas).':
     "A card of this type leaves your deck for this run (placed units don't count).",
-  '{0} dans {1} nuits au total': '{0} at {1} total nights',
   'la carte {0} dans {1} nuits au total': 'the {0} card at {1} total nights',
-  '{0} avec un record de {1} nuits': '{0} with a record of {1} nights',
   '<p>Prochain déblocage : {0}.</p>': '<p>Next unlock: {0}.</p>',
   ' (ton meilleur aujourd’hui : {0})': ' (your best today: {0})',
   '<p>Défi du jour : <b>{0}</b>{1}. Compare ton score avec tes amis : tout le monde a la même partie aujourd’hui.</p>':

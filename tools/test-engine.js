@@ -780,13 +780,11 @@ check('cartes offertes : moins de 3 quand presque tout est débloqué', () => {
   eq(Z.giftOffer(all.slice(1), rng(3)), [all[0]]);
   eq(Z.giftOffer(all, rng(3)), []);
 });
-check('démo : 2 personnages, 2 lieux, ni épique, ni légendaire, ni chef (offertes, boutique, collection)', () => {
+check('démo : ni épique, ni légendaire, ni chef (offertes, boutique, collection)', () => {
   Z.setDemo(1);
   try {
     const all = Z.KEYS.filter(k => Z.U[k].vic == null),
       u = Z.unlocks({ best: 99, total: 99, cards: all });
-    eq(u.chars, ['surv', 'cop']);
-    eq(u.places, ['bois', 'ferme']);
     ok(u.pool.length > 20, 'collection vide');
     const bad = k => ['epic', 'leg'].includes(Z.RAR[k]) || Z.U[k].chief;
     ok(!u.pool.some(bad), 'carte interdite dans la collection');
@@ -798,7 +796,20 @@ check('démo : 2 personnages, 2 lieux, ni épique, ni légendaire, ni chef (offe
   } finally {
     Z.setDemo(0);
   }
-  ok(Z.unlocks({ best: 99, total: 99 }).chars.length === 4, 'démo restée active');
+  ok(
+    Z.unlocks({ best: 99, total: 99, cards: Z.KEYS.slice() }).pool.some(k => Z.RAR[k] === 'leg'),
+    'démo restée active',
+  );
+});
+check('v439 : un seul survivant et un seul lieu, sans bonus ni décor de départ', () => {
+  eq(Object.keys(Z.CHARS), ['surv']);
+  eq(Object.keys(Z.PLACES), ['bois']);
+  const st = Z.newState('cop', 'ferme', rng(1));
+  eq([st.char, st.place, st.maxS, st.scrap, st.relics.length], ['surv', 'bois', Z.MAXS, 0, 0]);
+  ok(
+    st.grid.every(v => !v),
+    'unité de départ posée',
+  );
 });
 check('les 4 routes sont au bord, hors forêt', () => Z.ROADS.forEach(i => ok(Z.isEdge(i) && !Z.isForest(i))));
 check('reliques : 22, dont 6 de victoire, tirées seulement si débloquées', () => {
@@ -2273,7 +2284,7 @@ let maxZ = 0,
 for (let g = 0; g < NIGHTS; g++) {
   const r = rng(1000 + g);
   check(`nuit aléatoire n°${g}`, () => {
-    const st = Z.newState('surv', ['bois', 'ferme', 'station', 'centre'][g % 4] || 'bois', r);
+    const st = Z.newState('surv', 'bois', r);
     st.night = 1 + Math.floor(r() * 60);
     for (let k = 0; k < Math.floor(st.night / 5); k++) Z.mutate(st, r);
     const n = 4 + Math.floor(r() * 20);
@@ -2324,7 +2335,7 @@ const POSTS = PLACE.filter(t => Z.U[t].cat === 'post'),
 for (let g = 0; g < CAMPAIGNS; g++) {
   check(`campagne aléatoire n°${g} (25 nuits, abri et pièges)`, () => {
     const r = rng(5000 + g),
-      st = Z.newState('surv', ['bois', 'ferme', 'station', 'centre'][g % 4], r);
+      st = Z.newState('surv', 'bois', r);
     st.grid.fill(null);
     const installPost = t => Z.canPlace(st, t, Z.C) && Z.place(st, t, Z.C, r, true, { slot: Math.floor(r() * 4) });
     for (let night = 1; night <= 25; night++) {
@@ -2442,7 +2453,7 @@ for (let d = 0; d < 40; d++) {
       ok(new Set(o).size === 3, 'doublon ' + o);
     });
     ok(Object.values(p.w).reduce((a, b) => a + b, 0) > 0);
-    ok(Z.CHARS[p.ch] && Z.PLACES[p.pl] && Z.EVENTS.some(e => e.id === p.event) && (!p.mut || Z.MUTS[p.mut]));
+    ok(p.ch === 'surv' && p.pl === 'bois' && Z.EVENTS.some(e => e.id === p.event) && (!p.mut || Z.MUTS[p.mut]));
   });
   check(`défi ${d} : la nuit se joue sans planter, énergie illimitée, place pour les 8 cartes`, () => {
     const r = rng(50 + d),

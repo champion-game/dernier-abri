@@ -28,31 +28,9 @@
     insigne: { n: _t('Insigne du sauveteur'), d: _t('+1 unité sur le terrain'), lock: 8 },
     fanion: { n: _t('Fanion des secours'), d: _t('+1 énergie chaque jour'), lock: 10 },
   };
+  // un seul survivant depuis la v439 (décision d’Amine) : plus de choix du personnage
   const CHARS = {
-    surv: {
-      n: _t('Le survivant'),
-      d: _t('Aucun bonus. Idéal pour apprendre.'),
-      deck: ['bar', 'bar', 'car', 'gun', 'gun', 'axe', 'trap', 'food', 'grenade'],
-      relic: null,
-    },
-    cop: {
-      n: _t('La policière'),
-      d: _t('Commence avec la Lunette de visée : tes tireurs ont +1 portée.'),
-      deck: ['bar', 'fen', 'gun', 'gun', 'snp', 'cop', 'radio', 'food', 'grenade'],
-      relic: 'lunette',
-    },
-    farm: {
-      n: _t('Le fermier'),
-      d: _t('Commence avec le Manuel du trappeur : tes pièges font +2 dégâts.'),
-      deck: ['bar', 'bar', 'trap', 'trap', 'mine', 'fire', 'spike', 'dog', 'grenade'],
-      relic: 'pieges',
-    },
-    nurse: {
-      n: _t('L’infirmière'),
-      d: _t('Commence avec la Marmite de soupe : +1 PV à l’abri à chaque aube.'),
-      deck: ['bar', 'car', 'gun', 'axe', 'med', 'food', 'rep', 'kit', 'grenade'],
-      relic: 'soupe',
-    },
+    surv: { n: _t('Le survivant'), d: _t('Aucun bonus. Idéal pour apprendre.') },
   };
   const SHOP = {
     heal: { n: _t('Réparer l’abri'), d: _t('+3 PV à l’abri'), cost: 15 },

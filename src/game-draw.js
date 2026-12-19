@@ -7436,60 +7436,9 @@ function frame(now) {
     guideHand(now);
   } catch (e) {}
 }
-// décor propre à chaque lieu, par-dessus le sol commun
-function drawPlace(now) {
-  const pl = G.place;
-  if (pl === 'ferme') {
-    ctx.fillStyle = '#24465a';
-    ctx.fillRect(0, 0, L, T * 0.8);
-    ctx.strokeStyle = 'rgba(160,200,220,.35)';
-    ctx.lineWidth = 1.5;
-    for (let k = 0; k < 6; k++) {
-      const y = 8 + k * 8,
-        o = (now / 40 + k * 30) % 60;
-      ctx.beginPath();
-      for (let x = -60 + o; x < L; x += 60) {
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + 22, y);
-      }
-      ctx.stroke();
-    }
-    ctx.fillStyle = 'rgba(120,140,60,.18)';
-    for (let r = 1; r < Z.N - 1; r++) ctx.fillRect(T, r * T + T / 2 - 2, L - 2 * T, 4);
-  }
-  if (pl === 'station') {
-    ctx.fillStyle = 'rgba(120,120,115,.35)';
-    ctx.fillRect(T, T, L - 2 * T, L - 2 * T);
-    ctx.strokeStyle = 'rgba(230,200,60,.35)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([10, 8]);
-    ctx.strokeRect(T * 1.5, T * 1.5, L - 3 * T, L - 3 * T);
-    ctx.setLineDash([]);
-    [
-      [T * 1.2, L - T * 1.4],
-      [L - T * 1.6, T * 1.2],
-    ].forEach(([x, y]) => {
-      ctx.fillStyle = '#8e2d2a';
-      ctx.fillRect(x, y, 14, 20);
-      ctx.fillStyle = '#ddd';
-      ctx.fillRect(x + 3, y + 3, 8, 6);
-    });
-  }
-  if (pl === 'mall') {
-    ctx.fillStyle = 'rgba(90,95,100,.45)';
-    ctx.fillRect(T, T, L - 2 * T, L - 2 * T);
-    ctx.strokeStyle = 'rgba(255,255,255,.18)';
-    ctx.lineWidth = 1.5;
-    for (let c = 1; c < Z.N; c++) {
-      ctx.beginPath();
-      ctx.moveTo(c * T, T);
-      ctx.lineTo(c * T, T * 1.6);
-      ctx.moveTo(c * T, L - T);
-      ctx.lineTo(c * T, L - T * 1.6);
-      ctx.stroke();
-    }
-  }
-}
+// v439 : un seul lieu, plus de décor propre à chaque lieu. Reste le point d'accroche par-dessus le sol commun
+// (game-fx3.js y dessine les corps et les douilles).
+function drawPlace(now) {}
 // v139 : écran d'accueil vivant : la nuit tombe sur la maison et quelques zombies rôdent (décor, hors des règles)
 let TTL = false,
   decoOn = 0,

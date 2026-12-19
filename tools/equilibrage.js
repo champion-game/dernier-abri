@@ -134,14 +134,4 @@ p(
     .map(s => `- ${s.n} : ${s.d} (${s.cost} ferraille${s.more ? ', +' + s.more + ' à chaque achat' : ''}).`)
     .join('\n')}`,
 );
-p(
-  `\n## Survivants de départ\n${Object.values(Z.CHARS)
-    .map(c => `- ${c.n} : ${c.d}`)
-    .join('\n')}`,
-);
-p(
-  `\n## Lieux\n${Object.values(Z.PLACES)
-    .map(c => `- ${c.n} : ${c.d}`)
-    .join('\n')}`,
-);
 console.log(L.join('\n'));

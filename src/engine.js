@@ -1503,13 +1503,7 @@ const Z = (() => {
   function killZones(st, min = 2) {
     const sv = st._df,
       path = new Set(),
-      ps = (PLACES[st.place] || {}).sides,
-      edges =
-        st.side >= 0
-          ? EDGES.filter(i => sideOf(i) === st.side)
-          : ps
-            ? EDGES.filter(i => ps.includes(sideOf(i)) && !(ps.indexOf(0) < 0 && rc(i)[0] === 0))
-            : EDGES;
+      edges = st.side >= 0 ? EDGES.filter(i => sideOf(i) === st.side) : EDGES;
     st._df = {};
     try {
       for (const r of edges) {
@@ -1572,13 +1566,14 @@ const Z = (() => {
     }),
   );
   const edCards = t => ED_IDS.filter(e => edOk(t, e)).map(e => t + '~' + e);
+  /* v439 (décision d’Amine, 19/12/2026) : plus de choix du survivant ni du lieu. Toute partie se joue avec « Le survivant »
+    à « La maison des bois », sans bonus ni malus ; ch et pl restent dans la signature pour les appels existants. */
   function newState(ch, pl, rnd = Math.random, pool) {
-    const P = PLACES[pl] || PLACES.bois;
     const st = {
       grid: Array(N * N).fill(null),
-      shelter: P.maxS || MAXS,
-      maxS: P.maxS || MAXS,
-      place: PLACES[pl] ? pl : 'bois',
+      shelter: MAXS,
+      maxS: MAXS,
+      place: 'bois',
       pool: pool || KEYS.slice(),
       night: 1,
       event: EVENTS[0],
@@ -1595,76 +1590,29 @@ const Z = (() => {
       moved: 0,
       bench: [],
       side: -1,
-      char: CHARS[ch] ? ch : 'surv',
+      char: 'surv',
     };
-    const r = CHARS[st.char].relic;
-    if (r) st.relics.push(r);
-    st.scrap += P.scrap || 0;
-    (P.start || []).forEach(([t, i]) => {
-      place(st, t, i, rnd, true);
-      st.grid[i].gen = 1;
-    });
     return st;
   }
   const maxS = st => st.maxS || MAXS;
-  // les lieux : chacun change la carte de départ et une règle
+  // un seul lieu depuis la v439 (nom affiché seulement)
   const PLACES = {
     bois: { n: _t('La maison des bois'), d: _t('Le lieu d’origine. Ni bonus, ni malus.') },
-    ferme: {
-      n: _t('La ferme'),
-      d: _t(
-        'Une rivière protège le nord : la horde arrive par les 3 autres côtés. Deux bottes de paille (barricades) au départ.',
-      ),
-      sides: [1, 2, 3],
-      start: [
-        ['bar', 3 * N + 3],
-        ['bar', 3 * N + 5],
-      ],
-    },
-    station: {
-      n: _t('La station-service'),
-      d: _t(
-        'Deux Butanes et 10 ferraille au départ, la Flaque d’essence ne coûte rien. Mais la horde est 15 % plus nombreuse.',
-      ),
-      start: [
-        ['gas', N + MID],
-        ['gas', (N - 2) * N + MID],
-      ],
-      scrap: 10,
-      free: ['fire'],
-      count: 1.15,
-    },
-    mall: {
-      n: _t('Le centre commercial'),
-      d: _t('Murs épais : l’abri a 15 PV au lieu de 10. Mais les zombies ont 15 % de PV en plus.'),
-      maxS: 15,
-      hp: 1.15,
-    },
   };
-  // progression entre les parties : ce qui est débloqué selon le record (lieux) et le total de nuits survécues (personnages, cartes)
-  const UNLOCK = {
-    chars: { surv: 0, cop: 8, farm: 20, nurse: 35 },
-    places: { bois: 0, ferme: 5, station: 8, mall: 12 },
-    cards: {},
-  };
+  // progression entre les parties : cartes débloquées selon le total de nuits survécues
+  const UNLOCK = { cards: {} };
   /* démo publique (v153) : réglage activé seulement dans la version démo envoyée sur itch.io (Z.setDemo).
-    Elle s'arrête après la nuit DEMO_N (le Colosse) ; seuls 2 personnages et 2 lieux, et pas de carte épique, légendaire ni de chef. */
+    Elle s'arrête après la nuit DEMO_N (le Colosse), sans carte épique, légendaire ni de chef. */
   let DEMO = 0;
-  const DEMO_N = 10,
-    DEMO_CHARS = ['surv', 'cop'],
-    DEMO_PLACES = ['bois', 'ferme'];
+  const DEMO_N = 10;
   const setDemo = v => {
       DEMO = v ? 1 : 0;
     },
     isDemo = () => !!DEMO;
   const demoOk = t => !DEMO || (!!U[t] && RAR[t] !== 'epic' && RAR[t] !== 'leg' && !U[t].chief);
   function unlocks(meta) {
-    const m = meta || {},
-      b = m.best || 0,
-      t = m.total || 0;
+    const m = meta || {};
     return {
-      chars: Object.keys(UNLOCK.chars).filter(k => t >= UNLOCK.chars[k] && (!DEMO || DEMO_CHARS.includes(k))),
-      places: Object.keys(UNLOCK.places).filter(k => b >= UNLOCK.places[k] && (!DEMO || DEMO_PLACES.includes(k))),
       pool: (m.cards && m.cards.length ? m.cards : STARTER_CARDS).filter(k => U[k] && demoOk(k)),
     };
   }
@@ -1850,10 +1798,7 @@ const Z = (() => {
   const has = (st, t) => st.grid.some(u => u && u.t === t) || abriOn(st, t);
   // Communauté au palier 2 : la 1ʳᵉ carte jouée chaque jour coûte 1 énergie de moins (minimum 0)
   const commDisc = st => !!(st && st.grid && !st.disc && famLevels(st).comm >= 2);
-  const baseCostOf = (st, t) =>
-    (PLACES[st.place] || {}).free && PLACES[st.place].free.includes(t)
-      ? 0
-      : Math.max(0, cost(t) - (commDisc(st) ? 1 : 0));
+  const baseCostOf = (st, t) => Math.max(0, cost(t) - (commDisc(st) ? 1 : 0));
   // v406 : Pluie de caisses, la prochaine carte jouée du jour est gratuite (pas une pose répétée de la même carte)
   const costOf = (st, t) => (st && st.freeCard ? 0 : baseCostOf(st, t));
   const canPay = (st, t) => costOf(st, t) <= (st.energy ?? ENERGY);
@@ -2191,8 +2136,11 @@ const Z = (() => {
   const DAILY = { night: 20, picks: 8, scale: 0.5, lv: 4, score: { kill: 10, hp: 100, win: 1000 } };
   function dailyPlan(rnd = Math.random) {
     const pick = a => a[Math.floor(rnd() * a.length)];
-    const ch = pick(Object.keys(CHARS)),
-      pl = pick(Object.keys(PLACES)),
+    // v439 : survivant et lieu uniques, mais les deux tirages restent consommés pour que la graine du jour donne la même horde
+    rnd();
+    rnd();
+    const ch = 'surv',
+      pl = 'bois',
       event = rnd() < 0.4 ? 'calme' : pick(EVENTS.slice(1)).id,
       mut = rnd() < 0.7 ? pick(Object.keys(MUTS)) : null;
     const n = DAILY.night,
@@ -2853,7 +2801,6 @@ const Z = (() => {
             (st.fixedW || tutoOn(st) ? 1 : WAVE_MULT) *
             (1 + 0.15 * mc(st, 'nombre')) *
             (respite(st.night, st) ? 0.7 : 1) *
-            ((PLACES[st.place] || {}).count || 1) *
             (TIERS[st.tier] || TIERS.base).count *
             (hasR(st, 'appat') ? 1.15 : 1),
         );
@@ -2892,13 +2839,7 @@ const Z = (() => {
   }
   // PV d'un zombie de ce type cette nuit (frénésie, mutations, lieu) : sert au moteur et au panneau « Horde »
   function zMaxHp(st, k) {
-    return Math.ceil(
-      ZT[k].hp *
-        hpMult(st.night, st) *
-        (men(st, 1) ? 1.1 : 1) *
-        (1 + 0.15 * mc(st, 'peau')) *
-        ((PLACES[st.place] || {}).hp || 1),
-    );
+    return Math.ceil(ZT[k].hp * hpMult(st.night, st) * (men(st, 1) ? 1.1 : 1) * (1 + 0.15 * mc(st, 'peau')));
   }
   // zombies absents cette nuit qui apparaissent la nuit suivante (hors défi du jour)
   function newcomers(st) {
@@ -2921,14 +2862,9 @@ const Z = (() => {
     w = w || waveList(st);
     return BOSSES.some(k => w[k] > 0);
   }
-  // routes par où la horde peut entrer cette nuit (Fusée de détresse, lieu)
+  // routes par où la horde peut entrer cette nuit (Fusée de détresse)
   function nightEdges(st) {
-    const ps = (PLACES[st.place] || {}).sides;
-    return st.side >= 0
-      ? EDGES.filter(i => sideOf(i) === st.side)
-      : ps
-        ? EDGES.filter(i => ps.includes(sideOf(i)) && !(ps.indexOf(0) < 0 && rc(i)[0] === 0))
-        : EDGES;
+    return st.side >= 0 ? EDGES.filter(i => sideOf(i) === st.side) : EDGES;
   }
   // v435 (Amine) : un boss par Tank. Le chef sort par la route la plus proche du Tank qui a le plus de PV, chaque
   // renfort par celle du Tank suivant ; un boss sans Tank prend une route tirée au sort une fois par nuit (de préférence
@@ -5301,8 +5237,6 @@ const Z = (() => {
     isDemo,
     demoOk,
     DEMO_N,
-    DEMO_CHARS,
-    DEMO_PLACES,
     WIN_NIGHT,
     winPoints,
     killScrap,

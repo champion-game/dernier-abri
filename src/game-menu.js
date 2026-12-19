@@ -29,7 +29,7 @@ const hordeHtml = p => {
 };
 const dailyRules = p => {
   const e = Z.EVENTS.find(x => x.id === p.event) || Z.EVENTS[0];
-  return `<ul class="dmods">${p.event !== 'calme' ? `<li><b>${e.n}</b> : ${e.d}</li>` : ''}${p.mut ? _t`<li>Mutation <b>${Z.MUTS[p.mut].n}</b> : ${Z.MUTS[p.mut].d}</li>` : ''}<li>${_t('Personnage')} : <b>${Z.CHARS[p.ch].n}</b> · ${_t('Lieu')} : <b>${Z.PLACES[p.pl].n}</b></li></ul>`;
+  return `<ul class="dmods">${p.event !== 'calme' ? `<li><b>${e.n}</b> : ${e.d}</li>` : ''}${p.mut ? _t`<li>Mutation <b>${Z.MUTS[p.mut].n}</b> : ${Z.MUTS[p.mut].d}</li>` : ''}</ul>`;
 };
 function dailyScreen() {
   const day = today(),
