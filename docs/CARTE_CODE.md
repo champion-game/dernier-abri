@@ -6,7 +6,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2948 lignes)
+2. `src/lang-en.js` (2950 lignes)
 3. `src/data-cartes.js` (2309 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (93 lignes)
@@ -15,9 +15,9 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 8. `src/art-liste.js` (3 lignes)
 9. `src/game.js` (1908 lignes)
 10. `src/game-draw.js` (8112 lignes)
-11. `src/game-ui.js` (3021 lignes)
+11. `src/game-ui.js` (3057 lignes)
 12. `src/game-screens.js` (1968 lignes)
-13. `src/game-menu.js` (898 lignes)
+13. `src/game-menu.js` (912 lignes)
 14. `src/game-anim.js` (1317 lignes)
 15. `src/game-fiche.js` (686 lignes)
 16. `src/game-fx2.js` (355 lignes)
@@ -67,23 +67,23 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `render` | game-ui.js:805 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:546, après game-artx.js:595, après game-fx5.js:794 |
 | `playEvents` | game-ui.js:10 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
 | `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:549, après game-artx.js:920 |
-| `feltLayout` | game-ui.js:2853 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
+| `feltLayout` | game-ui.js:2889 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
 | `show` | game-screens.js:834 | après game-anim.js:1295, avant game-menufx.js:269, après game-menufx.js:279 |
 | `showAch` | game.js:1013 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
 | `resumeWave` | game-ui.js:2702 | avant game-anim.js:999, après game-anim.js:1002 |
-| `tapCell` | game-ui.js:2543 | avant game-ui.js:3008, après game-ui.js:3015 |
-| `title` | game-menu.js:480 | avant game-artx.js:326, après game-artx.js:334 |
+| `tapCell` | game-ui.js:2543 | avant game-ui.js:3044, après game-ui.js:3051 |
+| `title` | game-menu.js:494 | avant game-artx.js:326, après game-artx.js:334 |
 | `axGlow` | game-artx.js:259 | après game-accueil.js:251 |
 | `dawnStep` | game-screens.js:30 | après game-anim.js:332 |
 | `giftScreen` | game-screens.js:500 | après game-anim.js:765 |
 | `hide` | game-screens.js:893 | avant game-menufx.js:27 |
-| `keepEnd` | game-menu.js:619 | avant game-fiche.js:203 |
+| `keepEnd` | game-menu.js:633 | avant game-fiche.js:203 |
 | `mergeFx` | game-ui.js:1794 | après game-anim.js:846 |
-| `nightBanner` | game-menu.js:253 | après game-fx2.js:283 |
+| `nightBanner` | game-menu.js:267 | après game-fx2.js:283 |
 | `optionsScreen` | game-screens.js:706 | après game-artx.js:909 |
 | `pilesHtml` | game.js:1745 | après game-artx.js:581 |
 | `shelHit` | game-ui.js:743 | après game-fx2.js:346 |
-| `zoomCf` | game-menu.js:276 | après game-anim.js:345 |
+| `zoomCf` | game-menu.js:290 | après game-anim.js:345 |
 
 ## Actions des boutons
 
@@ -184,7 +184,7 @@ _t:19 _tPage:41
 
 - **3** combat events → visuals : playEvents:7 playEventsBase:10 weaponSoundByKind:616 sndPan:623 showHeal:631
 - **662** UI : ficheHtml:664 trackHtml:695 tagsHtml:712 shelHit:740 shelHitBase:743 placerActionsTelephone:764 trocSync:783 majHtml:796 render:802 renderBase:805 boutonsNiveau:1060 clicBoutonsAction:1069 fireAmmo:1111 updatePreview:1135 curAt:1339 useBuild:1360 spentTrace:1368 countPlay:1376 placeLineUI:1387 dmgInfo:1437 dmgSnap:1451 bonusMsg:1459 ficheUnite:1503 unitLine:1511 trapStateLine:1609 boutonsPiege:1620 actionPiege:1629 hint:1730 showHint:1739 checkHints:1767 mergeFx:1791 mergeFxBase:1794 chainFx:1834 comboFx:1856
-- **1867** v427 : animations des combos d'éléments : halo:1876 eclairEcran:1895 zigzag:1907 embraseFx:1939 ondeFx:1952 zapFx:2001 nuee:2036 deflagFx:2045 vapeurFx:2084 foudreFx:2113 bouleFx:2125 toxiqueFx:2151 glisseFx:2160 gelFx:2180 brisFx:2188 lureFx:2196 lureReady:2204 lureBtn:2208 toggleLure:2222 playLure:2229 coupReady:2242 coupBtns:2245 playCoup:2273 abriPostSel:2314 abvEl:2318 abvSlotHtml:2330 abriOvSync:2337 abvKeep:2385 abvClose:2401 abvClick:2411 abriPutSlot:2422 playReact:2447 snapUndo:2485 doUndo:2500 squadFx:2527 tapCell:2540 tapCellBase:2543 peekScreen:2674 wavePause:2687 resumeWave:2699 resumeWaveBase:2702 countBosses:2717 slowOnBoss:2720 night:2725 feltLayout:2850 feltLayoutBase:2853 ftPioche:2896 ftHorde:2920 ftJournal:2936 feltTabs:2964
+- **1867** v427 : animations des combos d'éléments : halo:1876 eclairEcran:1895 zigzag:1907 embraseFx:1939 ondeFx:1952 zapFx:2001 nuee:2036 deflagFx:2045 vapeurFx:2084 foudreFx:2113 bouleFx:2125 toxiqueFx:2151 glisseFx:2160 gelFx:2180 brisFx:2188 lureFx:2196 lureReady:2204 lureBtn:2208 toggleLure:2222 playLure:2229 coupReady:2242 coupBtns:2245 playCoup:2273 abriPostSel:2314 abvEl:2318 abvSlotHtml:2330 abriOvSync:2337 abvKeep:2385 abvClose:2401 abvClick:2411 abriPutSlot:2422 playReact:2447 snapUndo:2485 doUndo:2500 squadFx:2527 tapCell:2540 tapCellBase:2543 peekScreen:2674 wavePause:2687 resumeWave:2699 resumeWaveBase:2702 countBosses:2717 slowOnBoss:2720 night:2725 noterErreurNuit:2808 afficherPertesDuTour:2817 finDeNuit:2837 feltLayout:2886 feltLayoutBase:2889 ftPioche:2932 ftHorde:2956 ftJournal:2972 feltTabs:3000
 
 ### src/game-screens.js
 
@@ -197,7 +197,7 @@ _t:19 _tPage:41
 
 > Dernier Abri : défi quotidien, tableau des combats, menu pause, raccourcis, accueil et dém
 
-- **3** défi du jour (v151) : une seule nuit contre la horde du jour, 8 cartes tirées « 1 parmi 3  : dailyEnd:9 dailyBest:13 dailyScreen:34 dailyDraft:44 dailyStart:54 dailyOver:63 pauseMenu:214 abortNight:224 nightBanner:250 nightBannerBase:253 zoomCf:273 zoomCfBase:276 zoomClose:291 title:477 titleBase:480 meterHead:535 meterBody:540 meterSync:571 keepEnd:616 keepEndBase:619 detScreen:622 detSync:629 muteIcon:648 iosHint:657 hglowFit:860
+- **3** défi du jour (v151) : une seule nuit contre la horde du jour, 8 cartes tirées « 1 parmi 3  : dailyEnd:9 dailyBest:13 dailyScreen:34 dailyDraft:44 dailyStart:54 dailyOver:63 pauseMenu:214 derniereErreurNuit:227 abortNight:238 nightBanner:264 nightBannerBase:267 zoomCf:287 zoomCfBase:290 zoomClose:305 title:491 titleBase:494 meterHead:549 meterBody:554 meterSync:585 keepEnd:630 keepEndBase:633 detScreen:636 detSync:643 muteIcon:662 iosHint:671 hglowFit:874
 
 ### src/game-anim.js
 

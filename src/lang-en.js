@@ -2944,4 +2944,6 @@ I18N.en = {
   'reliée à un Grillage électrifié, elle électrocute': 'linked to an electric fence, it electrocutes',
   'met le courant dans l’eau qui touche un Grillage': 'electrifies water touching a fence',
   'Spéciale {0} : {1}': 'Special {0}: {1}',
+  'Erreur notée': 'Error logged',
+  tour: 'turn',
 };

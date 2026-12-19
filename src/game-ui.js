@@ -2766,39 +2766,75 @@ async function night() {
   if (run !== RUN) return;
   let r,
     bossCount = countBosses();
+  let erreursDeSuite = 0;
   do {
     const types = G.grid.map(u => u && u.t);
-    r = Z.step(G);
-    syncBoard();
-    const now = performance.now();
-    syncZ(now);
-    bossCount = slowOnBoss(bossCount);
-    playEvents(r.ev, types, now);
-    render();
+    // v444 : une erreur pendant un tour ne fige plus la nuit (avant, la boucle s'arrêtait net et les zombies restaient
+    // immobiles) ; elle est notée pour être retrouvée, et la nuit se termine si le moteur échoue plusieurs tours de suite
+    try {
+      r = Z.step(G);
+      erreursDeSuite = 0;
+    } catch (e) {
+      noterErreurNuit(e);
+      r = { ev: [], done: ++erreursDeSuite >= NUIT_ERREURS_MAX };
+    }
+    try {
+      syncBoard();
+      const now = performance.now();
+      syncZ(now);
+      bossCount = slowOnBoss(bossCount);
+      playEvents(r.ev, types, now);
+      render();
+    } catch (e) {
+      noterErreurNuit(e);
+    }
     if (r.pause) {
       await wavePause(r.pause);
       if (run !== RUN) return;
     }
-    const lostEv = r.ev.filter(e => e.k === 'lost'),
-      koEv = r.ev.filter(e => e.k === 'ko');
-    if (lostEv.length || koEv.length) {
-      const info = $('#info');
-      info.className = 'info warn';
-      const ppl = lostEv.filter(e => e.name),
-        obj = lostEv.filter(e => !e.name);
-      info.innerHTML = [
-        koEv.length
-          ? _t`${ii('band')} ${koEv.map(e => `<b>${e.name || Z.U[e.t].n}</b>`).join(', ')} ${koEv.length > 1 ? _t('sont blessés et partent') : _t('est blessé et part')} en réserve (repos 3 nuits).`
-          : '',
-        ppl.length
-          ? `${ii('cross')} ${ppl.map(e => `<b>${e.name}</b> (${Z.U[e.t].n})`).join(', ')} ${ppl.length > 1 ? _t('sont tombés') : _t('est tombé')}.`
-          : '',
-        obj.length ? _t`${obj.map(e => Z.U[e.t].n).join(', ')} détruit${obj.length > 1 ? 's' : ''} !` : '',
-      ].join(' ');
+    try {
+      afficherPertesDuTour(r.ev);
+    } catch (e) {
+      noterErreurNuit(e);
     }
     await nwait(tickMs());
     if (run !== RUN) return;
   } while (!r.done);
+  await finDeNuit(run, scrap0, kills0);
+}
+// v444 : au-delà de ce nombre de tours de suite où le moteur échoue, la nuit s'arrête et l'aube arrive
+const NUIT_ERREURS_MAX = 20;
+// garde les 5 dernières erreurs de nuit (localStorage « abri-err ») : le menu pause affiche la dernière
+function noterErreurNuit(e) {
+  try {
+    console.error(e);
+    const liste = JSON.parse(localStorage.getItem('abri-err') || '[]');
+    liste.unshift({ v: VERSION, n: G && G.night, t: G && G.tick, m: String((e && e.stack) || e).slice(0, 400) });
+    localStorage.setItem('abri-err', JSON.stringify(liste.slice(0, 5)));
+  } catch (x) {}
+}
+// bandeau d'info : unités blessées ou tombées pendant ce tour
+function afficherPertesDuTour(ev) {
+  const lostEv = ev.filter(e => e.k === 'lost'),
+    koEv = ev.filter(e => e.k === 'ko');
+  if (lostEv.length || koEv.length) {
+    const info = $('#info');
+    info.className = 'info warn';
+    const ppl = lostEv.filter(e => e.name),
+      obj = lostEv.filter(e => !e.name);
+    info.innerHTML = [
+      koEv.length
+        ? _t`${ii('band')} ${koEv.map(e => `<b>${e.name || Z.U[e.t].n}</b>`).join(', ')} ${koEv.length > 1 ? _t('sont blessés et partent') : _t('est blessé et part')} en réserve (repos 3 nuits).`
+        : '',
+      ppl.length
+        ? `${ii('cross')} ${ppl.map(e => `<b>${e.name}</b> (${Z.U[e.t].n})`).join(', ')} ${ppl.length > 1 ? _t('sont tombés') : _t('est tombé')}.`
+        : '',
+      obj.length ? _t`${obj.map(e => Z.U[e.t].n).join(', ')} détruit${obj.length > 1 ? 's' : ''} !` : '',
+    ].join(' ');
+  }
+}
+// fin de la nuit : aube, bilan, sauvegarde
+async function finDeNuit(run, scrap0, kills0) {
   await nwait(700);
   if (run !== RUN) return;
   try {

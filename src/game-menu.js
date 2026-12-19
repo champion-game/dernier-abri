@@ -216,9 +216,23 @@ function pauseMenu() {
   onTitle = false;
   const nt = S.busy;
   if (nt) USERP = true;
-  show(_t`<h2 class="pw">Pause</h2><p>${nt ? _t`Nuit ${G.night} : la horde attend.` : _t`Jour ${G.night}.`}</p>
+  show(
+    _t`<h2 class="pw">Pause</h2><p>${nt ? _t`Nuit ${G.night} : la horde attend.` : _t`Jour ${G.night}.`}</p>
   <button type="button" class="go" data-a="presume">Reprendre</button><button type="button" class="skip" data-a="options">${ii('gear')} Options</button><button type="button" class="skip" data-a="pquit">Quitter vers l’accueil</button><button type="button" class="skip" data-a="prestart">Recommencer une partie</button>
-  <p class="ver">${TEST ? _t('Mode test : rien n’est sauvegardé.') : nt ? _t('Si tu quittes maintenant, cette nuit sera rejouée depuis le début quand tu reprendras la partie.') : _t('Ta partie est sauvegardée : « Continuer » sur l’accueil la reprend.')}</p>`);
+  <p class="ver">${TEST ? _t('Mode test : rien n’est sauvegardé.') : nt ? _t('Si tu quittes maintenant, cette nuit sera rejouée depuis le début quand tu reprendras la partie.') : _t('Ta partie est sauvegardée : « Continuer » sur l’accueil la reprend.')}</p>` +
+      derniereErreurNuit(),
+  );
+}
+// v444 : dernière erreur notée pendant une nuit de cette version (voir noterErreurNuit), pour la signaler
+function derniereErreurNuit() {
+  try {
+    const e = JSON.parse(localStorage.getItem('abri-err') || '[]')[0];
+    if (!e || e.v !== VERSION) return '';
+    const txt = String(e.m).split('\n').slice(0, 2).join(' ').replace(/[<>&]/g, '');
+    return `<p class="ver">${_t('Erreur notée')} (${_t('nuit')} ${e.n}, ${_t('tour')} ${e.t}) : ${txt}</p>`;
+  } catch (x) {
+    return '';
+  }
 }
 // abandonne la nuit en cours (quitter ou recommencer) : la boucle s'arrête, la sauvegarde du début de nuit reste
 function abortNight() {
