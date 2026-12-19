@@ -1294,3 +1294,8 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
 - Maintenant, automatiquement : une spéciale possédée remplace sa carte normale, au départ (titulaires) comme à l’aube. 5 au plus par partie (`ED_MAX`), une seule par carte (le 2ᵉ exemplaire reste normal). Si plusieurs éditions d’une carte sont possédées, la plus forte passe : Fantôme, Dorée, Blindée, Ensanglantée, Holographique (`edSwap`, `game.js`).
 - À l’aube, la spéciale proposée a son cadre et son halo d’édition, et la ligne « Spéciale Dorée : +1 dégât » sous la carte.
 - Toujours sans spéciale : défi du jour, démo, mode test, tutoriel.
+
+## v440 : une seule Fantôme à la fois (décision d’Amine, 19/12/2026)
+
+- Problème : avec plusieurs Fantôme possédées, le deck pouvait en recevoir jusqu’à 5, alors qu’une seule unité Fantôme compte hors limite sur le plateau (`FAN_MAX`) : les autres n’étaient que des cartes normales.
+- Maintenant : le deck ne contient qu’**une Fantôme à la fois** (pioche, main, défausse et plateau). Une autre carte dont tu possèdes la Fantôme prend son édition suivante possédée (Dorée, Blindée, Ensanglantée, Holographique), sinon reste normale. Si la Fantôme est jetée au troc, une nouvelle peut revenir à l’aube (`edSwap`, `game.js`).

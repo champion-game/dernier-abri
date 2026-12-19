@@ -13,7 +13,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 6. `src/engine.js` (5425 lignes)
 7. `src/audio.js` (969 lignes)
 8. `src/art-liste.js` (3 lignes)
-9. `src/game.js` (1903 lignes)
+9. `src/game.js` (1908 lignes)
 10. `src/game-draw.js` (8112 lignes)
 11. `src/game-ui.js` (3019 lignes)
 12. `src/game-screens.js` (1855 lignes)
@@ -81,7 +81,7 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `mergeFx` | game-ui.js:1794 | après game-anim.js:846 |
 | `nightBanner` | game-menu.js:253 | après game-fx2.js:283 |
 | `optionsScreen` | game-screens.js:635 | après game-artx.js:909 |
-| `pilesHtml` | game.js:1740 | après game-artx.js:581 |
+| `pilesHtml` | game.js:1745 | après game-artx.js:581 |
 | `shelHit` | game-ui.js:743 | après game-fx2.js:346 |
 | `zoomCf` | game-menu.js:276 | après game-anim.js:345 |
 
@@ -162,8 +162,8 @@ _t:19 _tPage:41
 
 - **1** (début) : avant:9 apres:12 lancerAjouts:16 avecAjouts:24 signalerErreur:141 loadSprites:264 sprK:281 drawSpr:287 hdArt:353 applyArt:368 applyArtBase:371 cardStats:414 ajouterDefsCartouches:494 cartoucheSvg:498 seen:524 novice:531 cardLook:556 bonusCoins:614 isNewCard:635 markCardSeen:642 cardFace:700 saveOpt:807 applyOpt:815 applyCur:835 toggleFs:854 unpause:876 R:884
 - **915** state
-- **917** progression entre les parties (localStorage) : trimCopies:919 loadMeta:927 endTest:951 saveMeta:956 ach:997 showAch:1010 showAchBase:1013 deckCanAdd:1046 svDeck:1055 edSwap:1079 edGain:1089 edCommit:1098 edDrop:1128 achCheck:1154 defiCheck:1180 achNight:1193 achScreen:1202 tuto:1221 guideStep:1252 guideOk:1396 tutoTip:1417 tutoHand:1429 tutoPicks:1452 tutoEnd:1457 newGame:1472 fillHand:1521 drawCards:1536 syncBoard:1568 rebuildPos:1600 cellRect:1611 fly:1616 animPiles:1678 pilesHtml:1737 pilesHtmlBase:1740
-- **1810** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1813 loadSave:1838 clearSave:1865 resume:1871
+- **917** progression entre les parties (localStorage) : trimCopies:919 loadMeta:927 endTest:951 saveMeta:956 ach:997 showAch:1010 showAchBase:1013 deckCanAdd:1046 svDeck:1055 edSwap:1081 edGain:1094 edCommit:1103 edDrop:1133 achCheck:1159 defiCheck:1185 achNight:1198 achScreen:1207 tuto:1226 guideStep:1257 guideOk:1401 tutoTip:1422 tutoHand:1434 tutoPicks:1457 tutoEnd:1462 newGame:1477 fillHand:1526 drawCards:1541 syncBoard:1573 rebuildPos:1605 cellRect:1616 fly:1621 animPiles:1683 pilesHtml:1742 pilesHtmlBase:1745
+- **1815** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1818 loadSave:1843 clearSave:1870 resume:1876
 
 ### src/game-draw.js
 

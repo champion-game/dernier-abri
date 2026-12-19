@@ -743,7 +743,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v439 · 19/12';
+const VERSION = 'v440 · 19/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1074,15 +1074,20 @@ const edName = t => {
 };
 const edOn = () => !(G && (G.daily || G.oneNight)) && !(Z.isDemo && Z.isDemo()) && !TEST;
 // v438 (Amine) : en mode Survie, une spéciale gagnée remplace automatiquement sa carte normale (titulaire ou carte de
-// l'aube), ED_MAX au plus par partie et une seule par carte ; la plus forte édition possédée passe d'abord
+// l'aube), ED_MAX au plus par partie et une seule par carte ; la plus forte édition possédée passe d'abord.
+// v440 (Amine) : une seule Fantôme à la fois dans le deck (une seule compte hors limite sur le plateau) ; les autres
+// cartes prennent leur édition suivante. Si la Fantôme est jetée, une nouvelle peut revenir à l'aube.
 const ED_ORDRE = ['fan', 'dor', 'arm', 'sang', 'holo'];
 function edSwap(t, deck) {
-  if (!edOn() || !Z.U[t] || Z.edOf(t)) return t;
-  const eds = META.eds || [],
-    specs = deck.filter(v => Z.edOf(v));
-  if (specs.length >= Z.ED_MAX || specs.some(v => Z.baseOf(v) === t)) return t;
-  const e = ED_ORDRE.find(e => eds.includes(t + '~' + e));
-  return e ? t + '~' + e : t;
+  if (!edOn() || !Z.U[t]) return t;
+  const base = Z.baseOf(t),
+    eds = META.eds || [],
+    specs = deck.filter(v => Z.edOf(v)),
+    fantomePrise = specs.some(v => Z.edOf(v) === 'fan');
+  if (Z.edOf(t) && !(Z.edOf(t) === 'fan' && fantomePrise)) return t;
+  if (specs.length >= Z.ED_MAX || specs.some(v => Z.baseOf(v) === base)) return base;
+  const e = ED_ORDRE.find(e => !(e === 'fan' && fantomePrise) && eds.includes(base + '~' + e));
+  return e ? base + '~' + e : base;
 }
 // toute une liste (deck de départ) : chaque carte voit les spéciales déjà prises avant elle
 const edSwapAll = ts => ts.reduce((d, t) => (d.push(edSwap(t, d)), d), []);
