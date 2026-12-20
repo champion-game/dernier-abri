@@ -648,6 +648,7 @@ Comme dans *Balatro*, les systèmes avancés tournent dès le départ, mais leur
 Version gratuite sur une page itch.io publique (plus tard : démo Steam pour le Next Fest), pour donner envie et récolter des listes de souhaits. Le jeu complet reste sur une page itch.io privée pour les amis testeurs.
 
 - Un seul code : `DEMO_BUILD` (src/game.js) passe à vrai seulement dans la copie envoyée sur la page de la démo (`.github/workflows/itch.yml`). « ?demo » dans l'adresse l'active pour essayer. Règles dans le moteur : `Z.setDemo`, `Z.demoOk`.
+- Envoi (v456) : itch.io refuse les zip de plus de 1000 fichiers ; la copie envoyée regroupe donc les sons en deux paquets (`tools/paquet-sons.js`, `SONS_PAQUET` dans `src/audio.js`). Le site GitHub garde les fichiers séparés.
 - **10 nuits**, jusqu'au Colosse : après la nuit 10, écran « Fin de la démo » (score, points, cartes offertes, ce que contient le jeu complet, bouton liste de souhaits Steam dès que `STEAM_URL` est rempli).
 - Ouvert : le Survivant et la Policière, la Maison des bois et la Ferme, les cartes communes et rares (collection, aube, troc, boutique, cartes offertes), reliques, événements, succès.
 - Fermé (cadenas « Dans le jeu complet ») : la Station-service et le Centre commercial, le Fermier et l'Infirmière, les cartes épiques et légendaires et les chefs de faction. Les nuits 11 à 30, la victoire, les Mutations et le mode infini n'existent pas dans la démo. Le défi du jour reste visible sur l'accueil, avec un cadenas (décision d'Amine : montrer qu'il existe).

@@ -1,6 +1,9 @@
 // Sons du jeu : générés en code avec Web Audio, plus des grognements de zombies enregistrés (assets/sounds, licence CC0, voir CREDITS.md).
 // Expose l'objet global SFX : SFX.play('shot', écart mini, pan -1..1), SFX.night(0..1) (ambiance de nuit), SFX.music('day') (musique en boucle), SFX.sting('dawn'), SFX.toggle().
 // Tout est protégé : si l'audio n'est pas disponible, le jeu continue sans son.
+// v456 : vrai seulement dans la copie envoyée sur itch.io (zip limité à 1000 fichiers) : les sons y sont regroupés
+// en deux paquets par tools/paquet-sons.js (.github/workflows/itch.yml)
+var SONS_PAQUET = false;
 const SFX = (() => {
   let ac = null,
     master = null,
@@ -141,12 +144,39 @@ const SFX = (() => {
     if (loaded || !ac) return;
     loaded = true;
     for (const n in SAMP) SAMP[n][0].forEach(f => loadFile(f));
+    // version itch.io : le paquet des voix arrive d'avance, sinon la première réplique tomberait à contretemps
+    if (SONS_PAQUET) paquetDe('voix/').catch(() => {});
   }
   // charge un fichier de assets/sounds (décodé si possible, sinon lecteur HTML) ; la promesse se résout quand il est prêt
   const LOADING = {};
+  // paquet de sons (version itch.io) : chargé une fois, index nom → [début, longueur]
+  const PAQUETS = {};
+  function paquetDe(f) {
+    const nom = f.startsWith('voix/') ? 'paquet-voix' : 'paquet-sons';
+    const lire = (ext, type) =>
+      fetch('assets/sounds/' + nom + ext).then(r => {
+        if (!r.ok) throw 0;
+        return r[type]();
+      });
+    if (!PAQUETS[nom]) PAQUETS[nom] = Promise.all([lire('.json', 'json'), lire('.bin', 'arrayBuffer')]);
+    return PAQUETS[nom];
+  }
+  // octets d'un son : son fichier, ou sa part du paquet (copie : decodeAudioData vide le tampon qu'on lui donne)
+  function octetsDuSon(f, url) {
+    if (!SONS_PAQUET)
+      return fetch(url).then(r => {
+        if (!r.ok) throw 0;
+        return r.arrayBuffer();
+      });
+    return paquetDe(f).then(([index, tout]) => {
+      const part = index[f];
+      if (!part) throw 0;
+      return tout.slice(part[0], part[0] + part[1]);
+    });
+  }
   function loadFile(f) {
     if (LOADING[f]) return LOADING[f];
-    const url = 'assets/sounds/' + f + '.mp3';
+    let url = 'assets/sounds/' + f + '.mp3';
     EL[f] = null;
     const html = () =>
       new Promise(res => {
@@ -160,17 +190,21 @@ const SFX = (() => {
           res();
         }
       });
-    if (location.protocol === 'file:') return (LOADING[f] = html());
-    return (LOADING[f] = fetch(url)
-      .then(r => {
-        if (!r.ok) throw 0;
-        return r.arrayBuffer();
-      })
+    // décodage impossible dans un paquet : le lecteur classique lit la même part, recopiée dans un fichier en mémoire
+    const htmlDuPaquet = () =>
+      octetsDuSon(f, url)
+        .then(b => {
+          url = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));
+          return html();
+        })
+        .catch(() => {});
+    if (location.protocol === 'file:' && !SONS_PAQUET) return (LOADING[f] = html());
+    return (LOADING[f] = octetsDuSon(f, url)
       .then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej)))
       .then(buf => {
         BUF[f] = buf;
       })
-      .catch(html));
+      .catch(() => (SONS_PAQUET ? htmlDuPaquet() : html())));
   }
   // v450 : réplique parlée d'un personnage (assets/sounds/voix/), chargée à la première demande ;
   // trop tard (plus de 1,5 s), elle ne part pas, pour ne pas parler à contretemps

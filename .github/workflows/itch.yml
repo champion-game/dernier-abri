@@ -34,6 +34,10 @@ jobs:
           cp -r index.html sw.js version.txt manifest.webmanifest src assets build/
           rm -rf build/assets/extras
           find build -name '*.md' -delete
+          # itch.io refuse les zip de plus de 1000 fichiers : les ~270 sons sont regroupés en deux paquets (v456)
+          node tools/paquet-sons.js build
+          echo "Fichiers envoyés : $(find build | wc -l) (limite itch.io : 1000)"
+          test "$(find build | wc -l)" -lt 1000
           sed -i -E "s/\?v=([0-9]+)/?v=\1-${GITHUB_RUN_NUMBER}/g" build/index.html
           cp -r build build-demo
           # espaces facultatifs autour de « = » (Prettier les ajoute depuis la v242)

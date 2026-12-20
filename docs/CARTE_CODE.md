@@ -11,7 +11,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (93 lignes)
 6. `src/engine.js` (5576 lignes)
-7. `src/audio.js` (1012 lignes)
+7. `src/audio.js` (1046 lignes)
 8. `src/art-liste.js` (3 lignes)
 9. `src/game.js` (2025 lignes)
 10. `src/game-draw.js` (8145 lignes)
