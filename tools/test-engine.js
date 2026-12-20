@@ -2641,7 +2641,6 @@ for (let d = 0; d < 40; d++) {
     'game-carnet.js',
     'game-fx3.js',
     'game-fx5.js',
-    'game-repliques.js',
   ]) {
     const ks = keysOf(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8'));
     const miss = ks.filter(k => EN[k] == null);
@@ -2669,25 +2668,18 @@ for (let d = 0; d < 40; d++) {
       'src/art-liste.js : lancer node tools/art-liste.js',
     );
   });
-  // v450 : chaque personnage a ses répliques de pose
-  check('répliques : chaque unité a ses 2 répliques de pose', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'src/game-repliques.js'), 'utf8');
-    const sans = Object.keys(Z.U).filter(
-      t => Z.isUnit(t) && !Z.U[t].ed && !new RegExp('^  ' + t + ': \\[', 'm').test(src),
-    );
-    ok(!sans.length, 'sans réplique : ' + sans.join(', '));
-  });
-  // v450 : chaque personnage qui a une voix (rare et plus) a ses 2 enregistrements anglais
-  check('répliques : chaque voix a ses 2 fichiers', () => {
+  // v450 : chaque personnage à partir de rare a sa voix, et ses 2 enregistrements anglais (les communes restent muettes)
+  check('répliques : chaque personnage rare ou plus a sa voix et ses 2 fichiers', () => {
     const src = fs.readFileSync(path.join(ROOT, 'src/game-repliques.js'), 'utf8');
     const bloc = src.slice(src.indexOf('const VOIX_UNITE'), src.indexOf('const VOIX_DE'));
-    const parlants = [...bloc.matchAll(/^  (\w+): '([^']+)'/gm)]
-      .filter(m => m[1] !== 'chien')
-      .flatMap(m => m[2].split(' '));
-    ok(parlants.length > 50, 'liste des voix introuvable');
-    const manque = parlants.flatMap(t =>
-      [1, 2].map(k => `voix/${t}${k}.mp3`).filter(f => !fs.existsSync(path.join(ROOT, 'assets/sounds', f))),
-    );
+    const voix = {};
+    for (const m of bloc.matchAll(/^  (\w+): '([^']+)'/gm)) for (const t of m[2].split(' ')) voix[t] = m[1];
+    const sansVoix = Object.keys(Z.U).filter(t => Z.isUnit(t) && !Z.U[t].ed && Z.RAR[t] !== 'com' && !voix[t]);
+    ok(!sansVoix.length, 'sans voix : ' + sansVoix.join(', '));
+    const manque = Object.keys(voix)
+      .filter(t => voix[t] !== 'chien')
+      .flatMap(t => [1, 2].map(k => `voix/${t}${k}.mp3`))
+      .filter(f => !fs.existsSync(path.join(ROOT, 'assets/sounds', f)));
     ok(!manque.length, 'fichiers manquants : ' + manque.join(', '));
   });
   // le moteur en anglais : noms traduits et nuits sans plantage

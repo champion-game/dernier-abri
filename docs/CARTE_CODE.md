@@ -6,7 +6,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (3179 lignes)
+2. `src/lang-en.js` (3031 lignes)
 3. `src/data-cartes.js` (2310 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (93 lignes)
@@ -26,7 +26,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 19. `src/game-carnet.js` (158 lignes)
 20. `src/game-fx3.js` (569 lignes)
 21. `src/game-fx5.js` (894 lignes)
-22. `src/game-repliques.js` (188 lignes)
+22. `src/game-repliques.js` (174 lignes)
 23. `src/game-load.js` (216 lignes)
 24. `src/game-accueil.js` (267 lignes)
 25. `src/game-menufx.js` (299 lignes)
@@ -275,9 +275,9 @@ fx3Reset:67 fx3Events:81 fx3DawnK:221 fx3Corpses:227 fx3Idle:364 fx3Weather:407 
 
 ### src/game-repliques.js
 
-> v450 : répliques à la pose (demande d'Amine, comme dans les jeux de cartes à personnages).
+> v450 : les personnages parlent quand on les pose (demande d'Amine, comme dans les jeux de 
 
-repliquePose:166
+repliquePose:157
 
 ### src/game-load.js
 
