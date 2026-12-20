@@ -2946,4 +2946,23 @@ I18N.en = {
   'Spéciale {0} : {1}': 'Special {0}: {1}',
   'Erreur notée': 'Error logged',
   tour: 'turn',
+  // v445 : vraies capacités des tanks
+  '1 · Clé de bras': '1 · Arm lock',
+  '1 dégât. Clé de bras : une attaque sur deux, il empoigne le zombie, qui ne peut plus bouger ni frapper pendant 2 tours (pas les boss). 9 PV':
+    '1 damage. Arm lock: every other attack, he grabs the zombie, which can neither move nor strike for 2 turns (not bosses). 9 HP',
+  'Clé de bras': 'Arm lock',
+  '1 · Mur humain': '1 · Human wall',
+  '12 PV, 1 dégât. Mur humain : un zombie à côté de lui ne peut plus le contourner, il doit l’abattre avant d’avancer (pas les boss)':
+    '12 HP, 1 damage. Human wall: a zombie next to him can no longer go around him, it must take him down before moving on (not bosses)',
+  '4 zone · Fosse': '4 area · Mosh pit',
+  'Les Rangers et le Clown : Tank, 14 PV, 4 dégâts à tous les zombies autour. Fosse : +1 dégât par zombie au contact (+4 au plus) et +1 PV par zombie touché':
+    'The Rangers and the Clown: Tank, 14 HP, 4 damage to every zombie around. Mosh pit: +1 damage per adjacent zombie (+4 max) and +1 HP per zombie hit',
+  '3 ×2 · Dressage': '3 ×2 · Training',
+  'L’Hercule et son Caniche savant : Tank, 14 PV, 2 morsures de 3 dégâts qui étourdissent. Numéro de dressage : tous les 3 tours, un zombie à 3 cases ou moins se retourne contre ses voisins pendant 2 tours (pas les boss)':
+    'The Strongman and his Trained Poodle: Tank, 14 HP, 2 bites of 3 damage that stun. Training act: every 3 turns, a zombie within 3 tiles turns on its neighbours for 2 turns (not bosses)',
+  'Dressé !': 'Trained!',
+  '22 PV · 3 · Tombé': '22 HP · 3 · Pin',
+  'L’Hercule et le Videur : Tank, 22 PV, 3 dégâts. Tombé : il achève tout zombie à côté de lui qui a 5 PV ou moins (pas les boss), et chaque tombé lui rend 3 PV':
+    'The Strongman and the Bouncer: Tank, 22 HP, 3 damage. Pin: he finishes off any adjacent zombie with 5 HP or less (not bosses), and each pin restores 3 HP to him',
+  'Tombé !': 'Pinned!',
 };

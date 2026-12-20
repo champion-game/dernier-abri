@@ -3465,6 +3465,11 @@ const Z = (() => {
     if (st.rush) return C;
     if (st.noise && st.noise.until >= st.tick && !(st.noise.lure && z && ZT[z.k].boss)) return st.noise.i;
     if (z && z.provT >= st.tick && st.grid[z.provI] && U[st.grid[z.provI].t].taunt) return z.provI;
+    // v445 : Mur humain (Rempart du 7 h 12), un zombie à côté de lui doit l'abattre avant d'avancer (pas les boss)
+    if (z && !(ZT[z.k] || {}).boss) {
+      const mur = around(p).find(j => st.grid[j] && U[st.grid[j].t].humanWall);
+      if (mur != null) return mur;
+    }
     // v441 (Amine) : l'épouvantail prime sur les tanks. Un zombie à sa portée le vise même si un tank est plus près,
     // et lâche le tank auquel il était accroché ; il garde ensuite l'épouvantail (même verrou que pour les tanks).
     if (z && z.lk != null && isEpouv(st.grid[z.lk])) return z.lk;
@@ -3584,37 +3589,44 @@ const Z = (() => {
     return P;
   }
   const BRAND_BOSS = 5; // marques du Fer rouge au plus sur un boss
-  // v352 : un zombie repoussé par une unité. Hercule (toss) : un piège sur la case d'arrivée se déclenche.
-  // Rempart (shock) : heurter un mur ou un zombie fait 3 dégâts aux deux. Géant du ring (bowl) : les zombies derrière tombent.
+  // v352 : un zombie repoussé par une unité (v445 : la Projection, le Contre-choc et le Bowling sont remplacés
+  // par de vraies capacités, voir tankSkills ; la poussée ne déclenche plus les pièges)
   function pushZombie(st, z, i, D, ev) {
     for (let k = 0; k < (D.push > 1 ? D.push : 1) && z.hp > 0; k++) {
       const b = back(z.pos),
         bu = st.grid[b],
-        wall = b === z.pos || !!(bu && U[bu.t].block),
-        behind = wall ? [] : st.z.filter(o => o !== z && o.hp > 0 && o.pos === b);
-      if (D.bowl && behind.length) {
-        behind.forEach(o => {
-          hit(st, o, D.bowl, ev, i);
-          if (!ZT[o.k].boss) o.cd += 1;
-        });
-        ev.push({ i: b, k: 'skill', txt: _t('Strike !'), c: '#ffcf5c' });
-      }
-      if (D.shock && (wall || behind.length)) {
-        hit(st, z, D.shock, ev, i);
-        if (behind.length) hit(st, behind[0], D.shock, ev, i);
-        ev.push({ i: z.pos, k: 'skill', txt: _t('Contre-choc'), c: '#ffb35c' });
-        return;
-      }
+        wall = b === z.pos || !!(bu && U[bu.t].block);
       if (wall) continue;
       z.pos = b;
-      if (D.toss && bu) {
-        const s = st._su;
-        st._su = st.grid[i];
-        enter(st, z, b, bu, ev);
-        st._su = s;
-      }
       glisse(st, z, ev);
     }
+  }
+  // v445 : Numéro de dressage (Grand Numéro). Tous les D.charm attaques, le zombie à 3 cases ou moins qui a le plus
+  // de voisins se retourne contre eux pendant 2 de ses tours (même effet que la Fumée rouge, feudT).
+  const CHARM_RNG = 3,
+    CHARM_TOURS = 2;
+  function charmZombie(st, i, u, D, ev) {
+    if ((u.chN = (u.chN || 0) + 1) % D.charm !== 0) return;
+    const voisins = z => st.z.filter(o => o !== z && o.hp > 0 && !isEdge(o.pos) && cheb(o.pos, z.pos) <= 1).length;
+    const ts = st.z.filter(
+      z => z.hp > 0 && !isEdge(z.pos) && !ZT[z.k].boss && !(z.feudT > 0) && cheb(z.pos, i) <= CHARM_RNG,
+    );
+    if (!ts.length) return;
+    ts.sort((a, b) => voisins(b) - voisins(a) || cheb(a.pos, i) - cheb(b.pos, i) || a.id - b.id);
+    ts[0].feudT = CHARM_TOURS;
+    ev.push({ i: ts[0].pos, k: 'skill', txt: _t('Dressé !'), c: '#e98bd8' });
+  }
+  // v445 : Tombé (Géant du ring). Après son attaque, il achève les zombies à côté de lui qui ont D.pin PV ou moins
+  // (pas les boss) et récupère PIN_SOIN PV par tombé.
+  const PIN_SOIN = 3;
+  function pinZombies(st, i, u, D, ev, got) {
+    st.z
+      .filter(z => z.hp > 0 && z.hp <= D.pin && !isEdge(z.pos) && !ZT[z.k].boss && cheb(z.pos, i) <= 1)
+      .forEach(z => {
+        got(hit(st, z, z.hp + 9, ev, i, 1));
+        cure(st, u, PIN_SOIN, u);
+        ev.push({ i: z.pos, k: 'skill', txt: _t('Tombé !'), c: '#ffcf5c' });
+      });
   }
   // v406 : L'Œil des secours, dégâts multipliés contre les boss et les Sapeurs
   // v406 : Radio des secours, tous les N tours, tir en plus pour les tireurs collés à l'abri
@@ -3661,6 +3673,8 @@ const Z = (() => {
       if (D.aoeMax)
         ts = ts.sort((a, b) => cheb(a.pos, i) - cheb(b.pos, i) || cheb(a.pos, C) - cheb(b.pos, C)).slice(0, D.aoeMax);
       if (ts.length) {
+        // v445 : Fosse (Roi du pogo), plus la foule est dense, plus il frappe fort, et il se soigne sur chaque zombie touché
+        if (D.fosse) dmg += Math.min(D.fosse, ts.filter(z => cheb(z.pos, i) <= 1).length);
         ts.forEach(z => {
           got(hit(st, z, dmg, ev, i, pierce));
           // v418 : le Géant de feu enflamme vraiment ses cibles (annoncé sur la carte, jamais appliqué)
@@ -3670,6 +3684,7 @@ const Z = (() => {
           }
         });
         ev.push({ i, k: 'fire' });
+        if (D.fosse) cure(st, u, ts.length, u);
       }
       return;
     }
@@ -3703,6 +3718,7 @@ const Z = (() => {
       bonus = Math.max(0, dmg - D.dmg),
       dh = h => D.dmg + Math.floor(bonus / H) + (h < bonus % H ? 1 : 0);
     const done = new Set();
+    if (D.charm) charmZombie(st, i, u, D, ev);
     for (let h = 0; h < H; h++) {
       let ts = inR();
       if (D.distinct) ts = ts.filter(z => !done.has(z.id));
@@ -3741,6 +3757,11 @@ const Z = (() => {
       // v418 : un tir de feu allume la surface sous sa cible, un arc électrique passe dans l'eau
       if (D.ignite) igniteCell(st, z.pos, ev);
       if (D.elec) electrocute(st, z.pos, ev);
+      // v445 : Clé de bras (Hercule), une attaque sur deux, le zombie empoigné perd D.grip tours (pas les boss)
+      if (D.grip && z.hp > 0 && !ZT[z.k].boss && (u.gripN = (u.gripN || 0) + 1) % 2 === 1) {
+        z.cd += D.grip;
+        ev.push({ i: z.pos, k: 'skill', txt: _t('Clé de bras'), c: '#ffb35c' });
+      }
       if (D.stun && z.hp > 0 && (u.t !== 'k9' || u.stunT !== st.tick)) {
         z.cd += D.stun;
         u.stunT = st.tick;
@@ -3749,6 +3770,7 @@ const Z = (() => {
         pushZombie(st, z, i, D, ev);
       if ((D.feed || (D.cat === 'melee' && (st._fl || {}).farm >= 2)) && killed) cure(st, u, 1, u);
     }
+    if (D.pin) pinZombies(st, i, u, D, ev, got);
   }
   // soin d'un soigneur posé : bonus communs à tous les soins (faction, relique, dorée, escouade, talent)
   const healBonus = (st, i, u, fl) =>

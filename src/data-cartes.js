@@ -174,10 +174,11 @@
       rng: 1,
       dmg: 1,
       every: 1,
-      push: 2,
-      toss: 1,
-      v: _t('1 · Projette'),
-      d: _t('1 dégât et projette le zombie à 2 cases ; s’il atterrit sur un piège, le piège se déclenche. 9 PV'),
+      grip: 2, // v445 : Clé de bras, immobilise le zombie 2 tours, 1 attaque sur 2
+      v: _t('1 · Clé de bras'),
+      d: _t(
+        '1 dégât. Clé de bras : une attaque sur deux, il empoigne le zombie, qui ne peut plus bouger ni frapper pendant 2 tours (pas les boss). 9 PV',
+      ),
     },
     butch: {
       n: _t('Gros Couperet'),
@@ -1375,11 +1376,11 @@
       every: 1,
       hits: 2,
       stun: 1,
-      push: 1,
+      charm: 3, // v445 : Numéro de dressage, tous les 3 tours, un zombie à 3 cases se bat pour toi 2 tours
       evo: 1,
-      v: _t('3 ×2 · Étourdit'),
+      v: _t('3 ×2 · Dressage'),
       d: _t(
-        'L’Hercule et son Caniche savant : Tank, 14 PV, 2 morsures de 3 dégâts par tour, qui étourdissent et repoussent',
+        'L’Hercule et son Caniche savant : Tank, 14 PV, 2 morsures de 3 dégâts qui étourdissent. Numéro de dressage : tous les 3 tours, un zombie à 3 cases ou moins se retourne contre ses voisins pendant 2 tours (pas les boss)',
       ),
     },
     heavyflame: {
@@ -1452,11 +1453,10 @@
       rng: 1,
       dmg: 1,
       every: 1,
-      push: 2,
-      shock: 3,
-      v: _t('1 · Contre-choc'),
+      humanWall: 1, // v445 : Mur humain, les zombies au contact doivent l'abattre avant d'avancer
+      v: _t('1 · Mur humain'),
       d: _t(
-        '12 PV, 1 dégât et repousse de 2 cases. Contre-choc : le zombie repoussé contre un mur ou un autre zombie prend 3 dégâts, et l’autre zombie aussi',
+        '12 PV, 1 dégât. Mur humain : un zombie à côté de lui ne peut plus le contourner, il doit l’abattre avant d’avancer (pas les boss)',
       ),
     },
     bielle: {
@@ -1706,12 +1706,11 @@
       rng: 1,
       dmg: 3,
       every: 1,
-      push: 2,
-      bowl: 3,
+      pin: 5, // v445 : Tombé, achève les zombies au contact à 5 PV ou moins, +3 PV par tombé
       evo: 1,
-      v: _t('22 PV · 3 · Bowling'),
+      v: _t('22 PV · 3 · Tombé'),
       d: _t(
-        'L’Hercule et le Videur : Tank, 22 PV, 3 dégâts, repousse de 2 cases. Bowling : les zombies derrière tombent, prennent 3 dégâts et perdent 1 tour',
+        'L’Hercule et le Videur : Tank, 22 PV, 3 dégâts. Tombé : il achève tout zombie à côté de lui qui a 5 PV ou moins (pas les boss), et chaque tombé lui rend 3 PV',
       ),
     },
     gladiator: {
@@ -1802,10 +1801,12 @@
       dmg: 4,
       every: 1,
       aoe: 1,
-      push: 1,
+      fosse: 4, // v445 : Fosse, +1 dégât par zombie au contact (+4 au plus), +1 PV par zombie touché
       evo: 1,
-      v: _t('4 zone · Recul'),
-      d: _t('Les Rangers et le Clown : Tank, 4 dégâts à tous les zombies autour et les repousse, 14 PV'),
+      v: _t('4 zone · Fosse'),
+      d: _t(
+        'Les Rangers et le Clown : Tank, 14 PV, 4 dégâts à tous les zombies autour. Fosse : +1 dégât par zombie au contact (+4 au plus) et +1 PV par zombie touché',
+      ),
     },
 
     // v284 : cartes nées des dernières illustrations (demande d’Amine)
