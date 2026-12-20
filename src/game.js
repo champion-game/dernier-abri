@@ -693,6 +693,54 @@ const comboText = t => {
   const g = Z.comboTags(Z.baseOf(t)).filter(k => k !== 'gel');
   return g.length ? _t('Combo') + ' : ' + g.map(k => COMBO_TXT[k]).join(', ') : '';
 };
+// v452 (nuit épurée) : une couleur par élément, la même sur la carte, au sol et dans l'effet du combo
+const ELEM_COULEUR = {
+  feu: '#ff8a2a',
+  explosion: '#ff8a2a',
+  essence: '#ff8a2a',
+  huile: '#e0b84a',
+  poussee: '#e0b84a',
+  eau: '#4aa8ff',
+  courant: '#4aa8ff',
+  volts: '#4aa8ff',
+  ferraille: '#4aa8ff',
+  gaz: '#9ad94a',
+  fumee: '#9ad94a',
+  gel: '#bfe8ff',
+  curee: '#e5484d',
+  sang: '#e5484d',
+};
+// la surface que pose la carte (essence, huile, eau, gaz, fumée), sinon null
+function surfaceDe(t) {
+  const D = Z.U[Z.baseOf(t)] || {};
+  return D.oil ? 'huile' : D.fuel ? 'essence' : D.wet ? 'eau' : D.gas ? 'gaz' : D.smoke ? 'fumee' : null;
+}
+// l'élément de la carte pour sa pastille : la surface qu'elle pose, sinon ce qu'elle déclenche
+function elemDe(t) {
+  return surfaceDe(t) || Z.comboTags(Z.baseOf(t))[0] || null;
+}
+// v452 : ce que chaque élément déclenche, pour le halo du jour (cases qui feraient un combo avec la carte tenue)
+const ELEM_CIBLES = {
+  feu: ['essence', 'huile', 'gaz', 'fumee'],
+  explosion: ['gaz', 'essence', 'huile'],
+  courant: ['eau'],
+  volts: ['eau'],
+  poussee: ['huile'],
+};
+// les cases du plateau dont la carte ferait un combo avec la carte t (dans les deux sens)
+function casesCombo(t) {
+  const tags = Z.comboTags(Z.baseOf(t)),
+    cibles = new Set(tags.flatMap(g => ELEM_CIBLES[g] || [])),
+    surf = surfaceDe(t),
+    out = [];
+  G.grid.forEach((u, i) => {
+    if (!u || i === Z.C) return;
+    const s2 = surfaceDe(u.t);
+    if ((s2 && cibles.has(s2)) || (surf && Z.comboTags(Z.baseOf(u.t)).some(g => (ELEM_CIBLES[g] || []).includes(surf))))
+      out.push(i);
+  });
+  return out;
+}
 const comboLine = t => (comboText(t) ? ` <b class="cf-combo">${comboText(t)}</b>.` : '');
 // la ligne d'explication d'un mot-clé, pour la fiche et l'aide
 const keywordLine = t => {
@@ -733,7 +781,7 @@ function cardFace(t, o = {}) {
   const combo = comboText(t);
   return `<span class="cf r-${r}${look.cls}${combo ? ' combo' : ''}${neuf ? ' neuf' : ''}${o.mini ? ' mini' : ''}${D.up ? ' up' : ''}${o.gold ? ' gold' : ''}${E ? ' ed ed-' + E : ''}">${o.gold ? _t`<span class="cf-stars" title="Fusionnée">${'★'.repeat(o.gold)}</span>` : ''}
   <span class="cf-art"${u ? ` style="background-image:url('${u}')"` : ''}>${u ? '' : svg(B)}</span><span class="cf-vig"></span>${look.html}${u && popUrl(B) ? `<span class="cf-pop" style="background-image:url('${popUrl(B, o.big)}')"></span>` : ''}${E ? `<span class="cf-ed"></span><span class="cf-edb">${Z.EDS[E].n}</span>` : ''}
-  ${r !== 'com' ? `<span class="cf-rar" title="${Z.RARITY[r].n}"></span>` : ''}<span class="cf-cost${bonus.cost || ''}">${cost}</span>${combo && o.mini ? `<span class="cf-cmb">${_t('COMBO')}</span>` : ''}${neuf ? `<span class="cf-neuf">${_t('Nouveau')}</span>` : ''}
+  ${r !== 'com' ? `<span class="cf-rar" title="${Z.RARITY[r].n}"></span>` : ''}<span class="cf-cost${bonus.cost || ''}">${cost}</span>${o.mini && elemDe(t) ? `<span class="cf-el" style="--k:${ELEM_COULEUR[elemDe(t)]}"></span>` : ''}${neuf ? `<span class="cf-neuf">${_t('Nouveau')}</span>` : ''}
   ${look.wm}<span class="cf-name">${D.n}</span>
   ${o.mini ? (atk || hp ? `<span class="cf-txt"><span>${txt}</span></span>` : `<span class="cf-v">${o.v || (U0.react ? _t('Nuit') : U0.v)}</span>`) + (o.tag ? `<span class="cf-tag">${o.tag}</span>` : '') : `<span class="cf-rule"></span><span class="cf-txt${txt.length + combo.length > 80 ? ' xlong' : txt.length + combo.length > 55 ? ' long' : ''}"><span>${txt}${cardKeyword(t) ? `. <b class="cf-kw">${cardKeyword(t)[0]}</b>` : ''}${combo ? `. <b class="cf-combo">${combo}</b>` : ''}${D.rng > 1 && !/portée|range/i.test(U0.d) ? _t`. <b>Portée ${D.rng}</b>` : ''}${E ? `. <b class="cf-edt">${Z.EDS[E].d}</b>` : ''}</span></span>`}
   <span class="cf-foot">${atk || '<span></span>'}<span class="cf-marks">${o.mini ? '' : `<em>${CATL[U0.cat] || ''}</em>`}</span>${hp || '<span></span>'}</span></span>`;

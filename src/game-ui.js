@@ -210,14 +210,14 @@ function playEventsBase(ev, types, now) {
         // v266 : les chiffres jaillissent vers l'écran (drawFloats) ; les gros coups (critiques) sont plus gros et rouges
         // v421 : un coup énorme (combo de légendaires) s'affiche en très gros et secoue l'écran
         const enorme = dm >= COUP_ENORME;
-        floatTxt(
+        const chiffre = floatTxt(
           tp.x,
           tp.y,
           e.txt,
           enorme ? '#ff8a1e' : dm >= 10 ? '#ff3b2a' : dm >= 4 ? '#ffd25a' : '#ffffff',
           enorme ? 42 : dm >= 10 ? 26 : dm >= 4 ? 17 : 13,
         );
-        floats[floats.length - 1].pop = enorme ? 3 : dm >= 10 ? 2 : 1;
+        if (chiffre) chiffre.pop = enorme ? 3 : dm >= 10 ? 2 : 1;
         if (enorme) shake(now, 7);
         else if (dm >= 10) shake(now, 3);
       }
@@ -432,7 +432,7 @@ function playEventsBase(ev, types, now) {
             v.ly = p.y;
           } else v.bit = 1;
         }
-        floatTxt(p.x, p.y - 8, e.txt, '#ff6b6b');
+        floatTxt(p.x, p.y - 8, e.txt, '#ff6b6b', 13, 1);
         burst(p.x, p.y, 'rgba(140,20,24,.9)', 8, 0.08, 2);
       } else {
         if (v) {
@@ -461,7 +461,7 @@ function playEventsBase(ev, types, now) {
     if (e.k === 'ko') {
       const p = tc(e.i);
       burst(p.x, p.y, 'rgba(140,20,24,.9)', 8, 0.08, 2);
-      floatTxt(p.x, p.y - 12, _t('Blessé : en réserve'), '#ffb35c', 13);
+      floatTxt(p.x, p.y - 12, _t('Blessé : en réserve'), '#ffb35c', 13, 1);
     }
     if (e.k === 'lost') {
       const p = tc(e.i);
@@ -507,7 +507,7 @@ function playEventsBase(ev, types, now) {
         f = v ? zpos(v, now) : tc(e.from);
       addFX({ type: 'tracer', x1: f.x, y1: f.y, x2: p.x, y2: p.y, c: '#c6e83a', w: 3, dur: 220 });
       burst(p.x, p.y, '#b7d83a', 6, 0.06, 2);
-      floatTxt(p.x, p.y, e.txt, '#c6e83a');
+      floatTxt(p.x, p.y, e.txt, '#c6e83a', 13, e.i === Z.C);
       if (e.i === Z.C) {
         shake(now, 5);
         hurtT = now;
@@ -578,14 +578,14 @@ function playEventsBase(ev, types, now) {
     }
     if (e.k === 'rush') {
       shake(now, 8);
-      floatTxt(CEN.x, CEN.y - 60, _t('RUÉE DE L’AUBE ! Ils foncent sur l’abri'), '#ff7a3d', 16);
+      floatTxt(CEN.x, CEN.y - 60, _t('RUÉE DE L’AUBE ! Ils foncent sur l’abri'), '#ff7a3d', 16, 1);
       try {
         SFX.play('howl');
       } catch (x) {}
     }
     if (e.k === 'breach') {
       shake(now, 6);
-      floatTxt(CEN.x, CEN.y - 46, _t('BRÈCHE ! La horde accélère'), '#e5484d', 15);
+      floatTxt(CEN.x, CEN.y - 46, _t('BRÈCHE ! La horde accélère'), '#e5484d', 15, 1);
     }
     if (e.k === 'shot') {
       const v = V.get(e.zid),
@@ -1854,9 +1854,17 @@ const COMBO_SND = {
   sang: 'eat',
 };
 function comboFx(e) {
-  const p = tc(e.i);
-  floatTxt(p.x, p.y - 40, e.txt, e.c || '#ffd25a', 22);
-  addFX({ type: 'ring', x: p.x, y: p.y, r: 90, c: e.c || '#ffd25a', dur: 520 });
+  const p = tc(e.i),
+    c = ELEM_COULEUR[e.el] || e.c || '#ffd25a';
+  // v452 (nuit épurée) : on voit la cause. Un trait de lumière part de la carte qui déclenche jusqu'à la zone, les
+  // deux cases clignotent, puis un seul nom, plus gros que tout le reste.
+  const vol = e.src >= 0 ? comboGeste(e.src, e.i, c) : 0;
+  plusTard(() => {
+    const nom = floatTxt(p.x, p.y - 40, e.txt, c, COMBO_NOM_TAILLE);
+    if (nom) nom.pop = 2;
+  }, vol);
+  caseClignote(e.i, c, vol);
+  addFX({ type: 'ring', x: p.x, y: p.y, r: 90, c, dur: 520 });
   shake(performance.now(), e.el === 'gaz' ? 10 : 5);
   vib(30);
   try {
@@ -1864,6 +1872,69 @@ function comboFx(e) {
   } catch (x) {}
   // v448 : le carnet note le combo (découverte, record, médaille)
   if (typeof carnetCombo === 'function') carnetCombo(e);
+}
+
+// v452 : le nom d'un combo, le plus gros texte de la nuit (seuls les coups énormes le dépassent)
+const COMBO_NOM_TAILLE = 28,
+  COMBO_VOL = 260; // ms : durée du trait de la cause jusqu'à la zone
+// trait lumineux en arc de la case src à la case i (couleur de l'élément) ; renvoie sa durée
+function comboGeste(src, i, c) {
+  const a = tc(src),
+    b = tc(i),
+    mx = (a.x + b.x) / 2,
+    my = Math.min(a.y, b.y) - T * 1.2;
+  caseClignote(src, c, 0);
+  addFX({
+    type: 'fn',
+    dur: COMBO_VOL + 220,
+    fn: p => {
+      const q = Math.min(1, p * ((COMBO_VOL + 220) / COMBO_VOL)),
+        fin = Math.max(0, (p * (COMBO_VOL + 220) - COMBO_VOL) / 220),
+        pt = s => ({
+          x: (1 - s) * (1 - s) * a.x + 2 * (1 - s) * s * mx + s * s * b.x,
+          y: (1 - s) * (1 - s) * (a.y - T * 0.3) + 2 * (1 - s) * s * my + s * s * b.y,
+        });
+      ctx.globalAlpha = 1 - fin;
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = c;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      const d = Math.max(0, q - 0.45);
+      for (let k = 0; k <= 12; k++) {
+        const m = pt(d + ((q - d) * k) / 12);
+        k ? ctx.lineTo(m.x, m.y) : ctx.moveTo(m.x, m.y);
+      }
+      ctx.stroke();
+      const tete = pt(q);
+      ctx.fillStyle = '#fff6d8';
+      ctx.beginPath();
+      ctx.arc(tete.x, tete.y, 6 * (1 - fin), 0, 7);
+      ctx.fill();
+    },
+  });
+  return COMBO_VOL;
+}
+// la case clignote deux fois dans la couleur de l'élément
+function caseClignote(i, c, delai) {
+  const p = tc(i);
+  plusTard(
+    () =>
+      addFX({
+        type: 'fn',
+        dur: 700,
+        fn: q => {
+          ctx.globalAlpha = Math.max(0, Math.sin(q * Math.PI * 2)) * (1 - q * 0.5);
+          ctx.strokeStyle = c;
+          ctx.lineWidth = 3;
+          ctx.shadowColor = c;
+          ctx.shadowBlur = 12;
+          ctx.strokeRect(p.x - T / 2 + 3, p.y - T / 2 + 3, T - 6, T - 6);
+        },
+      }),
+    delai,
+  );
 }
 
 /* ---------- v427 : animations des combos d'éléments ----------

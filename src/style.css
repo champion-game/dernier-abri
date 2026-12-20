@@ -7152,21 +7152,22 @@ html.eco #hglow {
 .cf-edt {
   color: var(--blood);
 }
-/* v429 : ce que la carte déclenche sur les surfaces ; en petit, un coin orangé */
+/* v429 : ce que la carte déclenche sur les surfaces */
 .cf-combo {
   color: #c2581a;
 }
-.cf-cmb {
+/* v452 : en petit, une pastille de la couleur de l'élément (remplace l'étiquette « COMBO ») */
+.cf-el {
   position: absolute;
   left: 50%;
-  bottom: -1.5cqw;
+  bottom: -2cqw;
   transform: translateX(-50%);
-  font: 700 7cqw var(--ax-head);
-  letter-spacing: 0.06em;
-  color: #fff;
-  background: #c2581a;
-  border-radius: 2cqw;
-  padding: 0.4cqw 2.4cqw;
+  width: 9cqw;
+  height: 9cqw;
+  border-radius: 50%;
+  background: var(--k);
+  border: 1.5cqw solid #1b120a;
+  box-shadow: 0 0 3cqw var(--k);
   pointer-events: none;
   z-index: 6;
 }

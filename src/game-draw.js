@@ -6921,8 +6921,19 @@ function drawFX(now) {
   }
 }
 const floats = [];
-function floatTxt(x, y, txt, c, sz) {
-  floats.push({ x, y, txt, c, sz: sz || 13, t0: performance.now() });
+// v452 (Amine, nuit épurée) : la nuit, seuls les grands textes restent (combos, boss, gros coups) et ceux marqués
+// « garde » (abri touché, unité blessée, brèche). Les petits deviennent un éclat de leur couleur ; les chiffres de
+// dégâts courants (taille 13) disparaissent : l'éclair du zombie touché suffit.
+const TXT_NUIT_MIN = 18;
+function floatTxt(x, y, txt, c, sz, garde) {
+  const taille = sz || 13;
+  if (S.busy && !garde && taille < TXT_NUIT_MIN) {
+    if (taille > 13) addFX({ type: 'ring', x, y, r: 16, c, dur: 320 });
+    return null;
+  }
+  const f = { x, y, txt, c, sz: taille, t0: performance.now() };
+  floats.push(f);
+  return f;
 }
 function drawFloats(now) {
   ctx.textAlign = 'center';
@@ -7439,6 +7450,26 @@ function frame(now) {
 // v439 : un seul lieu, plus de décor propre à chaque lieu. Reste le point d'accroche par-dessus le sol commun
 // (game-fx3.js y dessine les corps et les douilles).
 function drawPlace(now) {}
+// v452 : halo qui pulse, dans la couleur de l'élément, autour des cartes partenaires d'un combo
+function haloCombos(t, now) {
+  const cases = casesCombo(t);
+  if (!cases.length) return;
+  const c = ELEM_COULEUR[elemDe(t)] || '#ffd27a',
+    pulse = 0.55 + 0.45 * Math.sin(now / 260);
+  ctx.save();
+  ctx.strokeStyle = c;
+  ctx.shadowColor = c;
+  ctx.lineWidth = 3;
+  for (const i of cases) {
+    const p = tc(i);
+    ctx.globalAlpha = 0.5 + 0.5 * pulse;
+    ctx.shadowBlur = 8 + 10 * pulse;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, T * 0.46, 0, 7);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 // v139 : écran d'accueil vivant : la nuit tombe sur la maison et quelques zombies rôdent (décor, hors des règles)
 let TTL = false,
   decoOn = 0,
@@ -7720,6 +7751,8 @@ function frameInner(now) {
   ctx.restore();
   safe(() => dmgLinks(now));
   safe(() => placeHints(now));
+  // v452 : halo discret sur les cartes qui feraient un combo avec la carte tenue (aucun texte), par-dessus les flaques
+  safe(() => !S.busy && selCard() && haloCombos(selCard(), now));
   drawFloats(now);
   if (KC.on && KC.n) {
     ctx.save();

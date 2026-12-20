@@ -3245,9 +3245,11 @@ const Z = (() => {
   }
   // nom du combo à l'écran ; el (feu, gaz, eau, courant) choisit le son
   // v448 : id = le combo du carnet (Z.COMBOS), n = son ampleur (zombies ou cases touchés) pour les records
+  // v452 : src = la case de la carte qui a déclenché le combo (-1 si inconnue : piège marché, réaction…)
   function comboTxt(st, ev, i, txt, c, el, id, n) {
     st.comboN = (st.comboN || 0) + 1;
-    ev.push({ i, k: 'combo', txt, c, el, id, n: n || 1 });
+    const src = st._src >= 0 && st._src !== i ? st._src : -1;
+    ev.push({ i, k: 'combo', txt, c, el, id, n: n || 1, src });
   }
   // le feu atteint la case i
   function igniteCell(st, i, ev) {
@@ -4393,6 +4395,7 @@ const Z = (() => {
     st.mtT = (st.mtT || 0) + 1;
     st.mtRT = (st.mtRT || 0) + 1;
     st._df = {};
+    st._src = -1;
     st.wtick = (st.wtick || 0) + 1;
     const e = st.event.id,
       pow = power(st),
@@ -4439,6 +4442,8 @@ const Z = (() => {
     for (let i = 0; i < st.grid.length; i++) {
       const u = st.grid[i];
       if (!u) continue;
+      // v452 : la carte qui agit, notée comme cause d'un combo (l'interface montre le geste de la cause à la zone)
+      st._src = i;
       const D = stat(st, u.t);
       // v352 : Méditation, +1 dégât par tour de combat (un zombie au contact) sans avoir été touché
       if (D.zen) {
@@ -4620,6 +4625,7 @@ const Z = (() => {
         st._su = null;
       }
     }
+    st._src = -1;
     if (fl.rail >= 2 && st.tick % 5 === 0) {
       const rw = alive().filter(z => !isEdge(z.pos) && rc(z.pos)[0] === MID && z.pos !== C),
         cl = alive().filter(z => !isEdge(z.pos) && rc(z.pos)[1] === MID && z.pos !== C),
