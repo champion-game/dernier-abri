@@ -1685,11 +1685,8 @@ I18N.en = {
     "Tap the Strongman: he's a Tank. He draws zombies within 3 squares onto himself and pushes them back.",
   'L’Hercule encaisse, Fend-la-Bûche frappe. Touche « Affronter la nuit ».':
     'The Strongman takes the hits, Log Splitter strikes. Tap “Face the night”.',
-  'Touche Miss One-Colt : un DPS à distance, elle tire à 2 cases.':
-    'Tap Miss One-Colt: a ranged DPS, she shoots 2 squares away.',
   'Touche Sœur Bicyclette : elle soigne à 2 cases, et deux fois plus un Tank.':
     'Tap Sister Bicycle: she heals 2 squares away, and twice as much on a Tank.',
-  'Pose-la derrière l’Hercule.': 'Place her behind the Strongman.',
   'Touche l’Hercule pour l’équiper.': 'Tap the Strongman to equip him.',
   'Ton escouade est prête. Demain soir, c’est la nuit rouge. Touche « Affronter la nuit ».':
     'Your squad is ready. Tomorrow night is the red night. Tap “Face the night”.',
@@ -1699,11 +1696,38 @@ I18N.en = {
     'Squad: a Tank, a Heal and a DPS side by side each gain +1 damage (or +1 heal).',
   'L’Hercule a pris les coups à la place de Fend-la-Bûche. Prends Miss One-Colt : elle tirera de derrière.':
     "The Strongman took the hits for Log Splitter. Take Miss One-Colt: she'll shoot from behind.",
-  'Prends Sœur Bicyclette : avec l’Hercule et tes DPS, elle formera une escouade.':
-    "Take Sister Bicycle: with the Strongman and your DPS, she'll form a squad.",
-  'Tutoriel terminé : tu sais tout l’essentiel. À toi de jouer !':
-    'Tutorial complete: you know the essentials. Your turn!',
   'Passer le tutoriel': 'Skip the tutorial',
+  'Lance-la sur la flaque qui brille !': 'Throw it on the glowing puddle!',
+  'Zombies dans l’essence ! Touche L’Ananas.': 'Zombies in the petrol! Tap The Pineapple.',
+  'Certaines cartes posées côte à côte se transforment en une unité unique : c’est une évolution. Touche le Chien moqueur.':
+    "Some cards placed side by side turn into a unique unit: that's an evolution. Tap the Mocking Dog.",
+  'Pose-le devant l’Hercule, sur la case qui brille.': 'Place it in front of the Strongman, on the glowing square.',
+  'L’Hercule et son chien sont devenus Le Grand Numéro ✦ : 2 morsures de 3 dégâts, et il retourne des zombies contre la horde. Touche Miss One-Colt : un DPS à distance, elle tire à 2 cases.':
+    'The Strongman and his dog became The Grand Act ✦: 2 bites of 3 damage, and he turns zombies against the horde. Tap Miss One-Colt: a ranged DPS, she shoots 2 squares away.',
+  'Le Grand Numéro va prendre des coups en première ligne. Touche le Casque et plaques : +4 PV, et un Tank équipé bloque 1 coup sur 2.':
+    'The Grand Act will take hits on the front line. Tap the Helmet and Plates: +4 HP, and an equipped Tank blocks 1 hit in 2.',
+  'Touche le Grand Numéro pour l’équiper.': 'Tap The Grand Act to equip him.',
+  'Pose-la juste derrière le Grand Numéro, à l’abri.': 'Place her right behind The Grand Act, in cover.',
+  'Il existe d’autres évolutions : à toi de trouver quelles cartes vont ensemble. Touche « Affronter la nuit ».':
+    "There are other evolutions: it's up to you to find which cards go together. Tap “Face the night”.",
+  'Ce soir, nuit rouge : la horde est plus nombreuse. Touche la Flaque d’essence : elle ralentit les zombies, et le feu l’embrase.':
+    'Tonight is the red night: the horde is bigger. Tap the Petrol puddle: it slows the zombies, and fire sets it ablaze.',
+  'Verse l’essence devant le Grand Numéro : touche les 4 cases qui brillent.':
+    'Pour the petrol in front of The Grand Act: tap the 4 glowing squares.',
+  'Touche Miss One-Colt pour la décaler à droite : la place derrière le Grand Numéro sera libre.':
+    'Tap Miss One-Colt to shift her right: the spot behind The Grand Act will be free.',
+  'Pose-la derrière le Grand Numéro.': 'Place her behind The Grand Act.',
+  'Le Grand Numéro mord deux fois et retourne des zombies contre leurs voisins ; Miss One-Colt tire de derrière.':
+    'The Grand Act bites twice and turns zombies against their neighbours; Miss One-Colt shoots from behind.',
+  'Nuit rouge ! Garde L’Ananas pour l’essence.': 'Red night! Keep The Pineapple for the petrol.',
+  'Ta première évolution ! Prends Sœur Bicyclette : avec le Grand Numéro et Miss One-Colt, elle formera une escouade.':
+    "Your first evolution! Take Sister Bicycle: with The Grand Act and Miss One-Colt, she'll form a squad.",
+  'Ton escouade a tenu. Demain soir, c’est la nuit rouge : tu vas préparer un piège de feu.':
+    "Your squad held. Tomorrow night is the red night: you'll set up a fire trap.",
+  'Tutoriel terminé ! Le Grand Numéro et l’Embrasement ne sont qu’un début : 15 autres évolutions et bien d’autres combos se cachent dans tes cartes. Essaie-les côte à côte, et retrouve tes découvertes dans le carnet de la Collection. À toi de jouer !':
+    "Tutorial complete! The Grand Act and the Blaze are just the start: 15 more evolutions and many more combos are hiding in your cards. Try them side by side, and find your discoveries in the Collection's notebook. Your turn!",
+  'Le reste est libre : renforce ta défense avec tes cartes, mais garde l’énergie de L’Ananas pour la nuit.':
+    'The rest is up to you: strengthen your defense with your cards, but keep enough energy for The Pineapple tonight.',
   'Escouade ! +1 dégât (ou +1 soin)': 'Squad! +1 damage (or +1 heal)',
   ' À chaque aube, tu choisis une carte de ta pioche : elle arrive dans ta main dès demain. Ensuite viendra le troc, où tu dépenses ta ferraille.':
     ' Each dawn, you pick a card from your draw pile: it arrives in your hand tomorrow. Then comes the trade, where you spend your scrap.',
@@ -1724,32 +1748,12 @@ I18N.en = {
     'Tap the front boards to move them to the right of the door.',
   'Pose-le dans la porte, à côté de Fend-la-Bûche : à côté d’un Tank, un DPS fait +1 dégât.':
     'Place him in the door, next to Log Splitter: next to a Tank, a DPS deals +1 damage.',
-  'L’Hercule part en première ligne : touche-le pour l’avancer d’une case.':
-    'The Strongman goes to the front line: tap him to move him one square forward.',
-  'Devant, il va prendre des coups. Touche le Casque et plaques : +4 PV, et un Tank équipé bloque 1 coup sur 2.':
-    "Up front, he'll take hits. Tap the Helmet and Plates: +4 HP, and an equipped Tank blocks 1 hit in 2.",
-  'Pose-la juste derrière l’Hercule, à l’abri.': 'Place her right behind the Strongman, in cover.',
-  'Touche les Ronces de fer : un piège qui blesse et ralentit chaque zombie qui passe, sur 4 cases.':
-    'Tap the Iron Brambles: a trap that hurts and slows every zombie passing through, on 4 squares.',
-  'Pose-les sur les 4 routes, à la sortie de la forêt : chaque zombie sera touché dès son arrivée.':
-    'Place it on the 4 roads, where they leave the forest: every zombie gets hit as soon as it arrives.',
-  'Les zombies seront ralentis dès les routes, puis abattus. Touche « Affronter la nuit ».':
-    'The zombies will be slowed on the roads, then shot down. Tap “Face the night”.',
   'Miss One-Colt va passer à droite : touche d’abord les planches de droite pour les avancer, elles la protégeront.':
     'Miss One-Colt will move right: first tap the right boards to move them forward, they will protect her.',
-  'Touche Miss One-Colt pour la décaler à droite : la place derrière l’Hercule sera libre.':
-    'Tap Miss One-Colt to shift her right: the spot behind the Strongman will be free.',
   'Les zombies arrivent par les 4 routes et font le tour jusqu’à Fend-la-Bûche. Le bouton du bas accélère la nuit.':
     'The zombies come by all 4 roads and go around to Log Splitter. The bottom button speeds up the night.',
-  'Les Ronces de fer blessent et ralentissent les zombies pendant que Miss One-Colt les abat.':
-    'The Iron Brambles hurt and slow the zombies while Miss One-Colt shoots them down.',
-  'Nuit rouge : la horde est plus nombreuse !': 'Red night: the horde is bigger!',
   'Fend-la-Bûche a tenu la porte, mais il est blessé. Prends l’Hercule : demain, il encaissera à sa place.':
     "Log Splitter held the door, but he's hurt. Take the Strongman: tomorrow he'll take the hits instead.",
-  'Ton escouade a tenu. Demain soir, c’est la nuit rouge : plus de zombies, et plus de guide.':
-    'Your squad held. Tomorrow night is the red night: more zombies, and no more guide.',
-  'Ce soir, nuit rouge : la horde est plus nombreuse. À toi de jouer : renforce ta défense avec tes cartes.':
-    'Tonight is the red night: the horde is bigger. Your turn: strengthen your defense with your cards.',
   'Se joue la nuit': 'Played at night',
   'Se joue le jour': 'Played by day',
   'Pas assez d’énergie': 'Not enough energy',

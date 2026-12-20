@@ -833,7 +833,7 @@ function renderBase() {
   } else hand.style.gridTemplateColumns = '';
   const gst = guideStep() || {},
     gcard = gst.card,
-    glock = t => !!guideStep() && gst.lock !== t;
+    glock = t => (!!guideStep() && gst.lock !== t) || tutoGardeAnanas(t);
   const htmlMain =
     S.hand
       .map(
