@@ -11701,6 +11701,10 @@ html.artx.ax3:not(.felton) #ax3 #info {
 html.artx.ax3:not(.felton) #ax3 :is(#tip, #meter) {
   grid-area: tip;
 }
+/* v452 : la bulle d'astuce a 14 px de cadre et 8 px de marge : plafonnée à 40 % (44 px), son texte était coupé la nuit */
+html.artx.ax3:not(.felton) #ax3 #tip {
+  max-height: 96px;
+}
 html.artx.ax3:not(.felton) .axbig {
   display: none !important;
 }

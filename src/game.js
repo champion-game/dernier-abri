@@ -793,7 +793,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v451 · 20/12';
+const VERSION = 'v452 · 20/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1285,28 +1285,62 @@ function tuto(n) {
    La maison devient un fortin à une seule porte, au nord : la horde arrive par les 4 routes et fait le tour jusqu'à elle.
    Jour 1 : Fend-la-Bûche au nord de la maison, Planches clouées sur 4 cases (ouest, est et sud de la maison, et devant Fend-la-Bûche) : il est frappé.
    Jour 2 : Boîte à pharmacie sur Fend-la-Bûche, Fend-la-Bûche décalé à gauche, planches de devant déplacées à droite, L’Hercule dans la porte.
-   Jour 3 : L’Hercule avancé d'une case, Casque et plaques sur lui, Miss One-Colt derrière lui, Ronces de fer sur les 4 routes.
-   Jour 4 : planches de droite avancées (elles protègent Miss One-Colt), Miss One-Colt décalée à droite, Sœur Bicyclette derrière L’Hercule : Escouade.
-   Jour 5 : nuit rouge, sans guide. Les nuits du tutoriel sont réglées dans le moteur (Z.tutoOn).
+   Jour 3 (v452, demande d’Amine : un combo de cartes) : Chien moqueur devant L’Hercule, ils évoluent en Grand Numéro ✦ ;
+   Miss One-Colt derrière lui.
+   Jour 4 : planches de droite avancées (elles protègent Miss One-Colt), Miss One-Colt décalée à droite, Sœur Bicyclette derrière le Grand Numéro : Escouade ;
+   puis Casque et plaques sur le Grand Numéro (au jour 3, l'énergie ne suffit pas).
+   Jour 5 : nuit rouge. Flaque d’essence guidée devant le Grand Numéro, le reste est libre (en gardant l’énergie de L’Ananas) ;
+   la nuit, dès que des zombies marchent dans l’essence, le guide demande de lancer L’Ananas sur la flaque (Embrasement).
+   Les nuits du tutoriel sont réglées dans le moteur (Z.tutoOn).
    Pendant les jours guidés, seule l'action demandée est possible et seules les cases qui brillent l'acceptent. */
-const TUTO_DECK = [...Z.STARTER_DECK, 'kit', 'cop', 'wire', 'gear'];
-const TUTO_HAND = [[], ['axe', 'bar'], ['kit', 'cop'], ['gear', 'gun', 'wire'], ['med']]; // cartes garanties en main chaque jour
+const TUTO_DECK = [...Z.STARTER_DECK, 'kit', 'cop', 'fire', 'gear'];
+const TUTO_HAND = [[], ['axe', 'bar'], ['kit', 'cop'], ['dog', 'gun'], ['med', 'gear'], ['fire', 'grenade']]; // cartes garanties en main chaque jour
 const TUTO_PICK = [null, 'cop', 'gun', 'med']; // carte conseillée à l'aube des nuits 1 à 3
 const T9 = i => {
     const o = (Z.N - 9) / 2;
     return (Math.floor(i / 9) + o) * Z.N + (i % 9) + o;
   },
-  TUTO_ROADS = [
-    Z.N + (Z.N - 1) / 2,
-    ((Z.N - 1) / 2) * Z.N + 1,
-    ((Z.N - 1) / 2) * Z.N + Z.N - 2,
-    (Z.N - 2) * Z.N + (Z.N - 1) / 2,
-  ]; // la 1ʳᵉ case de chaque route, à la sortie de la forêt
+  TUTO_FLAQUE = [T9(12), T9(13), T9(14), T9(4)]; // l'essence du jour 5 : devant le Grand Numéro et sur la route du nord
 const tutoDay = () => (G && G.tuto && !G.test && !G.daily && G.night <= Z.TUTO_N ? G.night : 0);
 const posOf = t => G.grid.findIndex(u => u && u.t === t);
+// essence encore prête à s'embraser (ni en feu, ni déjà brûlée)
+const flaqueIntacte = i => {
+  const u = G.grid[i];
+  return !!u && u.t === 'fire' && !u.blaze && !(u.litT > 0) && u.burntN !== G.night;
+};
+let tutoBoomNuit = 0; // la nuit où le guide de L'Ananas s'est montré (il reste affiché ensuite, même si les zombies bougent)
+// nuit 5 du tutoriel : dès que des zombies marchent dans l'essence, lancer L'Ananas sur la flaque
+function guideNuitFlaque() {
+  if (S.pause || !S.hand.includes('grenade') || !Z.canPay(G, 'grenade')) return null;
+  const flaque = G.grid.map((u, i) => (flaqueIntacte(i) ? i : -1)).filter(i => i >= 0);
+  if (!flaque.length) return null;
+  if (tutoBoomNuit !== G.night) {
+    if (!G.z.some(o => o.hp > 0 && flaque.includes(o.pos))) return null;
+    tutoBoomNuit = G.night;
+  }
+  return selCard() === 'grenade'
+    ? {
+        lock: 'grenade',
+        cells: flaque,
+        on: 1,
+        txt: _t('Lance-la sur la flaque qui brille !'),
+      }
+    : {
+        lock: 'grenade',
+        card: 'grenade',
+        to: flaque,
+        txt: _t('Zombies dans l’essence ! Touche L’Ananas.'),
+      };
+}
+// nuit rouge du tutoriel : le jour, une carte n'est pas jouable si elle prend l'énergie gardée pour L'Ananas
+function tutoGardeAnanas(t) {
+  if (tutoDay() !== Z.TUTO_N || S.busy || t === 'grenade' || !S.hand.includes('grenade')) return false;
+  return Z.costOf(G, t) > G.energy - Z.costOf(G, 'grenade');
+}
 function guideStep() {
   const d = tutoDay();
-  if (!d || d > 4 || S.busy || S.pause || S.dawnWait) return null;
+  if (d === Z.TUTO_N && S.busy && !S.dawnWait) return guideNuitFlaque();
+  if (!d || d > Z.TUTO_N || S.busy || S.pause || S.dawnWait) return null;
   const at = (i, t) => !!G.grid[i] && G.grid[i].t === t,
     inH = t => S.hand.includes(t) || (S.used || []).includes(t),
     sel = selCard();
@@ -1387,36 +1421,47 @@ function guideStep() {
     return go(_t('L’Hercule encaisse, Fend-la-Bûche frappe. Touche « Affronter la nuit ».'));
   }
   if (d === 3) {
-    if ((m = mv(T9(31), T9(22), 'cop', _t('L’Hercule part en première ligne : touche-le pour l’avancer d’une case.'))))
-      return m;
-    const cp = posOf('cop'),
-      c = G.grid[cp];
-    if (c && inH('gear') && !(c.eq || []).includes('gear'))
+    // v452 : le combo du tutoriel, une évolution (L'Hercule + Chien moqueur = Le Grand Numéro)
+    if (at(T9(31), 'cop') && !G.grid[T9(22)] && inH('dog'))
       return ask(
-        'gear',
-        [cp],
+        'dog',
+        [T9(22)],
         _t(
-          'Devant, il va prendre des coups. Touche le Casque et plaques : +4 PV, et un Tank équipé bloque 1 coup sur 2.',
+          'Certaines cartes posées côte à côte se transforment en une unité unique : c’est une évolution. Touche le Chien moqueur.',
         ),
-        _t('Touche l’Hercule pour l’équiper.'),
-        1,
+        _t('Pose-le devant l’Hercule, sur la case qui brille.'),
       );
     if (!at(T9(31), 'gun') && !G.grid[T9(31)] && inH('gun'))
       return ask(
         'gun',
         [T9(31)],
-        _t('Touche Miss One-Colt : un DPS à distance, elle tire à 2 cases.'),
-        _t('Pose-la juste derrière l’Hercule, à l’abri.'),
+        _t(
+          'L’Hercule et son chien sont devenus Le Grand Numéro ✦ : 2 morsures de 3 dégâts, et il retourne des zombies contre la horde. Touche Miss One-Colt : un DPS à distance, elle tire à 2 cases.',
+        ),
+        _t('Pose-la juste derrière le Grand Numéro, à l’abri.'),
       );
-    const w = TUTO_ROADS.filter(i => !at(i, 'wire'));
-    if (w.length && inH('wire'))
+    return go(
+      _t(
+        'Il existe d’autres évolutions : à toi de trouver quelles cartes vont ensemble. Touche « Affronter la nuit ».',
+      ),
+    );
+  }
+  if (d === 5) {
+    const f = TUTO_FLAQUE.filter(i => !G.grid[i]);
+    if (f.length && inH('fire'))
       return ask(
-        'wire',
-        w,
-        _t('Touche les Ronces de fer : un piège qui blesse et ralentit chaque zombie qui passe, sur 4 cases.'),
-        _t('Pose-les sur les 4 routes, à la sortie de la forêt : chaque zombie sera touché dès son arrivée.'),
+        'fire',
+        f,
+        _t(
+          'Ce soir, nuit rouge : la horde est plus nombreuse. Touche la Flaque d’essence : elle ralentit les zombies, et le feu l’embrase.',
+        ),
+        f.length === 4
+          ? _t('Verse l’essence devant le Grand Numéro : touche les 4 cases qui brillent.')
+          : f.length > 1
+            ? _t`Encore ${f.length} cases : touche les cases qui brillent.`
+            : _t('Encore 1 case : touche la case qui brille.'),
       );
-    return go(_t('Les zombies seront ralentis dès les routes, puis abattus. Touche « Affronter la nuit ».'));
+    return null; // le reste de la journée est libre
   }
   if (
     (m = mv(
@@ -1434,7 +1479,7 @@ function guideStep() {
       T9(31),
       T9(32),
       'gun',
-      _t('Touche Miss One-Colt pour la décaler à droite : la place derrière l’Hercule sera libre.'),
+      _t('Touche Miss One-Colt pour la décaler à droite : la place derrière le Grand Numéro sera libre.'),
     ))
   )
     return m;
@@ -1443,7 +1488,19 @@ function guideStep() {
       'med',
       [T9(31)],
       _t('Touche Sœur Bicyclette : elle soigne à 2 cases, et deux fois plus un Tank.'),
-      _t('Pose-la derrière l’Hercule.'),
+      _t('Pose-la derrière le Grand Numéro.'),
+    );
+  const kp = posOf('k9squad'),
+    k = G.grid[kp];
+  if (k && inH('gear') && !(k.eq || []).includes('gear'))
+    return ask(
+      'gear',
+      [kp],
+      _t(
+        'Le Grand Numéro va prendre des coups en première ligne. Touche le Casque et plaques : +4 PV, et un Tank équipé bloque 1 coup sur 2.',
+      ),
+      _t('Touche le Grand Numéro pour l’équiper.'),
+      1,
     );
   return go(_t('Ton escouade est prête. Demain soir, c’est la nuit rouge. Touche « Affronter la nuit ».'));
 }
@@ -1457,27 +1514,31 @@ const TUTO_NIGHT = [
   null,
   _t('Les zombies arrivent par les 4 routes et font le tour jusqu’à Fend-la-Bûche. Le bouton du bas accélère la nuit.'),
   _t('L’Hercule attire les zombies et les repousse ; Fend-la-Bûche frappe à côté de lui.'),
-  _t('Les Ronces de fer blessent et ralentissent les zombies pendant que Miss One-Colt les abat.'),
+  _t('Le Grand Numéro mord deux fois et retourne des zombies contre leurs voisins ; Miss One-Colt tire de derrière.'),
   _t('Escouade : Tank, Soin et DPS côte à côte gagnent chacun +1 dégât (ou +1 soin).'),
-  _t('Nuit rouge : la horde est plus nombreuse !'),
+  _t('Nuit rouge ! Garde L’Ananas pour l’essence.'),
 ];
 const TUTO_DAWN = [
   null,
   _t('Fend-la-Bûche a tenu la porte, mais il est blessé. Prends l’Hercule : demain, il encaissera à sa place.'),
   _t('L’Hercule a pris les coups à la place de Fend-la-Bûche. Prends Miss One-Colt : elle tirera de derrière.'),
-  _t('Prends Sœur Bicyclette : avec l’Hercule et tes DPS, elle formera une escouade.'),
-  _t('Ton escouade a tenu. Demain soir, c’est la nuit rouge : plus de zombies, et plus de guide.'),
-  _t('Tutoriel terminé : tu sais tout l’essentiel. À toi de jouer !'),
+  _t(
+    'Ta première évolution ! Prends Sœur Bicyclette : avec le Grand Numéro et Miss One-Colt, elle formera une escouade.',
+  ),
+  _t('Ton escouade a tenu. Demain soir, c’est la nuit rouge : tu vas préparer un piège de feu.'),
+  _t(
+    'Tutoriel terminé ! Le Grand Numéro et l’Embrasement ne sont qu’un début : 15 autres évolutions et bien d’autres combos se cachent dans tes cartes. Essaie-les côte à côte, et retrouve tes découvertes dans le carnet de la Collection. À toi de jouer !',
+  ),
 ];
 function tutoTip() {
   const d = tutoDay();
   if (!d || S.dawnWait) return null;
-  if (S.busy) return TUTO_NIGHT[d];
-  if (d === Z.TUTO_N)
-    return _t(
-      'Ce soir, nuit rouge : la horde est plus nombreuse. À toi de jouer : renforce ta défense avec tes cartes.',
-    );
   const g = guideStep();
+  if (S.busy) return (g && g.txt) || TUTO_NIGHT[d];
+  if (d === Z.TUTO_N && !g)
+    return _t(
+      'Le reste est libre : renforce ta défense avec tes cartes, mais garde l’énergie de L’Ananas pour la nuit.',
+    );
   return g && g.txt;
 }
 // le début de chaque journée guidée : les cartes du jour sont dans la main, en premier

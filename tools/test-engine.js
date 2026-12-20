@@ -1100,9 +1100,11 @@ check(
     ok(n5 < st.pending.length && n5 >= Math.round(st.pending.length / Z.WAVE_MULT) - 1, n5 + ' / ' + st.pending.length);
   },
 );
-check('tutoriel : Bûcheron blessé la nuit 1, escouade au jour 4, la maison tient', () => {
+check('tutoriel : Bûcheron blessé la nuit 1, Grand Numéro au jour 3, escouade au jour 4, Embrasement la nuit 5', () => {
   let lost = 0,
-    deaths = 0;
+    deaths = 0,
+    boom = 0;
+  const FLAQUE = [T9(12), T9(13), T9(14), T9(4)];
   for (let sd = 1; sd <= 40; sd++) {
     const R = rng(sd),
       st = Z.newState('surv', 'bois', R);
@@ -1125,13 +1127,18 @@ check('tutoriel : Bûcheron blessé la nuit 1, escouade au jour 4, la maison tie
     ok(M(T9(31), T9(30)) && M(T9(22), T9(32)), 'déplacements jour 2');
     P('cop', T9(31));
     run();
-    if (!M(T9(31), T9(22))) {
+    // v452 : le combo du tutoriel, Chien moqueur devant L'Hercule = Le Grand Numéro
+    if (!st.grid[T9(31)] || st.grid[T9(31)].t !== 'cop') {
       deaths++;
       continue;
     }
-    P('gear', T9(22));
+    st.energy = 9;
+    Z.place(st, 'dog', T9(22), R); // pose payée : seule elle déclenche l'évolution
+    ok(
+      st.grid[T9(22)] && st.grid[T9(22)].t === 'k9squad' && !st.grid[T9(31)],
+      'évolution du jour 3 (graine ' + sd + ')',
+    );
     P('gun', T9(31));
-    TR.forEach(i => P('wire', i));
     run();
     if (!M(T9(32), T9(23)) || !M(T9(31), T9(32))) {
       deaths++;
@@ -1139,10 +1146,25 @@ check('tutoriel : Bûcheron blessé la nuit 1, escouade au jour 4, la maison tie
     }
     P('med', T9(31));
     if (![T9(22), T9(30), T9(31), T9(32)].every(i => st.grid[i] && Z.squad(st, i))) deaths++;
+    P('gear', T9(22));
     run();
-    run();
+    // nuit rouge : essence devant le Grand Numéro, L'Ananas lancé dès qu'un zombie marche dedans
+    FLAQUE.forEach(i => P('fire', i));
+    Z.startNight(st, R);
+    st.energy = Math.max(st.energy || 0, 1);
+    let lance = false;
+    for (let k = 0; k < 3000 && !Z.step(st).done; k++) {
+      const z = !lance && st.z.find(o => o.hp > 0 && FLAQUE.includes(o.pos));
+      if (!z) continue;
+      lance = true;
+      const ev = Z.react(st, 'grenade', z.pos) || [];
+      if (ev.some(e => e.k === 'fireball' || e.k === 'embrase' || e.k === 'combo')) boom++;
+    }
+    Z.endNight(st);
+    Z.newDay(st, R);
     if (st.shelter <= 0) lost++;
   }
+  ok(boom >= 30, boom + ' Embrasements sur 40 nuits rouges');
   ok(deaths <= 3, deaths + ' parties où une unité du tutoriel est tombée');
   ok(lost <= 3, lost + ' nuits rouges perdues sur 40');
 });

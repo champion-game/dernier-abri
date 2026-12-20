@@ -751,9 +751,9 @@ Idée : la maison devient un fortin à une seule porte, au nord. La horde arrive
 |---|---|---|
 | 1 | Bûcheron au nord de la maison ; Barricade sur 4 cases : ouest, est et sud de la maison, et devant le Bûcheron | DPS au corps à corps, murs ; les zombies doivent frapper le Bûcheron (blessé à chaque fois) |
 | 2 | Trousse de secours sur le Bûcheron ; Bûcheron décalé à gauche, barricade de devant déplacée à droite de la porte ; Policier dans la porte | soin, déplacement gratuit, Tank (provocation, recul), bonus du DPS à côté d’un Tank |
-| 3 | Policier avancé d’une case ; Matériel lourd sur lui ; Tireur juste derrière lui ; Barbelés sur les 4 routes (à la sortie de la forêt) | première ligne, équipement, DPS à distance à couvert, piège sur chaque chemin |
+| 3 | **v452** : Chien moqueur posé devant L’Hercule, ils évoluent en **Le Grand Numéro ✦** ; Casque et plaques sur lui ; Miss One-Colt juste derrière lui | évolution (combo de cartes), équipement, DPS à distance à couvert |
 | 4 | Barricade de droite avancée (elle protège le Tireur) ; Tireur décalé à droite ; Infirmière derrière le Policier | Soin, Escouade (annonce « Escouade ! ») |
-| 5 | Libre : vraie nuit rouge | jouer seul |
+| 5 | **v452** : Flaque d’essence guidée sur 4 cases devant le Grand Numéro, puis jour libre (l’énergie de L’Ananas est gardée) ; la nuit, dès qu’un zombie marche dans l’essence, le guide fait lancer L’Ananas sur la flaque (Boule de feu + Embrasement) | combo d’éléments, réaction de nuit, jouer seul |
 
 ```
 Jour 4 (M maison, # barricade) :
@@ -763,7 +763,8 @@ Jour 4 (M maison, # barricade) :
 . . # . .
 ```
 
-- Le deck du tutoriel est le deck de départ plus Trousse de secours, Policier, Barbelés et Matériel lourd. Chaque jour, la main a le nombre normal de cartes : les cartes du jour y remplacent des cartes au hasard. À l’aube des nuits 1 à 3, la carte conseillée (Policier, Tireur, Infirmière) fait partie des 3 propositions et brille, avec une phrase qui explique la nuit passée.
+- **v452 (demande d’Amine, 20/12/2026)** : le tuto montre un combo de cartes (évolution, jour 3) et un combo d’éléments (essence + grenade, nuit 5), et doit donner envie de chercher les siens : au jour 3 « Il existe d’autres évolutions : à toi de trouver quelles cartes vont ensemble », et à la dernière aube « 15 autres évolutions et bien d’autres combos se cachent dans tes cartes… retrouve tes découvertes dans le carnet ». Les Ronces de fer sont retirées du tuto. La nuit ne s’arrête pas pendant le guide de L’Ananas : la bulle reste affichée tant que L’Ananas est en main et que la flaque n’a pas brûlé.
+- Le deck du tutoriel est le deck de départ plus Trousse de secours, Policier, Flaque d’essence (Barbelés avant la v452) et Matériel lourd. Chaque jour, la main a le nombre normal de cartes : les cartes du jour y remplacent des cartes au hasard. À l’aube des nuits 1 à 3, la carte conseillée (Policier, Tireur, Infirmière) fait partie des 3 propositions et brille, avec une phrase qui explique la nuit passée.
 - Règles du moteur (`Z.tutoOn`) : nuits 1 à 4 calmes, par les 4 routes, horde fixe (2, 3, 3, puis 4 Rôdeurs) ; nuit 5 = vraie nuit rouge, sans événement. Pas d’événement de l’aube pendant le tutoriel, et pas de trait « +PV » pour les survivants (le Bûcheron doit être blessé la nuit 1).
 - Simulation (100 parties) : Bûcheron blessé la nuit 1 à chaque fois, une unité du tutoriel tombe dans 3 % des parties, escouade formée dans 98 %, maison tombée à la nuit rouge dans 2 %. Le Matériel lourd est au jour 3 (et non 4) : sans lui, le Policier avancé mourait 1 fois sur 5. Un test du moteur vérifie ce scénario sur 40 parties.
 - Hors tutoriel aussi, la première escouade formée dans une partie est annoncée en grand (« Escouade ! +1 dégât (ou +1 soin) »).
