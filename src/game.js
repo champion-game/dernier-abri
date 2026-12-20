@@ -793,7 +793,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v454 · 20/12';
+const VERSION = 'v455 · 21/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1332,9 +1332,12 @@ function guideNuitFlaque() {
         txt: _t('Zombies dans l’essence ! Touche L’Ananas.'),
       };
 }
-// nuit rouge du tutoriel : le jour, une carte n'est pas jouable si elle prend l'énergie gardée pour L'Ananas
+/* nuit rouge du tutoriel (v455, Amine : le joueur doit toujours pouvoir lancer L'Ananas sur l'essence) :
+   de jour comme de nuit, une carte n'est pas jouable si elle prend l'énergie gardée pour L'Ananas ;
+   la nuit, L'Ananas elle-même attend que le guide la demande (zombies dans l'essence) */
 function tutoGardeAnanas(t) {
-  if (tutoDay() !== Z.TUTO_N || S.busy || t === 'grenade' || !S.hand.includes('grenade')) return false;
+  if (tutoDay() !== Z.TUTO_N || !S.hand.includes('grenade')) return false;
+  if (t === 'grenade') return S.busy && !guideStep();
   return Z.costOf(G, t) > G.energy - Z.costOf(G, 'grenade');
 }
 function guideStep() {
@@ -1552,8 +1555,8 @@ function tutoHand() {
     if (k >= 0) S.draw.splice(k, 1);
     else {
       k = S.discard.lastIndexOf(t);
-      if (k < 0) continue;
-      S.discard.splice(k, 1);
+      if (k >= 0) S.discard.splice(k, 1);
+      else if (t !== 'grenade') continue; // v455 : L'Ananas de la nuit rouge arrive en main même si le joueur a jeté les siennes
     }
     if (S.hand.length >= Math.min(Z.HAND_MAX, Z.drawCount(G))) {
       const j = S.hand.findIndex(x => !need.includes(x));

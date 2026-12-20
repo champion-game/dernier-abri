@@ -13,7 +13,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 6. `src/engine.js` (5576 lignes)
 7. `src/audio.js` (1012 lignes)
 8. `src/art-liste.js` (3 lignes)
-9. `src/game.js` (2022 lignes)
+9. `src/game.js` (2025 lignes)
 10. `src/game-draw.js` (8145 lignes)
 11. `src/game-ui.js` (3152 lignes)
 12. `src/game-screens.js` (1965 lignes)
@@ -83,7 +83,7 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `mergeFx` | game-ui.js:1795 | après game-anim.js:846 |
 | `nightBanner` | game-menu.js:267 | après game-fx2.js:283 |
 | `optionsScreen` | game-screens.js:711 | après game-artx.js:909 |
-| `pilesHtml` | game.js:1859 | après game-artx.js:581 |
+| `pilesHtml` | game.js:1862 | après game-artx.js:581 |
 | `shelHit` | game-ui.js:744 | après game-fx2.js:346 |
 | `zoomCf` | game-menu.js:290 | après game-anim.js:345 |
 
@@ -164,8 +164,8 @@ _t:19 _tPage:41
 
 - **1** (début) : avant:9 apres:12 lancerAjouts:16 avecAjouts:24 signalerErreur:141 loadSprites:264 sprK:281 drawSpr:287 hdArt:353 applyArt:368 applyArtBase:371 cardStats:414 ajouterDefsCartouches:496 cartoucheSvg:500 seen:526 novice:533 cardLook:558 bonusCoins:616 isNewCard:637 markCardSeen:644 surfaceDe:714 elemDe:719 casesCombo:731 cardFace:750 saveOpt:857 applyOpt:865 applyCur:885 toggleFs:904 unpause:926 R:934
 - **965** state
-- **967** progression entre les parties (localStorage) : trimCopies:969 loadMeta:977 endTest:1001 saveMeta:1006 ach:1047 showAch:1060 showAchBase:1063 deckCanAdd:1096 svDeck:1105 edSwap:1131 edGain:1144 edCommit:1153 edDrop:1183 achCheck:1209 defiCheck:1235 achNight:1248 achScreen:1257 tuto:1276 guideNuitFlaque:1313 tutoGardeAnanas:1336 guideStep:1340 guideOk:1508 tutoTip:1533 tutoHand:1545 tutoPicks:1568 tutoEnd:1573 newGame:1588 fillHand:1640 drawCards:1655 syncBoard:1687 rebuildPos:1719 cellRect:1730 fly:1735 animPiles:1797 pilesHtml:1856 pilesHtmlBase:1859
-- **1929** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1932 loadSave:1957 clearSave:1984 resume:1990
+- **967** progression entre les parties (localStorage) : trimCopies:969 loadMeta:977 endTest:1001 saveMeta:1006 ach:1047 showAch:1060 showAchBase:1063 deckCanAdd:1096 svDeck:1105 edSwap:1131 edGain:1144 edCommit:1153 edDrop:1183 achCheck:1209 defiCheck:1235 achNight:1248 achScreen:1257 tuto:1276 guideNuitFlaque:1313 tutoGardeAnanas:1338 guideStep:1343 guideOk:1511 tutoTip:1536 tutoHand:1548 tutoPicks:1571 tutoEnd:1576 newGame:1591 fillHand:1643 drawCards:1658 syncBoard:1690 rebuildPos:1722 cellRect:1733 fly:1738 animPiles:1800 pilesHtml:1859 pilesHtmlBase:1862
+- **1932** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1935 loadSave:1960 clearSave:1987 resume:1993
 
 ### src/game-draw.js
 

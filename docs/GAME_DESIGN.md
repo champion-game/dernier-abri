@@ -753,7 +753,7 @@ Idée : la maison devient un fortin à une seule porte, au nord. La horde arrive
 | 2 | Trousse de secours sur le Bûcheron ; Bûcheron décalé à gauche, barricade de devant déplacée à droite de la porte ; Policier dans la porte | soin, déplacement gratuit, Tank (provocation, recul), bonus du DPS à côté d’un Tank |
 | 3 | **v452** : Chien moqueur posé devant L’Hercule, ils évoluent en **Le Grand Numéro ✦** ; Casque et plaques sur lui ; Miss One-Colt juste derrière lui | évolution (combo de cartes), équipement, DPS à distance à couvert |
 | 4 | Barricade de droite avancée (elle protège le Tireur) ; Tireur décalé à droite ; Infirmière derrière le Policier | Soin, Escouade (annonce « Escouade ! ») |
-| 5 | **v452** : Flaque d’essence guidée sur 4 cases devant le Grand Numéro, puis jour libre (l’énergie de L’Ananas est gardée) ; la nuit, dès qu’un zombie marche dans l’essence, le guide fait lancer L’Ananas sur la flaque (Boule de feu + Embrasement) | combo d’éléments, réaction de nuit, jouer seul |
+| 5 | **v452** : Flaque d’essence guidée sur 4 cases devant le Grand Numéro, puis jour libre (l’énergie de L’Ananas est gardée ; **v455** : aussi la nuit, où les autres réactions ne peuvent pas la prendre et où L’Ananas attend que le guide la demande ; elle arrive en main même si le joueur a jeté les siennes) ; la nuit, dès qu’un zombie marche dans l’essence, le guide fait lancer L’Ananas sur la flaque (Boule de feu + Embrasement) | combo d’éléments, réaction de nuit, jouer seul |
 
 ```
 Jour 4 (M maison, # barricade) :
