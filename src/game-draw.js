@@ -6922,8 +6922,8 @@ function drawFX(now) {
 }
 const floats = [];
 // v452 (Amine, nuit épurée) : la nuit, seuls les grands textes restent (combos, boss, gros coups) et ceux marqués
-// « garde » (abri touché, unité blessée, brèche). Les petits deviennent un éclat de leur couleur ; les chiffres de
-// dégâts courants (taille 13) disparaissent : l'éclair du zombie touché suffit.
+// « garde » (chiffres de dégâts, abri touché, unité blessée, brèche). Les petits mots deviennent un éclat de leur
+// couleur (taille 14 à 17) ou disparaissent (taille 13).
 const TXT_NUIT_MIN = 18;
 function floatTxt(x, y, txt, c, sz, garde) {
   const taille = sz || 13;

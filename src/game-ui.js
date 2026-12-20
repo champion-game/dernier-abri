@@ -216,6 +216,7 @@ function playEventsBase(ev, types, now) {
           e.txt,
           enorme ? '#ff8a1e' : dm >= 10 ? '#ff3b2a' : dm >= 4 ? '#ffd25a' : '#ffffff',
           enorme ? 42 : dm >= 10 ? 26 : dm >= 4 ? 17 : 13,
+          1, // v452 : les chiffres de dégâts restent toujours (Amine)
         );
         if (chiffre) chiffre.pop = enorme ? 3 : dm >= 10 ? 2 : 1;
         if (enorme) shake(now, 7);
@@ -441,7 +442,7 @@ function playEventsBase(ev, types, now) {
           v.ly = p.y;
         }
         UHIT[e.i] = now;
-        floatTxt(p.x, p.y, e.txt, '#ff6b6b', 15);
+        floatTxt(p.x, p.y, e.txt, '#ff6b6b', 15, 1);
         const wc = {
           wood: '#a07a4a',
           stake: '#8a6238',
