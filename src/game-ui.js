@@ -2642,7 +2642,7 @@ function tapCellBase(i) {
   }
   const p = D.instant && !D.onUnit ? CEN : tc(i);
   addFX({ type: 'ring', x: p.x, y: p.y, r: 34, c: '#f2b33d', dur: 350 });
-  // v445 : la carte claque sur la table, puis le geste de l'unité (armer, dégainer, clouer…)
+  // v446 : la carte claque sur la table, puis le geste de l'unité (armer, dégainer, clouer…)
   SFX.play('place');
   if (PLACE_SOUND[D.cat]) setTimeout(() => SFX.play(PLACE_SOUND[D.cat]), 110);
   const St = Z.stat(G, t);

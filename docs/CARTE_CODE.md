@@ -6,11 +6,11 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (2950 lignes)
-3. `src/data-cartes.js` (2309 lignes)
+2. `src/lang-en.js` (2969 lignes)
+3. `src/data-cartes.js` (2310 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (93 lignes)
-6. `src/engine.js` (5437 lignes)
+6. `src/engine.js` (5459 lignes)
 7. `src/audio.js` (977 lignes)
 8. `src/art-liste.js` (3 lignes)
 9. `src/game.js` (1908 lignes)
@@ -113,10 +113,10 @@ _t:19 _tPage:41
 
 > Données des cartes : cartes jouables (U), évolutions, traits des survivants nommés, coûts 
 
-- **397** extension : nouvelles cartes de faction
-- **920** v89 : 6 nouveaux survivants
-- **985** v120 : cartes de victoire (vic = niveau de Mutation à vaincre pour la débloquer ; jamais e
-- **1083** v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et ré
+- **398** extension : nouvelles cartes de faction
+- **921** v89 : 6 nouveaux survivants
+- **986** v120 : cartes de victoire (vic = niveau de Mutation à vaincre pour la débloquer ; jamais e
+- **1084** v76 : logistique (équipements, postes de soutien, nouvelles défenses, pièges, objets et ré
 
 ### src/data-horde.js
 
@@ -142,7 +142,7 @@ _t:19 _tPage:41
 - **1915** mode Survie (v364) : le deck se construit pendant la partie : survieKit:1942 svTitWhy:1988 svError:2003 svDefault:2011 survieOffer:2023 dailyPlan:2137 dailyState:2171 storeOffer:2192 buyStore:2205 pay:2211 fireAmmo:2223
 - **2243** pose des cartes : frees:2259 canMove:2272 move:2276 wallLinks:2288 fixLinks:2295 recall:2303 placeBench:2314 useCharges:2337 lineCells:2349 placeLine:2365 canPlace:2379 place:2405
 - **2496** fusion et évolutions : absorb:2512 merge:2537 mkey:2590 mtr:2596 cure:2609 blessWave:2630 reviveFall:2643 rebuildWall:2656 lose:2668 applyItem:2744
-- **2777** la nuit : waveList:2788 broodDeath:2835 zMaxHp:2841 newcomers:2845 spawn:2850 bigNight:2861 nightEdges:2866 bossRoads:2872 bossList:2895 nextWave:2905 resetTankNight:2911 startNight:2916 chefsEnJeu:2978 chefMult:2986 chefSoinMult:3013 hit:3027 explode:3084 blastTrap:3122 spreadFire:3155 wetCells:3217 zoneFrom:3227 distZone:3237 comboTxt:3248 igniteCell:3253 embrase:3262 deflagrate:3286 vapeur:3312 electrocute:3326 comboTags:3354 voltsEau:3370 toxify:3382 smokeCloud:3389 glisse:3396 blastSurfaces:3417 leakGas:3427 surfaceTick:3436 lureTarget:3464 nearestLure:3485 squad:3509 dmgParts:3521 pushZombie:3589 zombieBehind:3624 attack:3633 healTurn:3761 strike:3828 tankRetort:3994 trapKind:4031 trapLife:4049 trapRoll:4055 spendTrap:4062 dullTrap:4071 wearFlowTrap:4090 rearmTrap:4095 rearmNearTraps:4100 serviceTraps:4109 rearm:4141 disarm:4148 enter:4154 step:4261 reduireFlaques:4673 endNight:4687 canReact:4775 lure:4793 cutAbri:4800 abriDawn:4808 abriTick:4816 mostHurt:4843 canCoup:4864 coup:4872 abriRemove:4893 abriMigrate:4901 react:4912 runNight:5109
+- **2777** la nuit : waveList:2788 broodDeath:2835 zMaxHp:2841 newcomers:2845 spawn:2850 bigNight:2861 nightEdges:2866 bossRoads:2872 bossList:2895 nextWave:2905 resetTankNight:2911 startNight:2916 chefsEnJeu:2978 chefMult:2986 chefSoinMult:3013 hit:3027 explode:3084 blastTrap:3122 spreadFire:3155 wetCells:3217 zoneFrom:3227 distZone:3237 comboTxt:3248 igniteCell:3253 embrase:3262 deflagrate:3286 vapeur:3312 electrocute:3326 comboTags:3354 voltsEau:3370 toxify:3382 smokeCloud:3389 glisse:3396 blastSurfaces:3417 leakGas:3427 surfaceTick:3436 lureTarget:3464 nearestLure:3490 squad:3514 dmgParts:3526 pushZombie:3594 charmZombie:3608 pinZombies:3622 zombieBehind:3636 attack:3645 healTurn:3783 strike:3850 tankRetort:4016 trapKind:4053 trapLife:4071 trapRoll:4077 spendTrap:4084 dullTrap:4093 wearFlowTrap:4112 rearmTrap:4117 rearmNearTraps:4122 serviceTraps:4131 rearm:4163 disarm:4170 enter:4176 step:4283 reduireFlaques:4695 endNight:4709 canReact:4797 lure:4815 cutAbri:4822 abriDawn:4830 abriTick:4838 mostHurt:4865 canCoup:4886 coup:4894 abriRemove:4915 abriMigrate:4923 react:4934 runNight:5131
 
 ### src/audio.js
 

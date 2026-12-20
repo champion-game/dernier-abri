@@ -476,15 +476,13 @@ check('évolution d’un Tank solide : garde le rôle Tank', () => {
     if (Z.roleOf(k) !== 'tank') throw new Error(k + ' perd le rôle Tank');
   }
 });
-check('tank Hercule : le zombie projeté sur un piège le déclenche', () => {
+// v445 : vraies capacités des tanks qui ne faisaient que pousser
+check('tank Hercule : Clé de bras immobilise le zombie une attaque sur deux', () => {
   const st = tankNight();
   put(st, at(M - 1, M), 'cop');
-  put(st, at(M - 4, M), 'trap');
-  const z = zAt(st, at(M - 2, M));
+  const z = zAt(st, at(M - 2, M), 60, 50);
   Z.step(st);
-  eq(z.pos, at(M - 4, M));
-  ok(st.grid[at(M - 4, M)].pow < 12, 'le piège déclenché doit s’émousser');
-  ok(z.hp <= 60 - 6, 'le piège n’a pas frappé');
+  ok(z.cd >= 51, 'pas immobilisé (cd ' + z.cd + ')');
 });
 // v386 : pièges durables, réarmés par les techniciens ; v387 : ils s'émoussent à chaque zombie
 check(
@@ -628,14 +626,14 @@ check('tank Mastodonte : Blindage blesse le zombie qui le frappe', () => {
     'pas de dégât de blindage',
   );
 });
-check('tank Rempart : Contre-choc contre un mur', () => {
+check('tank Rempart : Mur humain, le zombie à côté de lui doit l’abattre', () => {
   const st = tankNight();
-  put(st, at(M - 2, M), 'rempart');
-  put(st, at(M - 4, M), 'bar');
-  const z = zAt(st, at(M - 3, M), 500);
+  const r = put(st, at(M - 2, M), 'rempart');
+  put(st, at(M - 3, M + 3), 'scare');
+  const z = zAt(st, at(M - 3, M + 1), 500, 1);
   Z.step(st);
-  ok(z.hp <= 500 - 4, 'pas de contre-choc');
-  eq(z.pos, at(M - 3, M));
+  eq(z.pos, at(M - 3, M + 1));
+  ok(r.hp < Z.maxHp(st, r), 'le Rempart n’a pas été frappé');
 });
 check('tank Skateur : la défense réparée gagne des piquants et des PV max', () => {
   const st = tankNight();
@@ -661,14 +659,33 @@ check('tank Illuminé : un sauvetage libère une onde (soin et dégâts)', () =>
   ok(g.hp >= 1 && st.grid[at(M - 2, M + 1)] === g, 'le voisin n’a pas survécu');
   ok(z.hp < 500, 'pas de dégâts');
 });
-check('tank Géant du ring : Bowling fait tomber le zombie derrière', () => {
+check('tank Géant du ring : Tombé achève le zombie affaibli à côté de lui et le soigne', () => {
   const st = tankNight();
-  put(st, at(M - 2, M), 'ringgiant');
-  zAt(st, at(M - 3, M), 500);
-  const b = zAt(st, at(M - 4, M), 500, 5);
+  const g = put(st, at(M - 2, M), 'ringgiant');
+  g.hp = 10;
+  const z = zAt(st, at(M - 3, M + 1), 8);
   Z.step(st);
-  ok(b.hp <= 500 - 3, 'pas de dégâts');
-  ok(b.cd >= 5, 'pas tombé');
+  ok(z.hp <= 0, 'zombie pas achevé (' + z.hp + ' PV)');
+  ok(g.hp >= 13, 'pas de soin (' + g.hp + ' PV)');
+});
+check('tank Roi du pogo : Fosse, +1 dégât par zombie au contact et +1 PV par zombie touché', () => {
+  const st = tankNight();
+  const p = put(st, at(M - 2, M), 'pogo');
+  p.hp = 5;
+  const zs = [at(M - 3, M - 1), at(M - 3, M), at(M - 3, M + 1)].map(i => zAt(st, i, 500));
+  Z.step(st);
+  zs.forEach(z => eq(500 - z.hp, 7));
+  eq(p.hp, 8);
+});
+check('tank Grand Numéro : Numéro de dressage retourne un zombie contre ses voisins', () => {
+  const st = tankNight();
+  put(st, at(M - 2, M), 'k9squad');
+  const a = zAt(st, at(M - 4, M), 500, 1),
+    b = zAt(st, at(M - 4, M + 1), 500);
+  zAt(st, at(M - 3, M), 500);
+  for (let k = 0; k < 3; k++) Z.step(st);
+  ok(b.hp < 500 || a.feudT >= 0, 'pas de dressage');
+  ok(b.hp < 500, 'le zombie dressé n’a pas frappé son voisin');
 });
 check('fiche d’un corps à corps après reprise de sauvegarde (v363 : _al devenu objet vide)', () => {
   const st = JSON.parse(JSON.stringify(tankNight()));

@@ -158,7 +158,7 @@ Règles détaillées :
 
 **v352 : une habileté unique par tank (demande d’Amine : construire son deck autour de combos)**
 Chaque tank a un rôle de combo différent (en plus de l’attirance commune des tanks) :
-- **L’Hercule** — Projection : repousse de 2 cases ; un piège sur la case d’arrivée se déclenche.
+- **L’Hercule** — Clé de bras (v445) : une attaque sur deux, le zombie empoigné ne bouge ni ne frappe pendant 2 tours (pas les boss). Plus de poussée.
 - **Le Moine voisin** — Méditation : +1 dégât par tour de combat (un zombie au contact) sans être touché ; tout est perdu dès qu’il prend un coup. Combo : le Videur à côté le protège.
 - **Videur du chapiteau** — Garde du corps : prend à leur place un coup sur deux porté à ses voisins (unités, pas les murs ; v353).
 - **Clown de rodéo** — Provocation : le zombie touché ne vise plus que lui 2 tours (sauf boss ; le leurre du joueur reste prioritaire) et les tireurs lui font +2 dégâts.
@@ -166,10 +166,12 @@ Chaque tank a un rôle de combo différent (en plus de l’attirance commune des
 - **La Reine du rodéo** — Fer rouge : chaque coup marque le zombie ; toutes tes unités lui font +1 dégât par marque (5 marques au plus sur un boss).
 - **Madame Pompon** — chaque chien voisin lui donne +3 PV max et mord le zombie qui la frappe.
 - **Le Mastodonte** — Blindage : le zombie qui le frappe prend 1 dégât, +1 par tranche de 10 PV qui lui restent.
-- **Le Rempart du 7 h 12** — Contre-choc : un zombie repoussé contre un mur ou un autre zombie prend 3 dégâts, l’autre zombie aussi.
+- **Le Rempart du 7 h 12** — Mur humain (v445) : un zombie à côté de lui doit l’abattre avant d’avancer (passe avant l’épouvantail, pas les boss). Plus de poussée.
 - **Skateur à clé** — ce qu’il répare gagne des piquants (1 dégât à qui le frappe) ; la réparation en trop donne des PV max (+5 au plus par défense).
 - **L’Illuminé** — chaque sauvetage d’un voisin libère une onde : +3 PV aux unités et 3 dégâts aux zombies autour de lui.
-- **Le Géant du ring** — Bowling : les zombies derrière le zombie repoussé prennent 3 dégâts et perdent 1 tour.
+- **Le Géant du ring** — Tombé (v445) : achève tout zombie à côté de lui à 5 PV ou moins (pas les boss), +3 PV par tombé. Plus de poussée.
+- **Le Roi du pogo** — Fosse (v445) : +1 dégât par zombie au contact (+4 au plus), +1 PV par zombie touché.
+- **Le Grand Numéro** — Numéro de dressage (v445) : toutes les 3 attaques, le zombie à 3 cases ou moins qui a le plus de voisins se retourne contre eux 2 tours (pas les boss).
 - **Le Gladiateur punk** — L’arène : chaque zombie tué près de lui donne +1 dégât à lui et à ses voisins jusqu’à l’aube, +5 au plus (v353).
 - **Le Bal des épouvantails** — les zombies qui dansent vers lui (3 cases) prennent feu tous les 2 tours (pas sous la Pluie).
 - **Le Convoi des secours** — Brancard blindé : un voisin qui tombe sous 3 PV reçoit 5 PV de bouclier, une fois par nuit (l’Évacuation a été jugée trop forte).
@@ -1305,3 +1307,5 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
 - Avant : un zombie visait l'attirant le plus proche (épouvantail ou tank), et restait accroché au tank qu'il visait.
 - Maintenant : un zombie à portée d'un épouvantail (Monsieur Paille 2 cases, Bal des épouvantails 3 cases) le vise, même si un tank est plus près, et lâche le tank auquel il était accroché. Le tank garde les zombies hors de portée de l'épouvantail.
 - Restent au-dessus : le Porte-voix et la Provocation du Fermier à la fourche (2 tours, sur le zombie touché).
+
+**v445 (Amine) : vraies capacités pour les tanks qui ne faisaient que pousser.** La poussée vers les pièges n’était pas une capacité propre. L’Hercule (Clé de bras), le Rempart du 7 h 12 (Mur humain), le Roi du pogo (Fosse), le Grand Numéro (Numéro de dressage) et le Géant du ring (Tombé) ont chacun un pouvoir lié à leur personnage ; les évolutions ont les plus forts (puissance selon la rareté). La poussée ne déclenche plus les pièges.

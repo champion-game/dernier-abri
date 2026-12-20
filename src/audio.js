@@ -68,7 +68,7 @@ const SFX = (() => {
   const R3 = (p, n, s = 1) =>
     Array.from({ length: n }, (_, k) => p + String(k + s).padStart(p.endsWith('0') ? 1 : 2, '0'));
   const SAMP = {
-    // v445 : bruitages générés avec ElevenLabs (demande d'Amine), préfixe el- ; voir CREDITS.md
+    // v446 : bruitages générés avec ElevenLabs (demande d'Amine), préfixe el- ; voir CREDITS.md
     zgroan: [R3('zombie-', 33).concat(R3('el-zgroan', 8)), 0.5, 0.2],
     zscream: [R3('el-zscream', 4), 0.45, 0.08],
     // v125 : sons trouvés par Amine (Pixabay, Sound Fishing)
