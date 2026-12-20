@@ -124,36 +124,37 @@ const REPLIQUES = {
 // après une fusion ★ : une phrase commune, sans voix
 const REPLIQUES_FUSION = [_t('Plus forts à deux !'), _t('Ça, c’est du renfort !')];
 
-// voix ElevenLabs de chaque personnage (pour refaire un enregistrement avec la même voix) ;
+// voix ElevenLabs de chaque personnage, choisie selon le genre de l'illustration (MichelleC, Dolly : voix de la bibliothèque partagée) ;
+// enregistrées avec le modèle v3 en mode Créatif et une émotion par phrase ([whispers], [laughs]…) ;
 // « chien » : l'aboiement vchien de src/audio.js ; absent : pas de voix (communes)
 const VOIX_UNITE = {
   Adam: 'sht riot v_hmg',
   Alex: 'flame genmech heavyflame survolte',
-  Alice: 'chief_care',
   Anthony: 'k9squad balpaille',
   Bella: 'ruban',
-  Benjamin: 'chief_rail marabout',
-  Bill: 'aiguille',
+  Benjamin: 'orderly chief_rail',
+  Bill: 'lead aiguille',
   Brian: 'monk assassin',
   Bruce: 'mg rocket v_apc convoi',
-  Callum: 'xbow chief_trap gladiator',
+  Callum: 'chief_trap gladiator',
   Charlie: 'pogo',
   Chris: 'mech hertz',
   Clara: 'pharma',
   Daniel: 'sentry tesla',
-  Eric: 'orderly v_medic',
-  George: 'priest v_sniper saint',
+  Dolly: 'bielle',
+  George: 'priest v_medic saint',
   Harry: 'butch ringgiant',
   Jennifer: 'handler',
   Kirsten: 'chief_farm',
+  Kristen: 'xbow',
   Laura: 'hirond twocolts',
-  Liam: 'lead autogun',
+  Liam: 'autogun',
   Lily: 'molo chief_police veuve fauves',
-  Matilda: 'bielle',
-  Oliver: 'skater',
+  MichelleC: 'chief_care',
+  Oliver: 'skater marabout',
   Roger: 'chief_tech',
   Sarah: 'snp chief_comm',
-  Suzanne: 'swat',
+  Suzanne: 'swat v_sniper',
   Will: 'mortar carp',
   chien: 'dogs laughdog farceurs',
 };
