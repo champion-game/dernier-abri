@@ -68,39 +68,47 @@ const SFX = (() => {
   const R3 = (p, n, s = 1) =>
     Array.from({ length: n }, (_, k) => p + String(k + s).padStart(p.endsWith('0') ? 1 : 2, '0'));
   const SAMP = {
-    zgroan: [R3('zombie-', 33), 0.5, 0.2],
+    // v445 : bruitages générés avec ElevenLabs (demande d'Amine), préfixe el- ; voir CREDITS.md
+    zgroan: [R3('zombie-', 33).concat(R3('el-zgroan', 8)), 0.5, 0.2],
+    zscream: [R3('el-zscream', 4), 0.45, 0.08],
     // v125 : sons trouvés par Amine (Pixabay, Sound Fishing)
     relic: [['ui-relic'], 0.55, 0],
     heli: [['fx-heli'], 0.6, 0],
     horn: [['fx-horn'], 0.55, 0],
-    zdie: [['fx-zdie'], 0.35, 0.15],
+    zdie: [R3('el-zdie', 6), 0.35, 0.12],
     mutate: [['fx-mutate'], 0.6, 0],
     bow: [['fx-bow1', 'fx-bow2'], 0.45, 0.08],
-    roar: [['fx-roar1', 'fx-roar2'], 0.7, 0.05],
+    roar: [['fx-roar1', 'fx-roar2'].concat(R3('el-roar', 2)), 0.7, 0.05],
     flame: [['fx-flame'], 0.38, 0.1],
     dawn: [['amb-dawn'], 0.5, 0],
     cannon: [['fx-cannon'], 0.5, 0.08],
     bark: [['fx-bark'], 0.4, 0.12],
     weather: [['amb-rain', 'amb-storm'], 0, 0],
     ui: [['ui-select_001', 'ui-select_002', 'ui-click_001'], 0.5, 0.06],
-    place: [['ui-drop_001', 'ui-drop_002', 'ui-drop_003', 'ui-drop_004'], 0.7, 0.08],
+    place: [R3('el-place', 4), 0.7, 0.06],
     fuse: [['ui-confirmation_002'], 0.7, 0],
     lvl: [['ui-confirmation_001'], 0.7, 0],
     evo: [['ui-maximize_006'], 0.7, 0],
     back: [['ui-back_001'], 0.6, 0.05],
-    shot: [['fx-shot1', 'fx-shot2', 'fx-shot3'], 0.32, 0.1],
+    shot: [R3('el-shot', 4), 0.32, 0.08],
     owl: [['amb-owl1', 'amb-owl2'], 0.5, 0.04],
     bed: [['amb-crickets', 'amb-insects'], 0, 0],
-    card: [['ui-page'], 0.55, 0.08],
+    card: [R3('el-card', 3), 0.55, 0.08],
+    shuffle: [R3('el-shuffle', 2), 0.5, 0.05],
     page: [['ui-page'], 0.75, 0.12, 0.92],
     cock: [['fx-cock'], 0.55, 0.05],
-    mg: [['fx-shot3', 'fx-shot2'], 0.24, 0.08, 1.18],
-    snp: [['fx-snp1', 'fx-snp2'], 0.5, 0.05],
-    sht: [['fx-sht1', 'fx-sht2', 'fx-sht3'], 0.42, 0.06],
-    boom: [['fx-boom1', 'fx-boom2', 'fx-boom3'], 0.7, 0.08],
-    melee: [['fx-melee000', 'fx-melee001', 'fx-melee002', 'fx-melee-tomahawk'], 0.5, 0.1],
+    mg: [R3('el-mg', 3), 0.24, 0.08, 1.1],
+    snp: [R3('el-snp', 2), 0.5, 0.05],
+    sht: [R3('el-sht', 3), 0.42, 0.06],
+    boom: [R3('el-boom', 3), 0.7, 0.08],
+    melee: [R3('el-melee', 3).concat(['fx-melee-tomahawk']), 0.5, 0.1],
     hit: [['fx-hit000', 'fx-hit001', 'fx-hit002', 'fx-hit-arrow'], 0.28, 0.12],
-    bite: [['fx-bite000', 'fx-bite001', 'fx-bite002'], 0.42, 0.1],
+    bite: [R3('el-bite', 4), 0.42, 0.1],
+    death: [R3('el-death', 2), 0.5, 0.04],
+    breach: [R3('el-breach', 2), 0.7, 0.05],
+    zap: [R3('el-zap', 2), 0.4, 0.1],
+    ignite: [R3('el-ignite', 2), 0.45, 0.08],
+    hammer: [R3('el-hammer', 2), 0.5, 0.05],
     shelter: [['fx-shelter000', 'fx-shelter001', 'fx-shelter002'], 0.6, 0.06],
     lost: [['fx-lost000', 'fx-lost001', 'fx-lost002'], 0.55, 0.06],
     // un zombie dévore un appât : morsure plus grave et plus discrète
@@ -302,7 +310,7 @@ const SFX = (() => {
     // v-son : nouveaux sons de combat (armes qui n’avaient que le son générique, événements muets)
     // ruée de l’aube : la horde hurle (rugissement aigu + grognements)
     howl: t => {
-      sample('roar', 0.5, 1.28 + Math.random() * 0.08);
+      if (!sample('zscream')) sample('roar', 0.5, 1.28 + Math.random() * 0.08);
       setTimeout(() => zombie(0.3, 0.8), 180);
       setTimeout(() => zombie(0.25, 1.05), 420);
       if (!BUF['fx-roar1'] && !BUF['fx-roar2'])

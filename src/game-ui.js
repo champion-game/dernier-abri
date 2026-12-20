@@ -2642,7 +2642,9 @@ function tapCellBase(i) {
   }
   const p = D.instant && !D.onUnit ? CEN : tc(i);
   addFX({ type: 'ring', x: p.x, y: p.y, r: 34, c: '#f2b33d', dur: 350 });
-  SFX.play(PLACE_SOUND[D.cat] || 'place');
+  // v445 : la carte claque sur la table, puis le geste de l'unité (armer, dégainer, clouer…)
+  SFX.play('place');
+  if (PLACE_SOUND[D.cat]) setTimeout(() => SFX.play(PLACE_SOUND[D.cat]), 110);
   const St = Z.stat(G, t);
   if (t === 'food') floatTxt(CEN.x, CEN.y, _t`+${St.gain} PV`, '#9fd86b');
   if (t === 'rep')
