@@ -11,11 +11,11 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (93 lignes)
 6. `src/engine.js` (5459 lignes)
-7. `src/audio.js` (977 lignes)
+7. `src/audio.js` (995 lignes)
 8. `src/art-liste.js` (3 lignes)
 9. `src/game.js` (1908 lignes)
 10. `src/game-draw.js` (8112 lignes)
-11. `src/game-ui.js` (3059 lignes)
+11. `src/game-ui.js` (3062 lignes)
 12. `src/game-screens.js` (1968 lignes)
 13. `src/game-menu.js` (912 lignes)
 14. `src/game-anim.js` (1317 lignes)
@@ -67,11 +67,11 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `render` | game-ui.js:805 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:546, après game-artx.js:595, après game-fx5.js:794 |
 | `playEvents` | game-ui.js:10 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
 | `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:549, après game-artx.js:920 |
-| `feltLayout` | game-ui.js:2891 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
+| `feltLayout` | game-ui.js:2894 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
 | `show` | game-screens.js:834 | après game-anim.js:1295, avant game-menufx.js:269, après game-menufx.js:279 |
 | `showAch` | game.js:1013 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
-| `resumeWave` | game-ui.js:2704 | avant game-anim.js:999, après game-anim.js:1002 |
-| `tapCell` | game-ui.js:2543 | avant game-ui.js:3046, après game-ui.js:3053 |
+| `resumeWave` | game-ui.js:2707 | avant game-anim.js:999, après game-anim.js:1002 |
+| `tapCell` | game-ui.js:2546 | avant game-ui.js:3049, après game-ui.js:3056 |
 | `title` | game-menu.js:494 | avant game-artx.js:326, après game-artx.js:334 |
 | `axGlow` | game-artx.js:259 | après game-accueil.js:251 |
 | `dawnStep` | game-screens.js:30 | après game-anim.js:332 |
@@ -184,7 +184,7 @@ _t:19 _tPage:41
 
 - **3** combat events → visuals : playEvents:7 playEventsBase:10 weaponSoundByKind:616 sndPan:623 showHeal:631
 - **662** UI : ficheHtml:664 trackHtml:695 tagsHtml:712 shelHit:740 shelHitBase:743 placerActionsTelephone:764 trocSync:783 majHtml:796 render:802 renderBase:805 boutonsNiveau:1060 clicBoutonsAction:1069 fireAmmo:1111 updatePreview:1135 curAt:1339 useBuild:1360 spentTrace:1368 countPlay:1376 placeLineUI:1387 dmgInfo:1437 dmgSnap:1451 bonusMsg:1459 ficheUnite:1503 unitLine:1511 trapStateLine:1609 boutonsPiege:1620 actionPiege:1629 hint:1730 showHint:1739 checkHints:1767 mergeFx:1791 mergeFxBase:1794 chainFx:1834 comboFx:1856
-- **1867** v427 : animations des combos d'éléments : halo:1876 eclairEcran:1895 zigzag:1907 embraseFx:1939 ondeFx:1952 zapFx:2001 nuee:2036 deflagFx:2045 vapeurFx:2084 foudreFx:2113 bouleFx:2125 toxiqueFx:2151 glisseFx:2160 gelFx:2180 brisFx:2188 lureFx:2196 lureReady:2204 lureBtn:2208 toggleLure:2222 playLure:2229 coupReady:2242 coupBtns:2245 playCoup:2273 abriPostSel:2314 abvEl:2318 abvSlotHtml:2330 abriOvSync:2337 abvKeep:2385 abvClose:2401 abvClick:2411 abriPutSlot:2422 playReact:2447 snapUndo:2485 doUndo:2500 squadFx:2527 tapCell:2540 tapCellBase:2543 peekScreen:2676 wavePause:2689 resumeWave:2701 resumeWaveBase:2704 countBosses:2719 slowOnBoss:2722 night:2727 noterErreurNuit:2810 afficherPertesDuTour:2819 finDeNuit:2839 feltLayout:2888 feltLayoutBase:2891 ftPioche:2934 ftHorde:2958 ftJournal:2974 feltTabs:3002
+- **1867** v427 : animations des combos d'éléments : halo:1876 eclairEcran:1895 zigzag:1907 embraseFx:1939 ondeFx:1952 zapFx:2001 nuee:2036 deflagFx:2045 vapeurFx:2084 foudreFx:2113 bouleFx:2125 toxiqueFx:2151 glisseFx:2161 gelFx:2182 brisFx:2190 lureFx:2198 lureReady:2206 lureBtn:2210 toggleLure:2224 playLure:2231 coupReady:2244 coupBtns:2247 playCoup:2275 abriPostSel:2316 abvEl:2320 abvSlotHtml:2332 abriOvSync:2339 abvKeep:2387 abvClose:2403 abvClick:2413 abriPutSlot:2424 playReact:2449 snapUndo:2488 doUndo:2503 squadFx:2530 tapCell:2543 tapCellBase:2546 peekScreen:2679 wavePause:2692 resumeWave:2704 resumeWaveBase:2707 countBosses:2722 slowOnBoss:2725 night:2730 noterErreurNuit:2813 afficherPertesDuTour:2822 finDeNuit:2842 feltLayout:2891 feltLayoutBase:2894 ftPioche:2937 ftHorde:2961 ftJournal:2977 feltTabs:3005
 
 ### src/game-screens.js
 

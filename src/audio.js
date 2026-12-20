@@ -76,7 +76,7 @@ const SFX = (() => {
     heli: [['fx-heli'], 0.6, 0],
     horn: [['fx-horn'], 0.55, 0],
     zdie: [R3('el-zdie', 6), 0.35, 0.12],
-    mutate: [['fx-mutate'], 0.6, 0],
+    mutate: [R3('el-mutate', 4), 0.6, 0],
     bow: [['fx-bow1', 'fx-bow2'], 0.45, 0.08],
     roar: [['fx-roar1', 'fx-roar2'].concat(R3('el-roar', 2)), 0.7, 0.05],
     flame: [['fx-flame'], 0.38, 0.1],
@@ -109,6 +109,24 @@ const SFX = (() => {
     zap: [R3('el-zap', 2), 0.4, 0.1],
     ignite: [R3('el-ignite', 2), 0.45, 0.08],
     hammer: [R3('el-hammer', 2), 0.5, 0.05],
+    // v447 : 2e lot ElevenLabs (combos, pièges, soin, ambiance) ; validé par Amine
+    smoke: [R3('el-smoke', 2), 0.45, 0.08],
+    shatter: [R3('el-shatter', 2), 0.5, 0.08],
+    gel: [R3('el-gel', 1), 0.5, 0.05],
+    toxic: [R3('el-toxic', 1), 0.45, 0.06],
+    glisse: [R3('el-glisse', 1), 0.45, 0.08],
+    heal: [R3('el-heal', 1), 0.45, 0.05],
+    burn: [R3('el-burn', 1), 0.4, 0.08],
+    snap: [R3('el-snap', 1), 0.5, 0.06],
+    spike: [R3('el-spike', 1), 0.5, 0.08],
+    clank: [R3('el-clank', 1), 0.5, 0.06],
+    unsheathe: [R3('el-unsheathe', 1), 0.5, 0.06],
+    coin: [R3('el-coin', 1), 0.45, 0.1],
+    pack: [R3('el-pack', 1), 0.55, 0.04],
+    wolf: [R3('el-wolf', 2), 0.45, 0.05],
+    saved: [R3('el-saved', 1), 0.5, 0.04],
+    air: [R3('el-air', 1), 0.55, 0.03],
+    spot: [R3('el-spot', 1), 0.5, 0.03],
     shelter: [['fx-shelter000', 'fx-shelter001', 'fx-shelter002'], 0.6, 0.06],
     lost: [['fx-lost000', 'fx-lost001', 'fx-lost002'], 0.55, 0.06],
     // un zombie dévore un appât : morsure plus grave et plus discrète
@@ -729,7 +747,7 @@ const SFX = (() => {
           e = r < 0.32 ? 'owl' : r < 0.55 ? 'wolf' : r < 0.9 ? 'groan' : 'crack';
         BUS = musG;
         try {
-          if (!(e === 'owl' && sample('owl', 0.35 + Math.random() * 0.25))) AMB[e](t + 0.05);
+          if (!((e === 'owl' || e === 'wolf') && sample(e, 0.35 + Math.random() * 0.25))) AMB[e](t + 0.05);
         } finally {
           BUS = null;
         }

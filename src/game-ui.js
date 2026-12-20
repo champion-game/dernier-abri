@@ -2149,6 +2149,7 @@ function bouleFx(e) {
 }
 // v428 : Fumée toxique, le nuage s'embrase en violet et jaune soufre
 function toxiqueFx(e) {
+  SFX.play('toxic', 0.5);
   (e.cells || [e.i]).forEach(j => {
     const p = tc(j);
     halo(p.x, p.y, T * 0.2, T * 0.9, '200,230,60', 420, 0.7);
@@ -2158,6 +2159,7 @@ function toxiqueFx(e) {
 }
 // v428 : Glissade, traînée d'huile dorée du départ à l'arrivée
 function glisseFx(e) {
+  SFX.play('glisse', 0.3);
   const a = tc(e.from),
     b = tc(e.i);
   addFX({
@@ -2182,7 +2184,7 @@ function gelFx(e) {
   halo(p.x, p.y, T * 0.4, T * 1.7, '220,240,255', 600, 0.85);
   addFX({ type: 'ring', x: p.x, y: p.y, r: T * 1.6, c: '#dff3ff', dur: 500 });
   burst(p.x, p.y, '#e8f6ff', 26, 0.2, 3);
-  SFX.play('smoke', 0.5);
+  SFX.play('gel', 0.5);
 }
 // v428 : Bris de glace, éclats bleu pâle
 function brisFx(e) {
@@ -2299,7 +2301,7 @@ function playCoup(i) {
     addFX({ type: 'ring', x: p.x, y: p.y, r: 40, c: '#f2b33d', dur: 600 });
   }
   if (evo) mergeFx(evo);
-  SFX.play('place');
+  SFX.play(t === 'flood' ? 'spot' : 'place');
   render();
 }
 // v391 : vue de l'abri sur le plateau (idée d'Amine). Une carte Poste choisie (ou l'abri touché) : le plateau se floute,
@@ -2468,6 +2470,7 @@ function playReact(k, i) {
       q = v ? zpos(v, now) : CEN;
     floatTxt(q.x, q.y - 30, _t('Munition !'), '#ffd25a', 20);
   }
+  if (t === 'air') SFX.play('air');
   if (t === 'grenade' || t === 'air') SFX.play('boom');
   else if (t === 'shot') SFX.play('snp');
   else SFX.play('place');
