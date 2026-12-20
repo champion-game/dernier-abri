@@ -1140,6 +1140,10 @@ function renderFx() {
         aDone(an, () => {
           c.remove();
           aAnim(tok, [{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 220 });
+          // la pièce tinte en arrivant au compteur (au plus une fois tous les 80 ms)
+          try {
+            SFX.play('coin', 0.08);
+          } catch (e) {}
         });
       }
     }
