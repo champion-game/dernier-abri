@@ -6,16 +6,16 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (3031 lignes)
+2. `src/lang-en.js` (3183 lignes)
 3. `src/data-cartes.js` (2310 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (93 lignes)
 6. `src/engine.js` (5570 lignes)
-7. `src/audio.js` (995 lignes)
+7. `src/audio.js` (1009 lignes)
 8. `src/art-liste.js` (3 lignes)
 9. `src/game.js` (1910 lignes)
 10. `src/game-draw.js` (8112 lignes)
-11. `src/game-ui.js` (3064 lignes)
+11. `src/game-ui.js` (3069 lignes)
 12. `src/game-screens.js` (1960 lignes)
 13. `src/game-menu.js` (912 lignes)
 14. `src/game-anim.js` (1317 lignes)
@@ -26,10 +26,11 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 19. `src/game-carnet.js` (158 lignes)
 20. `src/game-fx3.js` (569 lignes)
 21. `src/game-fx5.js` (894 lignes)
-22. `src/game-load.js` (216 lignes)
-23. `src/game-accueil.js` (267 lignes)
-24. `src/game-menufx.js` (299 lignes)
-25. `src/game-3d.js` (2091 lignes)
+22. `src/game-repliques.js` (127 lignes)
+23. `src/game-load.js` (216 lignes)
+24. `src/game-accueil.js` (267 lignes)
+25. `src/game-menufx.js` (299 lignes)
+26. `src/game-3d.js` (2091 lignes)
 
 ## Fonctions enveloppées
 
@@ -68,11 +69,11 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `render` | game-ui.js:805 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:546, après game-artx.js:595, après game-fx5.js:794 |
 | `playEvents` | game-ui.js:10 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
 | `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:549, après game-artx.js:920 |
-| `feltLayout` | game-ui.js:2896 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
+| `feltLayout` | game-ui.js:2901 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
 | `show` | game-screens.js:834 | après game-anim.js:1295, avant game-menufx.js:269, après game-menufx.js:279 |
 | `showAch` | game.js:1015 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
-| `resumeWave` | game-ui.js:2709 | avant game-anim.js:999, après game-anim.js:1002 |
-| `tapCell` | game-ui.js:2548 | avant game-ui.js:3051, après game-ui.js:3058 |
+| `resumeWave` | game-ui.js:2714 | avant game-anim.js:999, après game-anim.js:1002 |
+| `tapCell` | game-ui.js:2548 | avant game-ui.js:3056, après game-ui.js:3063 |
 | `title` | game-menu.js:494 | avant game-artx.js:326, après game-artx.js:334 |
 | `axGlow` | game-artx.js:259 | après game-accueil.js:251 |
 | `dawnStep` | game-screens.js:30 | après game-anim.js:332 |
@@ -185,7 +186,7 @@ _t:19 _tPage:41
 
 - **3** combat events → visuals : playEvents:7 playEventsBase:10 weaponSoundByKind:616 sndPan:623 showHeal:631
 - **662** UI : ficheHtml:664 trackHtml:695 tagsHtml:712 shelHit:740 shelHitBase:743 placerActionsTelephone:764 trocSync:783 majHtml:796 render:802 renderBase:805 boutonsNiveau:1060 clicBoutonsAction:1069 fireAmmo:1111 updatePreview:1135 curAt:1339 useBuild:1360 spentTrace:1368 countPlay:1376 placeLineUI:1387 dmgInfo:1437 dmgSnap:1451 bonusMsg:1459 ficheUnite:1503 unitLine:1511 trapStateLine:1609 boutonsPiege:1620 actionPiege:1629 hint:1730 showHint:1739 checkHints:1767 mergeFx:1791 mergeFxBase:1794 chainFx:1834 comboFx:1856
-- **1869** v427 : animations des combos d'éléments : halo:1878 eclairEcran:1897 zigzag:1909 embraseFx:1941 ondeFx:1954 zapFx:2003 nuee:2038 deflagFx:2047 vapeurFx:2086 foudreFx:2115 bouleFx:2127 toxiqueFx:2153 glisseFx:2163 gelFx:2184 brisFx:2192 lureFx:2200 lureReady:2208 lureBtn:2212 toggleLure:2226 playLure:2233 coupReady:2246 coupBtns:2249 playCoup:2277 abriPostSel:2318 abvEl:2322 abvSlotHtml:2334 abriOvSync:2341 abvKeep:2389 abvClose:2405 abvClick:2415 abriPutSlot:2426 playReact:2451 snapUndo:2490 doUndo:2505 squadFx:2532 tapCell:2545 tapCellBase:2548 peekScreen:2681 wavePause:2694 resumeWave:2706 resumeWaveBase:2709 countBosses:2724 slowOnBoss:2727 night:2732 noterErreurNuit:2815 afficherPertesDuTour:2824 finDeNuit:2844 feltLayout:2893 feltLayoutBase:2896 ftPioche:2939 ftHorde:2963 ftJournal:2979 feltTabs:3007
+- **1869** v427 : animations des combos d'éléments : halo:1878 eclairEcran:1897 zigzag:1909 embraseFx:1941 ondeFx:1954 zapFx:2003 nuee:2038 deflagFx:2047 vapeurFx:2086 foudreFx:2115 bouleFx:2127 toxiqueFx:2153 glisseFx:2163 gelFx:2184 brisFx:2192 lureFx:2200 lureReady:2208 lureBtn:2212 toggleLure:2226 playLure:2233 coupReady:2246 coupBtns:2249 playCoup:2277 abriPostSel:2318 abvEl:2322 abvSlotHtml:2334 abriOvSync:2341 abvKeep:2389 abvClose:2405 abvClick:2415 abriPutSlot:2426 playReact:2451 snapUndo:2490 doUndo:2505 squadFx:2532 tapCell:2545 tapCellBase:2548 peekScreen:2686 wavePause:2699 resumeWave:2711 resumeWaveBase:2714 countBosses:2729 slowOnBoss:2732 night:2737 noterErreurNuit:2820 afficherPertesDuTour:2829 finDeNuit:2849 feltLayout:2898 feltLayoutBase:2901 ftPioche:2944 ftHorde:2968 ftJournal:2984 feltTabs:3012
 
 ### src/game-screens.js
 
@@ -271,6 +272,12 @@ fx3Reset:67 fx3Events:81 fx3DawnK:221 fx3Corpses:227 fx3Idle:364 fx3Weather:407 
 
 - **1** (début) : fx5On:64 fx5Named:71 fx5Line:80 fx5Say:87 fx5Events:109 fx5Tick:158 fx5Edge:227 fx5Crows:236 fx5Shoo:265 fx5Crow:272 fx5Chores:359 fx5Smoke:469 fx5Marks:509 fx5Leaves:563 fx5Dusk:613 fx5Wrap:658 fx5Bubbles:672
 - **750** v412 : montée de niveau visible (décision d'Amine) : nivUnites:756 nivSynchro:765 pastilleTalents:802 nivChevrons:813 nivDessin:827
+
+### src/game-repliques.js
+
+> v449 : répliques à la pose (demande d'Amine, comme dans les jeux de cartes à personnages).
+
+repliquePose:107
 
 ### src/game-load.js
 

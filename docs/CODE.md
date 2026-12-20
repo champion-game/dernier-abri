@@ -50,7 +50,7 @@ Clés `localStorage` : `abri-save` (partie en cours, `SAVE_V`), `abri-meta` (pro
 
 ## Ajouter un effet à une fonction existante : `avant` / `apres` (v395)
 
-Les fichiers chargés tard (`game-anim.js`, `game-fx2.js`, `game-artx.js`, `game-fx3.js`, `game-fx5.js`, `game-fiche.js`, `game-accueil.js`, `game-menufx.js`) ajoutent des effets aux fonctions de l’interface. Ils ne les recouvrent plus : ils **inscrivent** leur ajout.
+Les fichiers chargés tard (`game-anim.js`, `game-fx2.js`, `game-artx.js`, `game-fx3.js`, `game-fx5.js`, `game-repliques.js`, `game-fiche.js`, `game-accueil.js`, `game-menufx.js`) ajoutent des effets aux fonctions de l’interface. Ils ne les recouvrent plus : ils **inscrivent** leur ajout.
 
 ```js
 apres('render', function () {

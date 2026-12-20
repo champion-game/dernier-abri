@@ -2641,6 +2641,7 @@ for (let d = 0; d < 40; d++) {
     'game-carnet.js',
     'game-fx3.js',
     'game-fx5.js',
+    'game-repliques.js',
   ]) {
     const ks = keysOf(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8'));
     const miss = ks.filter(k => EN[k] == null);
@@ -2667,6 +2668,14 @@ for (let d = 0; d < 40; d++) {
       fs.readFileSync(path.join(ROOT, 'src/art-liste.js'), 'utf8') === A.js,
       'src/art-liste.js : lancer node tools/art-liste.js',
     );
+  });
+  // v449 : chaque personnage a ses répliques de pose
+  check('répliques : chaque unité a ses 2 répliques de pose', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'src/game-repliques.js'), 'utf8');
+    const sans = Object.keys(Z.U).filter(
+      t => Z.isUnit(t) && !Z.U[t].ed && !new RegExp('^  ' + t + ': \\[', 'm').test(src),
+    );
+    ok(!sans.length, 'sans réplique : ' + sans.join(', '));
   });
   // le moteur en anglais : noms traduits et nuits sans plantage
   const g = {

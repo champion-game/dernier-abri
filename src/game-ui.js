@@ -2663,6 +2663,11 @@ function tapCellBase(i) {
   if (t === 'coffee') floatTxt(CEN.x, CEN.y, _t('+2 énergie'), '#f2b33d');
   if (t === 'flare') floatTxt(CEN.x, CEN.y, _t('Fusée !'), '#ff8a5a');
   mergeFx(mg);
+  // v449 : le personnage posé dit sa réplique (game-repliques.js)
+  if (!D.instant && typeof repliquePose === 'function')
+    try {
+      repliquePose(mg && typeof mg === 'object' && mg.i != null ? mg.i : i, mg);
+    } catch (e) {}
   save();
   render();
   achCheck();

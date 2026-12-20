@@ -71,6 +71,18 @@ const SFX = (() => {
     // v446 : bruitages générés avec ElevenLabs (demande d'Amine), préfixe el- ; voir CREDITS.md
     zgroan: [R3('zombie-', 33).concat(R3('el-zgroan', 8)), 0.5, 0.2],
     zscream: [R3('el-zscream', 4), 0.45, 0.08],
+    // v449 : petites voix sans paroles des personnages posés (game-repliques.js)
+    vhomme: [R3('el-vhomme', 3), 0.4, 0.05],
+    vfemme: [R3('el-vfemme', 3), 0.4, 0.05],
+    vvieux: [R3('el-vvieux', 3), 0.4, 0.05],
+    vvieille: [R3('el-vvieille', 3), 0.4, 0.05],
+    vsoeur: [R3('el-vsoeur', 3), 0.4, 0.05],
+    vmoine: [R3('el-vmoine', 3), 0.4, 0.05],
+    vfou: [R3('el-vfou', 3), 0.4, 0.05],
+    vchien: [R3('el-vchien', 3), 0.4, 0.05],
+    vmachine: [R3('el-vmachine', 3), 0.4, 0.05],
+    vsamourai: [R3('el-vsamourai', 3), 0.4, 0.05],
+    vjeune: [R3('el-vjeune', 3), 0.4, 0.05],
     // v125 : sons trouvés par Amine (Pixabay, Sound Fishing)
     relic: [['ui-relic'], 0.55, 0],
     heli: [['fx-heli'], 0.6, 0],
@@ -522,6 +534,8 @@ const SFX = (() => {
       last[name] = t;
       BUS = panBus(pan) || prevBus;
       if (sample(name)) return;
+      // un son sans version de secours générée (voix des personnages) : rien tant que le fichier n'est pas prêt
+      if (!S[name]) return;
       voice(0.3);
       S[name](t + 0.01);
     } catch (e) {

@@ -28,6 +28,7 @@ const CORE = [
   'src/game-carnet.js',
   'src/game-fx3.js',
   'src/game-fx5.js',
+  'src/game-repliques.js',
   'src/game-load.js',
   'src/game-accueil.js',
   'src/game-menufx.js',
