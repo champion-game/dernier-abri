@@ -194,7 +194,7 @@ function lcScreen(keep, deck) {
     }).join('') +
     (deck
       ? ''
-      : `<button type="button" class="lc-f evo" data-a="evo">${ii('spark')}<span>${_t('Évolutions')}</span><i>${(META.evo || []).filter(k => Z.EVO[k]).length}/${Z.EVO_KEYS.length}</i></button>`);
+      : `<button type="button" class="lc-f evo" data-a="evo">${ii('spark')}<span>${_t('Évolutions')}</span><i>${(META.evo || []).filter(k => Z.EVO[k]).length}/${Z.EVO_KEYS.length}</i></button><button type="button" class="lc-f evo" data-a="carnet">${ii('fire')}<span>${_t('Combos')}</span><i>${carnetTrouves().length}</i></button>`);
   const o = (v, n) => `<option value="${v}">${n}</option>`;
   const sel = `<span class="lc-dd lc-type"><select data-f="role" aria-label="${_t('Type')}">${T.map(([v, , n]) => o(v, v ? n : _t('Type'))).join('')}</select></span>
   <span class="lc-dd"><select data-f="fam" aria-label="${_t('Faction')}">${o('', _t('Faction'))}${Object.keys(Z.FAM)

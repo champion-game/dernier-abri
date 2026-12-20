@@ -1050,7 +1050,7 @@ function cfTabs(base, isOwn, deck) {
   }).join('');
   const ev = deck
     ? ''
-    : `<button type="button" role="tab" class="ctab evo" data-a="evo" title="${_t('Évolutions')}" aria-label="${_t('Évolutions')}">${ii('spark')}<i>${(META.evo || []).filter(k => Z.EVO[k]).length}/${Z.EVO_KEYS.length}</i></button>`;
+    : `<button type="button" role="tab" class="ctab evo" data-a="evo" title="${_t('Évolutions')}" aria-label="${_t('Évolutions')}">${ii('spark')}<i>${(META.evo || []).filter(k => Z.EVO[k]).length}/${Z.EVO_KEYS.length}</i></button><button type="button" role="tab" class="ctab evo" data-a="carnet" title="${_t('Combos')}" aria-label="${_t('Combos')}">${ii('fire')}<i>${carnetTrouves().length}</i></button>`;
   return `<div class="ctabs" role="tablist">${h}${ev}</div>`;
 }
 function cfBar(own) {
@@ -1230,17 +1230,9 @@ function cfApply() {
 }
 
 // page des évolutions secrètes : les cartes découvertes en grand avec leur recette, les autres en silhouette avec un indice
+// v447 : les évolutions sont un onglet du carnet (game-carnet.js)
 function evoScreen() {
-  const ev = META.evo || [],
-    n = Z.EVO_KEYS.filter(k => ev.includes(k)).length;
-  show(_t`<h2 class="pw">Évolutions secrètes</h2><p>Deux cartes précises posées <b>côte à côte</b> sur le plateau se transforment en une unité unique. C’est une <b>nouvelle carte</b> : les deux cartes de la recette repartent aussitôt dans ta défausse. La carte évoluée n’entre jamais dans le deck ni la défausse : blessée, elle part en réserve ; détruite, elle disparaît. Tu en as découvert <b>${n} sur ${Z.EVO_KEYS.length}</b>.</p>
-  <div class="cgrid">${Z.EVO_KEYS.map(k => {
-    const [a, b] = Z.EVO[k];
-    return ev.includes(k)
-      ? `<div class="citem in">${cardFace(k, { base: 1 })}<span class="qty recipe">${Z.U[a].n} + ${Z.U[b].n}</span></div>`
-      : _t`<div class="citem evo-x"><span class="cf"><span class="cf-art"><i class="evo-sil" style="background-image:url('${sprUrl(k)}')"></i></span><span class="cf-vig"></span><span class="cf-name">???</span><span class="cf-txt"><span>Pas encore découverte</span></span></span><span class="qty recipe">Indice : ${Z.U[a].n} + ?</span></div>`;
-  }).join('')}</div>
-  <button type="button" class="go" data-a="coll">Collection</button><button type="button" class="skip" data-a="title">Accueil</button>`);
+  carnetScreen('evo');
 }
 const ACT = {
   testmode: () => {

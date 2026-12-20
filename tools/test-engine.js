@@ -203,6 +203,23 @@ check('v418 Embrasement : un zombie en feu allume toute la flaque d’essence re
   Z.endNight(st);
   eq([st.grid[a], st.grid[a + 1]].filter(Boolean).length, 1);
 });
+check('v447 Carnet : un combo porte son id et son ampleur, les médailles suivent les paliers', () => {
+  const st = comboNight();
+  const a = 4 * Z.N + 3;
+  st.grid[a] = { t: 'fire', hp: 1 };
+  st.grid[a + 1] = { t: 'fire', hp: 1 };
+  zPose(st, 1, a, { burnT: 3 });
+  const { ev } = Z.step(st);
+  const c = ev.find(e => e.k === 'combo' && e.id === 'embrase');
+  ok(c && c.n === 2, 'Embrasement de 2 cases attendu');
+  Z.COMBO_KEYS.forEach(id => {
+    const D = Z.COMBOS[id];
+    ok(D.n && D.a && D.b && D.d && D.pal.length === 3 && D.pal[0] < D.pal[1] && D.pal[1] < D.pal[2], id);
+  });
+  eq(Z.comboMedal('embrase', { fois: 1, best: 1 }), 0);
+  eq(Z.comboMedal('embrase', { fois: 1, best: 8 }), 2);
+  eq(Z.comboMedal('curee', { fois: 50, best: 1 }), 3);
+});
 check('v427 Animations : le feu court dans la flaque, l’onde du courant part du point touché', () => {
   const st = comboNight();
   const a = 4 * Z.N + 2;
@@ -2621,6 +2638,7 @@ for (let d = 0; d < 40; d++) {
     'game-fiche.js',
     'game-fx2.js',
     'game-coll.js',
+    'game-carnet.js',
     'game-fx3.js',
     'game-fx5.js',
   ]) {

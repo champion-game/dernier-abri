@@ -1309,3 +1309,12 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
 - Restent au-dessus : le Porte-voix et la Provocation du Fermier à la fourche (2 tours, sur le zombie touché).
 
 **v445 (Amine) : vraies capacités pour les tanks qui ne faisaient que pousser.** La poussée vers les pièges n’était pas une capacité propre. L’Hercule (Clé de bras), le Rempart du 7 h 12 (Mur humain), le Roi du pogo (Fosse), le Grand Numéro (Numéro de dressage) et le Géant du ring (Tombé) ont chacun un pouvoir lié à leur personnage ; les évolutions ont les plus forts (puissance selon la rareté). La poussée ne déclenche plus les pièges.
+
+## v447 : le carnet des combos et des évolutions (décision d’Amine, 20/12/2026)
+
+- Maquette validée : https://claude.ai/artifact/WbEpFY7XaZStPc4jFnwjNe. Le carnet s’ouvre depuis la Collection (boutons « Combos » et « Évolutions »), en deux onglets.
+- **Combos** (`Z.COMBOS`, 11 aujourd’hui) : la première fois qu’un combo se déclenche, il entre dans le carnet, rapporte **+10 points de survie** et révèle un indice d’évolution ; un bandeau l’annonce sans arrêter la nuit. **Aucun total affiché** (Amine : « 11/11 » donnerait l’impression d’un jeu limité) : l’onglet dit « Combos (5) », et la liste finit par « D’autres combos restent à découvrir… ». Les 2 prochains combos non trouvés montrent leur premier élément (« Feu + ? »).
+- **Maîtrise** : chaque combo a une médaille (trouvé, bronze, argent, or) selon son record : l’ampleur d’un seul combo pour Embrasement (cases), Boule de feu, Déflagration, Électrocution, Vapeur, Foudre (zombies) ; le nombre total de déclenchements pour les autres. Chaque nouvelle médaille révèle un indice de plus.
+- **Évolutions** : le total reste affiché (4/16), c’est une collection à compléter. Une évolution est cachée (« ? ») tant qu’aucun indice ne la révèle ; un indice montre sa silhouette et une des deux cartes, un second indice la deuxième carte.
+- Pas encore fait (dans la maquette) : les récompenses de paliers (cadre, dos de carte, titre).
+

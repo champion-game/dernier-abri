@@ -3064,7 +3064,7 @@ const Z = (() => {
       d *= 2;
       z.gelT = 0;
       ev.push({ i: z.pos, k: 'bris', zid: z.id });
-      comboTxt(st, ev, z.pos, _t('Bris de glace !'), '#bfe8ff', 'gel');
+      comboTxt(st, ev, z.pos, _t('Bris de glace !'), '#bfe8ff', 'gel', 'bris');
     }
     const was = z.hp;
     z.hp -= d;
@@ -3095,17 +3095,16 @@ const Z = (() => {
     });
     // v418 : Boule de feu, une explosion sur de l'essence porte une case plus loin et enflamme tout
     const fuel = !noFire(st) && cells.some(j => fuelReady(st, st.grid[j]));
-    st.z
-      .filter(o => o.hp > 0 && cheb(o.pos, i) <= (fuel ? 2 : 1))
-      .forEach(o => {
-        hit(st, o, d, ev, i, 1);
-        if ((fiery || fuel) && st.event.id !== 'pluie') o.burnT = Math.max(o.burnT || 0, CHAIN_BURN);
-      });
+    const souffles = st.z.filter(o => o.hp > 0 && cheb(o.pos, i) <= (fuel ? 2 : 1));
+    souffles.forEach(o => {
+      hit(st, o, d, ev, i, 1);
+      if ((fiery || fuel) && st.event.id !== 'pluie') o.burnT = Math.max(o.burnT || 0, CHAIN_BURN);
+    });
     ev.push({ i, k: 'boom', dp });
     if (fuel) {
       // v427 : gouttes enflammées projetées vers l'essence voisine
       ev.push({ i, k: 'fireball', cells: cells.filter(j => fuelReady(st, st.grid[j])) });
-      comboTxt(st, ev, i, _t('Boule de feu !'), '#ff6a1a', 'feu');
+      comboTxt(st, ev, i, _t('Boule de feu !'), '#ff6a1a', 'feu', 'boule', souffles.length);
     }
     if (fiery && st.event.id !== 'pluie') ev.push({ i, k: 'chainfire', dp });
     for (const j of around(i)) if (isBlastTrap(st, st.grid[j])) blastTrap(st, j, ev, dp + 1);
@@ -3199,11 +3198,11 @@ const Z = (() => {
     if (!isEdge(i) && i !== C) (st.bloodC || (st.bloodC = {}))[i] = 1;
   };
   // un combo ne s'annonce qu'une fois par tour (les chiens mordent souvent)
-  const comboUneFois = (st, cle, ev, i, txt, c, el) => {
+  const comboUneFois = (st, cle, ev, i, txt, c, el, id) => {
     st._cmb = st._cmb && st._cmb.t === st.tick ? st._cmb : { t: st.tick, s: new Set() };
     if (st._cmb.s.has(cle)) return;
     st._cmb.s.add(cle);
-    comboTxt(st, ev, i, txt, c, el);
+    comboTxt(st, ev, i, txt, c, el, id);
   };
   const isFuel = u => !!u && !!(U[u.t] || {}).fuel;
   const fuelLit = u => isFuel(u) && !u.off && (!!u.blaze || u.litT > 0);
@@ -3245,9 +3244,10 @@ const Z = (() => {
     return d;
   }
   // nom du combo à l'écran ; el (feu, gaz, eau, courant) choisit le son
-  function comboTxt(st, ev, i, txt, c, el) {
+  // v447 : id = le combo du carnet (Z.COMBOS), n = son ampleur (zombies ou cases touchés) pour les records
+  function comboTxt(st, ev, i, txt, c, el, id, n) {
     st.comboN = (st.comboN || 0) + 1;
-    ev.push({ i, k: 'combo', txt, c, el });
+    ev.push({ i, k: 'combo', txt, c, el, id, n: n || 1 });
   }
   // le feu atteint la case i
   function igniteCell(st, i, ev) {
@@ -3278,7 +3278,16 @@ const Z = (() => {
         z.burnT = Math.max(z.burnT || 0, 3);
       });
     st._su = su;
-    comboTxt(st, ev, i, zone.length > 1 ? _t`Embrasement ×${zone.length} !` : _t('Embrasement !'), '#ff8a2a', 'feu');
+    comboTxt(
+      st,
+      ev,
+      i,
+      zone.length > 1 ? _t`Embrasement ×${zone.length} !` : _t('Embrasement !'),
+      '#ff8a2a',
+      'feu',
+      'embrase',
+      zone.length,
+    );
     // le feu gagne les nuages de gaz voisins
     zone.forEach(j => around(j).forEach(k => gasAt(st, k) && deflagrate(st, k, ev)));
   }
@@ -3288,17 +3297,16 @@ const Z = (() => {
     cloud.forEach(k => delete st.gasC[k]);
     const su = st._su;
     st._su = { t: 'x_burn' };
-    st.z
-      .filter(z => z.hp > 0 && cloud.includes(z.pos))
-      .forEach(z => {
-        hit(st, z, DEFLAG_DMG, ev, -1, 1);
-        if (!noFire(st)) z.burnT = Math.max(z.burnT || 0, 3);
-      });
+    const dansLeGaz = st.z.filter(z => z.hp > 0 && cloud.includes(z.pos));
+    dansLeGaz.forEach(z => {
+      hit(st, z, DEFLAG_DMG, ev, -1, 1);
+      if (!noFire(st)) z.burnT = Math.max(z.burnT || 0, 3);
+    });
     st._su = su;
     const pasG = distZone(cloud, i);
     ev.push({ i, k: 'deflag', cells: cloud });
     cloud.forEach(k => ev.push({ i: k, k: 'boom', dp: Math.min(3, pasG.get(k) || 0) }));
-    comboTxt(st, ev, i, _t('Déflagration !'), '#ffd23a', 'gaz');
+    comboTxt(st, ev, i, _t('Déflagration !'), '#ffd23a', 'gaz', 'deflag', dansLeGaz.length);
     // le souffle fait sauter les pièges explosifs et allume l'essence autour du nuage
     st.chainId = (st.chainId || 0) + 1;
     cloud.forEach(k =>
@@ -3320,7 +3328,7 @@ const Z = (() => {
       if (!ZT[z.k].boss) z.cd += 2;
     });
     ev.push({ i, k: 'vapeur' });
-    comboTxt(st, ev, i, _t('Vapeur !'), '#cfe6f2', 'eau');
+    comboTxt(st, ev, i, _t('Vapeur !'), '#cfe6f2', 'eau', 'vapeur', zs.length);
   }
   // Électrocution : le courant arrive dans l'eau en i et frappe les zombies de l'eau reliée (à ZAP_RANGE cases)
   function electrocute(st, i, ev) {
@@ -3348,8 +3356,107 @@ const Z = (() => {
       zs.length > 1 ? _t`Électrocution ×${zs.length} !` : _t('Électrocution !'),
       '#7fd8ff',
       'courant',
+      'elec',
+      zs.length,
     );
   }
+  // v447 : le carnet des combos. a et b = les deux éléments ; par = ce qui fait le record (n : ampleur d'un seul
+  // combo, fois : nombre total de déclenchements) ; pal = paliers bronze, argent, or
+  const COMBOS = {
+    embrase: {
+      n: _t('Embrasement'),
+      a: 'feu',
+      b: 'essence',
+      d: _t('Toute la flaque reliée prend feu.'),
+      par: 'n',
+      pal: [4, 8, 12],
+    },
+    boule: {
+      n: _t('Boule de feu'),
+      a: 'explosion',
+      b: 'essence',
+      d: _t('L’explosion porte plus loin et enflamme.'),
+      par: 'n',
+      pal: [2, 4, 6],
+    },
+    deflag: {
+      n: _t('Déflagration'),
+      a: 'feu',
+      b: 'gaz',
+      d: _t('Le nuage de gaz explose : 12 dégâts.'),
+      par: 'n',
+      pal: [2, 4, 7],
+    },
+    elec: {
+      n: _t('Électrocution'),
+      a: 'courant',
+      b: 'eau',
+      d: _t('Le courant frappe chaque zombie dans l’eau.'),
+      par: 'n',
+      pal: [3, 5, 8],
+    },
+    vapeur: {
+      n: _t('Vapeur'),
+      a: 'feu',
+      b: 'eau',
+      d: _t('Les zombies autour sont éteints et désorientés.'),
+      par: 'n',
+      pal: [2, 3, 5],
+    },
+    foudre: {
+      n: _t('Foudre'),
+      a: 'orage',
+      b: 'eau',
+      d: _t('La foudre tombe sur les zombies mouillés.'),
+      par: 'n',
+      pal: [3, 6, 10],
+    },
+    toxique: {
+      n: _t('Fumée toxique'),
+      a: 'feu',
+      b: 'fumee',
+      d: _t('La fumée verte brûle les zombies dedans.'),
+      par: 'fois',
+      pal: [3, 10, 25],
+    },
+    glisse: {
+      n: _t('Glissade'),
+      a: 'poussee',
+      b: 'huile',
+      d: _t('Le zombie glisse et déclenche le piège au bout.'),
+      par: 'fois',
+      pal: [3, 10, 25],
+    },
+    bris: {
+      n: _t('Bris de glace'),
+      a: 'gel',
+      b: 'coup',
+      d: _t('Un gros coup brise le zombie gelé : dégâts doublés.'),
+      par: 'fois',
+      pal: [3, 10, 25],
+    },
+    curee: {
+      n: _t('Curée'),
+      a: 'chiens',
+      b: 'sang',
+      d: _t('Les chiens mordent plus fort les zombies qui saignent.'),
+      par: 'fois',
+      pal: [5, 20, 50],
+    },
+    tension: {
+      n: _t('Haute tension'),
+      a: 'ferraille',
+      b: 'grillage',
+      d: _t('La ferraille reliée au Grillage électrifié électrocute.'),
+      par: 'fois',
+      pal: [3, 10, 25],
+    },
+  };
+  const COMBO_KEYS = Object.keys(COMBOS);
+  // record d'un combo selon sa règle (r = { fois, best } du carnet)
+  const comboRecord = (id, r) => (!r ? 0 : COMBOS[id].par === 'n' ? r.best || 0 : r.fois || 0);
+  // médaille : 0 = trouvé, 1 = bronze, 2 = argent, 3 = or
+  const comboMedal = (id, r) => COMBOS[id].pal.filter(p => comboRecord(id, r) >= p).length;
   // v429 : ce qu'une carte déclenche sur les surfaces (pour l'afficher sur la carte)
   function comboTags(t) {
     const D = U[t];
@@ -3383,7 +3490,7 @@ const Z = (() => {
     const cloud = zoneFrom(i, k => smokeAt(st, k) && !st.smokeC[k].tox);
     cloud.forEach(k => (st.smokeC[k].tox = 1));
     ev.push({ i, k: 'toxic', cells: cloud });
-    comboTxt(st, ev, i, _t('Fumée toxique !'), '#c6e04a', 'feu');
+    comboTxt(st, ev, i, _t('Fumée toxique !'), '#c6e04a', 'feu', 'toxique');
   }
   // v428 : la Fumée verte laisse un nuage sur sa case et autour
   function smokeCloud(st, n) {
@@ -3409,7 +3516,7 @@ const Z = (() => {
     }
     if (!n) return;
     ev.push({ i: z.pos, k: 'glisse', zid: z.id, from: depart });
-    comboTxt(st, ev, z.pos, _t('Glissade !'), '#e0b84a', 'huile');
+    comboTxt(st, ev, z.pos, _t('Glissade !'), '#e0b84a', 'huile', 'glisse');
     const u = st.grid[z.pos];
     if (u && !isOil(u)) enter(st, z, z.pos, u, ev);
   }
@@ -3729,7 +3836,7 @@ const Z = (() => {
       const z = ts[0];
       done.add(z.id);
       const curee = chien && bloody(st, z) ? CUREE_DMG : 0;
-      if (curee) comboUneFois(st, 'curee', ev, z.pos, _t('Curée !'), '#d8343a', 'sang');
+      if (curee) comboUneFois(st, 'curee', ev, z.pos, _t('Curée !'), '#d8343a', 'sang', 'curee');
       const xb = (hasEq(u, 'binoc') && manh(z.pos, i) > 2 ? 1 : 0) + (hasEq(u, 'torch') && z.hp >= z.max ? 1 : 0);
       const exK = D.exec ? D.exec - (hasEq(u, 'ronin') ? 1 : 0) : hasEq(u, 'ronin') ? 4 : 0; // v283 : Le Ronin
       const ex = exK && !ZT[z.k].boss && (u.exN = (u.exN || 0) + 1) % exK === 0;
@@ -4185,7 +4292,7 @@ const Z = (() => {
       hit(st, z, shockDmg(st), ev, n);
       ev.push({ i: n, k: 'zap', zid: z.id });
       electrocute(st, z.pos, ev);
-      comboUneFois(st, 'ht' + n, ev, n, _t('Haute tension !'), '#7fd8ff', 'courant');
+      comboUneFois(st, 'ht' + n, ev, n, _t('Haute tension !'), '#7fd8ff', 'courant', 'tension');
     }
     // v418 : une flaque d'essence pas encore allumée ralentit sans s'user
     const dryFuel = isFuel(u) && !fuelLit(u);
@@ -5048,7 +5155,7 @@ const Z = (() => {
           hit(st, z, STORM_ZAP, ev, -1, 1);
           ev.push({ i: z.pos, k: 'zap', zid: z.id, dp: cheb(z.pos, cible), big: 1 });
         });
-        comboTxt(st, ev, wet[0].pos, _t`Foudre ×${wet.length} !`, '#7fd8ff', 'courant');
+        comboTxt(st, ev, wet[0].pos, _t`Foudre ×${wet.length} !`, '#7fd8ff', 'courant', 'foudre', wet.length);
       }
       ev.push({ i: C, k: 'horn' });
     }
@@ -5373,6 +5480,10 @@ const Z = (() => {
     smokeAt,
     isOil,
     comboTags,
+    COMBOS,
+    COMBO_KEYS,
+    comboRecord,
+    comboMedal,
     allies,
     wallGroup,
     LEGACY_KILLS,

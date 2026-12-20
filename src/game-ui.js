@@ -1862,6 +1862,8 @@ function comboFx(e) {
   try {
     SFX.play(COMBO_SND[e.el] || 'boom');
   } catch (x) {}
+  // v447 : le carnet note le combo (découverte, record, médaille)
+  if (typeof carnetCombo === 'function') carnetCombo(e);
 }
 
 /* ---------- v427 : animations des combos d'éléments ----------

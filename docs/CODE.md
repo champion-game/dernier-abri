@@ -75,6 +75,7 @@ avant('hide', function () {
 - Le code de l’ancien style (plateau dessiné de la v205, ancienne collection, tests `AX.on()` / `ARTX()`) est supprimé depuis la v396, avec les règles CSS qui ne visaient plus rien. Il reste des règles CSS anciennes écrasées par celles de `html.artx` : les retirer demande une vérification écran par écran.
 - **La 3D est la version du jeu depuis la v394** (décision d’Amine) : personnages, zombies et objets viennent de `game-3d.js`. Les dessins 2D de `game-draw.js` ne servent plus que de repli (Mode économie, appareil trop lent). Voir `docs/CODE_3D.md`.
 - Déblocage d’une carte dans la collection (v268) : classe `LcBreak` dans `game-coll.js`.
+- Carnet des combos et des évolutions (v447) : `game-carnet.js`. Le moteur donne à chaque combo un `id` et une ampleur `n` (`comboTxt`, liste `Z.COMBOS`, médailles `Z.comboMedal`) ; `comboFx` appelle `carnetCombo`, qui tient `META.combos` et `META.evoIndice` et annonce par le bandeau des succès (`ACHQ`). Un nouveau combo s’ajoute dans `Z.COMBOS` et passe son id à `comboTxt`.
 - Accueil : `title()` appelle `axTitleHtml()` (game-artx.js) ; le décor est le calque `#axbg`, habillé par `game-accueil.js` (v301).
 
 ## Le CSS

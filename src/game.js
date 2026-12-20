@@ -447,6 +447,8 @@ const GLY = {
   drop: 'M12 3c-3 4.5-6 8-6 11a6 6 0 0 0 12 0c0-3-3-6.5-6-11z',
   moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
   bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  // v447 : flamme du carnet des combos
+  fire: 'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4.5 3-6.5.5 2.5 2 3.5 3 3.5 0-3.5-1-6 0-9z',
   star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
   medal: 'M8 2l4 6 4-6 M12 21a5.5 5.5 0 1 0 0-11a5.5 5.5 0 1 0 0 11z M12 13v5 M9.5 15.5h5',
   post: 'M4 21h16 M6 21V10l6-6 6 6v11 M10 21v-5h4v5 M9 12h6',
@@ -743,7 +745,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v446 · 20/12';
+const VERSION = 'v447 · 20/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo

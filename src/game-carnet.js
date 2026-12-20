@@ -1,0 +1,157 @@
+/* v447 : le carnet des combos et des évolutions (maquette validée par Amine le 20/12/2026).
+   - Chaque combo d'éléments (Z.COMBOS) est noté la première fois qu'il se déclenche : +10 points de survie et un indice
+     d'évolution. Ses records donnent ensuite des médailles (bronze, argent, or), et chaque médaille un indice de plus.
+   - Pas de total affiché pour les combos (Amine : un « 11/11 » donnerait l'impression d'un jeu limité) ; les évolutions
+     gardent le leur (une collection à compléter).
+   - Une évolution reste cachée tant qu'aucun indice ne l'a révélée : silhouette et une des deux cartes, puis les deux.
+   META.combos = { id: { fois, best } } ; META.evoIndice = { évolution: 0 | 1 (une carte connue) | 2 (les deux) }.
+   Chargé après game-coll.js ; appelé par comboFx (game-ui.js) et evoScreen (game-screens.js). */
+const CARNET_PTS = 10, // points de survie pour un combo découvert
+  CARNET_PISTES = 2, // combos pas encore trouvés dont on montre le premier élément
+  CARNET_SAUVE_MS = 2000; // délai avant d'enregistrer un record qui ne change rien d'autre
+// éléments d'un combo : nom et couleur de la pastille (contraste suffisant avec le texte blanc)
+const CARNET_ELEM = {
+  feu: [_t('Feu'), '#c2481f'],
+  essence: [_t('Essence'), '#8f6f10'],
+  explosion: [_t('Explosion'), '#a8650f'],
+  gaz: [_t('Gaz'), '#5b8226'],
+  courant: [_t('Courant'), '#1d7fa3'],
+  eau: [_t('Eau'), '#2a6fb0'],
+  orage: [_t('Orage'), '#4b5a8c'],
+  fumee: [_t('Fumée verte'), '#5f7a2c'],
+  poussee: [_t('Poussée'), '#6e665a'],
+  huile: [_t('Huile'), '#6b5636'],
+  gel: [_t('Gel'), '#3b7f9e'],
+  coup: [_t('Gros coup'), '#7a4a3a'],
+  chiens: [_t('Chiens'), '#835a32'],
+  sang: [_t('Sang'), '#9a2328'],
+  ferraille: [_t('Ferraille'), '#5e5e5e'],
+  grillage: [_t('Grillage électrifié'), '#2f6f86'],
+};
+const CARNET_MEDAILLES = [_t('Trouvé'), _t('Bronze'), _t('Argent'), _t('Or')];
+
+const carnetCombos = () => (META.combos = META.combos || {});
+const carnetIndices = () => (META.evoIndice = META.evoIndice || {});
+const carnetTrouves = () => Z.COMBO_KEYS.filter(id => (carnetCombos()[id] || {}).fois > 0);
+
+// révèle un indice : d'abord une évolution encore inconnue, sinon la 2ᵉ carte d'une évolution à moitié connue
+function carnetNouvelIndice() {
+  const vues = META.evo || [],
+    ind = carnetIndices(),
+    restantes = Z.EVO_KEYS.filter(k => !vues.includes(k));
+  const pick = l => l[Math.floor(Math.random() * l.length)];
+  const neuves = restantes.filter(k => ind[k] == null);
+  if (neuves.length) {
+    const k = pick(neuves);
+    ind[k] = Math.random() < 0.5 ? 0 : 1;
+    return k;
+  }
+  const moitie = restantes.filter(k => ind[k] === 0 || ind[k] === 1);
+  if (!moitie.length) return null;
+  const k = pick(moitie);
+  ind[k] = 2;
+  return k;
+}
+// recette d'une évolution selon l'indice : « L'Hercule + ? », « ? + Calibre 50 » ou les deux cartes
+function carnetRecette(k) {
+  const [a, b] = Z.EVO[k],
+    i = (META.evo || []).includes(k) ? 2 : carnetIndices()[k];
+  return `${i === 0 || i === 2 ? Z.U[a].n : '?'} + ${i === 1 || i === 2 ? Z.U[b].n : '?'}`;
+}
+
+let carnetSauveT = 0;
+function carnetSauverPlusTard() {
+  clearTimeout(carnetSauveT);
+  carnetSauveT = setTimeout(() => saveMeta(META), CARNET_SAUVE_MS);
+}
+// un combo vient de se déclencher pendant la nuit (événement 'combo' du moteur, avec id et n)
+function carnetCombo(e) {
+  if (!e || !e.id || !Z.COMBOS[e.id]) return;
+  const C = carnetCombos(),
+    r = C[e.id] || (C[e.id] = { fois: 0, best: 0 }),
+    neuf = !r.fois,
+    avant = Z.comboMedal(e.id, r);
+  r.fois++;
+  r.best = Math.max(r.best || 0, e.n || 1);
+  const med = Z.comboMedal(e.id, r);
+  if (!neuf && med <= avant) return carnetSauverPlusTard();
+  if (neuf) META.points = (META.points || 0) + CARNET_PTS;
+  const k = carnetNouvelIndice();
+  saveMeta(META);
+  carnetAnnonce(e.id, neuf, med, k);
+}
+// bandeau des succès (non bloquant, la nuit continue) : nouveau combo ou nouvelle médaille
+function carnetAnnonce(id, neuf, med, k) {
+  const D = Z.COMBOS[id],
+    indice = k ? _t` Indice d’évolution : ${carnetRecette(k)}.` : '';
+  const txt = neuf
+    ? _t`${CARNET_ELEM[D.a][0]} + ${CARNET_ELEM[D.b][0]}. +${CARNET_PTS} points de survie.${indice}`
+    : _t`Record : ${carnetRecordTxt(id)}.${indice}`;
+  ACHQ.push([
+    'carnet',
+    neuf ? 'fire' : 'medal',
+    D.n,
+    txt,
+    neuf ? _t('Nouveau combo') : _t`Médaille : ${CARNET_MEDAILLES[med]}`,
+  ]);
+  showAch();
+}
+// « ×6 » (ampleur d'un seul combo) ou « 12 fois » (déclenchements)
+function carnetRecordTxt(id) {
+  const n = Z.comboRecord(id, carnetCombos()[id]);
+  return Z.COMBOS[id].par === 'n' ? `×${n}` : carnetFois(n);
+}
+function carnetSuivantTxt(id) {
+  const D = Z.COMBOS[id],
+    med = Z.comboMedal(id, carnetCombos()[id]);
+  if (med >= D.pal.length) return _t('maîtrisé');
+  const p = D.pal[med];
+  return _t`${CARNET_MEDAILLES[med + 1]} à ${D.par === 'n' ? '×' + p : carnetFois(p)}`;
+}
+const carnetFois = n => (n === 1 ? _t('1 fois') : _t`${n} fois`);
+const carnetPastille = el =>
+  `<span class="cn-el" style="background:${CARNET_ELEM[el][1]}">${CARNET_ELEM[el][0]}</span>`;
+
+// onglets du carnet (combos, évolutions)
+function carnetOnglets(o) {
+  const nEvo = (META.evo || []).filter(k => Z.EVO[k]).length;
+  const b = (a, on, txt) =>
+    `<button type="button" role="tab" class="cn-tab${on ? ' on' : ''}" data-a="${a}" aria-selected="${on}">${txt}</button>`;
+  return `<div class="cn-tabs" role="tablist">${b('carnet', o === 'combos', _t`Combos (${carnetTrouves().length})`)}${b('evo', o === 'evo', _t`Évolutions ${nEvo}/${Z.EVO_KEYS.length}`)}</div>`;
+}
+function carnetCombosHtml() {
+  const C = carnetCombos(),
+    trouves = carnetTrouves(),
+    pistes = Z.COMBO_KEYS.filter(id => !trouves.includes(id)).slice(0, CARNET_PISTES);
+  const ligne = id => {
+    const D = Z.COMBOS[id],
+      med = Z.comboMedal(id, C[id]);
+    return `<div class="cn-combo"><div class="cn-l1"><b>${D.n}</b><span class="cn-med m${med}">${CARNET_MEDAILLES[med]}</span></div>
+    <div class="cn-l2">${carnetPastille(D.a)}<i>+</i>${carnetPastille(D.b)}<span class="cn-rec">${_t`Record ${carnetRecordTxt(id)} · ${carnetSuivantTxt(id)}`}</span></div>
+    <div class="cn-d">${D.d}</div></div>`;
+  };
+  const piste = id =>
+    `<div class="cn-piste"><b>? ? ?</b><span>${carnetPastille(Z.COMBOS[id].a)}<i>+ ?</i></span></div>`;
+  const fin = pistes.length ? _t('D’autres combos restent à découvrir…') : _t('Tu as tout trouvé… pour l’instant.');
+  return `<p class="cn-intro">${_t`Chaque nouveau combo : <b>+${CARNET_PTS} points de survie</b> et un indice d’évolution. Bats tes records pour gagner bronze, argent puis or : chaque médaille révèle un indice de plus.`}</p>
+  ${trouves.length ? '' : `<p class="cn-vide">${_t('Aucun combo pour l’instant. Mets le feu à une flaque d’essence, ou du courant dans l’eau…')}</p>`}
+  <div class="cn-liste">${trouves.map(ligne).join('')}${pistes.map(piste).join('')}<div class="cn-fin">${fin}</div></div>`;
+}
+function carnetEvoHtml() {
+  const vues = META.evo || [],
+    ind = carnetIndices(),
+    trouvees = Z.EVO_KEYS.filter(k => vues.includes(k)),
+    indices = Z.EVO_KEYS.filter(k => !vues.includes(k) && ind[k] != null),
+    inconnues = Z.EVO_KEYS.length - trouvees.length - indices.length;
+  const titre = (t, n) => `<h3 class="cn-h">${t}${n != null ? ` (${n})` : ''}</h3>`;
+  return `<p class="cn-intro">${_t('Deux cartes précises posées <b>côte à côte</b> sur le plateau fusionnent en une unité unique (les deux cartes repartent dans ta défausse). Chaque combo trouvé révèle <b>une des deux cartes</b> d’une évolution.')}</p>
+  ${trouvees.length ? titre(_t('Trouvées')) + `<div class="cgrid">${trouvees.map(k => `<div class="citem in">${cardFace(k, { base: 1 })}<span class="qty recipe">${carnetRecette(k)}</span></div>`).join('')}</div>` : ''}
+  ${indices.length ? titre(_t('Indices')) + `<div class="cgrid">${indices.map(k => _t`<div class="citem evo-x"><span class="cf"><span class="cf-art"><i class="evo-sil" style="background-image:url('${sprUrl(k)}')"></i></span><span class="cf-vig"></span><span class="cf-name">???</span><span class="cf-txt"><span>Pas encore découverte</span></span></span><span class="qty recipe">${carnetRecette(k)}</span></div>`).join('')}</div>` : ''}
+  ${inconnues > 0 ? titre(_t('Inconnues'), inconnues) + `<div class="cn-inc">${'<span>?</span>'.repeat(inconnues)}</div>` : ''}`;
+}
+// le carnet : o = 'combos' ou 'evo'
+function carnetScreen(o) {
+  show(`<h2 class="pw">${_t('Le carnet')}</h2>${carnetOnglets(o)}${o === 'evo' ? carnetEvoHtml() : carnetCombosHtml()}
+  <button type="button" class="go" data-a="coll">${_t('Collection')}</button><button type="button" class="skip" data-a="title">${_t('Accueil')}</button>`);
+}
+ACT.carnet = () => carnetScreen('combos');
