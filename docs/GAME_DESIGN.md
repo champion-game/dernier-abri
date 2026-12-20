@@ -1321,3 +1321,11 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
 - Pas encore fait (dans la maquette) : les récompenses de paliers (cadre, dos de carte, titre).
 - **v451 (demande d’Amine : « utilise les boutons et panneaux du jeu »)** : le carnet reprend les onglets des Options, les tuiles et les lignes des Succès, et les bulles d’astuce ; plus de style à part.
 
+
+## v453 : nuit épurée, combos lisibles (décision d’Amine, 20/12/2026)
+
+- Le joueur doit toujours comprendre ce qui se passe, sans bandeau ni panneau en plus : l’interface s’épure.
+- La nuit, les petits mots (« Réarmé », « Esquive ! »…) deviennent un éclat de couleur ; restent les chiffres de dégâts, les combos, les boss, l’abri touché, les unités blessées, la brèche.
+- Un combo montre sa cause : un trait part de la carte qui le déclenche jusqu’à la zone, les 2 cases clignotent, puis un seul nom, plus gros. Un même combo ne s’affiche qu’une fois toutes les 5 s (il compte quand même pour le carnet).
+- Une couleur par élément, partout : orange feu/essence/explosion, ambre huile/poussée, bleu eau/courant, vert gaz/fumée, rouge sang/curée. Pastille de cette couleur sur les petites cartes (à la place de l’étiquette « COMBO »).
+- Le jour, la carte tenue entoure d’un halo les cartes du plateau avec qui elle ferait un combo.
