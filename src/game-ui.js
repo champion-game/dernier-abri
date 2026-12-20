@@ -1854,7 +1854,18 @@ const COMBO_SND = {
   huile: 'smoke',
   sang: 'eat',
 };
+// v452 (Amine : la Curée remplissait l'écran) : un même combo ne s'affiche qu'une fois toutes les COMBO_REPOS ms ;
+// entre-temps il est seulement noté dans le carnet, ses propres animations (flammes, courant…) restent
+const COMBO_REPOS = 5000,
+  COMBO_VU = {};
 function comboFx(e) {
+  const maintenant = performance.now(),
+    cle = e.id || e.txt;
+  if (maintenant - (COMBO_VU[cle] || -1e9) < COMBO_REPOS) {
+    if (typeof carnetCombo === 'function') carnetCombo(e);
+    return;
+  }
+  COMBO_VU[cle] = maintenant;
   const p = tc(e.i),
     c = ELEM_COULEUR[e.el] || e.c || '#ffd25a';
   // v452 (nuit épurée) : on voit la cause. Un trait de lumière part de la carte qui déclenche jusqu'à la zone, les
