@@ -17947,7 +17947,7 @@ html.artx.ax3 #axIcons #trocN {
   pointer-events: none;
 }
 
-/* v447 : le carnet des combos et des évolutions (game-carnet.js) */
+/* v448 : le carnet des combos et des évolutions (game-carnet.js) */
 .cn-tabs {
   display: flex;
   gap: 6px;

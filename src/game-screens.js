@@ -1230,7 +1230,7 @@ function cfApply() {
 }
 
 // page des évolutions secrètes : les cartes découvertes en grand avec leur recette, les autres en silhouette avec un indice
-// v447 : les évolutions sont un onglet du carnet (game-carnet.js)
+// v448 : les évolutions sont un onglet du carnet (game-carnet.js)
 function evoScreen() {
   carnetScreen('evo');
 }

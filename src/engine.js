@@ -3244,7 +3244,7 @@ const Z = (() => {
     return d;
   }
   // nom du combo à l'écran ; el (feu, gaz, eau, courant) choisit le son
-  // v447 : id = le combo du carnet (Z.COMBOS), n = son ampleur (zombies ou cases touchés) pour les records
+  // v448 : id = le combo du carnet (Z.COMBOS), n = son ampleur (zombies ou cases touchés) pour les records
   function comboTxt(st, ev, i, txt, c, el, id, n) {
     st.comboN = (st.comboN || 0) + 1;
     ev.push({ i, k: 'combo', txt, c, el, id, n: n || 1 });
@@ -3360,7 +3360,7 @@ const Z = (() => {
       zs.length,
     );
   }
-  // v447 : le carnet des combos. a et b = les deux éléments ; par = ce qui fait le record (n : ampleur d'un seul
+  // v448 : le carnet des combos. a et b = les deux éléments ; par = ce qui fait le record (n : ampleur d'un seul
   // combo, fois : nombre total de déclenchements) ; pal = paliers bronze, argent, or
   const COMBOS = {
     embrase: {

@@ -1310,7 +1310,7 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
 
 **v445 (Amine) : vraies capacités pour les tanks qui ne faisaient que pousser.** La poussée vers les pièges n’était pas une capacité propre. L’Hercule (Clé de bras), le Rempart du 7 h 12 (Mur humain), le Roi du pogo (Fosse), le Grand Numéro (Numéro de dressage) et le Géant du ring (Tombé) ont chacun un pouvoir lié à leur personnage ; les évolutions ont les plus forts (puissance selon la rareté). La poussée ne déclenche plus les pièges.
 
-## v447 : le carnet des combos et des évolutions (décision d’Amine, 20/12/2026)
+## v448 : le carnet des combos et des évolutions (décision d’Amine, 20/12/2026)
 
 - Maquette validée : https://claude.ai/artifact/WbEpFY7XaZStPc4jFnwjNe. Le carnet s’ouvre depuis la Collection (boutons « Combos » et « Évolutions »), en deux onglets.
 - **Combos** (`Z.COMBOS`, 11 aujourd’hui) : la première fois qu’un combo se déclenche, il entre dans le carnet, rapporte **+10 points de survie** et révèle un indice d’évolution ; un bandeau l’annonce sans arrêter la nuit. **Aucun total affiché** (Amine : « 11/11 » donnerait l’impression d’un jeu limité) : l’onglet dit « Combos (5) », et la liste finit par « D’autres combos restent à découvrir… ». Les 2 prochains combos non trouvés montrent leur premier élément (« Feu + ? »).

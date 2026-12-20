@@ -2965,7 +2965,7 @@ I18N.en = {
   'L’Hercule et le Videur : Tank, 22 PV, 3 dégâts. Tombé : il achève tout zombie à côté de lui qui a 5 PV ou moins (pas les boss), et chaque tombé lui rend 3 PV':
     'The Strongman and the Bouncer: Tank, 22 HP, 3 damage. Pin: he finishes off any adjacent zombie with 5 HP or less (not bosses), and each pin restores 3 HP to him',
   'Tombé !': 'Pinned!',
-  // v447 : carnet des combos et des évolutions
+  // v448 : carnet des combos et des évolutions
   ' Indice d’évolution : {0}.': ' Evolution hint: {0}.',
   '1 fois': '1 time',
   '<div class="citem evo-x"><span class="cf"><span class="cf-art"><i class="evo-sil" style="background-image:url(\'{0}\')"></i></span><span class="cf-vig"></span><span class="cf-name">???</span><span class="cf-txt"><span>Pas encore découverte</span></span></span><span class="qty recipe">{1}</span></div>':

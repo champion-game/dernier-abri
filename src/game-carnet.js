@@ -1,4 +1,4 @@
-/* v447 : le carnet des combos et des évolutions (maquette validée par Amine le 20/12/2026).
+/* v448 : le carnet des combos et des évolutions (maquette validée par Amine le 20/12/2026).
    - Chaque combo d'éléments (Z.COMBOS) est noté la première fois qu'il se déclenche : +10 points de survie et un indice
      d'évolution. Ses records donnent ensuite des médailles (bronze, argent, or), et chaque médaille un indice de plus.
    - Pas de total affiché pour les combos (Amine : un « 11/11 » donnerait l'impression d'un jeu limité) ; les évolutions
