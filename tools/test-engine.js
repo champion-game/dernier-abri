@@ -2669,7 +2669,7 @@ for (let d = 0; d < 40; d++) {
       'src/art-liste.js : lancer node tools/art-liste.js',
     );
   });
-  // v449 : chaque personnage a ses répliques de pose
+  // v450 : chaque personnage a ses répliques de pose
   check('répliques : chaque unité a ses 2 répliques de pose', () => {
     const src = fs.readFileSync(path.join(ROOT, 'src/game-repliques.js'), 'utf8');
     const sans = Object.keys(Z.U).filter(

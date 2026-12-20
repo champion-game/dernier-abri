@@ -3027,7 +3027,7 @@ I18N.en = {
   '{0} à {1}': '{0} at {1}',
   Électrocution: 'Electrocution',
   'Évolutions {0}/{1}': 'Evolutions {0}/{1}',
-  // v449 : répliques à la pose (game-repliques.js)
+  // v450 : répliques à la pose (game-repliques.js)
   'Six balles, six problèmes réglés.': 'Six bullets, six problems solved.',
   'Une seule, mais elle vise bien.': 'Just one, but she aims true.',
   'Je respire… et je tire.': 'I breathe… then I shoot.',

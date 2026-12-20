@@ -71,7 +71,7 @@ const SFX = (() => {
     // v446 : bruitages générés avec ElevenLabs (demande d'Amine), préfixe el- ; voir CREDITS.md
     zgroan: [R3('zombie-', 33).concat(R3('el-zgroan', 8)), 0.5, 0.2],
     zscream: [R3('el-zscream', 4), 0.45, 0.08],
-    // v449 : petites voix sans paroles des personnages posés (game-repliques.js)
+    // v450 : petites voix sans paroles des personnages posés (game-repliques.js)
     vhomme: [R3('el-vhomme', 3), 0.4, 0.05],
     vfemme: [R3('el-vfemme', 3), 0.4, 0.05],
     vvieux: [R3('el-vvieux', 3), 0.4, 0.05],

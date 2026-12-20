@@ -8,20 +8,17 @@
   - Chouette hulotte 4 (ID 3460) et 2 (ID 1764) → `amb-owl1.mp3`, `amb-owl2.mp3`
   - Page qui tourne (ID 0164) → `ui-page.mp3`
   - Pistolet, armement 4 (ID 1987) → `fx-cock.mp3`
-  - Fusil, tir 2 (ID 2854) → `fx-sht3.mp3`
 - **Pixabay** (pixabay.com, licence Pixabay : gratuite, utilisation commerciale autorisée, sans attribution obligatoire) :
   - freesound_community : « short success sound glockenspiel treasure » → `ui-relic.mp3` ; « crossbow firing » → `fx-bow2.mp3` ; « 5 audio 0001 » (oiseaux du matin) → `amb-dawn.mp3`
   - dragon-studio : « helicopter sound 1 » → `fx-heli.mp3` ; « guttural snarl » → `fx-roar1.mp3` ; « zombie groan sfx » → `zombie-31.mp3`
   - universfield : « cargo ship horn » → `fx-horn.mp3`
-  - freeeverythingxx : « object fall soft » → `fx-zdie.mp3`
-  - tanweraman : « flesh growing horror » → `fx-mutate.mp3`
   - u_2c8g87fmmx : « bow sound » → `fx-bow1.mp3`
   - dennish18 : « arrow body impact » → `fx-hit-arrow.mp3`
   - phatphrogstudio : « zombie voice growl », « zombie voice idle moans 2 » → `zombie-32.mp3`, `zombie-33.mp3`
   - floraphonic : « fireball whoosh 5 » → `fx-flame.mp3`
 - **Sound Fishing** (soundfishing.eu, bruitages libres de droits) : canon 01 → `fx-cannon.mp3` ; chien moyen aboiements 02 → `fx-bark.mp3` ; orage → `amb-rain.mp3` ; tonnerre et vent → `amb-storm.mp3` ; Alien → `fx-roar2.mp3` ; tomahawk corps → `fx-melee-tomahawk.mp3`
 
-- **Bruitages ElevenLabs** (v446, fichiers `el-*.mp3`) : générés avec **ElevenLabs Sound Effects** sur le compte payant d’Amine (usage commercial autorisé) : pose de carte, tirs, corps à corps, explosions, grognements, cris, morts et morsures de zombies, rugissements, barricade enfoncée, mort d’un survivant, décharge, feu, marteau ; v447 : mutation, vapeur, glace, gaz toxique, glissade, soin, bois qui brûle, pièges, lame, ferraille, paquet, loups, survivant sauvé, avion, projecteur ; v449 : petites voix sans paroles des personnages posés (`el-v*.mp3`).
+- **Bruitages ElevenLabs** (v446, fichiers `el-*.mp3`) : générés avec **ElevenLabs Sound Effects** sur le compte payant d’Amine (usage commercial autorisé) : pose de carte, tirs, corps à corps, explosions, grognements, cris, morts et morsures de zombies, rugissements, barricade enfoncée, mort d’un survivant, décharge, feu, marteau ; v447 : mutation, vapeur, glace, gaz toxique, glissade, soin, bois qui brûle, pièges, lame, ferraille, paquet, loups, survivant sauvé, avion, projecteur ; v450 : petites voix sans paroles des personnages posés (`el-v*.mp3`).
 
 - **Musiques** (`music-menu`, `music-day`, `music-night`, `music-boss`, `music-dawn`, `music-defeat`, `music-victory`) : générées par Amine avec **ElevenLabs Music** (v192). Musique d’accueil remplacée en v262 (« Dusk In An Empty House »). Réencodées en MP3 stéréo 96 kbit/s. Avant la sortie Steam, vérifier que l’abonnement ElevenLabs utilisé autorise l’usage commercial.
 

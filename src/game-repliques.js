@@ -1,4 +1,4 @@
-// v449 : répliques à la pose (demande d'Amine, comme dans les jeux de cartes à personnages).
+// v450 : répliques à la pose (demande d'Amine, comme dans les jeux de cartes à personnages).
 // Chaque personnage posé dit une de ses deux phrases dans la bulle du camp (game-fx5.js) et pousse une petite voix
 // sans paroles (ElevenLabs, el-v*.mp3), la même en français et en anglais. Affichage seulement, aucune règle ne change.
 // Pour ne pas lasser : toujours à la 1re pose d'un personnage dans la partie, ensuite 1 fois sur 3.
