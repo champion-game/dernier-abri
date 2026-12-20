@@ -275,7 +275,7 @@ fx3Reset:67 fx3Events:81 fx3DawnK:221 fx3Corpses:227 fx3Idle:364 fx3Weather:407 
 
 ### src/game-repliques.js
 
-> v449 : répliques à la pose (demande d'Amine, comme dans les jeux de cartes à personnages).
+> v450 : répliques à la pose (demande d'Amine, comme dans les jeux de cartes à personnages).
 
 repliquePose:107
 
