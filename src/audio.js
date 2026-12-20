@@ -71,18 +71,8 @@ const SFX = (() => {
     // v446 : bruitages générés avec ElevenLabs (demande d'Amine), préfixe el- ; voir CREDITS.md
     zgroan: [R3('zombie-', 33).concat(R3('el-zgroan', 8)), 0.5, 0.2],
     zscream: [R3('el-zscream', 4), 0.45, 0.08],
-    // v450 : petites voix sans paroles des personnages posés (game-repliques.js)
-    vhomme: [R3('el-vhomme', 3), 0.4, 0.05],
-    vfemme: [R3('el-vfemme', 3), 0.4, 0.05],
-    vvieux: [R3('el-vvieux', 3), 0.4, 0.05],
-    vvieille: [R3('el-vvieille', 3), 0.4, 0.05],
-    vsoeur: [R3('el-vsoeur', 3), 0.4, 0.05],
-    vmoine: [R3('el-vmoine', 3), 0.4, 0.05],
-    vfou: [R3('el-vfou', 3), 0.4, 0.05],
+    // v450 : aboiement des chiens posés (game-repliques.js)
     vchien: [R3('el-vchien', 3), 0.4, 0.05],
-    vmachine: [R3('el-vmachine', 3), 0.4, 0.05],
-    vsamourai: [R3('el-vsamourai', 3), 0.4, 0.05],
-    vjeune: [R3('el-vjeune', 3), 0.4, 0.05],
     // v125 : sons trouvés par Amine (Pixabay, Sound Fishing)
     relic: [['ui-relic'], 0.55, 0],
     heli: [['fx-heli'], 0.6, 0],
@@ -150,34 +140,46 @@ const SFX = (() => {
   function loadAll() {
     if (loaded || !ac) return;
     loaded = true;
-    for (const n in SAMP)
-      SAMP[n][0].forEach(f => {
-        if (BUF[f] || EL[f]) return;
-        const url = 'assets/sounds/' + f + '.mp3';
-        EL[f] = null;
-        const html = () => {
-          try {
-            const a = new Audio();
-            a.preload = 'auto';
-            a.src = url;
-            EL[f] = a;
-          } catch (e) {}
-        };
-        if (location.protocol === 'file:') {
-          html();
-          return;
+    for (const n in SAMP) SAMP[n][0].forEach(f => loadFile(f));
+  }
+  // charge un fichier de assets/sounds (décodé si possible, sinon lecteur HTML) ; la promesse se résout quand il est prêt
+  const LOADING = {};
+  function loadFile(f) {
+    if (LOADING[f]) return LOADING[f];
+    const url = 'assets/sounds/' + f + '.mp3';
+    EL[f] = null;
+    const html = () =>
+      new Promise(res => {
+        try {
+          const a = new Audio();
+          a.preload = 'auto';
+          a.oncanplaythrough = () => res();
+          a.src = url;
+          EL[f] = a;
+        } catch (e) {
+          res();
         }
-        fetch(url)
-          .then(r => {
-            if (!r.ok) throw 0;
-            return r.arrayBuffer();
-          })
-          .then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej)))
-          .then(buf => {
-            BUF[f] = buf;
-          })
-          .catch(html);
       });
+    if (location.protocol === 'file:') return (LOADING[f] = html());
+    return (LOADING[f] = fetch(url)
+      .then(r => {
+        if (!r.ok) throw 0;
+        return r.arrayBuffer();
+      })
+      .then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej)))
+      .then(buf => {
+        BUF[f] = buf;
+      })
+      .catch(html));
+  }
+  // v450 : réplique parlée d'un personnage (assets/sounds/voix/), chargée à la première demande ;
+  // trop tard (plus de 1,5 s), elle ne part pas, pour ne pas parler à contretemps
+  function parole(f, vol = 0.75) {
+    if (muted || !init()) return;
+    const t0 = performance.now();
+    loadFile(f).then(() => {
+      if (!muted && performance.now() - t0 < 1500) playFile(f, vol, 1);
+    });
   }
   function playFile(f, vol, rate) {
     if (BUF[f]) {
@@ -990,6 +992,7 @@ const SFX = (() => {
   }
   return {
     play,
+    parole,
     night,
     music: setMusic,
     sting,

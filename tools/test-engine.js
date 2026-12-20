@@ -2677,6 +2677,19 @@ for (let d = 0; d < 40; d++) {
     );
     ok(!sans.length, 'sans réplique : ' + sans.join(', '));
   });
+  // v450 : chaque personnage qui a une voix (rare et plus) a ses 2 enregistrements anglais
+  check('répliques : chaque voix a ses 2 fichiers', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'src/game-repliques.js'), 'utf8');
+    const bloc = src.slice(src.indexOf('const VOIX_UNITE'), src.indexOf('const VOIX_DE'));
+    const parlants = [...bloc.matchAll(/^  (\w+): '([^']+)'/gm)]
+      .filter(m => m[1] !== 'chien')
+      .flatMap(m => m[2].split(' '));
+    ok(parlants.length > 50, 'liste des voix introuvable');
+    const manque = parlants.flatMap(t =>
+      [1, 2].map(k => `voix/${t}${k}.mp3`).filter(f => !fs.existsSync(path.join(ROOT, 'assets/sounds', f))),
+    );
+    ok(!manque.length, 'fichiers manquants : ' + manque.join(', '));
+  });
   // le moteur en anglais : noms traduits et nuits sans plantage
   const g = {
     I18N: {},
