@@ -1318,4 +1318,5 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
 - **Maîtrise** : chaque combo a une médaille (trouvé, bronze, argent, or) selon son record : l’ampleur d’un seul combo pour Embrasement (cases), Boule de feu, Déflagration, Électrocution, Vapeur, Foudre (zombies) ; le nombre total de déclenchements pour les autres. Chaque nouvelle médaille révèle un indice de plus.
 - **Évolutions** : le total reste affiché (4/16), c’est une collection à compléter. Une évolution est cachée (« ? ») tant qu’aucun indice ne la révèle ; un indice montre sa silhouette et une des deux cartes, un second indice la deuxième carte.
 - Pas encore fait (dans la maquette) : les récompenses de paliers (cadre, dos de carte, titre).
+- **v451 (demande d’Amine : « utilise les boutons et panneaux du jeu »)** : le carnet reprend les onglets des Options, les tuiles et les lignes des Succès, et les bulles d’astuce ; plus de style à part.
 

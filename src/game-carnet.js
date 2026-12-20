@@ -109,33 +109,36 @@ function carnetSuivantTxt(id) {
   return _t`${CARNET_MEDAILLES[med + 1]} à ${D.par === 'n' ? '×' + p : carnetFois(p)}`;
 }
 const carnetFois = n => (n === 1 ? _t('1 fois') : _t`${n} fois`);
-const carnetPastille = el =>
-  `<span class="cn-el" style="background:${CARNET_ELEM[el][1]}">${CARNET_ELEM[el][0]}</span>`;
+const carnetElements = D => `${CARNET_ELEM[D.a][0]} + ${CARNET_ELEM[D.b][0]}`;
 
-// onglets du carnet (combos, évolutions)
+// onglets du carnet : mêmes onglets que les Options (opt-onglets)
 function carnetOnglets(o) {
   const nEvo = (META.evo || []).filter(k => Z.EVO[k]).length;
   const b = (a, on, txt) =>
-    `<button type="button" role="tab" class="cn-tab${on ? ' on' : ''}" data-a="${a}" aria-selected="${on}">${txt}</button>`;
-  return `<div class="cn-tabs" role="tablist">${b('carnet', o === 'combos', _t`Combos (${carnetTrouves().length})`)}${b('evo', o === 'evo', _t`Évolutions ${nEvo}/${Z.EVO_KEYS.length}`)}</div>`;
+    `<button type="button" role="tab" data-a="${a}" aria-selected="${on}" class="${on ? 'on' : ''}">${txt}</button>`;
+  return `<div class="opt-onglets" role="tablist">${b('carnet', o === 'combos', _t`Combos (${carnetTrouves().length})`)}${b('evo', o === 'evo', _t`Évolutions ${nEvo}/${Z.EVO_KEYS.length}`)}</div>`;
 }
+// lignes et tuiles des Succès (achi, stile) pour rester dans le style du jeu
+const carnetTuile = (v, l) => `<div class="stile"><b>${v}</b><span>${l}</span></div>`;
 function carnetCombosHtml() {
   const C = carnetCombos(),
     trouves = carnetTrouves(),
-    pistes = Z.COMBO_KEYS.filter(id => !trouves.includes(id)).slice(0, CARNET_PISTES);
+    pistes = Z.COMBO_KEYS.filter(id => !trouves.includes(id)).slice(0, CARNET_PISTES),
+    medailles = trouves.filter(id => Z.comboMedal(id, C[id]) > 0).length,
+    ors = trouves.filter(id => Z.comboMedal(id, C[id]) >= 3).length;
   const ligne = id => {
     const D = Z.COMBOS[id],
       med = Z.comboMedal(id, C[id]);
-    return `<div class="cn-combo"><div class="cn-l1"><b>${D.n}</b><span class="cn-med m${med}">${CARNET_MEDAILLES[med]}</span></div>
-    <div class="cn-l2">${carnetPastille(D.a)}<i>+</i>${carnetPastille(D.b)}<span class="cn-rec">${_t`Record ${carnetRecordTxt(id)} · ${carnetSuivantTxt(id)}`}</span></div>
-    <div class="cn-d">${D.d}</div></div>`;
+    return `<div class="achi on cn-m${med}"><span class="ach-ic">${ii(med ? 'medal' : 'fire')}</span><span><b>${D.n} · ${CARNET_MEDAILLES[med]}</b><em>${carnetElements(D)}. ${D.d} ${_t`Record ${carnetRecordTxt(id)}, ${carnetSuivantTxt(id)}.`}</em></span></div>`;
   };
   const piste = id =>
-    `<div class="cn-piste"><b>? ? ?</b><span>${carnetPastille(Z.COMBOS[id].a)}<i>+ ?</i></span></div>`;
+    `<div class="achi"><span class="ach-ic">${ii('lock')}</span><span><b>? ? ?</b><em>${CARNET_ELEM[Z.COMBOS[id].a][0]} + ?</em></span></div>`;
   const fin = pistes.length ? _t('D’autres combos restent à découvrir…') : _t('Tu as tout trouvé… pour l’instant.');
-  return `<p class="cn-intro">${_t`Chaque nouveau combo : <b>+${CARNET_PTS} points de survie</b> et un indice d’évolution. Bats tes records pour gagner bronze, argent puis or : chaque médaille révèle un indice de plus.`}</p>
-  ${trouves.length ? '' : `<p class="cn-vide">${_t('Aucun combo pour l’instant. Mets le feu à une flaque d’essence, ou du courant dans l’eau…')}</p>`}
-  <div class="cn-liste">${trouves.map(ligne).join('')}${pistes.map(piste).join('')}<div class="cn-fin">${fin}</div></div>`;
+  return `<div class="stiles">${carnetTuile(trouves.length, _t('trouvés'))}${carnetTuile(medailles, _t('médailles'))}${carnetTuile(ors, _t('en or'))}</div>
+  <p>${_t`Chaque nouveau combo : <b>+${CARNET_PTS} points de survie</b> et un indice d’évolution. Bats tes records pour gagner bronze, argent puis or : chaque médaille révèle un indice de plus.`}</p>
+  ${trouves.length ? `<h3>${_t('Trouvés')}</h3><div class="achs">${trouves.map(ligne).join('')}</div>` : `<p class="tipin">${ii('bulb')} ${_t('Aucun combo pour l’instant. Mets le feu à une flaque d’essence, ou du courant dans l’eau…')}</p>`}
+  ${pistes.length ? `<h3>${_t('Pistes')}</h3><div class="achs">${pistes.map(piste).join('')}</div>` : ''}
+  <p class="tipin">${ii('spark')} ${fin}</p>`;
 }
 function carnetEvoHtml() {
   const vues = META.evo || [],
@@ -143,11 +146,11 @@ function carnetEvoHtml() {
     trouvees = Z.EVO_KEYS.filter(k => vues.includes(k)),
     indices = Z.EVO_KEYS.filter(k => !vues.includes(k) && ind[k] != null),
     inconnues = Z.EVO_KEYS.length - trouvees.length - indices.length;
-  const titre = (t, n) => `<h3 class="cn-h">${t}${n != null ? ` (${n})` : ''}</h3>`;
-  return `<p class="cn-intro">${_t('Deux cartes précises posées <b>côte à côte</b> sur le plateau fusionnent en une unité unique (les deux cartes repartent dans ta défausse). Chaque combo trouvé révèle <b>une des deux cartes</b> d’une évolution.')}</p>
-  ${trouvees.length ? titre(_t('Trouvées')) + `<div class="cgrid">${trouvees.map(k => `<div class="citem in">${cardFace(k, { base: 1 })}<span class="qty recipe">${carnetRecette(k)}</span></div>`).join('')}</div>` : ''}
-  ${indices.length ? titre(_t('Indices')) + `<div class="cgrid">${indices.map(k => _t`<div class="citem evo-x"><span class="cf"><span class="cf-art"><i class="evo-sil" style="background-image:url('${sprUrl(k)}')"></i></span><span class="cf-vig"></span><span class="cf-name">???</span><span class="cf-txt"><span>Pas encore découverte</span></span></span><span class="qty recipe">${carnetRecette(k)}</span></div>`).join('')}</div>` : ''}
-  ${inconnues > 0 ? titre(_t('Inconnues'), inconnues) + `<div class="cn-inc">${'<span>?</span>'.repeat(inconnues)}</div>` : ''}`;
+  return `<div class="stiles">${carnetTuile(trouvees.length, _t('trouvées'))}${carnetTuile(indices.length, _t('indices'))}${carnetTuile(inconnues, _t('inconnues'))}</div>
+  <p>${_t('Deux cartes précises posées <b>côte à côte</b> sur le plateau fusionnent en une unité unique (les deux cartes repartent dans ta défausse). Chaque combo trouvé révèle <b>une des deux cartes</b> d’une évolution.')}</p>
+  ${trouvees.length ? `<h3>${_t('Trouvées')}</h3><div class="cgrid">${trouvees.map(k => `<div class="citem in">${cardFace(k, { base: 1 })}<span class="qty recipe">${carnetRecette(k)}</span></div>`).join('')}</div>` : ''}
+  ${indices.length ? `<h3>${_t('Indices')}</h3><div class="cgrid">${indices.map(k => _t`<div class="citem evo-x"><span class="cf"><span class="cf-art"><i class="evo-sil" style="background-image:url('${sprUrl(k)}')"></i></span><span class="cf-vig"></span><span class="cf-name">???</span><span class="cf-txt"><span>Pas encore découverte</span></span></span><span class="qty recipe">${carnetRecette(k)}</span></div>`).join('')}</div>` : ''}
+  ${inconnues > 0 ? `<p class="tipin">${ii('lock')} ${_t`${inconnues} évolutions encore inconnues : trouve des combos pour les révéler.`}</p>` : ''}`;
 }
 // le carnet : o = 'combos' ou 'evo'
 function carnetScreen(o) {

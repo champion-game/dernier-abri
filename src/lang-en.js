@@ -2966,6 +2966,17 @@ I18N.en = {
     'The Strongman and the Bouncer: Tank, 22 HP, 3 damage. Pin: he finishes off any adjacent zombie with 5 HP or less (not bosses), and each pin restores 3 HP to him',
   'Tombé !': 'Pinned!',
   // v448 : carnet des combos et des évolutions
+  'Record {0}, {1}.': 'Record {0}, {1}.',
+  trouvés: 'found',
+  médailles: 'medals',
+  'en or': 'gold',
+  Trouvés: 'Found',
+  Pistes: 'Leads',
+  trouvées: 'found',
+  indices: 'hints',
+  inconnues: 'unknown',
+  '{0} évolutions encore inconnues : trouve des combos pour les révéler.':
+    '{0} evolutions still unknown: find combos to reveal them.',
   ' Indice d’évolution : {0}.': ' Evolution hint: {0}.',
   '1 fois': '1 time',
   '<div class="citem evo-x"><span class="cf"><span class="cf-art"><i class="evo-sil" style="background-image:url(\'{0}\')"></i></span><span class="cf-vig"></span><span class="cf-name">???</span><span class="cf-txt"><span>Pas encore découverte</span></span></span><span class="qty recipe">{1}</span></div>':

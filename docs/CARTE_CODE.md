@@ -6,7 +6,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (3031 lignes)
+2. `src/lang-en.js` (3042 lignes)
 3. `src/data-cartes.js` (2310 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (93 lignes)
@@ -23,7 +23,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 16. `src/game-fx2.js` (355 lignes)
 17. `src/game-artx.js` (930 lignes)
 18. `src/game-coll.js` (1269 lignes)
-19. `src/game-carnet.js` (158 lignes)
+19. `src/game-carnet.js` (161 lignes)
 20. `src/game-fx3.js` (569 lignes)
 21. `src/game-fx5.js` (894 lignes)
 22. `src/game-repliques.js` (174 lignes)
@@ -93,7 +93,7 @@ Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, li
 
 testmode:1238 · teststart:1245 · tcards:1263 · tadd:1279 · options:1285 · optab:1287 · optclose:1296 · presume:1303 · pquit:1308 · prestart:1312 · prestart2:1316 · pmenu:1325 · closeov:1326 · bpick:1330 · artstyle:1338 · new:1345 · prepdeck:1356 · preprel:1368 · prepmen:1372 · start:1378 · edit:1398 · dkp:1399 · cfam:1407 · crole:1418 · cpg:1429 · cfmore:1433 · atel:1437 · dkdraw:1444 · dkm:1448 · dkreset:1457 · svc:1466 · svaube:1497 · coll:1505 · mdet:1513 · achs:1514 · gift:1515 · gyes:1516 · gno:1517 · gdone:1518 · mback:1519 · evo:1523 · unlock:1524 · load:1537 · title:1542 · close:1543 · rules:1544 · stats:1548 · rgo:1549 · retuto:1553 · deck:1565 · dawn:1573 · talsel:1575 · talmoins:1589 · talannul:1598 · tal:1606 · talclose:1618 · talnuitval:1624 · talnuitsans:1634 · relic:1640 · evc:1645 · todraft:1663 · draft:1664 · shop:1681 · trocclose:1682 · day:1743 · nightpick:1744 · nightgo:1750 · daily:1754 · wish:1757 · dpick:1767 · peek:1772
 
-Ajoutées ou remplacées ailleurs : unlock (game-anim.js:523) · dkp (game-anim.js:549) · dkm (game-anim.js:583) · prepdeck (game-anim.js:615) · start (game-anim.js:729) · gift (game-anim.js:798) · relic (game-anim.js:1152) · prepmen (game-anim.js:1228) · fshare (game-fiche.js:680) · credits (game-artx.js:902) · carnet (game-carnet.js:157)
+Ajoutées ou remplacées ailleurs : unlock (game-anim.js:523) · dkp (game-anim.js:549) · dkm (game-anim.js:583) · prepdeck (game-anim.js:615) · start (game-anim.js:729) · gift (game-anim.js:798) · relic (game-anim.js:1152) · prepmen (game-anim.js:1228) · fshare (game-fiche.js:680) · credits (game-artx.js:902) · carnet (game-carnet.js:160)
 
 ## Fichier par fichier
 
@@ -258,7 +258,7 @@ _t:19 _tPage:41
 
 > v448 : le carnet des combos et des évolutions (maquette validée par Amine le 20/12/2026).
 
-carnetNouvelIndice:38 carnetRecette:56 carnetSauverPlusTard:63 carnetCombo:68 carnetAnnonce:84 carnetRecordTxt:100 carnetSuivantTxt:104 carnetOnglets:116 carnetCombosHtml:122 carnetEvoHtml:140 carnetScreen:153
+carnetNouvelIndice:38 carnetRecette:56 carnetSauverPlusTard:63 carnetCombo:68 carnetAnnonce:84 carnetRecordTxt:100 carnetSuivantTxt:104 carnetOnglets:115 carnetCombosHtml:123 carnetEvoHtml:143 carnetScreen:156
 
 ### src/game-fx3.js
 
@@ -316,7 +316,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-18112 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1379 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+17959 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1379 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -683,4 +683,4 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17906 « Nuit rouge dans N » était à 8 px : information importante, on la rend lisible
 - 17921 les petits boutons du haut (pause, son…) gardent leur taille mais se touchent sur 44 px de
 - 17931 ferraille du bouton Troc : petite pastille dans le coin (elle tombait sous le bouton, comm
-- 17950 v448 : le carnet des combos et des évolutions (game-carnet.js)
+- 17950 v451 : carnet des combos (game-carnet.js) : lignes des Succès, pastille teintée selon la m
