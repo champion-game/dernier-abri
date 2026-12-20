@@ -793,7 +793,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v453 · 20/12';
+const VERSION = 'v454 · 20/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1122,7 +1122,7 @@ const edName = t => {
     e = Z.edOf(t);
   return e ? Z.U[b].n + ' · ' + Z.EDS[e].n : Z.U[t].n;
 };
-const edOn = () => !(G && (G.daily || G.oneNight)) && !(Z.isDemo && Z.isDemo()) && !TEST;
+const edOn = () => !(G && (G.daily || G.oneNight || G.tuto)) && !(Z.isDemo && Z.isDemo()) && !TEST;
 // v438 (Amine) : en mode Survie, une spéciale gagnée remplace automatiquement sa carte normale (titulaire ou carte de
 // l'aube), ED_MAX au plus par partie et une seule par carte ; la plus forte édition possédée passe d'abord.
 // v440 (Amine) : une seule Fantôme à la fois dans le deck (une seule compte hors limite sur le plateau) ; les autres
@@ -1600,12 +1600,15 @@ function newGame(ch, pl, daily, deck, plan) {
   G.biome = BIOMES[daily ? RS % BIOMES.length : Math.floor(Math.random() * BIOMES.length)];
   setBiome(G.biome); // terrain purement graphique
   S = {
+    // v453 : le tutoriel garde les cartes normales (le guide attend 'axe', 'cop'… et non leurs éditions spéciales)
     draw: shuffle(
-      edSwapAll(
-        [...(tut ? TUTO_DECK : deck || META.decks[META.slot] || Z.STARTER_DECK)].map(t =>
-          edOn() && (META.eds || []).includes(t) ? t : Z.baseOf(t),
-        ),
-      ),
+      tut
+        ? [...TUTO_DECK]
+        : edSwapAll(
+            [...(deck || META.decks[META.slot] || Z.STARTER_DECK)].map(t =>
+              edOn() && (META.eds || []).includes(t) ? t : Z.baseOf(t),
+            ),
+          ),
     ),
     board: G.grid.filter(Boolean),
     discard: [],

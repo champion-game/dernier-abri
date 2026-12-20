@@ -54,10 +54,15 @@ function dawnStepBase(ph, picks) {
     S.picks = picks || tutoPicks() || shuffle([...new Set(S.draw)]).slice(0, 3);
     if (!S.picks.length) return dawnStep('shop');
     save();
-    return dawnScreen(_t`<p>Choisis une carte de <b>ta pioche</b> que tu auras <b>en main demain</b>.</p>
+    // v453 : pendant le tutoriel, une carte est toujours prise (pas de « Ne rien prendre »)
+    const sansPasser = html =>
+      tutoDay() ? html.replace(/<button type="button" class="skip"[^]*?<\/button>/, '') : html;
+    return dawnScreen(
+      sansPasser(_t`<p>Choisis une carte de <b>ta pioche</b> que tu auras <b>en main demain</b>.</p>
    ${tutoDay() ? `<p class="tipin">${ii('bulb')} ${TUTO_DAWN[G.night]}${G.night === 1 ? _t(' À chaque aube, tu choisis une carte de ta pioche : elle arrive dans ta main dès demain. Ta ferraille se dépense au troc, pendant le jour.') : ''}</p>` : TUTO === 3 ? (tuto(3), _t`<p class="tipin">${ii('bulb')} À chaque aube, tu choisis une carte de ta pioche : elle arrive dans ta main dès demain. Ta ferraille se dépense au troc, pendant le jour.</p>`) : ''}
    <div class="picks">${S.picks.map(t => pickBtn(t, 'draft', t).replace('class="pick"', tutoDay() && t === TUTO_PICK[G.night] ? 'class="pick guide"' : 'class="pick"')).join('')}</div>
-   <button type="button" class="skip" data-a="draft" data-v="">Ne rien prendre</button>`);
+   <button type="button" class="skip" data-a="draft" data-v="">Ne rien prendre</button>`),
+    );
   }
   if (ph === 'night') return nightScreen(picks);
   // v372 : plus de troc à l'aube (il s'ouvre le jour) : sans carte à choisir, on passe au jour
