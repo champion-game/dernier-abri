@@ -30,6 +30,9 @@ function dawnStep(ph, picks) {
 function dawnStepBase(ph, picks) {
   S.phase = ph;
   if (ph === 'relic') {
+    // filet de sécurité (v458) : sans relique à proposer, on retire au sort ou on passe à la suite
+    if (!picks || !picks.length) picks = Z.relicChoices(G, R);
+    if (!picks.length) return afterRelic();
     S.picks = picks;
     save();
     return show(_t`<h2 class="ok">Nuit ${G.night} survécue</h2>${dawnTxt()}<p>Dans les décombres, tu trouves un objet rare. Choisis une <b>relique</b> : elle reste active toute la partie.</p>

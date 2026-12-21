@@ -793,7 +793,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v457 · 21/12';
+const VERSION = 'v458 · 21/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1974,8 +1974,11 @@ function loadSave() {
       });
       if (d.s.next && !Z.U[d.s.next]) d.s.next = null;
       // v283 : des cartes ont été retirées du jeu ; on les enlève de la boutique et des choix en attente
+      // v458 : au choix de la relique, les choix sont des reliques, pas des cartes (le filtre les effaçait tous)
+      const choixValide = k => t =>
+        typeof t !== 'string' || (k === 'picks' && d.s.phase === 'relic' ? Z.RELICS[t] : Z.U[t]);
       ['store', 'picks'].forEach(k => {
-        if (Array.isArray(d.s[k])) d.s[k] = d.s[k].filter(t => typeof t !== 'string' || Z.U[t]);
+        if (Array.isArray(d.s[k])) d.s[k] = d.s[k].filter(choixValide(k));
       });
       if (Array.isArray(d.g.grid)) d.g.grid = d.g.grid.map(u => (u && Z.U[u.t] ? u : null));
       if (Array.isArray(d.g.bench)) d.g.bench = d.g.bench.filter(u => u && Z.U[u.t]);
