@@ -508,11 +508,11 @@ function ax3Put() {
     ax3Put1($('#axDk'), ['#pDraw']);
     ax3Put1($('#axRd'), ['#pRes', '#pDisc']);
     ax3Put1($('#axBoard'), ['#map', '#axBord', '#lure', '#coups']); // v347 : leurre posé sur le plateau ; v388 : coups de l'abri au-dessus
-    // v457 : sur ordinateur, la main passe dans la colonne de droite et le plateau prend toute la hauteur
+    // v457 : sur ordinateur, le porte-cartes et la main passent dans la colonne de droite et le plateau prend toute la hauteur
     const mainDroite = DE.classList.contains('felton');
     DE.classList.toggle('axmd', mainDroite);
-    if (mainDroite) ax3Put1($('#axMain'), ['#hand']);
-    else ax3Put1($('#axBac'), [$('#axBac .axbac-f'), '#hand', $('#axBac .axbac-a')]);
+    ax3Put1($('#axBac'), [$('#axBac .axbac-f'), '#hand', $('#axBac .axbac-a')]);
+    if (mainDroite) ax3Put1($('#axMain'), ['#axBac']);
     ax3Put1($('#axTop'), ['.top .brand', '#axIcons']);
     ax3Put1($('#axIcons'), ['#pz', '#mute', '#fs', '#mtb', '#troc', '#holes']);
     ax3Put1(e.querySelector('.ax3-r'), ['#axTop', '.shel', '#axMain', '#tip', '#meter', '#axBig', '#info', '#go']);

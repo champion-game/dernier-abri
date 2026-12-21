@@ -17971,8 +17971,21 @@ html.artx.ax3.felton.axmd {
     calc(100vw - 2 * var(--axcol) - 48px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))
   );
 }
+/* le porte-cartes garde ses proportions de bois, calculées sur la largeur de la colonne (--axbw) au lieu du plateau */
 html.artx.ax3.felton.axmd .axbac {
-  display: none !important;
+  --axbw: 100cqw;
+  width: 100%;
+  height: auto;
+}
+html.artx.ax3.felton.axmd .axbac-f {
+  border-width: calc(var(--axbw) * 0.04456) calc(var(--axbw) * 0.082) calc(var(--axbw) * 0.07843);
+  border-image: var(--ui-bac2-fond) 50 92 88 fill / calc(var(--axbw) * 0.04456) calc(var(--axbw) * 0.082)
+    calc(var(--axbw) * 0.07843) stretch;
+}
+html.artx.ax3.felton.axmd .axbac-a {
+  height: calc(var(--axbw) * 0.07843);
+  border-width: 0 calc(var(--axbw) * 0.082);
+  border-image: var(--ui-bac2-avant) 0 92 fill / 0 calc(var(--axbw) * 0.082) stretch;
 }
 html.artx.ax3.felton.axmd .ax3-r {
   position: relative;
@@ -17982,6 +17995,7 @@ html.artx.ax3.felton.axmd #axMain {
   flex: 0 1 auto;
   min-height: 0;
   display: block;
+  container-type: inline-size; /* largeur de la colonne, pour le bois du porte-cartes */
 }
 html.artx.ax3.felton.axmd #ax3 #hand {
   position: static !important;
@@ -17989,7 +18003,7 @@ html.artx.ax3.felton.axmd #ax3 #hand {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px !important;
   container-type: normal;
-  padding: 4px 2px !important;
+  padding: calc(var(--axbw) * 0.03) calc(var(--axbw) * 0.086) calc(var(--axbw) * 0.06) !important;
 }
 html.artx.ax3.felton.axmd #ax3 #hand .card {
   width: auto !important;
