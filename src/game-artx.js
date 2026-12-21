@@ -128,7 +128,7 @@ function axBig() {
     const k =
       axHov != null && S.hand[axHov] != null
         ? axHov
-        : S.sel != null && S.sel >= 0 && S.hand[S.sel] != null
+        : !DE.classList.contains('axmd') && S.sel != null && S.sel >= 0 && S.hand[S.sel] != null
           ? S.sel
           : null;
     if (k == null) {
@@ -474,7 +474,7 @@ function ax3Build() {
   e.innerHTML =
     '<div class="ax3-l"><div class="axsky" id="axSky"></div><div class="axpiles"><div class="axdk" id="axDk"></div><div class="axrd" id="axRd"></div></div></div>' +
     '<div class="ax3-c"><div class="axboard" id="axBoard"><div id="axBord" aria-hidden="true"><i class="t"></i><i class="d"></i></div><canvas id="axFar" aria-hidden="true"></canvas></div><div class="axbac" id="axBac"><i class="axbac-f"></i><i class="axbac-a"></i></div></div>' +
-    '<div class="ax3-r"><div class="axtop" id="axTop"><div class="axicons" id="axIcons"></div></div></div>';
+    '<div class="ax3-r"><div class="axtop" id="axTop"><div class="axicons" id="axIcons"></div></div><div class="axmain" id="axMain"></div></div>';
   a.appendChild(e);
   return (AX3.el = e);
 }
@@ -508,10 +508,14 @@ function ax3Put() {
     ax3Put1($('#axDk'), ['#pDraw']);
     ax3Put1($('#axRd'), ['#pRes', '#pDisc']);
     ax3Put1($('#axBoard'), ['#map', '#axBord', '#lure', '#coups']); // v347 : leurre posé sur le plateau ; v388 : coups de l'abri au-dessus
-    ax3Put1($('#axBac'), [$('#axBac .axbac-f'), '#hand', $('#axBac .axbac-a')]);
+    // v457 : sur ordinateur, la main passe dans la colonne de droite et le plateau prend toute la hauteur
+    const mainDroite = DE.classList.contains('felton');
+    DE.classList.toggle('axmd', mainDroite);
+    if (mainDroite) ax3Put1($('#axMain'), ['#hand']);
+    else ax3Put1($('#axBac'), [$('#axBac .axbac-f'), '#hand', $('#axBac .axbac-a')]);
     ax3Put1($('#axTop'), ['.top .brand', '#axIcons']);
     ax3Put1($('#axIcons'), ['#pz', '#mute', '#fs', '#mtb', '#troc', '#holes']);
-    ax3Put1(e.querySelector('.ax3-r'), ['#axTop', '.shel', '#tip', '#meter', '#axBig', '#info', '#go']);
+    ax3Put1(e.querySelector('.ax3-r'), ['#axTop', '.shel', '#axMain', '#tip', '#meter', '#axBig', '#info', '#go']);
     ax3Phase();
   } catch (err) {}
 }

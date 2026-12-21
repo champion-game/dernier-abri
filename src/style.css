@@ -17961,3 +17961,66 @@ html.artx.ax3 #axIcons #trocN {
   background: #c9ced4;
   color: #2b2f33;
 }
+/* ===== v457 : ordinateur, main à droite (demande d'Amine) : le plateau prend toute la hauteur de l'écran,
+   les cartes en main sont rangées en grille dans la colonne de droite, entre l'abri et « Affronter la nuit » ;
+   la grande carte survolée s'affiche à gauche de la colonne, par-dessus le bord du plateau ===== */
+html.artx.ax3.felton.axmd {
+  --axcol: 262px;
+  --axB: min(
+    calc((100dvh - 12px) / 0.95384),
+    calc(100vw - 2 * var(--axcol) - 48px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))
+  );
+}
+html.artx.ax3.felton.axmd .axbac {
+  display: none !important;
+}
+html.artx.ax3.felton.axmd .ax3-r {
+  position: relative;
+  z-index: 6; /* au-dessus du plateau, pour la grande carte survolée */
+}
+html.artx.ax3.felton.axmd #axMain {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: block;
+}
+html.artx.ax3.felton.axmd #ax3 #hand {
+  position: static !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px !important;
+  container-type: normal;
+  padding: 4px 2px !important;
+}
+html.artx.ax3.felton.axmd #ax3 #hand .card {
+  width: auto !important;
+  height: auto;
+  aspect-ratio: 0.6846;
+  margin: 0 !important;
+}
+html.artx.ax3.felton.axmd #ax3 #hand .card .cf {
+  height: 100%;
+  transform-origin: 50% 50% !important;
+}
+html.artx.ax3.felton.axmd #ax3 #hand .card:hover:not(.sel) .cf,
+html.artx.ax3.felton.axmd #ax3 #hand .card.lift:not(.sel) .cf {
+  transform: translateY(-4%) scale(1.06);
+}
+html.artx.ax3.felton.axmd #ax3 #hand .card.sel .cf {
+  transform: scale(1.08);
+  outline: 3px solid #f2c14e;
+  outline-offset: 2px;
+}
+html.artx.ax3.felton.axmd #ax3 .axbig {
+  position: absolute !important;
+  right: calc(100% + 16px);
+  top: 50%;
+  translate: 0 -50%;
+  height: min(52dvh, 460px);
+  z-index: 20;
+}
+html.artx.ax3.felton.axmd #ax3 .axbig .cf {
+  max-height: none;
+}
+html.artx.ax3.felton.axmd #ax3 #info {
+  margin-top: auto !important;
+}
