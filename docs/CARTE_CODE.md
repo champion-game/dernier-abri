@@ -21,7 +21,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 14. `src/game-anim.js` (1317 lignes)
 15. `src/game-fiche.js` (686 lignes)
 16. `src/game-fx2.js` (355 lignes)
-17. `src/game-artx.js` (930 lignes)
+17. `src/game-artx.js` (945 lignes)
 18. `src/game-coll.js` (1269 lignes)
 19. `src/game-carnet.js` (161 lignes)
 20. `src/game-fx3.js` (569 lignes)
@@ -43,7 +43,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `collectionScreen` | game-screens.js:1169 | game-anim.js:433, game-coll.js:1251 |
 | `deckEditor` | game-screens.js:1138 | game-anim.js:441, game-coll.js:1260 |
 | `drawFloats` | game-draw.js:6938 | game-fx5.js:741, game-fx5.js:887 |
-| `syncZ` | game-draw.js:2392 | game-fx2.js:201, game-artx.js:698 |
+| `syncZ` | game-draw.js:2392 | game-fx2.js:201, game-artx.js:713 |
 | `unitAnim` | game-draw.js:3315 | game-fx3.js:330, game-3d.js:149 |
 | `buildGround` | game-draw.js:1310 | game-artx.js:38 |
 | `drawFX` | game-draw.js:6815 | game-fx5.js:631 |
@@ -66,10 +66,10 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 
 | Fonction | Base | Ajouts (ordre de chargement) |
 |---|---|---|
-| `render` | game-ui.js:806 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:546, après game-artx.js:595, après game-fx5.js:794 |
+| `render` | game-ui.js:806 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:561, après game-artx.js:610, après game-fx5.js:794 |
 | `playEvents` | game-ui.js:10 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
-| `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:549, après game-artx.js:920 |
-| `feltLayout` | game-ui.js:2984 | avant game-artx.js:537, après game-artx.js:540, après game-artx.js:659 |
+| `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:564, après game-artx.js:935 |
+| `feltLayout` | game-ui.js:2984 | avant game-artx.js:552, après game-artx.js:555, après game-artx.js:674 |
 | `show` | game-screens.js:839 | après game-anim.js:1295, avant game-menufx.js:269, après game-menufx.js:279 |
 | `showAch` | game.js:1063 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
 | `resumeWave` | game-ui.js:2797 | avant game-anim.js:999, après game-anim.js:1002 |
@@ -82,8 +82,8 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `keepEnd` | game-menu.js:633 | avant game-fiche.js:203 |
 | `mergeFx` | game-ui.js:1795 | après game-anim.js:846 |
 | `nightBanner` | game-menu.js:267 | après game-fx2.js:283 |
-| `optionsScreen` | game-screens.js:711 | après game-artx.js:909 |
-| `pilesHtml` | game.js:1862 | après game-artx.js:581 |
+| `optionsScreen` | game-screens.js:711 | après game-artx.js:924 |
+| `pilesHtml` | game.js:1862 | après game-artx.js:596 |
 | `shelHit` | game-ui.js:744 | après game-fx2.js:346 |
 | `zoomCf` | game-menu.js:290 | après game-anim.js:345 |
 
@@ -93,7 +93,7 @@ Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, li
 
 testmode:1243 · teststart:1250 · tcards:1268 · tadd:1284 · options:1290 · optab:1292 · optclose:1301 · presume:1308 · pquit:1313 · prestart:1317 · prestart2:1321 · pmenu:1330 · closeov:1331 · bpick:1335 · artstyle:1343 · new:1350 · prepdeck:1361 · preprel:1373 · prepmen:1377 · start:1383 · edit:1403 · dkp:1404 · cfam:1412 · crole:1423 · cpg:1434 · cfmore:1438 · atel:1442 · dkdraw:1449 · dkm:1453 · dkreset:1462 · svc:1471 · svaube:1502 · coll:1510 · mdet:1518 · achs:1519 · gift:1520 · gyes:1521 · gno:1522 · gdone:1523 · mback:1524 · evo:1528 · unlock:1529 · load:1542 · title:1547 · close:1548 · rules:1549 · stats:1553 · rgo:1554 · retuto:1558 · deck:1570 · dawn:1578 · talsel:1580 · talmoins:1594 · talannul:1603 · tal:1611 · talclose:1623 · talnuitval:1629 · talnuitsans:1639 · relic:1645 · evc:1650 · todraft:1668 · draft:1669 · shop:1686 · trocclose:1687 · day:1748 · nightpick:1749 · nightgo:1755 · daily:1759 · wish:1762 · dpick:1772 · peek:1777
 
-Ajoutées ou remplacées ailleurs : unlock (game-anim.js:523) · dkp (game-anim.js:549) · dkm (game-anim.js:583) · prepdeck (game-anim.js:615) · start (game-anim.js:729) · gift (game-anim.js:798) · relic (game-anim.js:1152) · prepmen (game-anim.js:1228) · fshare (game-fiche.js:680) · credits (game-artx.js:902) · carnet (game-carnet.js:160)
+Ajoutées ou remplacées ailleurs : unlock (game-anim.js:523) · dkp (game-anim.js:549) · dkm (game-anim.js:583) · prepdeck (game-anim.js:615) · start (game-anim.js:729) · gift (game-anim.js:798) · relic (game-anim.js:1152) · prepmen (game-anim.js:1228) · fshare (game-fiche.js:680) · credits (game-artx.js:917) · carnet (game-carnet.js:160)
 
 ## Fichier par fichier
 
@@ -244,8 +244,8 @@ _t:19 _tPage:41
 > v200 : refonte du jeu dans le style artiste (html.artx seulement) : plateau dessiné d'Amin
 
 - **1** (début) : axPalSet:18 axGround:57 axPlat:63 axBig:112 axGlow:256 axGlowBase:259 axGlowHtml:302 axHome:342 axPad:376 axLay:387 axMurRoads:419 axMurMask:427
-- **460** v216 : nouvelle disposition du style artiste, d'après les maquettes d'Amine : ax3Build:468 ax3Put1:482 ax3Put:501 ax3Back:518 ax3Phase:530 ax3Zoom:642 brumeDecoupee:723 axFarDraw:745
-- **855** v245 : accueil du style artiste sur le modèle d'Amine : axPlayHtml:860 axBigBtn:865 axTitleHtml:868
+- **460** v216 : nouvelle disposition du style artiste, d'après les maquettes d'Amine : ax3Build:479 ax3Put1:493 ax3Put:512 ax3Back:533 ax3Phase:545 ax3Zoom:657 brumeDecoupee:738 axFarDraw:760
+- **870** v245 : accueil du style artiste sur le modèle d'Amine : axPlayHtml:875 axBigBtn:880 axTitleHtml:883
 
 ### src/game-coll.js
 
@@ -316,7 +316,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-17964 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1380 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+18041 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1395 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -686,3 +686,5 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17926 les petits boutons du haut (pause, son…) gardent leur taille mais se touchent sur 44 px de
 - 17936 ferraille du bouton Troc : petite pastille dans le coin (elle tombait sous le bouton, comm
 - 17955 v451 : carnet des combos (game-carnet.js) : lignes des Succès, pastille teintée selon la m
+- 17964 ===== v457 : ordinateur, main à droite (demande d'Amine) : le plateau prend toute la haute
+- 17974 le porte-cartes garde ses proportions de bois, calculées sur la largeur de la colonne (--a

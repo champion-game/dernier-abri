@@ -464,6 +464,17 @@ function axMurMask() {
 // Téléphone en hauteur : les mêmes éléments, empilés. Les éléments sont déplacés dans #ax3 ; une marque reste à leur place
 // d'origine pour les y remettre (style classique, téléphone tourné).
 const AX3 = { el: null, mv: [] };
+// v457 : version d'essai de la main à droite sur ordinateur, activée par le lien ?pc=droite (retenue), annulée par ?pc=bas
+const MAIN_DROITE_ESSAI = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get('pc');
+    if (q === 'droite') localStorage.setItem('abri-pc-droite', '1');
+    if (q === 'bas') localStorage.removeItem('abri-pc-droite');
+    return localStorage.getItem('abri-pc-droite') === '1';
+  } catch (e) {
+    return false;
+  }
+})();
 // v237 : aussi sur téléphone tourné (plateau encadré à gauche, bac à droite)
 function ax3Build() {
   if (AX3.el) return AX3.el;
@@ -509,7 +520,7 @@ function ax3Put() {
     ax3Put1($('#axRd'), ['#pRes', '#pDisc']);
     ax3Put1($('#axBoard'), ['#map', '#axBord', '#lure', '#coups']); // v347 : leurre posé sur le plateau ; v388 : coups de l'abri au-dessus
     // v457 : sur ordinateur, le porte-cartes et la main passent dans la colonne de droite et le plateau prend toute la hauteur
-    const mainDroite = DE.classList.contains('felton');
+    const mainDroite = DE.classList.contains('felton') && MAIN_DROITE_ESSAI;
     DE.classList.toggle('axmd', mainDroite);
     ax3Put1($('#axBac'), [$('#axBac .axbac-f'), '#hand', $('#axBac .axbac-a')]);
     if (mainDroite) ax3Put1($('#axMain'), ['#axBac']);
