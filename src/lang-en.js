@@ -3064,7 +3064,7 @@ I18N.en = {
   'Tenu {0}, {1}.': 'Held {0}, {1}.',
   'Certaines formes de défenses et de pièges forment un <b>plan</b> : il prend un nom sur le plateau et donne un bonus la nuit. Chaque nouveau plan : <b>+{0} points de survie</b> et un indice d’évolution. Chaque nuit tenue avec un plan compte pour sa médaille.':
     'Some shapes of defenses and traps form a <b>blueprint</b>: it gets a name on the board and gives a bonus at night. Each new blueprint: <b>+{0} survival points</b> and an evolution hint. Each night held with a blueprint counts toward its medal.',
-  // v460 : roue d'actions
+  // v461 : roue d'actions
   'Réarmer · {0} énergie': 'Rearm · {0} energy',
   Déplacer: 'Move',
   Rappeler: 'Recall',

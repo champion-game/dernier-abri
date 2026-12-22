@@ -1,4 +1,4 @@
-// v460 : roue d'actions (choix d'Amine, maquette A). Quand on touche un élément posé (unité, piège, mur),
+// v461 : roue d'actions (choix d'Amine, maquette A). Quand on touche un élément posé (unité, piège, mur),
 // une petite roue de boutons ronds s'ouvre autour de lui : Talents, Rappeler, Réarmer, Désamorcer, Déplacer, Fiche.
 // Elle remplace les boutons de la fiche (bande d'info, ou bas du plateau sur téléphone) pendant un déplacement.
 // Les boutons passent par clicBoutonsAction (game-ui.js), comme les anciens ; le reste de la roue laisse passer

@@ -18038,7 +18038,7 @@ html.artx.ax3.felton.axmd #ax3 .axbig .cf {
 html.artx.ax3.felton.axmd #ax3 #info {
   margin-top: auto !important;
 }
-/* v460 : roue d'actions autour de l'élément touché sur le plateau (game-roue.js, maquette A choisie par Amine) */
+/* v461 : roue d'actions autour de l'élément touché sur le plateau (game-roue.js, maquette A choisie par Amine) */
 #roue {
   position: fixed;
   inset: 0;
