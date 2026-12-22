@@ -26,6 +26,7 @@ const CORE = [
   'src/game-artx.js',
   'src/game-coll.js',
   'src/game-carnet.js',
+  'src/game-roue.js',
   'src/game-fx3.js',
   'src/game-fx5.js',
   'src/game-repliques.js',

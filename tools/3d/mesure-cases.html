@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mesure des cases des zombies 3D</title>
+  </head>
+  <body style="background: #223; color: #ddd; font: 14px monospace">
+    <!-- v462 : rend chaque zombie dans chaque animation (8 instants) et mesure la place qu'il occupe autour de son point
+         d'ancrage, en fractions de 1,24 m. Doit tenir dans la case de zombiesEnDirect (src/game-3d.js) :
+         largeur ±0,43, hauteur de -0,63 à +0,82. Ouvrir avec un petit serveur local depuis la racine du dépôt. -->
+    <pre id="sortie">Mesure en cours…</pre>
+    <script src="../../assets/lib/three.min.js"></script>
+    <script src="../../assets/lib/fflate.min.js"></script>
+    <script src="../../assets/lib/FBXLoader.js"></script>
+    <script src="../../assets/lib/BufferGeometryUtils.js"></script>
+    <script src="../../assets/lib/SkeletonUtils.js"></script>
+    <script src="../../src/zombies-3d.js"></script>
+    <script>
+      const CASE_JEU = { gauche: -0.43, droite: 0.43, haut: -0.63, bas: 0.82 };
+      async function mesurer() {
+        const M = zombiesMixamo(THREE);
+        const base = await (await fetch('../../assets/3d/xbot.fbx')).arrayBuffer();
+        const json = await (await fetch('../../assets/3d/zombies-clips.json')).json();
+        const CLIPS = {};
+        for (const n in json) CLIPS[n] = THREE.AnimationClip.parse(json[n]);
+        const corps = new THREE.FBXLoader().parse(base, '');
+        const MONDE = 1.24,
+          PX_CASE = 60,
+          PX = 3 * PX_CASE; // vue de 3 cases autour du zombie
+        const toile = document.createElement('canvas');
+        const rendu = new THREE.WebGLRenderer({ canvas: toile, alpha: true, preserveDrawingBuffer: true });
+        rendu.setPixelRatio(1);
+        rendu.setSize(PX, PX, false);
+        rendu.setClearColor(0, 0);
+        const scene = new THREE.Scene();
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1));
+        const D = (3 * MONDE) / 2,
+          cam = new THREE.OrthographicCamera(-D, D, D, -D, 0.1, 50);
+        cam.position.set(0, 20, 0.001); // même vue que le jeu : du dessus, l'avant du zombie vers le bas
+        cam.up.set(0, 0, -1);
+        cam.lookAt(0, 0, 0);
+        const lecture = document.createElement('canvas');
+        lecture.width = lecture.height = PX;
+        const g = lecture.getContext('2d', { willReadFrequently: true });
+        const resultats = [];
+        for (const Z of M.ROSTER) {
+          const m = THREE.SkeletonUtils.clone(corps);
+          m.traverse(o => {
+            if (o.isSkinnedMesh) o.geometry = o.geometry.clone();
+          });
+          M.habiller(m, Z);
+          M.fusionner(m);
+          const cadre = Z.id === 'crawl' ? 1.45 : 1; // comme dans le jeu
+          m.scale.setScalar(0.01 / cadre);
+          m.position.set(0, 0, -0.12 / cadre);
+          scene.add(m);
+          const melangeur = new THREE.AnimationMixer(m);
+          const boite = [9, 9, -9, -9]; // gauche, haut, droite, bas
+          for (const nom in CLIPS) {
+            melangeur.stopAllAction();
+            melangeur.clipAction(CLIPS[nom]).reset().play();
+            for (let i = 0; i < 8; i++) {
+              melangeur.setTime((CLIPS[nom].duration * i) / 8);
+              rendu.render(scene, cam);
+              g.clearRect(0, 0, PX, PX);
+              g.drawImage(toile, 0, 0);
+              const d = g.getImageData(0, 0, PX, PX).data;
+              for (let y = 0; y < PX; y++)
+                for (let x = 0; x < PX; x++)
+                  if (d[(y * PX + x) * 4 + 3] > 20) {
+                    const cx = (x + 0.5) / PX_CASE - 1.5,
+                      cy = (y + 0.5) / PX_CASE - 1.5;
+                    boite[0] = Math.min(boite[0], cx);
+                    boite[1] = Math.min(boite[1], cy);
+                    boite[2] = Math.max(boite[2], cx);
+                    boite[3] = Math.max(boite[3], cy);
+                  }
+            }
+          }
+          scene.remove(m);
+          const tient =
+            boite[0] >= CASE_JEU.gauche &&
+            boite[2] <= CASE_JEU.droite &&
+            boite[1] >= CASE_JEU.haut &&
+            boite[3] <= CASE_JEU.bas;
+          resultats.push({ id: Z.id, boite: boite.map(v => +v.toFixed(2)), tient });
+        }
+        document.getElementById('sortie').textContent = resultats
+          .map(r => (r.tient ? 'tient    ' : 'DÉBORDE  ') + r.id.padEnd(7) + ' ' + r.boite.join('  '))
+          .join('\n');
+        return resultats;
+      }
+      window.resultat = mesurer();
+    </script>
+  </body>
+</html>

@@ -947,13 +947,9 @@ function renderBase() {
               : _t(' Touche un emplacement.'));
   } else if (S.moveFrom !== null && G.grid[S.moveFrom])
     info.innerHTML =
+      // v461 : Talents, Rappeler, Réarmer et Désamorcer sont dans la roue d'actions autour de l'élément (game-roue.js)
       ficheUnite(G.grid[S.moveFrom]) +
-      boutonsNiveau(S.moveFrom) +
-      `<span class="uf-aide">${_t(' Touche une case libre en bleu pour la déplacer.')}</span>` +
-      (Z.canRecall(G, S.moveFrom)
-        ? ' <button type="button" class="recall" data-a="recall">' + ii('back') + _t(' Rappeler</button>')
-        : '') +
-      boutonsPiege(S.moveFrom);
+      `<span class="uf-aide">${_t(' Touche une case libre en bleu pour la déplacer.')}</span>`;
   else if (S.inspect !== null && G.grid[S.inspect])
     info.innerHTML =
       ficheUnite(G.grid[S.inspect]) +

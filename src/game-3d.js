@@ -686,11 +686,18 @@
       CLIPS[nom] = THREE.AnimationClip.parse(json[nom]);
       CLIPS[nom].uuid = THREE.MathUtils.generateUUID(); // sans identifiant, le moteur confond tous les clips
     }
-    // la grille : une case de 1,24 m (le zombie et ses bras tendus) par zombie, vue du dessus
+    // la grille : une case par zombie, vue du dessus. CASE = pixels pour 1,24 m (MONDE), l'échelle des sprites.
+    // v462 : case en rectangle, mesurée sur toutes les animations (tools/3d/mesure-cases.html) : un zombie occupe
+    // 0,78 × 1,33 fois 1,24 m (bras et tête en avant, ventre du Gros). La case carrée de 1,24 m coupait mains, tête et
+    // arme, et ces morceaux réapparaissaient en haut de la case voisine. Case de 0,86 × 1,45, recentrée de DECY.
     const CASE = caseNette(112, 34 * 1.3 * 1.5, 168),
       GRILLE = 8,
       MONDE = 1.24,
-      DEMI = (MONDE * GRILLE) / 2;
+      CASE_L = Math.round(CASE * 0.86), // pixels de large d'une case
+      CASE_H = Math.round(CASE * 1.45), // pixels de haut
+      LARGE = (MONDE * CASE_L) / CASE, // mètres
+      HAUT = (MONDE * CASE_H) / CASE,
+      DECY = 0.095; // centre de la case sous le point d'ancrage du dessin, en fractions de MONDE (vers l'avant du zombie)
     const toile = document.createElement('canvas'),
       copie = creerCopie2D();
     const rendu = new THREE.WebGLRenderer({
@@ -700,7 +707,7 @@
       preserveDrawingBuffer: false,
     });
     rendu.setPixelRatio(1);
-    rendu.setSize(CASE * GRILLE, CASE * GRILLE, false);
+    rendu.setSize(CASE_L * GRILLE, CASE_H * GRILLE, false);
     rendu.setClearColor(0x000000, 0);
     const scene = new THREE.Scene();
     const ciel = new THREE.HemisphereLight(0xdfe6ff, 0x5a4a30, 0.75);
@@ -712,7 +719,14 @@
     const contreJour = new THREE.DirectionalLight(0xa8c4ff, 0.35);
     contreJour.position.set(3, 6, -8);
     scene.add(contreJour);
-    const cam = new THREE.OrthographicCamera(-DEMI, DEMI, DEMI, -DEMI, 0.1, 50);
+    const cam = new THREE.OrthographicCamera(
+      (-LARGE * GRILLE) / 2,
+      (LARGE * GRILLE) / 2,
+      (HAUT * GRILLE) / 2,
+      (-HAUT * GRILLE) / 2,
+      0.1,
+      50,
+    );
     cam.position.set(0, 20, 0.001);
     cam.up.set(0, 0, -1);
     cam.lookAt(0, 0, 0);
@@ -787,9 +801,9 @@
       NUIT.preparer(obj);
       obj.userData.mixer = obj.userData.mixer || new THREE.AnimationMixer(obj);
       obj.position.set(
-        -DEMI + ((c % GRILLE) + 0.5) * MONDE,
+        (-LARGE * GRILLE) / 2 + ((c % GRILLE) + 0.5) * LARGE,
         0,
-        -DEMI + (Math.floor(c / GRILLE) + 0.5) * MONDE - mod.decale,
+        (-HAUT * GRILLE) / 2 + (Math.floor(c / GRILLE) + 0.5) * HAUT - mod.decale - DECY * MONDE,
       );
       scene.add(obj);
       inst = {
@@ -855,16 +869,19 @@
       inst.action = a;
       inst.geste = geste;
     }
-    // position des yeux dans la case, en pixels depuis son centre (les repères suivent la tête animée)
+    // position des yeux, en pixels (échelle CASE) depuis le point d'ancrage du dessin (les repères suivent la tête animée)
     const point = new THREE.Vector3();
     function reperesYeux(inst) {
       if (!inst.oeils) inst.oeils = ['oeilG', 'oeilD'].map(n => inst.obj.getObjectByName(n));
       if (!inst.oeils[0]) return;
       inst.yeux = inst.oeils.map(o => {
         o.getWorldPosition(point).project(cam); // coordonnées de -1 à 1 sur toute la grille
-        const px = ((point.x + 1) / 2) * CASE * GRILLE,
-          py = ((1 - point.y) / 2) * CASE * GRILLE;
-        return [px - ((inst.case % GRILLE) + 0.5) * CASE, py - (Math.floor(inst.case / GRILLE) + 0.5) * CASE];
+        const px = ((point.x + 1) / 2) * CASE_L * GRILLE,
+          py = ((1 - point.y) / 2) * CASE_H * GRILLE;
+        return [
+          px - ((inst.case % GRILLE) + 0.5) * CASE_L,
+          py - (Math.floor(inst.case / GRILLE) + 0.5) * CASE_H + DECY * CASE,
+        ];
       });
     }
     // cadence du rendu selon la qualité partagée ; coupure si l'appareil ne suit vraiment pas
@@ -1032,16 +1049,17 @@
         inst.rot = m === 'rot' ? a - (inst.mod.sansBase ? 0 : b) : 0;
         if (m === 'rot') ctx.rotate(inst.rot);
         ctx.imageSmoothingQuality = 'medium'; // v400 : lissage moyen (v397 'low' : bords plus durs ; 'high' : plus coûteux)
+        // sz = taille dessinée de 1,24 m : la case rectangulaire garde la même échelle, décalée de DECY
         ctx.drawImage(
           copie,
-          (inst.case % GRILLE) * CASE,
-          Math.floor(inst.case / GRILLE) * CASE,
-          CASE,
-          CASE,
-          -sz / 2,
-          -sz / 2,
-          sz,
-          sz,
+          (inst.case % GRILLE) * CASE_L,
+          Math.floor(inst.case / GRILLE) * CASE_H,
+          CASE_L,
+          CASE_H,
+          (-sz * CASE_L) / CASE / 2,
+          -sz * (CASE_H / CASE / 2 - DECY),
+          (sz * CASE_L) / CASE,
+          (sz * CASE_H) / CASE,
         );
         ctx.restore();
         return true;
