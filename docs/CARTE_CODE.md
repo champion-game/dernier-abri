@@ -6,7 +6,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (3068 lignes)
+2. `src/lang-en.js` (3073 lignes)
 3. `src/data-cartes.js` (2310 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (93 lignes)
@@ -15,7 +15,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 8. `src/art-liste.js` (3 lignes)
 9. `src/game.js` (2028 lignes)
 10. `src/game-draw.js` (8147 lignes)
-11. `src/game-ui.js` (3153 lignes)
+11. `src/game-ui.js` (3149 lignes)
 12. `src/game-screens.js` (1968 lignes)
 13. `src/game-menu.js` (912 lignes)
 14. `src/game-anim.js` (1317 lignes)
@@ -24,13 +24,14 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 17. `src/game-artx.js` (945 lignes)
 18. `src/game-coll.js` (1269 lignes)
 19. `src/game-carnet.js` (291 lignes)
-20. `src/game-fx3.js` (569 lignes)
-21. `src/game-fx5.js` (894 lignes)
-22. `src/game-repliques.js` (174 lignes)
-23. `src/game-load.js` (216 lignes)
-24. `src/game-accueil.js` (267 lignes)
-25. `src/game-menufx.js` (299 lignes)
-26. `src/game-3d.js` (2109 lignes)
+20. `src/game-roue.js` (184 lignes)
+21. `src/game-fx3.js` (569 lignes)
+22. `src/game-fx5.js` (894 lignes)
+23. `src/game-repliques.js` (174 lignes)
+24. `src/game-load.js` (216 lignes)
+25. `src/game-accueil.js` (267 lignes)
+26. `src/game-menufx.js` (299 lignes)
+27. `src/game-3d.js` (2109 lignes)
 
 ## Fonctions enveloppées
 
@@ -66,21 +67,21 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 
 | Fonction | Base | Ajouts (ordre de chargement) |
 |---|---|---|
-| `render` | game-ui.js:806 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:561, après game-artx.js:610, après game-carnet.js:188, après game-fx5.js:794 |
+| `render` | game-ui.js:806 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:561, après game-artx.js:610, après game-carnet.js:188, après game-roue.js:179, après game-fx5.js:794 |
 | `playEvents` | game-ui.js:10 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
 | `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:564, après game-artx.js:935 |
-| `feltLayout` | game-ui.js:2985 | avant game-artx.js:552, après game-artx.js:555, après game-artx.js:674 |
-| `show` | game-screens.js:842 | après game-anim.js:1295, avant game-menufx.js:269, après game-menufx.js:279 |
+| `show` | game-screens.js:842 | après game-anim.js:1295, après game-roue.js:180, avant game-menufx.js:269, après game-menufx.js:279 |
+| `feltLayout` | game-ui.js:2981 | avant game-artx.js:552, après game-artx.js:555, après game-artx.js:674 |
 | `showAch` | game.js:1063 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
-| `resumeWave` | game-ui.js:2798 | avant game-anim.js:999, après game-anim.js:1002 |
-| `tapCell` | game-ui.js:2632 | avant game-ui.js:3140, après game-ui.js:3147 |
+| `hide` | game-screens.js:901 | après game-roue.js:181, avant game-menufx.js:27 |
+| `resumeWave` | game-ui.js:2794 | avant game-anim.js:999, après game-anim.js:1002 |
+| `tapCell` | game-ui.js:2628 | avant game-ui.js:3136, après game-ui.js:3143 |
 | `title` | game-menu.js:494 | avant game-artx.js:326, après game-artx.js:334 |
 | `axGlow` | game-artx.js:259 | après game-accueil.js:251 |
 | `dawnStep` | game-screens.js:30 | après game-anim.js:332 |
 | `giftScreen` | game-screens.js:508 | après game-anim.js:765 |
-| `hide` | game-screens.js:901 | avant game-menufx.js:27 |
 | `keepEnd` | game-menu.js:633 | avant game-fiche.js:203 |
-| `mergeFx` | game-ui.js:1796 | après game-anim.js:846 |
+| `mergeFx` | game-ui.js:1792 | après game-anim.js:846 |
 | `nightBanner` | game-menu.js:267 | après game-fx2.js:283 |
 | `optionsScreen` | game-screens.js:714 | après game-artx.js:924 |
 | `pilesHtml` | game.js:1862 | après game-artx.js:596 |
@@ -185,8 +186,8 @@ _t:19 _tPage:41
 > Dernier Abri : interface du jour et de la nuit (fiche, main, plateau, déroulé de la nuit).
 
 - **3** combat events → visuals : playEvents:7 playEventsBase:10 weaponSoundByKind:617 sndPan:624 showHeal:632
-- **663** UI : ficheHtml:665 trackHtml:696 tagsHtml:713 shelHit:741 shelHitBase:744 placerActionsTelephone:765 trocSync:784 majHtml:797 render:803 renderBase:806 boutonsNiveau:1061 clicBoutonsAction:1070 fireAmmo:1112 updatePreview:1136 curAt:1340 useBuild:1361 spentTrace:1369 countPlay:1377 placeLineUI:1388 dmgInfo:1439 dmgSnap:1453 bonusMsg:1461 ficheUnite:1505 unitLine:1513 trapStateLine:1611 boutonsPiege:1622 actionPiege:1631 hint:1732 showHint:1741 checkHints:1769 mergeFx:1793 mergeFxBase:1796 chainFx:1836 comboFx:1862 comboGeste:1894 caseClignote:1933
-- **1953** v427 : animations des combos d'éléments : halo:1962 eclairEcran:1981 zigzag:1993 embraseFx:2025 ondeFx:2038 zapFx:2087 nuee:2122 deflagFx:2131 vapeurFx:2170 foudreFx:2199 bouleFx:2211 toxiqueFx:2237 glisseFx:2247 gelFx:2268 brisFx:2276 lureFx:2284 lureReady:2292 lureBtn:2296 toggleLure:2310 playLure:2317 coupReady:2330 coupBtns:2333 playCoup:2361 abriPostSel:2402 abvEl:2406 abvSlotHtml:2418 abriOvSync:2425 abvKeep:2473 abvClose:2489 abvClick:2499 abriPutSlot:2510 playReact:2535 snapUndo:2574 doUndo:2589 squadFx:2616 tapCell:2629 tapCellBase:2632 peekScreen:2770 wavePause:2783 resumeWave:2795 resumeWaveBase:2798 countBosses:2813 slowOnBoss:2816 night:2821 noterErreurNuit:2904 afficherPertesDuTour:2913 finDeNuit:2933 feltLayout:2982 feltLayoutBase:2985 ftPioche:3028 ftHorde:3052 ftJournal:3068 feltTabs:3096
+- **663** UI : ficheHtml:665 trackHtml:696 tagsHtml:713 shelHit:741 shelHitBase:744 placerActionsTelephone:765 trocSync:784 majHtml:797 render:803 renderBase:806 boutonsNiveau:1057 clicBoutonsAction:1066 fireAmmo:1108 updatePreview:1132 curAt:1336 useBuild:1357 spentTrace:1365 countPlay:1373 placeLineUI:1384 dmgInfo:1435 dmgSnap:1449 bonusMsg:1457 ficheUnite:1501 unitLine:1509 trapStateLine:1607 boutonsPiege:1618 actionPiege:1627 hint:1728 showHint:1737 checkHints:1765 mergeFx:1789 mergeFxBase:1792 chainFx:1832 comboFx:1858 comboGeste:1890 caseClignote:1929
+- **1949** v427 : animations des combos d'éléments : halo:1958 eclairEcran:1977 zigzag:1989 embraseFx:2021 ondeFx:2034 zapFx:2083 nuee:2118 deflagFx:2127 vapeurFx:2166 foudreFx:2195 bouleFx:2207 toxiqueFx:2233 glisseFx:2243 gelFx:2264 brisFx:2272 lureFx:2280 lureReady:2288 lureBtn:2292 toggleLure:2306 playLure:2313 coupReady:2326 coupBtns:2329 playCoup:2357 abriPostSel:2398 abvEl:2402 abvSlotHtml:2414 abriOvSync:2421 abvKeep:2469 abvClose:2485 abvClick:2495 abriPutSlot:2506 playReact:2531 snapUndo:2570 doUndo:2585 squadFx:2612 tapCell:2625 tapCellBase:2628 peekScreen:2766 wavePause:2779 resumeWave:2791 resumeWaveBase:2794 countBosses:2809 slowOnBoss:2812 night:2817 noterErreurNuit:2900 afficherPertesDuTour:2909 finDeNuit:2929 feltLayout:2978 feltLayoutBase:2981 ftPioche:3024 ftHorde:3048 ftJournal:3064 feltTabs:3092
 
 ### src/game-screens.js
 
@@ -260,6 +261,12 @@ _t:19 _tPage:41
 
 carnetNouvelIndice:38 carnetRecette:56 carnetSauverPlusTard:63 carnetCombo:68 carnetAnnonce:84 carnetRecordTxt:100 carnetSuivantTxt:104 carnetOnglets:115 carnetCombosHtml:123 carnetEvoHtml:143 carnetScreen:156 planVerif:171 plansJour:192 planAnnonce:232 planNuitTenue:249 carnetPlansHtml:272
 
+### src/game-roue.js
+
+> v461 : roue d'actions (choix d'Amine, maquette A). Quand on touche un élément posé (unité,
+
+roueVisible:29 roueActions:38 rouePlaces:63 roueCentre:86 roueSync:93 roueGarderNomsVisibles:135 roueFiche:167
+
 ### src/game-fx3.js
 
 > v230 : quatrième série d'effets (validée par Amine). Affichage seulement, aucune règle ne 
@@ -316,7 +323,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-18041 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1395 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+18161 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1395 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -688,3 +695,5 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17955 v451 : carnet des combos (game-carnet.js) : lignes des Succès, pastille teintée selon la m
 - 17964 ===== v457 : ordinateur, main à droite (demande d'Amine) : le plateau prend toute la haute
 - 17974 le porte-cartes garde ses proportions de bois, calculées sur la largeur de la colonne (--a
+- 18041 v461 : roue d'actions autour de l'élément touché sur le plateau (game-roue.js, maquette A 
+- 18145 ouverture : les boutons sortent du centre l'un après l'autre

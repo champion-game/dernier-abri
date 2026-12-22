@@ -18038,3 +18038,123 @@ html.artx.ax3.felton.axmd #ax3 .axbig .cf {
 html.artx.ax3.felton.axmd #ax3 #info {
   margin-top: auto !important;
 }
+/* v461 : roue d'actions autour de l'élément touché sur le plateau (game-roue.js, maquette A choisie par Amine) */
+#roue {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+}
+#roue[hidden] {
+  display: none;
+}
+#roue .roue-sel {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid #f2b632;
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(242, 182, 50, 0.5);
+}
+#roue .roue-b {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  padding: 0;
+  border-radius: 50%;
+  background: #1b1612;
+  border: 2px solid #d9c9a3;
+  color: #f1e6c8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#roue .roue-b svg {
+  width: 22px;
+  height: 22px;
+}
+#roue .roue-b.dore {
+  border-color: #f2b632;
+  color: #f2b632;
+  box-shadow:
+    0 0 0 3px rgba(242, 182, 50, 0.25),
+    0 3px 8px rgba(0, 0, 0, 0.6);
+}
+#roue .roue-b.rouge {
+  border-color: #e0553f;
+  color: #ff8a73;
+}
+#roue .roue-b:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#roue .roue-n {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: #f2b632;
+  color: #1b1612;
+  font: 600 11px/18px var(--ax-head);
+  text-align: center;
+}
+#roue .roue-t {
+  position: absolute;
+  font: 600 11px/1 var(--ax-head);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f1e6c8;
+  background: rgba(20, 16, 12, 0.92);
+  padding: 4px 7px;
+  border-radius: 9px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#roue .roue-t.dore {
+  color: #f2b632;
+}
+#roue .roue-t.rouge {
+  color: #ff8a73;
+}
+#roue .roue-t.h {
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+#roue .roue-t.b {
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+#roue .roue-t.d {
+  left: calc(100% + 5px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+#roue .roue-t.g {
+  right: calc(100% + 5px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* ouverture : les boutons sortent du centre l'un après l'autre */
+#roue.ouvre .roue-b {
+  animation: roueOuvre 0.16s ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes roueOuvre {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #roue.ouvre .roue-b {
+    animation: none;
+  }
+}
