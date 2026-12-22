@@ -1338,5 +1338,6 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
 - **Fortin** : un tireur dans un enclos (la horde ne peut pas l’atteindre sans casser une défense) : +1 portée. Quatre défenses autour d’une case suffisent, car les zombies ne passent pas en diagonale entre deux murs.
 - **Chicane** : un piège (qui ne bloque pas) avec une défense de chaque côté, face à face : +3 dégâts.
 - **Nid de tireur** : un tireur perché sur un mur qui fait partie d’un Rempart : +1 dégât.
+- v460 : le jour, chaque plan est encadré en doré sur le plateau, avec son nom sur une étiquette (le nom qui flottait une seconde ne se lisait pas).
 - Carnet, onglet **Plans** : la première fois qu’un plan se forme, +10 points de survie et un indice d’évolution, comme un combo. Chaque nuit commencée avec un plan compte pour sa médaille (bronze 3 nuits, argent 10, or 25). Les plans pas encore trouvés montrent un indice (« Un piège bien encadré… »).
 - Autres pistes proposées et pas faites : murs qui progressent et se réparent un peu à l’aube, renforcer les murs avec la ferraille, chemin de la horde visible le jour.

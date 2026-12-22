@@ -175,21 +175,63 @@ function planVerif() {
     memePartie = planVu.g === G;
   if (S.busy) {
     if (memePartie && planVu.nuit !== G.night) planNuitTenue(liste);
-    planVu = { g: G, cles, nuit: G.night };
+    planVu = { g: G, cles, nuit: G.night, liste: [], nes: new Map() };
     return;
   }
   if (memePartie) liste.filter(p => !planVu.cles.has(planCle(p))).forEach(planAnnonce);
-  planVu = { g: G, cles, nuit: memePartie ? planVu.nuit : G.night };
+  // date de formation de chaque plan, pour faire briller son cadre quelques instants
+  const nes = new Map(),
+    maintenant = performance.now();
+  liste.forEach(p => nes.set(planCle(p), memePartie ? (planVu.nes && planVu.nes.get(planCle(p))) || maintenant : 0));
+  planVu = { g: G, cles, nuit: memePartie ? planVu.nuit : G.night, liste, nes };
 }
 apres('render', planVerif);
+// le jour : un cadre doré autour des cases de chaque plan, et son nom sur une étiquette (le Nid sous sa case,
+// pour ne pas couvrir celle du Rempart). Le cadre brille PLAN_BRILLE ms après la formation du plan.
+const PLAN_BRILLE = 2500;
+function plansJour(now) {
+  if (planVu.g !== G || !planVu.liste || !planVu.liste.length) return;
+  ctx.save();
+  ctx.font = `600 13px ${FONT_CHIFFRE}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const p of planVu.liste) {
+    const pts = p.cells.map(tc),
+      x0 = Math.min(...pts.map(q => q.x)) - T * 0.47,
+      x1 = Math.max(...pts.map(q => q.x)) + T * 0.47,
+      y0 = Math.min(...pts.map(q => q.y)) - T * 0.47,
+      y1 = Math.max(...pts.map(q => q.y)) + T * 0.47,
+      age = now - (planVu.nes.get(planCle(p)) || 0),
+      eclat = age < PLAN_BRILLE ? 1 - age / PLAN_BRILLE : 0;
+    ctx.strokeStyle = PLAN_COULEUR;
+    ctx.shadowColor = PLAN_COULEUR;
+    ctx.shadowBlur = 6 + 14 * eclat;
+    ctx.lineWidth = 5 + 3 * eclat;
+    ctx.fillStyle = `rgba(224,176,112,${0.14 + 0.2 * eclat})`;
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.globalAlpha = 1;
+    ctx.setLineDash(p.id === 'rempart' ? [] : [12, 7]);
+    ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    const nom = Z.PLANS[p.id].n.toUpperCase(),
+      w = ctx.measureText(nom).width + 10,
+      cx = (x0 + x1) / 2,
+      cy = p.id === 'nid' ? y1 : y0;
+    ctx.fillStyle = 'rgba(28,20,10,.9)';
+    ctx.lineWidth = 2;
+    ctx.fillRect(cx - w / 2, cy - 10, w, 20);
+    ctx.strokeRect(cx - w / 2, cy - 10, w, 20);
+    ctx.fillStyle = PLAN_COULEUR;
+    ctx.fillText(nom, cx, cy + 1);
+  }
+  ctx.restore();
+}
 // un plan vient de se former : son nom sur ses cases, et la découverte au carnet la première fois
 function planAnnonce(p) {
-  const D = Z.PLANS[p.id],
-    c = p.cells[Math.floor((p.cells.length - 1) / 2)],
-    pt = tc(c);
+  const D = Z.PLANS[p.id];
   p.cells.forEach(j => caseClignote(j, PLAN_COULEUR, 0));
-  const nom = floatTxt(pt.x, pt.y - 34, D.n, PLAN_COULEUR, 22);
-  if (nom) nom.pop = 2;
   try {
     SFX.play('lvl');
   } catch (e) {}
