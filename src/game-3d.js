@@ -687,7 +687,7 @@
       CLIPS[nom].uuid = THREE.MathUtils.generateUUID(); // sans identifiant, le moteur confond tous les clips
     }
     // la grille : une case par zombie, vue du dessus. CASE = pixels pour 1,24 m (MONDE), l'échelle des sprites.
-    // v460 : case en rectangle, mesurée sur toutes les animations (tools/3d/mesure-cases.html) : un zombie occupe
+    // v461 : case en rectangle, mesurée sur toutes les animations (tools/3d/mesure-cases.html) : un zombie occupe
     // 0,78 × 1,33 fois 1,24 m (bras et tête en avant, ventre du Gros). La case carrée de 1,24 m coupait mains, tête et
     // arme, et ces morceaux réapparaissaient en haut de la case voisine. Case de 0,86 × 1,45, recentrée de DECY.
     const CASE = caseNette(112, 34 * 1.3 * 1.5, 168),
