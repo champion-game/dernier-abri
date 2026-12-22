@@ -116,7 +116,7 @@ function carnetOnglets(o) {
   const nEvo = (META.evo || []).filter(k => Z.EVO[k]).length;
   const b = (a, on, txt) =>
     `<button type="button" role="tab" data-a="${a}" aria-selected="${on}" class="${on ? 'on' : ''}">${txt}</button>`;
-  return `<div class="opt-onglets" role="tablist">${b('carnet', o === 'combos', _t`Combos (${carnetTrouves().length})`)}${b('evo', o === 'evo', _t`Évolutions ${nEvo}/${Z.EVO_KEYS.length}`)}</div>`;
+  return `<div class="opt-onglets" role="tablist">${b('carnet', o === 'combos', _t`Combos (${carnetTrouves().length})`)}${b('evo', o === 'evo', _t`Évolutions ${nEvo}/${Z.EVO_KEYS.length}`)}${b('carnetplans', o === 'plans', _t`Plans (${planTrouves().length})`)}</div>`;
 }
 // lignes et tuiles des Succès (achi, stile) pour rester dans le style du jeu
 const carnetTuile = (v, l) => `<div class="stile"><b>${v}</b><span>${l}</span></div>`;
@@ -154,7 +154,95 @@ function carnetEvoHtml() {
 }
 // le carnet : o = 'combos' ou 'evo'
 function carnetScreen(o) {
-  show(`<h2 class="pw">${_t('Le carnet')}</h2>${carnetOnglets(o)}${o === 'evo' ? carnetEvoHtml() : carnetCombosHtml()}
+  show(`<h2 class="pw">${_t('Le carnet')}</h2>${carnetOnglets(o)}${o === 'evo' ? carnetEvoHtml() : o === 'plans' ? carnetPlansHtml() : carnetCombosHtml()}
   <button type="button" class="go" data-a="coll">${_t('Collection')}</button><button type="button" class="skip" data-a="title">${_t('Accueil')}</button>`);
 }
 ACT.carnet = () => carnetScreen('combos');
+
+/* v459 : plans de construction (Z.PLANS). Le jour, une forme nommée qui apparaît sur le plateau s'annonce sur ses cases ;
+   la première fois, elle entre au carnet (+10 points de survie et un indice d'évolution, comme un combo). Chaque nuit
+   commencée avec un plan compte pour sa médaille. META.plans = { id: { fois } } (fois = nuits tenues). */
+const PLAN_COULEUR = '#e0b070';
+const carnetPlans = () => (META.plans = META.plans || {});
+const planTrouves = () => Z.PLAN_KEYS.filter(id => carnetPlans()[id]);
+let planVu = { g: null, cles: new Set(), nuit: 0 };
+const planCle = p => p.id + ':' + p.cells.join(',');
+// après chaque affichage du plateau : nouveaux plans le jour, nuits tenues au début de la nuit
+function planVerif() {
+  if (!G || !G.grid || !Z.planList) return;
+  const liste = Z.planList(G),
+    cles = new Set(liste.map(planCle)),
+    memePartie = planVu.g === G;
+  if (S.busy) {
+    if (memePartie && planVu.nuit !== G.night) planNuitTenue(liste);
+    planVu = { g: G, cles, nuit: G.night };
+    return;
+  }
+  if (memePartie) liste.filter(p => !planVu.cles.has(planCle(p))).forEach(planAnnonce);
+  planVu = { g: G, cles, nuit: memePartie ? planVu.nuit : G.night };
+}
+apres('render', planVerif);
+// un plan vient de se former : son nom sur ses cases, et la découverte au carnet la première fois
+function planAnnonce(p) {
+  const D = Z.PLANS[p.id],
+    c = p.cells[Math.floor((p.cells.length - 1) / 2)],
+    pt = tc(c);
+  p.cells.forEach(j => caseClignote(j, PLAN_COULEUR, 0));
+  const nom = floatTxt(pt.x, pt.y - 34, D.n, PLAN_COULEUR, 22);
+  if (nom) nom.pop = 2;
+  try {
+    SFX.play('lvl');
+  } catch (e) {}
+  const C = carnetPlans();
+  if (C[p.id]) return;
+  C[p.id] = { fois: 0 };
+  META.points = (META.points || 0) + CARNET_PTS;
+  const k = carnetNouvelIndice(),
+    indice = k ? _t` Indice d’évolution : ${carnetRecette(k)}.` : '';
+  saveMeta(META);
+  ACHQ.push(['carnet', 'post', D.n, _t`${D.d} +${CARNET_PTS} points de survie.${indice}`, _t('Nouveau plan')]);
+  showAch();
+}
+// début de nuit : chaque plan présent compte une nuit tenue (une fois par nuit et par plan), médaille éventuelle
+function planNuitTenue(liste) {
+  const C = carnetPlans();
+  [...new Set(liste.map(p => p.id))].forEach(id => {
+    const r = C[id] || (C[id] = { fois: 0 }),
+      avant = Z.planMedal(id, r);
+    r.fois++;
+    const med = Z.planMedal(id, r);
+    if (med > avant) {
+      const k = carnetNouvelIndice(),
+        indice = k ? _t` Indice d’évolution : ${carnetRecette(k)}.` : '';
+      ACHQ.push([
+        'carnet',
+        'medal',
+        Z.PLANS[id].n,
+        _t`${carnetNuits(r.fois)} tenues.${indice}`,
+        _t`Médaille : ${CARNET_MEDAILLES[med]}`,
+      ]);
+      showAch();
+    }
+  });
+  saveMeta(META);
+}
+const carnetNuits = n => (n === 1 ? _t('1 nuit') : _t`${n} nuits`);
+function carnetPlansHtml() {
+  const C = carnetPlans(),
+    trouves = planTrouves(),
+    pistes = Z.PLAN_KEYS.filter(id => !C[id]),
+    medailles = trouves.filter(id => Z.planMedal(id, C[id]) > 0).length;
+  const ligne = id => {
+    const D = Z.PLANS[id],
+      med = Z.planMedal(id, C[id]),
+      suite = med >= D.pal.length ? _t('maîtrisé') : _t`${CARNET_MEDAILLES[med + 1]} à ${carnetNuits(D.pal[med])}`;
+    return `<div class="achi on cn-m${med}"><span class="ach-ic">${ii(med ? 'medal' : 'post')}</span><span><b>${D.n} · ${CARNET_MEDAILLES[med]}</b><em>${D.d} ${_t`Tenu ${carnetNuits(C[id].fois || 0)}, ${suite}.`}</em></span></div>`;
+  };
+  const piste = id =>
+    `<div class="achi"><span class="ach-ic">${ii('lock')}</span><span><b>? ? ?</b><em>${Z.PLANS[id].piste}</em></span></div>`;
+  return `<div class="stiles">${carnetTuile(trouves.length, _t('trouvés'))}${carnetTuile(medailles, _t('médailles'))}</div>
+  <p>${_t`Certaines formes de défenses et de pièges forment un <b>plan</b> : il prend un nom sur le plateau et donne un bonus la nuit. Chaque nouveau plan : <b>+${CARNET_PTS} points de survie</b> et un indice d’évolution. Chaque nuit tenue avec un plan compte pour sa médaille.`}</p>
+  ${trouves.length ? `<h3>${_t('Trouvés')}</h3><div class="achs">${trouves.map(ligne).join('')}</div>` : ''}
+  ${pistes.length ? `<h3>${_t('Pistes')}</h3><div class="achs">${pistes.map(piste).join('')}</div>` : ''}`;
+}
+ACT.carnetplans = () => carnetScreen('plans');

@@ -3099,6 +3099,68 @@ check('légendaire Radio des secours : tir en plus tous les 3 tours collé à l�
     avec = tirs(true);
   ok(avec > sans * 1.5, 'pas de tir en plus : ' + sans + ' → ' + avec);
 });
+// v459 : plans de construction (Rempart, Fortin, Chicane, Nid de tireur)
+{
+  const I = (r, c) => r * Z.N + c;
+  const ids = st => Z.planList(st).map(p => p.id);
+  check('plans : 4 défenses alignées font un Rempart, 3 non', () => {
+    const st = fresh();
+    [2, 3, 4].forEach(c => Z.place(st, 'car', I(2, c), rng(1), true));
+    ok(!ids(st).includes('rempart'), '3 murs ne font pas un rempart');
+    Z.place(st, 'car', I(2, 5), rng(1), true);
+    ok(ids(st).includes('rempart'), '4 murs alignés doivent faire un rempart');
+    ok(Z.planSets(st).rempart.has(I(2, 5)));
+  });
+  check('plans : Chicane (piège entre deux défenses) et Nid de tireur (perché sur un rempart)', () => {
+    const st = fresh();
+    Z.place(st, 'car', I(2, 2), rng(1), true);
+    Z.place(st, 'car', I(2, 4), rng(1), true);
+    Z.place(st, 'trap', I(2, 3), rng(1), true);
+    ok(Z.planSets(st).chicane.has(I(2, 3)), 'le piège encadré doit être en chicane');
+    [5, 6, 7].forEach(c => Z.place(st, 'car', I(3, c), rng(1), true));
+    Z.place(st, 'car', I(3, 8), rng(1), true);
+    Z.place(st, 'gun', I(3, 6), rng(1), true);
+    ok(Z.planSets(st).nid.has(I(3, 6)), 'le tireur perché sur le rempart doit être un nid');
+    ok(
+      Z.dmgParts(st, I(3, 6)).some(p => p.k === 'plan'),
+      'le nid doit donner +1 dégât',
+    );
+  });
+  check('plans : un tireur entouré de défenses fait un Fortin', () => {
+    const st = fresh();
+    const j = I(2, 3);
+    [I(1, 3), I(3, 3), I(2, 2), I(2, 4)].forEach(k => Z.place(st, 'car', k, rng(1), true));
+    Z.place(st, 'axe', j, rng(1), true);
+    ok(!ids(st).includes('fortin'), 'un corps à corps ne fait pas un fortin');
+    const st2 = fresh();
+    [I(1, 3), I(3, 3), I(2, 2), I(2, 4)].forEach(k => Z.place(st2, 'car', k, rng(1), true));
+    Z.place(st2, 'snp', j, rng(1), true);
+    ok(Z.planSets(st2).fortin.has(j), 'le tireur enclos doit être en fortin');
+  });
+  check('plans : un mur de rempart perd 1 PV de moins par coup', () => {
+    // la maison fermée par un anneau de murs : 3 de côté (pas de rempart) ou 5 de côté (remparts)
+    const coup = rempart => {
+      const st = fresh(),
+        lo = rempart ? 3 : 4,
+        hi = rempart ? 7 : 6;
+      for (let r = lo; r <= hi; r++)
+        for (let c = lo; c <= hi; c++)
+          if (r === lo || r === hi || c === lo || c === hi) Z.place(st, 'car', I(r, c), rng(1), true);
+      const murs = () => st.grid.reduce((a, v) => a + (v && v.t === 'car' ? v.hp : 0), 0);
+      Z.startNight(st, rng(1));
+      st.pending = [];
+      st.event = { id: '' };
+      st.z = [{ id: 1, k: 'walk', hp: 50, max: 50, cd: 0, style: 0, pos: I(lo - 1, 5) }];
+      const h0 = murs();
+      Z.step(st);
+      return h0 - murs();
+    };
+    const seul = coup(false),
+      ligne = coup(true);
+    ok(seul > 0, 'le zombie doit frapper le mur');
+    ok(ligne === Math.max(1, seul - 1), 'rempart : ' + ligne + ' au lieu de ' + Math.max(1, seul - 1));
+  });
+}
 // v408 : Bazooka, roquette en zone ; les gros prennent toujours 5 fois plus
 check('Bazooka : roquette en zone, 5 fois plus contre les gros', () => {
   const st = tankNight();

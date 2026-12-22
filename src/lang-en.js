@@ -3042,4 +3042,26 @@ I18N.en = {
   '{0} à {1}': '{0} at {1}',
   Électrocution: 'Electrocution',
   'Évolutions {0}/{1}': 'Evolutions {0}/{1}',
+  Rempart: 'Rampart',
+  'Au moins 4 défenses en ligne droite : chacune perd 1 PV de moins par coup (pas contre les boss).':
+    'At least 4 defenses in a straight line: each loses 1 less HP per hit (not against bosses).',
+  'Des défenses bien alignées…': 'Defenses lined up neatly…',
+  'Un tireur que la horde ne peut pas atteindre sans casser une défense : +1 portée.':
+    'A shooter the horde cannot reach without breaking a defense: +1 range.',
+  'Un tireur bien à l’abri…': 'A shooter safely tucked away…',
+  Chicane: 'Chicane',
+  'Un piège entre deux défenses face à face : +3 dégâts.': 'A trap between two facing defenses: +3 damage.',
+  'Un piège bien encadré…': 'A trap well framed…',
+  'Nid de tireur': 'Sniper nest',
+  'Un tireur perché sur un rempart : +1 dégât.': 'A shooter perched on a rampart: +1 damage.',
+  'Un tireur en hauteur, sur une longue ligne…': 'A shooter up high, on a long line…',
+  'Plans ({0})': 'Blueprints ({0})',
+  '{0} +{1} points de survie.{2}': '{0} +{1} survival points.{2}',
+  'Nouveau plan': 'New blueprint',
+  '{0} tenues.{1}': '{0} held.{1}',
+  '1 nuit': '1 night',
+  '{0} nuits': '{0} nights',
+  'Tenu {0}, {1}.': 'Held {0}, {1}.',
+  'Certaines formes de défenses et de pièges forment un <b>plan</b> : il prend un nom sur le plateau et donne un bonus la nuit. Chaque nouveau plan : <b>+{0} points de survie</b> et un indice d’évolution. Chaque nuit tenue avec un plan compte pour sa médaille.':
+    'Some shapes of defenses and traps form a <b>blueprint</b>: it gets a name on the board and gives a bonus at night. Each new blueprint: <b>+{0} survival points</b> and an evolution hint. Each night held with a blueprint counts toward its medal.',
 };

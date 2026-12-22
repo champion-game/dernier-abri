@@ -494,6 +494,105 @@ const Z = (() => {
     }
     return INNER.filter(j => !seen.has(j) && !isW(j));
   }
+  /* v459 : plans de construction (demande d'Amine : donner plus de place à la construction).
+    Certaines formes de murs et de pièges portent un nom et donnent un bonus pendant la nuit ; le joueur les découvre
+    en construisant (carnet, onglet Plans). Les formes sont relues à chaque tour : un mur qui tombe peut casser un plan. */
+  const PLAN_REMPART_MIN = 4, // défenses alignées pour faire un rempart
+    CHICANE_DMG = 3; // dégâts en plus d'un piège en chicane
+  const PLANS = {
+    rempart: {
+      n: _t('Rempart'),
+      d: _t('Au moins 4 défenses en ligne droite : chacune perd 1 PV de moins par coup (pas contre les boss).'),
+      piste: _t('Des défenses bien alignées…'),
+      pal: [3, 10, 25],
+    },
+    fortin: {
+      n: _t('Fortin'),
+      d: _t('Un tireur que la horde ne peut pas atteindre sans casser une défense : +1 portée.'),
+      piste: _t('Un tireur bien à l’abri…'),
+      pal: [3, 10, 25],
+    },
+    chicane: {
+      n: _t('Chicane'),
+      d: _t('Un piège entre deux défenses face à face : +3 dégâts.'),
+      piste: _t('Un piège bien encadré…'),
+      pal: [3, 10, 25],
+    },
+    nid: {
+      n: _t('Nid de tireur'),
+      d: _t('Un tireur perché sur un rempart : +1 dégât.'),
+      piste: _t('Un tireur en hauteur, sur une longue ligne…'),
+      pal: [3, 10, 25],
+    },
+  };
+  const PLAN_KEYS = Object.keys(PLANS);
+  // médaille d'un plan : nombre de nuits où il a tenu (r = { fois } du carnet)
+  const planMedal = (id, r) => PLANS[id].pal.filter(p => ((r && r.fois) || 0) >= p).length;
+  // lignes droites d'au moins PLAN_REMPART_MIN défenses (un tireur perché garde son mur dessous)
+  function rempartLines(st) {
+    const out = [];
+    for (const horiz of [true, false])
+      for (let a = 0; a < N; a++) {
+        let run = [];
+        for (let b = 0; b <= N; b++) {
+          const j = b < N ? (horiz ? idx(a, b) : idx(b, a)) : -1;
+          if (j >= 0 && wallAt(st, j)) run.push(j);
+          else {
+            if (run.length >= PLAN_REMPART_MIN) out.push(run);
+            run = [];
+          }
+        }
+      }
+    return out;
+  }
+  // un piège (qui ne bloque pas) avec une défense de chaque côté, à gauche et à droite ou en haut et en bas
+  function isChicane(st, j) {
+    const v = st.grid[j];
+    if (!v || !U[v.t] || U[v.t].cat !== 'trap' || U[v.t].block) return false;
+    const [r, c] = rc(j),
+      w = (rr, cc) => rr >= 0 && cc >= 0 && rr < N && cc < N && !!wallAt(st, idx(rr, cc));
+    return (w(r, c - 1) && w(r, c + 1)) || (w(r - 1, c) && w(r + 1, c));
+  }
+  const isShooter = v => !!(v && U[v.t] && U[v.t].cat === 'shoot' && isUnit(v.t));
+  // les plans présents sur le plateau : [{ id, cells }] (cells = les cases qui le forment, pour l'affichage)
+  function planList(st) {
+    const out = [],
+      lines = rempartLines(st),
+      inRempart = new Set(lines.flat());
+    lines.forEach(cells => out.push({ id: 'rempart', cells }));
+    // fortin : chaque enclos (cases reliées) qui abrite au moins un tireur
+    const encl = new Set(enclosed(st)),
+      vu = new Set();
+    for (const j of encl) {
+      if (vu.has(j)) continue;
+      const zone = [j];
+      vu.add(j);
+      for (let q = 0; q < zone.length; q++)
+        for (const k of around(zone[q]))
+          if (encl.has(k) && !vu.has(k)) {
+            vu.add(k);
+            zone.push(k);
+          }
+      const tireurs = zone.filter(k => isShooter(st.grid[k]));
+      if (tireurs.length) out.push({ id: 'fortin', cells: tireurs, zone });
+    }
+    INNER.forEach(j => {
+      if (isChicane(st, j)) out.push({ id: 'chicane', cells: [j] });
+      const v = st.grid[j];
+      if (inRempart.has(j) && v && v.perch && isShooter(v)) out.push({ id: 'nid', cells: [j] });
+    });
+    return out;
+  }
+  // les cases qui profitent de chaque plan : { rempart, fortin, chicane, nid } (Sets)
+  function planSets(st) {
+    const P = {};
+    PLAN_KEYS.forEach(k => (P[k] = new Set()));
+    planList(st).forEach(p => p.cells.forEach(j => P[p.id].add(j)));
+    return P;
+  }
+  // la nuit, les plans sont relus au début de chaque tour (st._plans) ; le jour, à la demande
+  const plansNow = st =>
+    st._plans && st._plans.rempart instanceof Set && st._plansT === st.tick ? st._plans : planSets(st);
   // v276 : courant. Un Grillage électrifié alimenté électrifie tous les murs de métal reliés à lui (de proche en proche).
   function electrified(st) {
     const out = new Set(),
@@ -3122,7 +3221,7 @@ const Z = (() => {
     const u = st.grid[j],
       D = stat(st, u.t),
       fl = st._fl || {},
-      tb = trapBonus(st),
+      tb = trapBonus(st) + (plansNow(st).chicane.has(j) ? CHICANE_DMG : 0),
       mil = fl.mil >= 2 ? 3 : 0,
       su = st._su;
     // puissance lue avant que le piège s'émousse (le Réveil-matin et le Butane gardent leurs dégâts fixes)
@@ -3663,6 +3762,7 @@ const Z = (() => {
       if (L.length) add('lamp', lampB(st, i, pow), U.lamp.n, L);
     }
     if (D.cat === 'shoot' && abriOn(st, 'v_radio')) add('radio', 1, U.v_radio.n);
+    if (D.cat === 'shoot' && plansNow(st).nid.has(i)) add('plan', 1, PLANS.nid.n); // v459 : Nid de tireur
     add('sol', sol(st, i, u), _t('Bonus'));
     if (fl.mil && F === 'mil') add('fam', 1, FAM.mil.n);
     if (fl.rail && F === 'rail' && onRoad(i)) add('fam', 1, FAM.rail.n);
@@ -4028,6 +4128,7 @@ const Z = (() => {
     )
       d = Math.max(1, d - 1);
     if (!T.boss && isUnit(u.t) && st._encl && st._encl.has(n)) d = Math.max(1, d - 1);
+    if (!T.boss && isWallU(u) && plansNow(st).rempart.has(n)) d = Math.max(1, d - 1); // v459 : Rempart
     // v373 : talents Peau dure (tank) et Ange gardien (soigneur voisin)
     if (isUnit(u.t) && talR(u, 'peau')) d = Math.max(1, d - 1);
     if (isUnit(u.t) && around(n).some(j => j !== n && st.grid[j] && st.grid[j].hp > 0 && talR(st.grid[j], 'ange')))
@@ -4285,7 +4386,7 @@ const Z = (() => {
   function enter(st, z, n, u, ev) {
     if (!u || U[u.t].block) return;
     const D = stat(st, u.t),
-      tb = trapBonus(st),
+      tb = trapBonus(st) + (plansNow(st).chicane.has(n) ? CHICANE_DMG : 0), // v459 : Chicane
       mil = (st._fl || {}).mil >= 2 ? 3 : 0;
     // un piège bloqué ne fait plus rien (le Trou de loup ouvert ralentit encore)
     if (u.off && !D.pit) return;
@@ -4416,6 +4517,8 @@ const Z = (() => {
     // v388 : le Projo de chantier éclaire la case visée par son coup, pendant quelques tours
     st._flood = pow && st.spot && st.spot.until >= st.tick ? [st.spot.i] : [];
     st._encl = new Set(enclosed(st));
+    st._plans = planSets(st);
+    st._plansT = st.tick;
     st._elec = pow ? electrified(st) : null;
     st._wet = wetCells(st);
     if (pow && st.tick % VOLTS_EVERY === 0 && has(st, 'genmech')) voltsEau(st, ev);
@@ -4487,6 +4590,7 @@ const Z = (() => {
               (D.cat === 'shoot' && D.rng > 1 && abriOn(st, 'tower') ? 1 : 0) +
               (D.railRng && onRoad(i) ? 1 : 0) +
               (u.perch && D.rng > 1 ? 1 : 0) +
+              (D.cat === 'shoot' && st._plans && st._plans.fortin.has(i) ? 1 : 0) +
               (D.rng > 1 ? talR(u, 'lynx') : 0) +
               (e === 'brume' && D.cat === 'shoot' && hasEq(u, 'torch') ? 1 : 0),
           ),
@@ -4825,6 +4929,8 @@ const Z = (() => {
       const d = Object.values(st.mtN || {}).reduce((a, r) => a + (r.dmg || 0), 0);
       (st.hist = st.hist || [])[st.night - 1] = { k: Math.max(0, (st.kills || 0) - (st.k0 || 0)), d: Math.round(d) };
     } catch (e) {}
+    delete st._plans; // v459 : le jour, les plans se relisent à chaque pose
+    delete st._plansT;
     reduireFlaques(st);
     st.grid.forEach((u, i) => {
       if (u) resetTankNight(u);
@@ -5487,6 +5593,11 @@ const Z = (() => {
     isOil,
     comboTags,
     COMBOS,
+    PLANS,
+    PLAN_KEYS,
+    planMedal,
+    planList,
+    planSets,
     COMBO_KEYS,
     comboRecord,
     comboMedal,

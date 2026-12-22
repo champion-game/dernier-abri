@@ -1330,3 +1330,13 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
 - Un combo montre sa cause : un trait part de la carte qui le déclenche jusqu’à la zone, les 2 cases clignotent, puis un seul nom, plus gros. Un même combo ne s’affiche qu’une fois toutes les 5 s (il compte quand même pour le carnet).
 - Une couleur par élément, partout : orange feu/essence/explosion, ambre huile/poussée, bleu eau/courant, vert gaz/fumée, rouge sang/curée. Pastille de cette couleur sur les petites cartes (à la place de l’étiquette « COMBO »).
 - Le jour, la carte tenue entoure d’un halo les cartes du plateau avec qui elle ferait un combo.
+
+## v459 : plans de construction (décision d’Amine, 22/12/2026)
+
+- But : donner plus de place à la construction. Certaines formes de défenses et de pièges forment un **plan** : son nom s’affiche sur ses cases quand il se forme, le jour, et il donne un bonus la nuit. Les formes sont relues à chaque tour : un mur qui tombe peut casser un plan.
+- **Rempart** : au moins 4 défenses en ligne droite (un tireur perché garde son mur dessous) ; chacune perd 1 PV de moins par coup (au moins 1, pas contre les boss).
+- **Fortin** : un tireur dans un enclos (la horde ne peut pas l’atteindre sans casser une défense) : +1 portée. Quatre défenses autour d’une case suffisent, car les zombies ne passent pas en diagonale entre deux murs.
+- **Chicane** : un piège (qui ne bloque pas) avec une défense de chaque côté, face à face : +3 dégâts.
+- **Nid de tireur** : un tireur perché sur un mur qui fait partie d’un Rempart : +1 dégât.
+- Carnet, onglet **Plans** : la première fois qu’un plan se forme, +10 points de survie et un indice d’évolution, comme un combo. Chaque nuit commencée avec un plan compte pour sa médaille (bronze 3 nuits, argent 10, or 25). Les plans pas encore trouvés montrent un indice (« Un piège bien encadré… »).
+- Autres pistes proposées et pas faites : murs qui progressent et se réparent un peu à l’aube, renforcer les murs avec la ferraille, chemin de la horde visible le jour.

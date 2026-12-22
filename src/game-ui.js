@@ -1431,9 +1431,10 @@ const BONC = {
   relic: '#e58cff',
   alarm: '#ff6b6b',
   sol: '#cccccc',
+  plan: '#e0b070',
 };
 // bonus qui dépendent de la place sur la carte (ceux qu'une pose ou un déplacement fait gagner ou perdre)
-const POSK = ['lamp', 'radio', 'squad', 'dog', 'fam', 'sol'];
+const POSK = ['lamp', 'radio', 'squad', 'dog', 'fam', 'sol', 'plan'];
 // dégâts d'une unité : base, bonus détaillés, total par attaque (les tirs lents comptent leurs bonus fixes × leur intervalle)
 function dmgInfo(i) {
   const u = G.grid[i];
