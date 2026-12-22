@@ -17975,7 +17975,7 @@ html.artx.ax3.felton.axmd {
 html.artx.ax3.felton.axmd .axbac {
   --axbw: 100cqw;
   width: 100%;
-  height: auto;
+  height: calc(var(--axbw) * 0.66);
 }
 html.artx.ax3.felton.axmd .axbac-f {
   border-width: calc(var(--axbw) * 0.04456) calc(var(--axbw) * 0.082) calc(var(--axbw) * 0.07843);
@@ -17997,30 +17997,23 @@ html.artx.ax3.felton.axmd #axMain {
   display: block;
   container-type: inline-size; /* largeur de la colonne, pour le bois du porte-cartes */
 }
+/* v461 : porte-cartes à sa hauteur d'origine, cartes en une rangée qui se chevauchent (demande d'Amine) */
 html.artx.ax3.felton.axmd #ax3 #hand {
-  position: static !important;
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px !important;
-  container-type: normal;
-  padding: calc(var(--axbw) * 0.03) calc(var(--axbw) * 0.086) calc(var(--axbw) * 0.06) !important;
-}
-html.artx.ax3.felton.axmd #ax3 #hand .card {
-  width: auto !important;
-  height: auto;
-  aspect-ratio: 0.6846;
-  margin: 0 !important;
+  left: calc(var(--axbw) * 0.086);
+  right: calc(var(--axbw) * 0.086);
+  top: calc(var(--axbw) * 0.03);
+  bottom: calc(var(--axbw) * 0.06);
+  justify-content: flex-start;
 }
 html.artx.ax3.felton.axmd #ax3 #hand .card .cf {
-  height: 100%;
-  transform-origin: 50% 50% !important;
+  transform-origin: 50% 100% !important;
 }
 html.artx.ax3.felton.axmd #ax3 #hand .card:hover:not(.sel) .cf,
 html.artx.ax3.felton.axmd #ax3 #hand .card.lift:not(.sel) .cf {
   transform: translateY(-4%) scale(1.06);
 }
 html.artx.ax3.felton.axmd #ax3 #hand .card.sel .cf {
-  transform: scale(1.08);
+  transform: translateY(-6%) scale(1.08);
   outline: 3px solid #f2c14e;
   outline-offset: 2px;
 }
