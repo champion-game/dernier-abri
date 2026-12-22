@@ -7753,6 +7753,8 @@ function frameInner(now) {
   safe(() => placeHints(now));
   // v452 : halo discret sur les cartes qui feraient un combo avec la carte tenue (aucun texte), par-dessus les flaques
   safe(() => !S.busy && selCard() && haloCombos(selCard(), now));
+  // v459 : le jour, chaque plan de construction est encadré sur le plateau, avec son nom (game-carnet.js)
+  safe(() => !S.busy && typeof plansJour === 'function' && plansJour(now));
   drawFloats(now);
   if (KC.on && KC.n) {
     ctx.save();
