@@ -86,7 +86,12 @@ function rouePlaces(cx, cy, acts, rayon) {
 function roueCentre(i) {
   const r = $('#map').getBoundingClientRect(),
     [l, c] = Z.rc(i);
-  return { x: r.left + ((c + 0.5) * r.width) / Z.N, y: r.top + ((l + 0.5) * r.height) / Z.N, cell: r.width / Z.N };
+  return {
+    x: r.left + ((c + 0.5) * r.width) / Z.N,
+    y: r.top + ((l + 0.5) * r.height) / Z.N,
+    cell: r.width / Z.N,
+    plateau: r,
+  };
 }
 
 // (re)construit la roue : appelée après chaque render, à l'ouverture et à la fermeture d'un écran
@@ -102,7 +107,8 @@ function roueSync() {
   const i = S.moveFrom,
     acts = roueActions(i),
     p = roueCentre(i),
-    rayon = Math.max(52, p.cell * 1.55),
+    // boutons collés à la case de l'élément (demande d'Amine : la première roue était trop loin)
+    rayon = p.cell / 2 + 22,
     angles = rouePlaces(p.x, p.y, acts, rayon);
   // rien n'a changé : on ne reconstruit pas (render repasse souvent)
   const cle = JSON.stringify([i, acts, Math.round(p.x), Math.round(p.y), innerWidth]);
@@ -110,7 +116,7 @@ function roueSync() {
   roueEl._cle = cle;
   const nouvelle = roueEl.hidden;
   roueEl.innerHTML =
-    `<div class="roue-sel" style="left:${p.x}px;top:${p.y}px;width:${p.cell + 4}px;height:${p.cell + 4}px"></div>` +
+    roueFond(p, rayon) +
     acts
       .map((b, k) => {
         const a = angles[k],
@@ -130,7 +136,20 @@ function roueSync() {
   roueGarderNomsVisibles();
 }
 
-// un nom d'action qui sortirait de l'écran passe sous son bouton (gauche, droite) ou glisse de côté (haut, bas).
+// le fond de la roue (choix d'Amine) : le reste du plateau est légèrement flouté et assombri, l'élément est entouré d'un anneau doré
+function roueFond(p, rayon) {
+  const r = p.plateau,
+    net = rayon + 24,
+    trou = p.cell / 2 + 2,
+    masque = `radial-gradient(circle at ${p.x - r.left}px ${p.y - r.top}px,transparent ${net}px,#000 ${net + 10}px)`;
+  return (
+    `<div class="roue-voile" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;` +
+    `-webkit-mask-image:${masque};mask-image:${masque}"></div>` +
+    `<div class="roue-sel" style="left:${p.x}px;top:${p.y}px;width:${trou * 2 + 2}px;height:${trou * 2 + 2}px"></div>`
+  );
+}
+
+// un nom d'action qui sortirait de l'écran est ramené contre le bord.
 // Calcul à partir de la place du bouton : pendant l'animation d'ouverture, les mesures à l'écran sont réduites.
 function roueGarderNomsVisibles() {
   roueEl.querySelectorAll('.roue-b').forEach(b => {
@@ -138,8 +157,15 @@ function roueGarderNomsVisibles() {
       x = parseFloat(b.style.left),
       w = t.offsetWidth,
       bord = 4;
-    if (t.classList.contains('g') && x - 28 - w < bord) t.className = t.className.replace(' g', ' b');
-    if (t.classList.contains('d') && x + 28 + w > innerWidth - bord) t.className = t.className.replace(' d', ' b');
+    // à gauche ou à droite : le nom reste du même côté, collé au bord de l'écran
+    if (t.classList.contains('g') && x - 28 - w < bord) {
+      t.style.right = 'auto';
+      t.style.left = bord - (x - 20) + 'px';
+    }
+    if (t.classList.contains('d') && x + 28 + w > innerWidth - bord) {
+      t.style.left = 'auto';
+      t.style.right = bord - (innerWidth - (x + 20)) + 'px';
+    }
     if (t.classList.contains('h') || t.classList.contains('b')) {
       const gauche = x - w / 2,
         droite = x + w / 2;

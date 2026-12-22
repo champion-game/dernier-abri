@@ -24,7 +24,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 17. `src/game-artx.js` (945 lignes)
 18. `src/game-coll.js` (1269 lignes)
 19. `src/game-carnet.js` (291 lignes)
-20. `src/game-roue.js` (184 lignes)
+20. `src/game-roue.js` (210 lignes)
 21. `src/game-fx3.js` (569 lignes)
 22. `src/game-fx5.js` (894 lignes)
 23. `src/game-repliques.js` (174 lignes)
@@ -67,13 +67,13 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 
 | Fonction | Base | Ajouts (ordre de chargement) |
 |---|---|---|
-| `render` | game-ui.js:806 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:561, après game-artx.js:610, après game-carnet.js:188, après game-roue.js:179, après game-fx5.js:794 |
+| `render` | game-ui.js:806 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:561, après game-artx.js:610, après game-carnet.js:188, après game-roue.js:205, après game-fx5.js:794 |
 | `playEvents` | game-ui.js:10 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
 | `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:564, après game-artx.js:935 |
-| `show` | game-screens.js:842 | après game-anim.js:1295, après game-roue.js:180, avant game-menufx.js:269, après game-menufx.js:279 |
+| `show` | game-screens.js:842 | après game-anim.js:1295, après game-roue.js:206, avant game-menufx.js:269, après game-menufx.js:279 |
 | `feltLayout` | game-ui.js:2981 | avant game-artx.js:552, après game-artx.js:555, après game-artx.js:674 |
 | `showAch` | game.js:1063 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
-| `hide` | game-screens.js:901 | après game-roue.js:181, avant game-menufx.js:27 |
+| `hide` | game-screens.js:901 | après game-roue.js:207, avant game-menufx.js:27 |
 | `resumeWave` | game-ui.js:2794 | avant game-anim.js:999, après game-anim.js:1002 |
 | `tapCell` | game-ui.js:2628 | avant game-ui.js:3136, après game-ui.js:3143 |
 | `title` | game-menu.js:494 | avant game-artx.js:326, après game-artx.js:334 |
@@ -265,7 +265,7 @@ carnetNouvelIndice:38 carnetRecette:56 carnetSauverPlusTard:63 carnetCombo:68 ca
 
 > v461 : roue d'actions (choix d'Amine, maquette A). Quand on touche un élément posé (unité,
 
-roueVisible:29 roueActions:38 rouePlaces:63 roueCentre:86 roueSync:93 roueGarderNomsVisibles:135 roueFiche:167
+roueVisible:29 roueActions:38 rouePlaces:63 roueCentre:86 roueSync:98 roueFond:140 roueGarderNomsVisibles:154 roueFiche:193
 
 ### src/game-fx3.js
 
@@ -323,7 +323,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-18154 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1394 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+18176 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1394 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -697,4 +697,5 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17974 le porte-cartes garde ses proportions de bois, calculées sur la largeur de la colonne (--a
 - 18000 v461 : porte-cartes à sa hauteur d'origine, cartes en une rangée qui se chevauchent (deman
 - 18034 v461 : roue d'actions autour de l'élément touché sur le plateau (game-roue.js, maquette A 
-- 18138 ouverture : les boutons sortent du centre l'un après l'autre
+- 18051 Mode économie : pas de flou (coûteux), seulement l'assombrissement
+- 18151 ouverture : les boutons sortent du centre l'un après l'autre

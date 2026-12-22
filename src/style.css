@@ -16935,7 +16935,7 @@ html.artx.ax3 .axboard > #coups {
 }
 /* v391 : vue de l'abri sur le plateau : plateau flouté, abri net, 4 emplacements en cercles */
 html.abv-blur #map {
-  filter: blur(2.5px) brightness(0.55) saturate(0.7);
+  filter: blur(2px) brightness(0.55) saturate(0.7);
   transition: filter 0.25s;
 }
 #abriOv {
@@ -18041,6 +18041,19 @@ html.artx.ax3.felton.axmd #ax3 #info {
 #roue[hidden] {
   display: none;
 }
+#roue .roue-voile {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.25);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+/* Mode économie : pas de flou (coûteux), seulement l'assombrissement */
+html.eco #roue .roue-voile {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(0, 0, 0, 0.35);
+}
 #roue .roue-sel {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -18050,9 +18063,9 @@ html.artx.ax3.felton.axmd #ax3 #info {
 }
 #roue .roue-b {
   position: absolute;
-  width: 46px;
-  height: 46px;
-  margin: -23px 0 0 -23px;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
   padding: 0;
   border-radius: 50%;
   background: #1b1612;
@@ -18067,8 +18080,8 @@ html.artx.ax3.felton.axmd #ax3 #info {
   touch-action: manipulation;
 }
 #roue .roue-b svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 #roue .roue-b.dore {
   border-color: #f2b632;
@@ -18116,22 +18129,22 @@ html.artx.ax3.felton.axmd #ax3 #info {
   color: #ff8a73;
 }
 #roue .roue-t.h {
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + 7px);
   left: 50%;
   transform: translateX(-50%);
 }
 #roue .roue-t.b {
-  top: calc(100% + 4px);
+  top: calc(100% + 7px);
   left: 50%;
   transform: translateX(-50%);
 }
 #roue .roue-t.d {
-  left: calc(100% + 5px);
+  left: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
 }
 #roue .roue-t.g {
-  right: calc(100% + 5px);
+  right: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
 }
@@ -18140,6 +18153,14 @@ html.artx.ax3.felton.axmd #ax3 #info {
   animation: roueOuvre 0.16s ease-out both;
   animation-delay: var(--d, 0ms);
 }
+#roue.ouvre .roue-voile {
+  animation: roueVoile 0.14s ease-out both;
+}
+@keyframes roueVoile {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes roueOuvre {
   from {
     opacity: 0;
@@ -18147,7 +18168,8 @@ html.artx.ax3.felton.axmd #ax3 #info {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #roue.ouvre .roue-b {
+  #roue.ouvre .roue-b,
+  #roue.ouvre .roue-voile {
     animation: none;
   }
 }
