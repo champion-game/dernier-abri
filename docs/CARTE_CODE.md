@@ -323,7 +323,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-18176 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1394 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+18185 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1395 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -695,7 +695,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17955 v451 : carnet des combos (game-carnet.js) : lignes des Succès, pastille teintée selon la m
 - 17964 ===== v457 : ordinateur, main à droite (demande d'Amine) : le plateau prend toute la haute
 - 17974 le porte-cartes garde ses proportions de bois, calculées sur la largeur de la colonne (--a
-- 18000 v461 : porte-cartes à sa hauteur d'origine, cartes en une rangée qui se chevauchent (deman
-- 18034 v461 : roue d'actions autour de l'élément touché sur le plateau (game-roue.js, maquette A 
-- 18051 Mode économie : pas de flou (coûteux), seulement l'assombrissement
-- 18151 ouverture : les boutons sortent du centre l'un après l'autre
+- 18000 v465 : cartes en grille de 3, entièrement visibles (choix d'Amine après l'essai des cartes
+- 18043 v461 : roue d'actions autour de l'élément touché sur le plateau (game-roue.js, maquette A 
+- 18060 Mode économie : pas de flou (coûteux), seulement l'assombrissement
+- 18160 ouverture : les boutons sortent du centre l'un après l'autre

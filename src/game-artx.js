@@ -526,7 +526,7 @@ function ax3Put() {
     if (mainDroite) ax3Put1($('#axMain'), ['#axBac']);
     ax3Put1($('#axTop'), ['.top .brand', '#axIcons']);
     ax3Put1($('#axIcons'), ['#pz', '#mute', '#fs', '#mtb', '#troc', '#holes']);
-    ax3Put1(e.querySelector('.ax3-r'), ['#axTop', '.shel', '#axMain', '#tip', '#meter', '#axBig', '#info', '#go']);
+    ax3Put1(e.querySelector('.ax3-r'), ['#axTop', '.shel', '#tip', '#meter', '#axBig', '#info', '#axMain', '#go']);
     ax3Phase();
   } catch (err) {}
 }
