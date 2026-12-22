@@ -1340,3 +1340,9 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
 - **Nid de tireur** : un tireur perché sur un mur qui fait partie d’un Rempart : +1 dégât.
 - Carnet, onglet **Plans** : la première fois qu’un plan se forme, +10 points de survie et un indice d’évolution, comme un combo. Chaque nuit commencée avec un plan compte pour sa médaille (bronze 3 nuits, argent 10, or 25). Les plans pas encore trouvés montrent un indice (« Un piège bien encadré… »).
 - Autres pistes proposées et pas faites : murs qui progressent et se réparent un peu à l’aube, renforcer les murs avec la ferraille, chemin de la horde visible le jour.
+
+## v460 : roue d’actions sur le plateau (décision d’Amine, 22/12/2026)
+
+- Toucher un élément posé (unité, piège, mur), le jour ou pendant la pause de la nuit, ouvre une petite roue de boutons ronds autour de lui (maquette A choisie par Amine).
+- Chaque action a toujours la même place : en haut l’action du moment (Talents, en doré avec le nombre de points ; ou Réarmer pour un piège bloqué, 1 énergie), à droite Déplacer, en bas Fiche (la carte en grand), à gauche ce qui retire l’élément (Rappeler pour une unité, Désamorcer en rouge pour un piège). Au bord de l’écran, un bouton prend la première place libre.
+- Pendant la pause de la nuit : Déplacer et Fiche seulement. Toucher une case bleue déplace toujours l’élément directement ; « Déplacer » replie la roue pour dégager les cases. Retoucher l’élément ferme la roue.

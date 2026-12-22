@@ -76,6 +76,7 @@ avant('hide', function () {
 - **La 3D est la version du jeu depuis la v394** (décision d’Amine) : personnages, zombies et objets viennent de `game-3d.js`. Les dessins 2D de `game-draw.js` ne servent plus que de repli (Mode économie, appareil trop lent). Voir `docs/CODE_3D.md`.
 - Déblocage d’une carte dans la collection (v268) : classe `LcBreak` dans `game-coll.js`.
 - Carnet des combos et des évolutions (v448) : `game-carnet.js`. Le moteur donne à chaque combo un `id` et une ampleur `n` (`comboTxt`, liste `Z.COMBOS`, médailles `Z.comboMedal`) ; `comboFx` appelle `carnetCombo`, qui tient `META.combos` et `META.evoIndice` et annonce par le bandeau des succès (`ACHQ`). Un nouveau combo s’ajoute dans `Z.COMBOS` et passe son id à `comboTxt`.
+- Roue d’actions (v460) : `game-roue.js`. Quand `S.moveFrom` désigne un élément posé, `roueSync` (après `render`, `show`, `hide`) pose `#roue` au-dessus de `#map` ; `roueActions(i)` choisit les boutons, `ROUE_PLACE` leur place. Les boutons Talents, Rappeler, Réarmer, Désamorcer passent par `clicBoutonsAction` (game-ui.js) ; la fiche (`#info`) n’affiche plus ces boutons pendant un déplacement (ils restent pour `S.inspect`, après une pose).
 - Accueil : `title()` appelle `axTitleHtml()` (game-artx.js) ; le décor est le calque `#axbg`, habillé par `game-accueil.js` (v301).
 
 ## Le CSS

@@ -2661,6 +2661,7 @@ for (let d = 0; d < 40; d++) {
     'game-fx2.js',
     'game-coll.js',
     'game-carnet.js',
+    'game-roue.js',
     'game-fx3.js',
     'game-fx5.js',
   ]) {
