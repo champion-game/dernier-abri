@@ -152,9 +152,9 @@ function rapportHtml(d) {
         'b',
         _t('SURVIVANT MVP'),
         s.t,
-        s.name,
         Z.U[s.t].n,
         s.hg > (s.kills || 0) * 2 ? _t`${s.hg} PV soignés` : plural(s.kills || 0, _t('zombie'), _t('zombies')),
+        '',
       )
     : w
       ? pol('b', _t('DÉFENSE MVP'), w.t, Z.U[w.t].n, _t`${fNum(w.tak)} dégâts encaissés`, '')
@@ -559,9 +559,9 @@ async function ficheCanvas(d) {
         cs,
         _t('SURVIVANT MVP'),
         '#2f6b22',
-        s.name,
         Z.U[s.t].n,
         s.hg > (s.kills || 0) * 2 ? _t`${s.hg} PV soignés` : plural(s.kills || 0, _t('zombie'), _t('zombies')),
+        '',
       );
     else if (wl)
       pol(

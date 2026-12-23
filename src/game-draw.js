@@ -3523,8 +3523,8 @@ function drawUnit(i, u, now) {
   const mx = Z.maxHp(G, u);
   if (D0.block) hpBar(p0.x, p0.y - 31, u.hp / mx, u.hp / mx > 0.4 ? HPC().ok : HPC().low);
   if (D0.block && u.sh > 0) shieldBar(p0.x, p0.y - 37, u.sh);
-  if (u.name && nightAmt < 0.5)
-    LABELS.push([p0.x, p0.y + 33, u.name.replace(/^(Le |La |L’)/, '') + (u.gold ? ' ' + stars(u) : '')]);
+  // v466 (Amine) : plus de prénom sous les unités, seules les étoiles d'une unité dorée restent
+  if (u.name && u.gold && nightAmt < 0.5) LABELS.push([p0.x, p0.y + 33, stars(u)]);
 }
 function drawUnitInner(i, u, now) {
   // v425 : Bouche d'incendie sans 3D (Mode économie) : dessin simple

@@ -187,7 +187,7 @@ const RULES = [
     'band',
     _t('Les survivants'),
     () =>
-      _t`<p>Chaque survivant a un <b>prénom</b> et un trait. La première fois qu’il tombe, il part blessé en réserve pour 3 nuits et garde une cicatrice ; la seconde fois, il est perdu pour de bon.</p>`,
+      _t`<p>Chaque survivant a un <b>trait</b>. La première fois qu’il tombe, il part blessé en réserve pour 3 nuits et garde une cicatrice ; la seconde fois, il est perdu pour de bon.</p>`,
   ],
   [
     'horde',
@@ -561,7 +561,7 @@ function meterBody() {
       .slice(-40)
       .reverse();
     return ds.length
-      ? `<ul class="mt-dead">${ds.map(d => `<li><i style="background:${mtCol(d.t)}"></i><span><b>${d.name || mtName(d.t)}</b>${d.name ? ` <small>${mtName(d.t)}</small>` : ''}<br><small>${night ? '' : _t`Nuit ${d.night} · `}${d.ko ? _t('blessé, part en réserve') : _t('mort pour de bon')}${d.by && Z.ZT[d.by] ? ` · ${Z.ZT[d.by].n}` : ''}</small></span></li>`).join('')}</ul>`
+      ? `<ul class="mt-dead">${ds.map(d => `<li><i style="background:${mtCol(d.t)}"></i><span><b>${mtName(d.t)}</b><br><small>${night ? '' : _t`Nuit ${d.night} · `}${d.ko ? _t('blessé, part en réserve') : _t('mort pour de bon')}${d.by && Z.ZT[d.by] ? ` · ${Z.ZT[d.by].n}` : ''}</small></span></li>`).join('')}</ul>`
       : _t`<p class="mt-0">Personne n’est tombé${night ? _t(' cette nuit') : ''}.</p>`;
   }
   const k = MT.tab,
@@ -577,7 +577,7 @@ function meterBody() {
     .slice(0, 14)
     .map(
       r =>
-        `<li><i class="mt-bar" style="width:${Math.max(3, (r[k] / max) * 100)}%;background:${mtCol(r.t)}"></i><span class="mt-n">${r.name && r.name !== mtName(r.t) ? `${r.name} <small>${mtName(r.t)}</small>` : r.name || mtName(r.t)}</span><span class="mt-v">${r[k]}${per ? ` <small>${fmt1(r[k] / ticks)}/t</small>` : ''}${k === 'dmg' && r.kills ? ` <small>· ${r.kills} ${ii('skull')}</small>` : ''}</span></li>`,
+        `<li><i class="mt-bar" style="width:${Math.max(3, (r[k] / max) * 100)}%;background:${mtCol(r.t)}"></i><span class="mt-n">${mtName(r.t)}</span><span class="mt-v">${r[k]}${per ? ` <small>${fmt1(r[k] / ticks)}/t</small>` : ''}${k === 'dmg' && r.kills ? ` <small>· ${r.kills} ${ii('skull')}</small>` : ''}</span></li>`,
     )
     .join('')}</ol>
   <p class="mt-tot">Total : <b>${tot}</b>${per ? _t` · ${fmt1(tot / ticks)} par tour` : ''}${rows.length > 14 ? _t` · ${rows.length - 14} autres` : ''}</p>`;

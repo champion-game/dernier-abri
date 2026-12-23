@@ -793,7 +793,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v465 · 22/12';
+const VERSION = 'v466 · 23/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1925,7 +1925,7 @@ $('#pRes').addEventListener('click', () => {
     return;
   }
   show(
-    _t`<h2 class="pw">Réserve</h2><p>Tes unités rappelées. Choisis-en une, puis touche une case en vert pour la reposer gratuitement.</p><div class="picks">${b.map((u, k) => `<button type="button" class="pick" data-a="bpick" data-v="${k}" ${u.koUntil ? 'disabled' : ''}>${cardFace(u.t, { mini: 1, cost: 0, gold: u.gold, tag: u.koUntil ? _t`Blessé · jour ${u.koUntil + 1}` : u.name || '' })}</button>`).join('')}</div><button type="button" class="skip" data-a="closeov">Fermer</button>`,
+    _t`<h2 class="pw">Réserve</h2><p>Tes unités rappelées. Choisis-en une, puis touche une case en vert pour la reposer gratuitement.</p><div class="picks">${b.map((u, k) => `<button type="button" class="pick" data-a="bpick" data-v="${k}" ${u.koUntil ? 'disabled' : ''}>${cardFace(u.t, { mini: 1, cost: 0, gold: u.gold, tag: u.koUntil ? _t`Blessé · jour ${u.koUntil + 1}` : '' })}</button>`).join('')}</div><button type="button" class="skip" data-a="closeov">Fermer</button>`,
   );
 });
 

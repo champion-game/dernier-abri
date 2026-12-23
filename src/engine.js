@@ -56,16 +56,12 @@ const Z = (() => {
   // les évolutions ne sont jamais tirées : elles restent hors des cartes jouables
   const KEYS = Object.keys(U).filter(t => !U[t].evo);
   const EVO_KEYS = Object.keys(EVO);
-  // survivants nommés : chaque humain ou chien posé reçoit un prénom et un trait, compte ses victimes, et meurt pour de bon
+  // survivants : chaque humain ou chien posé reçoit un trait, compte ses victimes, et meurt pour de bon
+  // v466 (Amine) : plus de prénoms, une unité porte le nom de sa carte (champ name gardé : il marque les survivants)
   const HUMANS =
     'gun snp sht xbow flame mg molo axe cop butch monk med mech lead riot swat pharma priest hunter pitch carp amb doc orderly nailer ranger handler welder assassin fieldnurse genmech v_hmg v_medic v_sniper rempart bielle hirond veuve aiguille rangers skater ruban marabout sauteur hertz'.split(
       ' ',
     );
-  const NAMES =
-    'Marco Léa Karim Sofia Hugo Nadia Bruno Inès Yanis Chloé Malik Julie Théo Amira Victor Lina Samir Emma Rachid Zoé Paul Yasmine Louis Clara Mehdi Sarah Hector Nora Igor Maya Omar Jade Gaston Lou Bilal Rose Kenji Alice Driss Margot'.split(
-      ' ',
-    );
-  const DOG_NAMES = 'Rex Kira Brutus Lola Tyson Médor Nala Rocky'.split(' ');
   const named = t =>
     ((t = baseOf(t)), HUMANS).includes(t) || t === 'dog' || t === 'k9' || t === 'dogs' || !!(U[t] && U[t].chief);
   // PV max : la version dorée (fusion) a deux fois plus de PV, chaque niveau défensif ajoute 3 PV
@@ -729,7 +725,7 @@ const Z = (() => {
             const u = recruit(st, pickR(['gun', 'axe', 'cop', 'med'], rnd), rnd);
             return {
               txt: u
-                ? _t`${u.name} rejoint l’abri (${U[u.t].n}).`
+                ? _t`${U[u.t].n} rejoint l’abri.`
                 : _t('Il n’y a plus de place autour de l’abri. L’inconnu repart dans la nuit.'),
             };
           },
@@ -800,7 +796,7 @@ const Z = (() => {
             const u = recruit(st, pickR(['gun', 'axe', 'med'], rnd), rnd);
             return {
               txt: u
-                ? _t`${u.name} (${U[u.t].n}) te suit jusqu’à l’abri. Le retour est épuisant.`
+                ? _t`${U[u.t].n} te suit jusqu’à l’abri. Le retour est épuisant.`
                 : _t('Il n’y a plus de place autour de l’abri. Le retour est épuisant pour rien.'),
             };
           },
@@ -2534,16 +2530,8 @@ const Z = (() => {
       u.hp = maxHp(st, u);
     }
     if (named(t)) {
-      const used = new Set(
-        st.grid
-          .filter(Boolean)
-          .map(v => v.name)
-          .concat((st.fallen || []).map(f => f.name)),
-      );
-      const dg = t === 'dog' || t === 'k9' || t === 'dogs',
-        pool = (dg ? DOG_NAMES : NAMES).filter(n => !used.has(n));
-      const list = pool.length ? pool : dg ? DOG_NAMES : NAMES;
-      u.name = D.chief ? U[t].n : list[Math.floor(rnd() * list.length)];
+      u.name = U[t].n;
+      if (!D.chief) rnd(); // l'ancien tirage du prénom : la suite du hasard (défi du jour, tests) reste la même
       const tr = Object.keys(TRAITS).filter(
         k => (!TRAITS[k].att || D.dmg) && (!TRAITS[k].far || (D.rng || 0) > 1) && !(tutoOn(st) && TRAITS[k].hpB),
       ); // tutoriel : PV prévisibles
@@ -2607,7 +2595,7 @@ const Z = (() => {
     const D = U[t];
     return !!D.block && !D.evo && !D.chief && D.cat !== 'trap' && D.cat !== 'wall' && D.cat !== 'post';
   };
-  // l'unité qui reste garde le prénom, le trait et les niveaux du plus aguerri, et cumule les victimes
+  // l'unité qui reste garde le trait et les niveaux du plus aguerri, et cumule les victimes
   function absorb(u, others) {
     const all = [u, ...others],
       best = all.filter(v => v.name).sort((a, b) => (b.kills || 0) - (a.kills || 0))[0];

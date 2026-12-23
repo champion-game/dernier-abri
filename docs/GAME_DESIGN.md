@@ -317,8 +317,8 @@ Par défaut, le jeu choisit 12 titulaires et met tout le reste à l’aube : un 
 
 C'est l'identité du jeu : on s'attache à ses survivants, et on les perd.
 
-- Chaque humain posé (tireurs, corps à corps, infirmière, cuisinier, mécanicien, chef de groupe) et chaque chien reçoit un **prénom** et un **trait** tirés au hasard. Le prénom s'affiche sous l'unité pendant le jour.
-- Chaque survivant compte ses zombies tués. Toucher une unité affiche sa fiche (prénom, métier, trait, victimes, PV).
+- Chaque humain posé (tireurs, corps à corps, infirmière, cuisinier, mécanicien, chef de groupe) et chaque chien reçoit un **trait** tiré au hasard. Plus de prénom depuis la v466 (décision d’Amine : comme Hearthstone ou Yu-Gi-Oh, une unité porte le nom de sa carte, rien sous l’unité sauf les étoiles d’une unité dorée).
+- Chaque survivant compte ses zombies tués. Toucher une unité affiche sa fiche (nom de carte, trait, victimes, PV).
 - À l'aube : le **héros de la nuit** (celui qui a tué le plus) et les **survivants tombés** sont annoncés.
 - Un survivant tombé est perdu pour de bon et rejoint le **mémorial** (visible en touchant « Jour X », et sur l'écran de fin).
 
@@ -336,7 +336,7 @@ C'est l'identité du jeu : on s'attache à ses survivants, et on les perd.
 
 Inspiré de *Super Auto Pets*, *Vampire Survivors* et *Rogue Tower* : les unités grandissent pendant la partie.
 
-- **Fusion** : dès que 3 unités du même type et du même nombre d'étoiles sont sur la carte (à la pose de la 3ᵉ), elles fusionnent en une unité avec une étoile de plus, sur la case de la dernière posée. Chaque étoile ajoute les PV de base de la carte (★ = PV ×2, ★★ = PV ×3…) et +1 dégât (ou +1 soin, +1 réparation). Les fusions s'enchaînent : 3 unités ★ donnent une ★★. Le but : garder une chance de survie dans les parties très longues. La fusion crée une **nouvelle carte ★** : les 3 cartes qui la composent repartent toutes en défausse et peuvent être tirées de nouveau (v111). Si l’unité fusionnée tombe, sa carte ★ est perdue ; rappelée en réserve, elle garde ses étoiles, visibles sur sa carte. L'unité dorée garde le prénom, le trait et les niveaux du survivant le plus aguerri, et cumule les victimes. Pas de fusion pour les pièges, les chefs, les évolutions. Une pose gratuite (événement de l'aube, départ du lieu) ne déclenche pas de fusion.
+- **Fusion** : dès que 3 unités du même type et du même nombre d'étoiles sont sur la carte (à la pose de la 3ᵉ), elles fusionnent en une unité avec une étoile de plus, sur la case de la dernière posée. Chaque étoile ajoute les PV de base de la carte (★ = PV ×2, ★★ = PV ×3…) et +1 dégât (ou +1 soin, +1 réparation). Les fusions s'enchaînent : 3 unités ★ donnent une ★★. Le but : garder une chance de survie dans les parties très longues. La fusion crée une **nouvelle carte ★** : les 3 cartes qui la composent repartent toutes en défausse et peuvent être tirées de nouveau (v111). Si l’unité fusionnée tombe, sa carte ★ est perdue ; rappelée en réserve, elle garde ses étoiles, visibles sur sa carte. L'unité dorée garde le trait et les niveaux du survivant le plus aguerri, et cumule les victimes. Pas de fusion pour les pièges, les chefs, les évolutions. Une pose gratuite (événement de l'aube, départ du lieu) ne déclenche pas de fusion.
 - **Évolutions secrètes** : deux cartes précises posées (ou déplacées) côte à côte se transforment en une unité unique ✦. Ces unités ne sont jamais dans un deck ni tirées. Elles apparaissent dans la Collection une fois découvertes (sauvegardé dans `abri-meta.evo`). Quand l'évolution tombe, ses 2 cartes d'origine reviennent dans la défausse. L'évolution passe avant la fusion.
 
 | Évolution | Cartes | Effet |
@@ -926,7 +926,7 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 
 **v73** : la stratégie passe avant la quantité.
 - **Limite d’unités** : au plus 5 unités sur le terrain (tireurs, corps à corps, soutien, chefs, évolutions), +1 toutes les 10 nuits. Murs et pièges sont illimités. Une pose qui déclenche une fusion ou une évolution reste permise à la limite.
-- **Rappel** : le jour, une unité peut être rappelée dans la réserve. Elle garde ses PV, niveaux, étoiles, prénom et trait, ne compte plus dans la limite et se repose gratuitement quand on veut.
+- **Rappel** : le jour, une unité peut être rappelée dans la réserve. Elle garde ses PV, niveaux, étoiles et trait, ne compte plus dans la limite et se repose gratuitement quand on veut.
 - **Déplacement libre** : le jour, tout ce qui est posé (unités, murs, pièges) se déplace sans limite. Les murs recalculent leur bonus de liaison.
 - **Factions** : paliers à 2, 3 et 5 unités (avant 4, 6, 8). Seules les unités comptent, pas les murs ni les pièges. Palier 3 (équipe complète) : +1 dégât et +2 PV pour toute la faction. Alliances dès 2 unités dans chaque faction.
 - **Frénésie meurtrière douce** : moins de zombies en plus chaque nuit (croissance divisée par 2), mais dès la nuit 4 leurs PV montent de 12 % des PV de base par nuit (avant 8 %) et leurs dégâts de +1 toutes les 10 nuits (avant 20). Croissance linéaire, jamais exponentielle. Affichée dans la barre « Cette nuit ».
@@ -977,7 +977,7 @@ Des versions rares des unités, à collectionner (comme les cartes dorées de He
 - **Nombre de zombies** : il monte jusqu’à la nuit 10. Après chaque Colosse, une **nuit de répit** (nuits 11, 21, 31…) a 30 % de zombies en moins, puis le nombre remonte. Au-delà de la nuit 10, la croissance est logarithmique (de plus en plus lente), jamais exponentielle.
 - **Frénésie meurtrière** : un niveau de plus après chaque Colosse, cumulable (niveau 1 dès la nuit 11, 2 dès la nuit 21…). Chaque niveau : +60 % des PV de base et +1 dégât pour tous les zombies, Colosse compris. C’est elle qui porte la difficulté, plus le nombre.
 - **Mutations** : toutes les 5 nuits, une nouvelle mutation remplace la précédente, comme un affixe. Une seule active à la fois.
-- **Convalescence** : une unité qui tombe pour la 1ʳᵉ fois part blessée en réserve. Elle garde étoiles, niveaux, prénom, trait et équipements, ne peut pas être reposée le lendemain, et revient avec tous ses PV le surlendemain. Elle garde une cicatrice : à la chute suivante, elle meurt pour de bon (mémorial). La carte Repos guérit les blessés tout de suite ; le Talkie-walkie ne peut pas faire entrer un blessé.
+- **Convalescence** : une unité qui tombe pour la 1ʳᵉ fois part blessée en réserve. Elle garde étoiles, niveaux, trait et équipements, ne peut pas être reposée le lendemain, et revient avec tous ses PV le surlendemain. Elle garde une cicatrice : à la chute suivante, elle meurt pour de bon (mémorial). La carte Repos guérit les blessés tout de suite ; le Talkie-walkie ne peut pas faire entrer un blessé.
 
 **v87** :
 - **Convalescence de 3 nuits** : une unité tombée la nuit N revient au jour N+4, avec tous ses PV.

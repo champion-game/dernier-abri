@@ -701,7 +701,7 @@ I18N.en = {
   'Un survivant gratuit… s’il n’est pas mordu.': "A free survivor… if they're not bitten.",
   'L’inconnu était mordu. La transformation a lieu dans la nuit : l’abri perd 2 PV avant que tout soit fini.':
     "The stranger was bitten. The change happens during the night: the shelter loses 2 HP before it's all over.",
-  '{0} rejoint l’abri ({1}).': '{0} joins the shelter ({1}).',
+  '{0} rejoint l’abri.': '{0} joins the shelter.',
   'Il n’y a plus de place autour de l’abri. L’inconnu repart dans la nuit.':
     "There's no room left around the shelter. The stranger heads back into the night.",
   'Lui fermer la porte': 'Keep the door shut',
@@ -728,8 +728,8 @@ I18N.en = {
   'Des survivants donnent leur position et demandent de l’aide.': 'Survivors give their position and ask for help.',
   'Y aller': 'Go there',
   'Un survivant gratuit, mais −1 énergie demain (fatigue).': 'A free survivor, but −1 energy tomorrow (fatigue).',
-  '{0} ({1}) te suit jusqu’à l’abri. Le retour est épuisant.':
-    '{0} ({1}) follows you back to the shelter. The trip back is exhausting.',
+  '{0} te suit jusqu’à l’abri. Le retour est épuisant.':
+    '{0} follows you back to the shelter. The trip back is exhausting.',
   'Il n’y a plus de place autour de l’abri. Le retour est épuisant pour rien.':
     "There's no room left around the shelter. An exhausting trip for nothing.",
   Ignorer: 'Ignore it',
@@ -1317,7 +1317,7 @@ I18N.en = {
   ', <b>+{0} PV</b> à l’aube': ', <b>+{0} HP</b> at dawn',
   '<p>L’abri tient avec <b>{0}/{1} PV</b>. Cette nuit : <b><span data-count="{2}">{3}</span> {4}</b>, <b>+<span data-count="{5}">{6}</span> ferraille</b>{7}.</p>':
     '<p>The shelter holds with <b>{0}/{1} HP</b>. Tonight: <b><span data-count="{2}">{3}</span> {4}</b>, <b>+<span data-count="{5}">{6}</span> scrap</b>{7}.</p>',
-  '<p>Héros de la nuit : <b>{0}</b> ({1}), {2}.</p>': '<p>Hero of the night: <b>{0}</b> ({1}), {2}.</p>',
+  '<p>Héros de la nuit : <b>{0}</b>, {1}.</p>': '<p>Hero of the night: <b>{0}</b>, {1}.</p>',
   '<p class="rip">{0} Tombés cette nuit : {1}.</p>': '<p class="rip">{0} Fallen tonight: {1}.</p>',
   '<b>{0} attaque demain !</b> ': '<b>{0} attacks tomorrow!</b> ',
   '<button type="button" class="shopi" data-a="store-open"><span><b>Retourner à la boutique</b>Déjà ouverte pour cette aube</span><span class="cost">✓</span></button>':
@@ -1392,8 +1392,8 @@ I18N.en = {
     '<div class="dk" style="--cc:{0}">{1}<span><b>{2}</b>{3}<em class="ce">{4} energy</em> · {5}{6}</span></div>',
   '<span class="cf zomb"><span class="cf-art" style="background-image:url(\'{0}\')"></span><span class="cf-vig"></span>\n  <span class="cf-name">{1}</span><span class="cf-rule"></span><span class="cf-txt{2}"><span>{3}</span></span>\n  <span class="cf-foot"><span class="cf-atk" title="Dégâts">{4}<b>{5}</b></span><span class="cf-marks"><em>Zombie</em></span><span class="cf-hp" title="PV"><b>{6}</b></span></span></span>':
     '<span class="cf zomb"><span class="cf-art" style="background-image:url(\'{0}\')"></span><span class="cf-vig"></span>\n  <span class="cf-name">{1}</span><span class="cf-rule"></span><span class="cf-txt{2}"><span>{3}</span></span>\n  <span class="cf-foot"><span class="cf-atk" title="Damage">{4}<b>{5}</b></span><span class="cf-marks"><em>Zombie</em></span><span class="cf-hp" title="HP"><b>{6}</b></span></span></span>',
-  '<div class="dk" style="--cc:var(--muted)">{0}<span><b>{1} {2}</b>{3} · {4}{5} · tombé la nuit {6}</span></div>':
-    '<div class="dk" style="--cc:var(--muted)">{0}<span><b>{1} {2}</b>{3} · {4}{5} · fell on night {6}</span></div>',
+  '<div class="dk" style="--cc:var(--muted)">{0}<span><b>{1} {2}</b>{3}{4} · tombé la nuit {5}</span></div>':
+    '<div class="dk" style="--cc:var(--muted)">{0}<span><b>{1} {2}</b>{3}{4} · fell on night {5}</span></div>',
   'Personne n’est tombé. Pour l’instant.': 'Nobody has fallen. For now.',
   'Aucun survivant n’est tombé au combat.': 'No survivor has fallen in battle.',
   '<label class="chk"><input type="checkbox" data-o="vib" {0}> Vibrations du téléphone</label>':
@@ -1413,8 +1413,8 @@ I18N.en = {
     '<p>None yet. Unstable mutation every 5 nights.</p>',
   'Actif : ': 'Active: ',
   'Encore {0} pour : {1}': '{0} more for: {1}',
-  '<div class="dk" style="--cc:{0}">{1}<span><b>{2}</b>{3} · {4} ({5}) · {6} · {7}/{8} PV</span></div>':
-    '<div class="dk" style="--cc:{0}">{1}<span><b>{2}</b>{3} · {4} ({5}) · {6} · {7}/{8} HP</span></div>',
+  '<div class="dk" style="--cc:{0}">{1}<span><b>{2}</b>{3} ({4}) · {5} · {6}/{7} PV</span></div>':
+    '<div class="dk" style="--cc:{0}">{1}<span><b>{2}</b>{3} ({4}) · {5} · {6}/{7} HP</span></div>',
   '<p>Aucun survivant posé.</p>': '<p>No survivors placed.</p>',
   ' (amélioré : {0})': ' (upgraded: {0})',
   '<h2 class="pw">{0}</h2><p><b>{1}</b> zombies éliminés · <b>{2}</b> ferraille</p>\n  <h3>Reliques</h3>{3}\n  <h3>Mutation instable de la horde</h3>{4}\n  {5}<h3>Factions</h3><div class="deck">{6}</div>{7} \n  <h3>Tes survivants</h3>{8}\n  <button type="button" class="skip" data-a="options">{9} Options</button>\n  <h3>Mémorial</h3>{10}\n  <h3>Ton deck ({11} cartes)</h3><div class="deck">{12}</div>\n  <button type="button" class="go" data-a="close">Fermer</button>':
@@ -1427,8 +1427,8 @@ I18N.en = {
     '<button type="button" class="char" disabled><b>{0} {1}</b><span>Unlocks with a record of {2} nights.</span></button>',
   '<h2 class="pw">Choisis ton lieu</h2><p>Ton record : <b>{0}</b>.</p>\n  <div class="chars">{1}</div>\n  <button type="button" class="skip" data-a="new">Retour</button>':
     '<h2 class="pw">Choose your location</h2><p>Your record: <b>{0}</b>.</p>\n  <div class="chars">{1}</div>\n  <button type="button" class="skip" data-a="new">Back</button>',
-  '<b>{0}</b> ({1}, {2} zombies) : ton premier {3} posé aura +1 dégât et +2 PV':
-    '<b>{0}</b> ({1}, {2} zombies): your first {3} placed will have +1 damage and +2 HP',
+  '<b>{0}</b> ({1} zombies) : ton premier {2} posé aura +1 dégât et +2 PV':
+    '<b>{0}</b> ({1} zombies): your first {2} placed will have +1 damage and +2 HP',
   '<p>{0} Souvenirs pour cette partie : {1}.</p>': '<p>{0} Mementos for this run: {1}.</p>',
   ' et la Mutation {0} débloquée': ' and Mutation {0} unlocked',
   '<b>Mutation {0}</b> (tous les niveaux jusqu’au {1} s’additionnent) :</p><ul class="mlist">{2}</ul><p>Victoire : +{3} points de survie{4}.':
@@ -1520,8 +1520,8 @@ I18N.en = {
   '<p>Des murs posés côte à côte forment un <b>rempart</b> : chaque mur gagne +1 PV par mur voisin (jusqu’à +3). Chaque mur garde ses PV : une brèche s’ouvre là où ça cède.</p>':
     '<p>Walls placed side by side form a <b>rampart</b>: each wall gains +1 HP per adjacent wall (up to +3). Each wall keeps its own HP: a breach opens where it gives way.</p>',
   'Les survivants': 'Survivors',
-  '<p>Chaque survivant a un <b>prénom</b> et un trait. La première fois qu’il tombe, il part blessé en réserve pour 3 nuits et garde une cicatrice ; la seconde fois, il est perdu pour de bon.</p>':
-    "<p>Each survivor has a <b>first name</b> and a trait. The first time they fall, they go to the reserve wounded for 3 nights and keep a scar; the second time, they're lost for good.</p>",
+  '<p>Chaque survivant a un <b>trait</b>. La première fois qu’il tombe, il part blessé en réserve pour 3 nuits et garde une cicatrice ; la seconde fois, il est perdu pour de bon.</p>':
+    "<p>Each survivor has a <b>trait</b>. The first time they fall, they go to the reserve wounded for 3 nights and keep a scar; the second time, they're lost for good.</p>",
   'La horde': 'The horde',
   VERS: 'TOWARD',
   'LA HORDE': 'THE HORDE',

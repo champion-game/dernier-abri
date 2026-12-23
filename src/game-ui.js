@@ -1095,7 +1095,7 @@ function clicBoutonsAction(e) {
     u = G.bench[G.bench.length - 1];
   facing[i] = null;
   addFX({ type: 'ring', x: p.x, y: p.y, r: 34, c: '#9ee08a', dur: 350 });
-  floatTxt(p.x, p.y - 14, _t`${u.name || cardName(u.t)} en réserve`, '#9ee08a');
+  floatTxt(p.x, p.y - 14, _t`${cardName(u.t)} en réserve`, '#9ee08a');
   SFX.play('back');
   S.moveFrom = null;
   S.inspect = null;
@@ -1503,7 +1503,7 @@ function ficheUnite(u) {
     return unitLine(u);
   } catch (e) {
     signalerErreur(e);
-    return `<div class="uf"><div class="uf-r"><b>${u.name || ''}</b> ${cardName(u.t)} ${ii('heart')} ${u.hp}/${Z.maxHp(G, u)}</div></div>`;
+    return `<div class="uf"><div class="uf-r"><b>${cardName(u.t)}</b> ${ii('heart')} ${u.hp}/${Z.maxHp(G, u)}</div></div>`;
   }
 }
 function unitLine(u) {
@@ -1525,7 +1525,7 @@ function unitLine(u) {
         ? { P: [], base: St.dmg, bonus: 0, total: St.dmg + Z.unitDmg(u), slow: 1, hits: St.hits || 1 }
         : null;
   const head =
-    (u.name ? `<b>${u.name}</b> ${cardName(u.t)}` : `<b>${cardName(u.t)}</b>`) +
+    `<b>${cardName(u.t)}</b>` +
     (ro ? ` ${ink(ro)}<b>${Z.ROLES[ro].n}</b>` : '') +
     (u.gold ? _t` <b class="gold">${stars(u)} doré</b>` : '') +
     (D.evo ? _t(' <b class="evo">✦ évolution</b>') : '') +
@@ -2715,7 +2715,7 @@ function tapCellBase(i) {
   S.inspect = mg ? i : null;
   if (!mg && G.grid[i] && G.grid[i].name) {
     const q = tc(i);
-    floatTxt(q.x, q.y - 14, _t`${G.grid[i].name} rejoint l’abri`, '#f2b33d', 14);
+    floatTxt(q.x, q.y - 14, _t`${cardName(G.grid[i].t)} rejoint l’abri`, '#f2b33d', 14);
     try {
       typeFx();
     } catch (e) {}
@@ -3075,7 +3075,7 @@ function ftJournal() {
     best = N.slice().sort((a, b) => b.dmg - a.dmg)[0],
     hit = N.slice().sort((a, b) => b.tak - a.tak)[0];
   const card = (r, cls, txt) =>
-    `<div class="ft-mvp${cls}"><i style="background-image:url('${artUrl(r.t)}')"></i><div><b>${r.name || cardName(r.t)}</b><p>${txt}</p></div></div>`;
+    `<div class="ft-mvp${cls}"><i style="background-image:url('${artUrl(r.t)}')"></i><div><b>${cardName(r.t)}</b><p>${txt}</p></div></div>`;
   const last = G.night > 1 || S.busy;
   return `<h4>${_t('Journal de survie')} <small>${_t`Nuit ${G.night} / ${Z.WIN_NIGHT}`}</small></h4><div class="ft-sg"><div><b>${G.kills || 0}</b><span>${_t('zombies tués')}</span></div><div><b>${held}</b><span>${_t('nuits tenues')}</span></div><div><b>${dmg}</b><span>${_t('dégâts infligés')}</span></div><div><b>${dead}</b><span>${_t('survivants perdus')}</span></div></div>
  <h5>${_t('Zombies tués par nuit')}</h5>${chart}${last && ((best && best.dmg > 0) || (hit && hit.tak > 0)) ? `<h5>${S.busy ? _t('Cette nuit') : _t('Nuit dernière')}</h5>${best && best.dmg > 0 ? card(best, '', _t`Meilleure carte : ${Math.round(best.dmg)} dégâts, ${plural(best.kills, _t('zombie tué'), _t('zombies tués'))}`) : ''}${hit && hit.tak > 0 ? card(hit, ' hit', _t`La plus frappée : ${Math.round(hit.tak)} dégâts encaissés`) : ''}` : ''}`;

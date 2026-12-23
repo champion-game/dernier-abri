@@ -136,7 +136,7 @@ function dawnTxt() {
   const ligne = _t`<p class="dline">Abri <b>${G.shelter}/${Z.maxS(G)}</b> · <b><span data-count="${d.kills}">${d.kills}</span></b> tués · <b>+<span data-count="${d.scrap}">${d.scrap}</span></b> ferraille</p>`;
   const tombes =
     d.fallen && d.fallen.length
-      ? _t`<p class="rip">${ii('cross')} Tombés : ${d.fallen.map(f => `<b>${f.name}</b>`).join(', ')}.</p>`
+      ? _t`<p class="rip">${ii('cross')} Tombés : ${d.fallen.map(f => `<b>${Z.U[f.t].n}</b>`).join(', ')}.</p>`
       : '';
   const detail =
     (d.rewardCard
@@ -144,10 +144,10 @@ function dawnTxt() {
       : '') +
     _t`<p>L’abri tient avec <b>${G.shelter}/${Z.maxS(G)} PV</b>. Cette nuit : <b>${d.kills} ${d.kills > 1 ? _t('zombies éliminés') : _t('zombie éliminé')}</b>, <b>+${d.scrap} ferraille</b>${d.heal ? _t`, <b>+${d.heal} PV</b> à l’aube` : ''}.</p>` +
     (d.hero
-      ? _t`<p>Héros de la nuit : <b>${d.hero.name}</b> (${Z.U[d.hero.t].n}), ${plural(d.hero.nk, _t('zombie'), _t('zombies'))}.</p>`
+      ? _t`<p>Héros de la nuit : <b>${Z.U[d.hero.t].n}</b>, ${plural(d.hero.nk, _t('zombie'), _t('zombies'))}.</p>`
       : '') +
     (d.fallen && d.fallen.length
-      ? _t`<p class="rip">${ii('cross')} Tombés cette nuit : ${d.fallen.map(f => `<b>${f.name}</b> (${Z.U[f.t].n}, ${plural(f.kills, _t('zombie'), _t('zombies'))})`).join(', ')}.</p>`
+      ? _t`<p class="rip">${ii('cross')} Tombés cette nuit : ${d.fallen.map(f => `<b>${Z.U[f.t].n}</b> (${plural(f.kills, _t('zombie'), _t('zombies'))})`).join(', ')}.</p>`
       : '');
   return (
     mut +
@@ -277,7 +277,7 @@ function talentScreen(i, sel) {
     ? `<span class="tr-pts">${Array.from({ length: total }, (_, n) => `<i${n < pts ? ' class="on"' : ''}></i>`).join('')}</span>`
     : '';
   show(
-    `<h2 class="ok">${_t`Talents de ${u.name || cardName(u.t)}`}</h2><div class="tr-arbre"><div class="tr-racine">${moi}<span><b>${_t`Niveau ${Z.lvOf(u.kills || 0)}`}</b>${
+    `<h2 class="ok">${_t`Talents de ${cardName(u.t)}`}</h2><div class="tr-arbre"><div class="tr-racine">${moi}<span><b>${_t`Niveau ${Z.lvOf(u.kills || 0)}`}</b>${
       total ? _t`Points restants : ${pts} sur ${total}` + ronds : _t`Prochain point : ${prochain} zombies`
     }</span></div><div class="tr-branches" style="--nb:${Z.talTabs(u).length}">${Z.talTabs(u).map(branche).join('')}</div></div>${detail}${boutons}`,
   );
@@ -425,7 +425,7 @@ function victory() {
   SFX.play('heli');
   SFX.sting('victory');
   setTimeout(() => SFX.play('relic'), 900);
-  const alive = G.grid.filter(u => u && u.name).map(u => u.name);
+  const alive = G.grid.filter(u => u && u.name).map(u => cardName(u.t));
   show(_t`<img class="heli" src="${uiUrl('heli.webp')}" alt=""><h2 class="ok">Les secours sont là !</h2><p>À l’aube de la nuit ${Z.WIN_NIGHT}, un hélicoptère se pose devant l’abri. Tu as tenu.</p><i class="bigstamp ok">Victoire${m ? ` · M${m}` : ''}</i>
   <p><b>${G.kills}</b> zombies éliminés.${alive.length ? _t` Survivants : ${alive.join(', ')}.` : ''}</p>${pts ? _t`<p>+<b>${pts}</b> points de survie (total : ${META.points}).</p>` : ''}${META.wins === 1 && !G.daily ? _t`<p class="tipin">${ii('spark')} <b>Dos de carte doré</b> et <b>maison fortifiée</b> débloqués pour ta première victoire (modifiables dans les Options).</p>` : ''}${unl ? _t`<p class="tipin">${ii('unlock')} <b>Mutation ${m + 1} débloquée</b> : ${Z.MENACES[m + 1].n}. Choisis-la en préparant ta prochaine partie.</p>` : ''}${cardUnl ? _t`<p class="tipin">${ii('card')} <b>Carte de victoire</b> : ${Z.U[cardUnl].n} rejoint ta collection. Ajoute-la à ton deck.</p><div class="vcard">${cardFace(cardUnl, { base: 1 })}</div>` : ''}${relUnl ? _t`<p class="tipin">${ii('gift')} <b>Nouvelle relique débloquée</b> : ${Z.RELICS[relUnl].n} (${Z.RELICS[relUnl].d}). Tu pourras la trouver en partie.</p>` : ''}${relStart ? _t`<p class="tipin">${ii('pack')} <b>Relique de départ</b> : ${Z.RELICS[relStart].n} rejoint ta réserve. Choisis-la avant ta prochaine partie.</p>` : ''}
   <button type="button" class="go" data-a="win-leave">Partir avec les secours</button><button type="button" class="skip" data-a="win-stay">Rester : une nuit de plus (mode infini, pour le score)</button>
@@ -699,7 +699,7 @@ function zombieFace(k) {
 const zedHtml = () => `<div class="cgrid">${Z.ZK.map(k => `<div class="citem">${zombieFace(k)}</div>`).join('')}</div>`;
 const memorialHtml = () =>
   (G.fallen || []).length
-    ? `<div class="deck">${G.fallen.map(f => _t`<div class="dk" style="--cc:var(--muted)">${svg(f.t)}<span><b>${ii('cross')} ${f.name}</b>${Z.U[f.t].n} · ${Z.TRAITS[f.trait] ? Z.TRAITS[f.trait].n + ' · ' : ''}${plural(f.kills, _t('zombie'), _t('zombies'))} · tombé la nuit ${f.night}</span></div>`).join('')}</div>`
+    ? `<div class="deck">${G.fallen.map(f => _t`<div class="dk" style="--cc:var(--muted)">${svg(f.t)}<span><b>${ii('cross')} ${Z.U[f.t].n}</b>${Z.TRAITS[f.trait] ? Z.TRAITS[f.trait].n + ' · ' : ''}${plural(f.kills, _t('zombie'), _t('zombies'))} · tombé la nuit ${f.night}</span></div>`).join('')}</div>`
     : `<p>${G.shelter > 0 ? _t('Personne n’est tombé. Pour l’instant.') : _t('Aucun survivant n’est tombé au combat.')}</p>`;
 // écran d'options : volumes, vitesse de nuit, secousses, taille du texte, langue
 let optBack = null,
@@ -800,7 +800,7 @@ function runInfo() {
           .filter(u => u && u.name)
           .map(
             u =>
-              _t`<div class="dk" style="--cc:${cc(u.t)}">${svg(u.t)}<span><b>${u.name}</b>${cardName(u.t)} · ${Z.TRAITS[u.trait].n} (${Z.TRAITS[u.trait].d}) · ${plural(u.kills || 0, _t('zombie'), _t('zombies'))} · ${u.hp}/${Z.maxHp(G, u)} PV</span></div>`,
+              _t`<div class="dk" style="--cc:${cc(u.t)}">${svg(u.t)}<span><b>${cardName(u.t)}</b>${Z.TRAITS[u.trait].n} (${Z.TRAITS[u.trait].d}) · ${plural(u.kills || 0, _t('zombie'), _t('zombies'))} · ${u.hp}/${Z.maxHp(G, u)} PV</span></div>`,
           )
           .join('')}</div>`
       : _t('<p>Aucun survivant posé.</p>')
@@ -918,7 +918,7 @@ function takeLegacy() {
 const legacyTxt = () => '';
 const legacyTxt0 = () =>
   (META.legacy || []).length
-    ? _t`<p>${ii('medal')} Souvenirs pour cette partie : ${META.legacy.map(l => _t`<b>${l.name}</b> (${Z.U[l.t].n}, ${l.kills} zombies) : ton premier ${Z.U[l.t].n} posé aura +1 dégât et +2 PV`).join(' ; ')}.</p>`
+    ? _t`<p>${ii('medal')} Souvenirs pour cette partie : ${META.legacy.map(l => _t`<b>${Z.U[l.t].n}</b> (${l.kills} zombies) : ton premier ${Z.U[l.t].n} posé aura +1 dégât et +2 PV`).join(' ; ')}.</p>`
     : '';
 function ensureMeta() {
   if (!META.cards || !META.cards.length) META.cards = Z.STARTER_CARDS.slice();
