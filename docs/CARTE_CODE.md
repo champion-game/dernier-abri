@@ -21,7 +21,7 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 14. `src/game-anim.js` (1317 lignes)
 15. `src/game-fiche.js` (686 lignes)
 16. `src/game-fx2.js` (355 lignes)
-17. `src/game-artx.js` (945 lignes)
+17. `src/game-artx.js` (935 lignes)
 18. `src/game-coll.js` (1269 lignes)
 19. `src/game-carnet.js` (291 lignes)
 20. `src/game-roue.js` (210 lignes)
@@ -44,7 +44,7 @@ Pour modifier ou déboguer une de ces fonctions, **regarder toute la chaîne**, 
 | `collectionScreen` | game-screens.js:1172 | game-anim.js:433, game-coll.js:1251 |
 | `deckEditor` | game-screens.js:1141 | game-anim.js:441, game-coll.js:1260 |
 | `drawFloats` | game-draw.js:6938 | game-fx5.js:741, game-fx5.js:887 |
-| `syncZ` | game-draw.js:2392 | game-fx2.js:201, game-artx.js:713 |
+| `syncZ` | game-draw.js:2392 | game-fx2.js:201, game-artx.js:703 |
 | `unitAnim` | game-draw.js:3315 | game-fx3.js:330, game-3d.js:149 |
 | `buildGround` | game-draw.js:1310 | game-artx.js:38 |
 | `drawFX` | game-draw.js:6815 | game-fx5.js:631 |
@@ -67,11 +67,11 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 
 | Fonction | Base | Ajouts (ordre de chargement) |
 |---|---|---|
-| `render` | game-ui.js:806 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:561, après game-artx.js:610, après game-carnet.js:188, après game-roue.js:205, après game-fx5.js:794 |
+| `render` | game-ui.js:806 | après game-fx2.js:260, après game-artx.js:94, après game-artx.js:166, après game-artx.js:359, après game-artx.js:395, après game-artx.js:551, après game-artx.js:600, après game-carnet.js:188, après game-roue.js:205, après game-fx5.js:794 |
 | `playEvents` | game-ui.js:10 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
-| `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:564, après game-artx.js:935 |
+| `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:554, après game-artx.js:925 |
 | `show` | game-screens.js:842 | après game-anim.js:1295, après game-roue.js:206, avant game-menufx.js:269, après game-menufx.js:279 |
-| `feltLayout` | game-ui.js:2981 | avant game-artx.js:552, après game-artx.js:555, après game-artx.js:674 |
+| `feltLayout` | game-ui.js:2981 | avant game-artx.js:542, après game-artx.js:545, après game-artx.js:664 |
 | `showAch` | game.js:1063 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
 | `hide` | game-screens.js:901 | après game-roue.js:207, avant game-menufx.js:27 |
 | `resumeWave` | game-ui.js:2794 | avant game-anim.js:999, après game-anim.js:1002 |
@@ -83,8 +83,8 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `keepEnd` | game-menu.js:633 | avant game-fiche.js:203 |
 | `mergeFx` | game-ui.js:1792 | après game-anim.js:846 |
 | `nightBanner` | game-menu.js:267 | après game-fx2.js:283 |
-| `optionsScreen` | game-screens.js:714 | après game-artx.js:924 |
-| `pilesHtml` | game.js:1862 | après game-artx.js:596 |
+| `optionsScreen` | game-screens.js:714 | après game-artx.js:914 |
+| `pilesHtml` | game.js:1862 | après game-artx.js:586 |
 | `shelHit` | game-ui.js:744 | après game-fx2.js:346 |
 | `zoomCf` | game-menu.js:290 | après game-anim.js:345 |
 
@@ -94,7 +94,7 @@ Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, li
 
 testmode:1246 · teststart:1253 · tcards:1271 · tadd:1287 · options:1293 · optab:1295 · optclose:1304 · presume:1311 · pquit:1316 · prestart:1320 · prestart2:1324 · pmenu:1333 · closeov:1334 · bpick:1338 · artstyle:1346 · new:1353 · prepdeck:1364 · preprel:1376 · prepmen:1380 · start:1386 · edit:1406 · dkp:1407 · cfam:1415 · crole:1426 · cpg:1437 · cfmore:1441 · atel:1445 · dkdraw:1452 · dkm:1456 · dkreset:1465 · svc:1474 · svaube:1505 · coll:1513 · mdet:1521 · achs:1522 · gift:1523 · gyes:1524 · gno:1525 · gdone:1526 · mback:1527 · evo:1531 · unlock:1532 · load:1545 · title:1550 · close:1551 · rules:1552 · stats:1556 · rgo:1557 · retuto:1561 · deck:1573 · dawn:1581 · talsel:1583 · talmoins:1597 · talannul:1606 · tal:1614 · talclose:1626 · talnuitval:1632 · talnuitsans:1642 · relic:1648 · evc:1653 · todraft:1671 · draft:1672 · shop:1689 · trocclose:1690 · day:1751 · nightpick:1752 · nightgo:1758 · daily:1762 · wish:1765 · dpick:1775 · peek:1780
 
-Ajoutées ou remplacées ailleurs : unlock (game-anim.js:523) · dkp (game-anim.js:549) · dkm (game-anim.js:583) · prepdeck (game-anim.js:615) · start (game-anim.js:729) · gift (game-anim.js:798) · relic (game-anim.js:1152) · prepmen (game-anim.js:1228) · fshare (game-fiche.js:680) · credits (game-artx.js:917) · carnet (game-carnet.js:160) · carnetplans (game-carnet.js:290)
+Ajoutées ou remplacées ailleurs : unlock (game-anim.js:523) · dkp (game-anim.js:549) · dkm (game-anim.js:583) · prepdeck (game-anim.js:615) · start (game-anim.js:729) · gift (game-anim.js:798) · relic (game-anim.js:1152) · prepmen (game-anim.js:1228) · fshare (game-fiche.js:680) · credits (game-artx.js:907) · carnet (game-carnet.js:160) · carnetplans (game-carnet.js:290)
 
 ## Fichier par fichier
 
@@ -245,8 +245,8 @@ _t:19 _tPage:41
 > v200 : refonte du jeu dans le style artiste (html.artx seulement) : plateau dessiné d'Amin
 
 - **1** (début) : axPalSet:18 axGround:57 axPlat:63 axBig:112 axGlow:256 axGlowBase:259 axGlowHtml:302 axHome:342 axPad:376 axLay:387 axMurRoads:419 axMurMask:427
-- **460** v216 : nouvelle disposition du style artiste, d'après les maquettes d'Amine : ax3Build:479 ax3Put1:493 ax3Put:512 ax3Back:533 ax3Phase:545 ax3Zoom:657 brumeDecoupee:738 axFarDraw:760
-- **870** v245 : accueil du style artiste sur le modèle d'Amine : axPlayHtml:875 axBigBtn:880 axTitleHtml:883
+- **460** v216 : nouvelle disposition du style artiste, d'après les maquettes d'Amine : ax3Build:468 ax3Put1:482 ax3Put:501 ax3Back:523 ax3Phase:535 ax3Zoom:647 brumeDecoupee:728 axFarDraw:750
+- **860** v245 : accueil du style artiste sur le modèle d'Amine : axPlayHtml:865 axBigBtn:870 axTitleHtml:873
 
 ### src/game-coll.js
 

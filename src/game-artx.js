@@ -459,22 +459,11 @@ function axMurMask() {
 // v219 : nouvelles illustrations de l'artiste (assets/art/cards) et cadres par rareté (style.css, fin du fichier)
 // ===== v216 : nouvelle disposition du style artiste, d'après les maquettes d'Amine =====
 // Ordinateur : à gauche le ciel du jour (jour, phrase, tampon), la piste, le camp, Deck / Réserve / Défausse, les onglets ;
-// au centre le plateau le plus grand possible et le bac de cartes en bas (le bac et le plateau passent devant les colonnes) ;
-// à droite le logo et les icônes, l'abri, la grande carte survolée, l'énergie et « Affronter la nuit ».
+// au centre le plateau sur toute la hauteur ; à droite le logo et les icônes, l'abri, l'énergie, le bac de cartes (v467)
+// et « Affronter la nuit » ; la grande carte survolée s'affiche à gauche de la colonne, par-dessus le plateau.
 // Téléphone en hauteur : les mêmes éléments, empilés. Les éléments sont déplacés dans #ax3 ; une marque reste à leur place
 // d'origine pour les y remettre (style classique, téléphone tourné).
 const AX3 = { el: null, mv: [] };
-// v457 : version d'essai de la main à droite sur ordinateur, activée par le lien ?pc=droite (retenue), annulée par ?pc=bas
-const MAIN_DROITE_ESSAI = (() => {
-  try {
-    const q = new URLSearchParams(location.search).get('pc');
-    if (q === 'droite') localStorage.setItem('abri-pc-droite', '1');
-    if (q === 'bas') localStorage.removeItem('abri-pc-droite');
-    return localStorage.getItem('abri-pc-droite') === '1';
-  } catch (e) {
-    return false;
-  }
-})();
 // v237 : aussi sur téléphone tourné (plateau encadré à gauche, bac à droite)
 function ax3Build() {
   if (AX3.el) return AX3.el;
@@ -519,8 +508,9 @@ function ax3Put() {
     ax3Put1($('#axDk'), ['#pDraw']);
     ax3Put1($('#axRd'), ['#pRes', '#pDisc']);
     ax3Put1($('#axBoard'), ['#map', '#axBord', '#lure', '#coups']); // v347 : leurre posé sur le plateau ; v388 : coups de l'abri au-dessus
-    // v457 : sur ordinateur, le porte-cartes et la main passent dans la colonne de droite et le plateau prend toute la hauteur
-    const mainDroite = DE.classList.contains('felton') && MAIN_DROITE_ESSAI;
+    // v467 (validé par Amine) : sur ordinateur, le porte-cartes et la main passent dans la colonne de droite,
+    // juste au-dessus de « Affronter la nuit », et le plateau prend toute la hauteur
+    const mainDroite = DE.classList.contains('felton');
     DE.classList.toggle('axmd', mainDroite);
     ax3Put1($('#axBac'), [$('#axBac .axbac-f'), '#hand', $('#axBac .axbac-a')]);
     if (mainDroite) ax3Put1($('#axMain'), ['#axBac']);
