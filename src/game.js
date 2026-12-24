@@ -398,7 +398,7 @@ function applyArtBase() {
   }
 }
 /* face de carte complète (style Hearthstone) : illustration dans une fenêtre arrondie, gemme de coût, bandeau du nom,
-   texte d'effet, gemmes d'attaque et de PV, faction, rôle et rareté. Tout est écrit par le jeu.
+   texte d'effet, gemmes d'attaque et de PV, rôle et rareté. Tout est écrit par le jeu.
    o.mini : version de la main (sans le texte d'effet) ; o.base : stats de base (collection), sinon celles de la partie (améliorations). */
 const CATL = {
   post: _t('Poste de soutien'),

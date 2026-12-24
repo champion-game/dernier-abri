@@ -1181,7 +1181,7 @@ function updatePreview() {
       pv.style.top = a.bottom + (innerHeight < 520 ? 5 : 12) + (hh - (w * 1448) / 1086) / 2 + 'px';
       return w;
     };
-    // pas assez de place (téléphone tourné) : la carte choisie prend la place des lignes nuit / horde / factions
+    // pas assez de place (téléphone tourné) : la carte choisie prend la place des lignes nuit / horde / unités
     document.body.classList.remove('pvon');
     if (t && ov.hidden && place('#fams') < 110) {
       document.body.classList.add('pvon');
