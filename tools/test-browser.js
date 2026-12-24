@@ -440,7 +440,13 @@ async function run(vp, label, lang = 'fr') {
                   )[0],
             );
             /* case la plus proche du centre : une bulle de conseil peut couvrir le haut du plateau */ if (c != null) {
-              await p.mouse.click(...at(c));
+              // position du plateau relue : l'ouverture de la réserve peut décaler la mise en page (téléphone, v470)
+              const b3 = await p.$eval('#map', e => {
+                const r = e.getBoundingClientRect();
+                return { x: r.x, y: r.y, w: r.width };
+              });
+              const c3 = b3.w / GN;
+              await p.mouse.click(b3.x + ((c % GN) + 0.5) * c3, b3.y + (Math.floor(c / GN) + 0.5) * c3);
               if (await p.evaluate(() => G.bench.length))
                 problems.push(`${label} : l’unité de la réserve ne se repose pas`);
             }

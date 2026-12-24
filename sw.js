@@ -2,7 +2,7 @@
    - Code (page, scripts, styles) : réseau d'abord, copie gardée pour jouer hors ligne. Les mises à jour arrivent donc tout de suite.
    - Images, sons, polices : copie locale d'abord (chargement instantané), rafraîchie en arrière-plan.
    - version.txt : toujours le réseau (vérification de mise à jour). */
-const CACHE = 'abri-9'; // v469 : plateau fait dans Blender (plateau-mur.webp et plateau-herbe.webp remplacées, même nom) ; v301 : accueil
+const CACHE = 'abri-10'; // v470 : retour aux plateaux dessinés d'Amine après la v469 (images remplacées sous le même nom) ; v301 : accueil
 const CORE = [
   './',
   'index.html',

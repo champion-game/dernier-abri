@@ -13,8 +13,11 @@ const AXI = AXIm(1254, 1254, 84.7, 88.8, 248, 204);
 const axPalWant = () => (ART_NEW.ui || []).includes('plateau-herbe.webp');
 // v296 : sur téléphone (portrait, et paysage depuis la v298), plateau à palissade sans forêt (plateau-mur.webp, 1254 × 1254 px, cases de 120,2 × 116,1 px
 // à partir de (88, 104)) : la palissade couvre l'anneau d'où arrivent les zombies, le plateau prend toute la largeur (html.axmur)
+// v470 (choix d'Amine) : le téléphone reprend le même plateau que le PC (plateau-herbe.webp, buissons autour) ;
+// le plateau à palissade reste disponible ici en passant PLATEAU_MUR à true
+const PLATEAU_MUR = false;
 const axMurWant = () =>
-  axPalWant() && (ART_NEW.ui || []).includes('plateau-mur.webp') && !DE.classList.contains('felton');
+  PLATEAU_MUR && axPalWant() && (ART_NEW.ui || []).includes('plateau-mur.webp') && !DE.classList.contains('felton');
 function axPalSet() {
   const on = axPalWant(),
     mur = on && axMurWant();
@@ -452,75 +455,6 @@ function axMurMask() {
         ctx.drawImage(axMurMask(), 0, 0);
         ctx.restore();
       }
-    } catch (e) {}
-    return r;
-  };
-}
-// v469 : la nuit de l'intérieur (obscurité percée par les lumières, brume du bord) continue sur la palissade du téléphone.
-// Avant, la palissade (#axBord) n'avait qu'un voile uni : la brume s'arrêtait net au bord des cases (vu par Amine).
-// Le canvas reste coupé aux 9 × 9 cases pour cacher les zombies de l'anneau ; une toile à part, sous le canvas,
-// reçoit la même couche de nuit, découpée à la forme de la palissade.
-const NUIT_MUR = { toile: null };
-function nuitMurToile() {
-  let t = NUIT_MUR.toile;
-  if (!t) {
-    t = NUIT_MUR.toile = document.createElement('canvas');
-    t.id = 'axNuitMur';
-    t.setAttribute('aria-hidden', 'true');
-  }
-  // #map peut changer de parent (disposition téléphone / PC) : la toile le suit, juste en dessous
-  if (t.parentNode !== cv.parentNode || t.nextSibling !== cv) cv.parentNode.insertBefore(t, cv);
-  t.style.left = cv.offsetLeft + 'px';
-  t.style.top = cv.offsetTop + 'px';
-  t.style.width = cv.offsetWidth + 'px';
-  t.style.height = cv.offsetHeight + 'px';
-  if (t.width !== cv.width || t.height !== cv.height) {
-    t.width = cv.width;
-    t.height = cv.height;
-  }
-  return t;
-}
-function peindreNuitMur() {
-  const actif = AX.plat && DE.classList.contains('axmur') && nightAmt >= 0.01;
-  if (!actif) {
-    if (NUIT_MUR.toile && NUIT_MUR.peinte) {
-      NUIT_MUR.toile.getContext('2d').clearRect(0, 0, NUIT_MUR.toile.width, NUIT_MUR.toile.height);
-      NUIT_MUR.peinte = false;
-    }
-    return;
-  }
-  const base = ctx.getTransform(),
-    t = nuitMurToile(),
-    g = t.getContext('2d'),
-    k = cv.width / L;
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalCompositeOperation = 'source-over';
-  g.globalAlpha = 1;
-  g.clearRect(0, 0, t.width, t.height);
-  // même obscurité que l'intérieur (drawDark), même brume du bord (drawEdgeNight)
-  g.save();
-  g.setTransform(...CAMZ);
-  g.drawImage(dark, 0, 0, t.width, t.height);
-  g.restore();
-  g.save();
-  g.setTransform(base);
-  g.globalAlpha = nightAmt * 0.75;
-  g.drawImage(ringFog(), 0, 0, L, L);
-  g.restore();
-  // forme de la palissade : l'image du plateau, moins les cases que le canvas peint déjà
-  g.globalCompositeOperation = 'destination-in';
-  g.drawImage(AX.plat, AXI.ox * k, AXI.oy * k, AXI.iw * k, AXI.ih * k);
-  g.globalCompositeOperation = 'destination-out';
-  g.drawImage(axMurMask(), 0, 0);
-  g.globalCompositeOperation = 'source-over';
-  NUIT_MUR.peinte = true;
-}
-{
-  const fm = frameInner;
-  frameInner = function () {
-    const r = fm.apply(this, arguments);
-    try {
-      peindreNuitMur();
     } catch (e) {}
     return r;
   };
