@@ -456,6 +456,75 @@ function axMurMask() {
     return r;
   };
 }
+// v469 : la nuit de l'intérieur (obscurité percée par les lumières, brume du bord) continue sur la palissade du téléphone.
+// Avant, la palissade (#axBord) n'avait qu'un voile uni : la brume s'arrêtait net au bord des cases (vu par Amine).
+// Le canvas reste coupé aux 9 × 9 cases pour cacher les zombies de l'anneau ; une toile à part, sous le canvas,
+// reçoit la même couche de nuit, découpée à la forme de la palissade.
+const NUIT_MUR = { toile: null };
+function nuitMurToile() {
+  let t = NUIT_MUR.toile;
+  if (!t) {
+    t = NUIT_MUR.toile = document.createElement('canvas');
+    t.id = 'axNuitMur';
+    t.setAttribute('aria-hidden', 'true');
+  }
+  // #map peut changer de parent (disposition téléphone / PC) : la toile le suit, juste en dessous
+  if (t.parentNode !== cv.parentNode || t.nextSibling !== cv) cv.parentNode.insertBefore(t, cv);
+  t.style.left = cv.offsetLeft + 'px';
+  t.style.top = cv.offsetTop + 'px';
+  t.style.width = cv.offsetWidth + 'px';
+  t.style.height = cv.offsetHeight + 'px';
+  if (t.width !== cv.width || t.height !== cv.height) {
+    t.width = cv.width;
+    t.height = cv.height;
+  }
+  return t;
+}
+function peindreNuitMur() {
+  const actif = AX.plat && DE.classList.contains('axmur') && nightAmt >= 0.01;
+  if (!actif) {
+    if (NUIT_MUR.toile && NUIT_MUR.peinte) {
+      NUIT_MUR.toile.getContext('2d').clearRect(0, 0, NUIT_MUR.toile.width, NUIT_MUR.toile.height);
+      NUIT_MUR.peinte = false;
+    }
+    return;
+  }
+  const base = ctx.getTransform(),
+    t = nuitMurToile(),
+    g = t.getContext('2d'),
+    k = cv.width / L;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 1;
+  g.clearRect(0, 0, t.width, t.height);
+  // même obscurité que l'intérieur (drawDark), même brume du bord (drawEdgeNight)
+  g.save();
+  g.setTransform(...CAMZ);
+  g.drawImage(dark, 0, 0, t.width, t.height);
+  g.restore();
+  g.save();
+  g.setTransform(base);
+  g.globalAlpha = nightAmt * 0.75;
+  g.drawImage(ringFog(), 0, 0, L, L);
+  g.restore();
+  // forme de la palissade : l'image du plateau, moins les cases que le canvas peint déjà
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(AX.plat, AXI.ox * k, AXI.oy * k, AXI.iw * k, AXI.ih * k);
+  g.globalCompositeOperation = 'destination-out';
+  g.drawImage(axMurMask(), 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  NUIT_MUR.peinte = true;
+}
+{
+  const fm = frameInner;
+  frameInner = function () {
+    const r = fm.apply(this, arguments);
+    try {
+      peindreNuitMur();
+    } catch (e) {}
+    return r;
+  };
+}
 // v219 : nouvelles illustrations de l'artiste (assets/art/cards) et cadres par rareté (style.css, fin du fichier)
 // ===== v216 : nouvelle disposition du style artiste, d'après les maquettes d'Amine =====
 // Ordinateur : à gauche le ciel du jour (jour, phrase, tampon), la piste, le camp, Deck / Réserve / Défausse, les onglets ;

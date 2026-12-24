@@ -14162,6 +14162,20 @@ html.artx.ax3.axpal.axmur #axBord > i {
   -webkit-mask-image: var(--ui-plateau-mur);
   mask-image: var(--ui-plateau-mur);
 }
+/* v469 : la nuit de la palissade vient de #axNuitMur (même obscurité et même brume que l'intérieur, game-artx.js) :
+   l'ancien voile uni est retiré, la teinte bleue reste */
+html.artx.ax3.axpal.axmur #axBord > i.d {
+  display: none;
+}
+#axNuitMur {
+  display: none;
+}
+html.artx.ax3.axpal.axmur #axNuitMur {
+  display: block;
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
 
 /* v241 : interface plus lisible (demande d'Amine) */
 /* 1 : compteur d'énergie toujours visible le jour : gros chiffre, jetons, à gauche du texte */
