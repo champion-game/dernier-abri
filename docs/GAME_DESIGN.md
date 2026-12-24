@@ -177,28 +177,44 @@ Chaque tank a un rôle de combo différent (en plus de l’attirance commune des
 - **Le Convoi des secours** — Brancard blindé : un voisin qui tombe sous 3 PV reçoit 5 PV de bouclier, une fois par nuit (l’Évacuation a été jugée trop forte).
 - **Les Chiens farceurs** — Esquive : leur blocage (1 coup sur 3) devient une esquive, et le zombie se blesse (3 dégâts).
 
-## Les factions et leurs chefs
+## Les synergies entre cartes (24/12/2026, remplacent les factions)
 
-Chaque unité appartient au plus à une faction. Plus il y a d'unités d'une même faction sur la carte, plus la faction est forte (2 paliers). Le **Chef** de la faction (carte légendaire : 1 exemplaire, 3 énergie, 100 points de survie, jamais proposé à l'aube ni au troc) lui fait gagner **un palier** tant qu'il est en vie. Les badges sous la horde montrent le nombre d'unités et les paliers atteints (★).
+Décision d’Amine : plus de factions (trop nombreuses, noms qui n’allaient pas aux dessins). Les bonus sont écrits directement sur les cartes. Trois mots-clés :
+- **Renfort** : actif tant que la carte est sur le plateau (« voisin » = les 8 cases autour). Deux cartes identiques ne se cumulent pas ;
+- **À la pose** : quand la carte est posée depuis la main. La déplacer ou la rappeler ne redonne pas le bonus ;
+- **Dernier souffle** : quand l’unité tombe la nuit, même si elle part en réserve.
 
-| Faction | Cartes | Palier 1 | Palier 2 | Chef |
-|---|---|---|---|---|
-| 👮 Police | Policier, Tireur, Projecteur, Sirène | 3 : les policiers perdent 1 PV de moins par coup | 5 : +1 portée | Le Commissaire (2 dégâts, portée 2) |
-| 🎖️ Militaires | Sniper, Mitrailleuse, Fusil à pompe, Mine, Dynamite | 3 : +1 dégât | 5 : mines et dynamite +3 dégâts | La Sergente (3 tirs, portée 3) |
-| ⛑️ Soignants | Infirmière, Cuisinier | 2 : soins +1 PV | 4 : toutes les unités +2 PV à l'aube | La Doctoresse (soigne 2 PV chaque tour) |
-| 🔥 Pyromanes | Essence, Lance-flammes, Cocktails, Bonbonne, Pneus | 3 : feu +1 dégât par tour | 5 : les zombies qui meurent en brûlant explosent | Le Pyromane (enflamme tout à 2 cases) |
-| 🪤 Trappeurs | Piège à loup, Fosse, Barbelés, Fumigène, Appât, Arbalète | 3 : pièges +2 dégâts | 5 : +4 au total | Le Braconnier (3 dégâts, portée 4) |
-| 🐕 Fermiers | Chien, Bûcheron, Boucher | 2 : corps à corps +1 dégât | 4 : +1 PV par zombie tué | La Fermière (2 coups de 2, 8 PV) |
-| ⚡ Bricoleurs | Clôture, Panneau solaire, Mécanicien, Radio | 3 : clôtures +1 dégât | 5 : clôtures étourdissantes, réparations +1 | L'Ingénieur (répare 2 PV par tour) |
-| 🏠 Communauté | Chef de groupe, Moine, Gamin | 2 : l'abri +1 PV à l'aube | 4 : +1 énergie par jour | Le Maire (les voisins attaquent plus souvent) |
+| Groupe | Carte | Effet |
+|---|---|---|
+| Chiens | La Meute bleue | Renfort : +1 morsure par autre Chien sur le plateau (+2 au plus) |
+| Chiens | Chien moqueur | À la pose : si un Chien est là, prend un Chien dans la pioche (1 fois par jour) |
+| Chiens | Chien rieur | Dernier souffle : les Chiens +1 dégât par coup jusqu’à l’aube |
+| Corps à corps | Gros Couperet | Renfort : voisins au corps à corps +1 dégât au 1ᵉʳ coup du tour |
+| Corps à corps | Le Samouraï | Dernier souffle : l’unité de corps à corps la plus proche tue d’un coup un zombie ordinaire toutes les 4 attaques jusqu’à l’aube |
+| Corps à corps | Videur du chapiteau | Dernier souffle : bouclier de 4 PV à ses voisins jusqu’à l’aube |
+| Tireurs | Papy Ball-trap | Renfort : tireurs voisins +1 dégât au 1ᵉʳ coup du tour |
+| Tireurs | Miss One-Colt | À la pose : si un autre tireur est là, +1 portée pour la partie |
+| Tireurs | Tondeuse de guerre | Dernier souffle : tireurs voisins +1 dégât par tir jusqu’à l’aube |
+| Tireurs | Lanceuse de couteaux | Renfort : vise d’abord un zombie étourdi ou empoigné, +2 dégâts |
+| Tourelles | Mécano stock-car | Renfort : Tourelles voisines +1 dégât au 1ᵉʳ coup du tour |
+| Tourelles | Tourelle-caméra | À la pose : si une autre Tourelle est là, +1 tir par tour pour la partie |
+| Tourelles | Tourelle à jante | Dernier souffle : 5 PV aux autres Tourelles et à toutes les défenses |
+| Défenses | Soudeuse masquée | À la pose : défenses voisines +4 PV max (1 fois par défense) |
+| Défenses | Le Rempart du 7 h 12 | Dernier souffle : les défenses voisines ne perdent aucun PV pendant 3 tours |
+| Pièges | Arbalète de camp | Renfort : +2 dégâts sur un zombie retenu par un filet ou un steak |
+| Pièges | Écureuil-Vif | Dernier souffle : tous les pièges émoussés ou bloqués se réarment |
+| Soins | Sœur Pistole | Renfort : +1 dégât à côté d’un autre soigneur |
+| Soins | L’Infirmière | À la pose : si un autre soigneur est là, l’unité la plus blessée est soignée à fond |
+| Soins | Sœur Mêlée | Dernier souffle : toutes les unités récupèrent 4 PV |
+| Feu | Brasero forain | Renfort : Cracheur de feu et Barmaid collés à lui +1 portée |
+| Feu | La Barmaid | Renfort : un zombie qui meurt en brûlant explose (2 dégâts autour) |
+| Feu | Cracheur de feu | Dernier souffle : les brûlures durent 2 tours de plus jusqu’à l’aube |
 
-| Cheminots (v234) | Rosa du Quai 9, Le Rempart du 7 h 12, Mamie Bielle, L’Hirondelle des wagons, Gros Charbon, La Veuve du Tunnel, Maître Aiguille, Fourgon de fer, Nid d’aiguillage, Butoir, Œil de la draisine | 2 : sur une route, +1 dégât | 5 : tous les 5 tours, un train passe sur la route la plus chargée (4 dégâts à chaque zombie) | Monsieur Terminus (1 dégât, portée 2 ; tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes) |
-
-**Les Cheminots (v234)** : 9ᵉ faction, née des 16 illustrations bonus de l’artiste (bande ferroviaire). Thème : **les routes** (la croix de terre au milieu du plateau, `onRoad` dans le moteur), là où passe la horde. Cartes : Rosa du Quai 9 (tireur, commune, 2 énergie, 2 dégâts portée 2, portée 3 sur une route) ; Le Rempart du 7 h 12 (Tank, commune, 3 énergie, 12 PV, repousse de 2 cases) ; Mamie Bielle (soutien, rare, répare 1 PV, 2 PV aux défenses du rail) ; L’Hirondelle des wagons (tireuse, rare, 2 tirs de 1, portée 3) ; Gros Charbon (corps à corps, commune, 2 dégâts et brûle 2 tours) ; La Veuve du Tunnel (tireuse, rare, 3 dégâts à 2 zombies tous les 2 tours, portée 3) ; Maître Aiguille (soutien, épique, tous les 3 tours les zombies à 2 cases reculent d’une case) ; Le Fourgon de fer (défense à tracer, rare, 14 PV, routes seulement, 2 cases par carte) ; Le Nid d’aiguillage (poste, épique, Cheminots à 2 cases : +1 dégât et +1 portée) ; Le Butoir (défense, commune, 6 PV, étourdit 2 tours le premier zombie qui le frappe chaque nuit) ; L’Œil de la draisine (poste, rare, +1 dégât autour sans courant) ; Vos billets ! (objet, rare, pioche 2) ; Retard en gare (réaction, épique, la horde s’arrête 2 tours, les arrivées sont retardées de 2 tours) ; Coup de sifflet (réaction, commune, étourdit 2 tours à 2 cases) ; évolution L’Express de minuit (Fourgon + Gros Charbon : 20 PV, 3 dégâts au contact, charge une fois par nuit dès que 3 zombies sont sur sa ligne ou sa colonne, 6 dégâts à chacun). Illustrations dans `assets/cards_cartoon/` (les deux styles). Sur le plateau, en attendant les sprites de l’artiste : personnages dessinés en code (bleu de travail), objets avec l’allure d’une carte proche (épave, barricade, mirador, projecteur, fortin). Valeurs à confirmer par Amine en jouant.
-
-Tous les paliers sont à 3 et 5 unités.
-
-**Solidarité** : chaque voisin (les 8 cases autour) de la même faction donne +1 dégât, ou +1 soin, ou +1 réparation, au plus +2. Un trait pointillé relie les voisins solidaires sur la carte.
+- Les **Tourelles** : Tourelle à jante, Tourelle-caméra, Tour à éclairs.
+- Les 7 **chefs** restent légendaires et gardent leur pouvoir ; ils ne « comptent plus pour 2 ». **Monsieur Terminus** a le train (tous les 5 tours, 4 dégâts à chaque zombie de la route la plus chargée) et ne double plus les dégâts des Cheminots. **Le Nid d’aiguillage** : toutes les unités font +1 dégât par attaque aux zombies sur les routes.
+- À l’aube, la 1ʳᵉ carte proposée est liée à une carte du deck : « Va avec… ». Succès « Équipe complète » : 5 unités liées entre elles par un effet.
+- À l’écran : bonus de dégâts en « +1 ⚔ » (comme les autres bonus de voisinage) ; à la pose et au dernier souffle, un trait violet va de la carte aux cases aidées, sans texte.
+- Tout ce qui parle de factions, d’alliances ou de solidarité plus bas dans ce document est de l’histoire.
 
 **Riposte du corps à corps** : une unité de corps à corps frappée au contact rend aussitôt le coup (ses dégâts habituels). Le corps à corps a aussi été renforcé : Bûcheron 7 PV / 3 dégâts, Chien 5 PV, Policier 6 PV / 2, Boucher 6 PV / 3, Moine 8 PV / 2 en zone, Agent anti-émeute 11 PV / 2, Chien policier 6 PV, Meute 7 PV, Fermier à la fourche 7 PV / 3, La Fermière 11 PV. Le Lance-flammes passe à portée 2 et 5 PV.
 
@@ -209,27 +225,9 @@ Tous les paliers sont à 3 et 5 unités.
 - **Escouade** : une unité qui a, avec ses voisins, un Tank, un Soin et un DPS gagne +1 dégât (ou +1 soin).
 - Quand on touche un Tank pendant la journée, sa zone de provocation s'affiche.
 
-**Alliances** : quand deux factions ont chacune au moins 3 unités sur la carte, elles débloquent un bonus commun (badge 🤝 sous la horde).
-
-| Alliance | Factions | Bonus |
-|---|---|---|
-| Loi martiale | 👮 + 🎖️ | tireurs +1 portée |
-| Pièges incendiaires | 🔥 + 🪤 | les pièges enflamment (3 tours) |
-| Médecine de campagne | ⛑️ + 🐕 | corps à corps : +1 PV par zombie tué |
-| Arsenal | 🎖️ + ⚡ | les tirs traversent l'armure des Blindés |
-| Entraide | ⛑️ + 🏠 | à l'aube, l'abri et toutes les unités +1 PV |
-| Patrouille de quartier | 👮 + 🏠 | le corps à corps repousse |
-| Battue | 🐕 + 🪤 | corps à corps +1 dégât |
-| Court-circuit | 🔥 + ⚡ | clôtures et Tesla enflamment |
-
 **Murs reliés** : des murs voisins (8 cases autour) forment un rempart, relié par une poutre à l'écran. Quand un mur est frappé, c'est le mur le plus solide du rempart qui perd les PV. Le Colosse, lui, détruit toujours le mur qu'il frappe.
 
-**Chaque faction peut se défendre seule** (au moins 3 combattants) :
-- ⛑️ Soignants : Ambulancier (8 PV, 1 dégât et recul), Médecin de garde (pistolet, portée 2, se soigne), Infirmier costaud (2 dégâts, soigne ses voisins quand il tue, rare), et La Doctoresse frappe au scalpel (2 dégâts). Palier 1 : soins +1 et +1 dégât.
-- ⚡ Bricoleurs : Cloueur (2 tirs de 1, portée 2), et L'Ingénieur tire 2 clous par tour. Palier 1 : +1 dégât à tous les bricoleurs (plus seulement les clôtures).
-- 🏠 Communauté : Garde champêtre (2 dégâts tous les 2 tours, portée 3), et Le Maire tire (2 dégâts, portée 2). Palier 1 : +1 portée aux tireurs de la Communauté.
-
-### Cartes de l'extension « factions » (31 cartes)
+### Cartes de l'extension « factions » (31 cartes, factions retirées depuis)
 
 Pour que chaque faction ait de quoi remplir un deck, 28 unités et 3 réactions ont été ajoutées (à débloquer dans la collection) :
 
@@ -290,7 +288,7 @@ C'est un moment rare : environ 1 aube sur 4, à partir de la nuit 3. Après le t
 Par défaut, le jeu choisit 12 titulaires et met tout le reste à l’aube : un débutant n’a rien à préparer, un joueur aguerri fait sa sélection. Les titulaires peuvent aussi être proposées à l’aube (2ᵉ exemplaire). Données : `META.sv[emplacement] = { tit, ban }` ; règles dans `Z.svTitWhy`, `Z.svError`, `Z.svDefault`, `Z.svPool`. Les cartes spéciales (éditions) se jouent automatiquement depuis la v438 (voir plus bas). Les anciens decks de 20 à 30 cartes ne servent plus qu’à choisir les titulaires par défaut.
 - **Main gardée, pioche minimum (v369)** : les cartes non jouées restent en main ; chaque matin on complète jusqu’à 5 cartes avec **au moins 1 nouvelle carte** (2 en v369, 1 depuis la v370, choix d’Amine : plus on joue de cartes, plus on pioche), 7 en main au plus (`SURVIE.drawMin`, `SURVIE.handMax`). De la v365 à la v368, toute la main partait à la défausse à l’aube : ça obligeait à tout jouer et tuait la stratégie. Piocher au moins 2 cartes fait tourner le deck pour que les cartes de l’aube, mélangées dans la pioche, sortent vite.
 - (Avant la v368) Kit de départ : 12 cartes **toutes différentes** (v366 ; seul un mur à tracer peut être en 2 exemplaires) tirées du deck choisi (`Z.survieKit`), complétées si besoin par les cartes de base : communes, 2 rares au plus, 1 carte de victoire au plus, ni épique ni chef ; un Tank, un Soin et un DPS d’abord s’il y en a.
-- À chaque aube, 3 cartes de **la sélection de l’aube** (collection sauf bannies, `Z.survieOffer`), chacune avec sa raison écrite sous la carte : « Ta bande » (une faction déjà dans le deck), « Il te manque » (le rôle le moins présent ; « À compléter » et la catégorie hors unités la moins présente si le plateau est plein), et une 3ᵉ selon le moment : « Trouvaille » (au hasard) avant la nuit 10, « Évolution avec X » (la carte qui manque pour une évolution secrète) à partir de la nuit 10, « Chef de bande » après chaque nuit de boss (1 chef, de tes bandes d’abord, avec les 2 autres cartes). La carte prise rejoint le deck, **mélangée à une place au hasard dans la pioche** (v365). **Choisir est obligatoire (v378, demande d’Amine : le deck tournait trop vite)** : plus de « Ne rien prendre » ni de retrait gratuit à l’aube ; le deck grossit d’une carte à chaque aube. Jeter une carte se fait au troc (« Jeter une carte », 10 ferraille, hors unités posées).
+- À chaque aube, 3 cartes de **la sélection de l’aube** (collection sauf bannies, `Z.survieOffer`), chacune avec sa raison écrite sous la carte : « Va avec… » (son effet est lié à une carte du deck), « Il te manque » (le rôle le moins présent ; « À compléter » et la catégorie hors unités la moins présente si le plateau est plein), et une 3ᵉ selon le moment : « Trouvaille » (au hasard) avant la nuit 10, « Évolution avec X » (la carte qui manque pour une évolution secrète) à partir de la nuit 10, « Chef de bande » après chaque nuit de boss (1 chef, de tes bandes d’abord, avec les 2 autres cartes). La carte prise rejoint le deck, **mélangée à une place au hasard dans la pioche** (v365). **Choisir est obligatoire (v378, demande d’Amine : le deck tournait trop vite)** : plus de « Ne rien prendre » ni de retrait gratuit à l’aube ; le deck grossit d’une carte à chaque aube. Jeter une carte se fait au troc (« Jeter une carte », 10 ferraille, hors unités posées).
 - **Unités plateau plein (v377, demande d’Amine : l’aube ne proposait presque jamais d’unité)** : quand le deck a déjà assez d’unités pour remplir le plateau (+1), chacune des 3 cartes a **30 %** de chances d’être une unité (`SURVIE.unitChance`) : une unité de ta bande, de ton rôle le plus faible, ou au hasard selon l’emplacement ; après **2 aubes sans unité**, la suivante en propose une à coup sûr (`SURVIE.unitPity`, compteur `st.svNoUnit`). But : pouvoir remplacer une unité faible par une meilleure (on rappelle l’ancienne). Avant, aucune unité n’était proposée dans ce cas, souvent dès la nuit 1 (le kit a jusqu’à 6 unités).
 - **Pas de répétition (v367)** : les cartes proposées aux 2 dernières aubes (`st.svRecent`) sont évitées tant qu’il y a d’autres choix, y compris la carte d’évolution et les chefs.
 - Plateau plein : quand le deck compte autant d’unités que la limite du plateau plus une, plus d’unité proposée, sauf le chef et la carte d’évolution (deux unités n’en font plus qu’une). Le kit de départ a 6 unités au plus.
@@ -1281,7 +1279,7 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
   - Akela : les pièges à 2 cases ou moins de lui font double dégâts ;
   - La Reine du rodéo : à 3 marques de Fer rouge, le zombie prend double dégâts ;
   - La Présidente : les unités collées à elle font double dégâts ;
-  - Monsieur Terminus : les Cheminots font double dégâts aux zombies sur les routes ;
+  - Monsieur Terminus : un train passe tous les 5 tours sur la route la plus chargée (remplace le double dégât des Cheminots, 24/12/2026) ;
   - La Mère Abbesse : les soins donnés à 3 cases ou moins d’elle sont doublés ;
   - Le Roi de la casse : réparations doublées pour les défenses et postes à 2 cases ou moins de lui.
 - **Mode infini sans plafond** : après la nuit 30, les plafonds des bonus du joueur sautent (Méditation du Moine, bonus des techniciens sur les pièges, marques du Fer rouge sur les boss). Les malus (curée) restent plafonnés.

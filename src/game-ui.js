@@ -595,6 +595,7 @@ function playEventsBase(ev, types, now) {
       addFX({ type: 'flash', x: CEN.x, y: CEN.y - 10, r: 8, c: '#ffe08a', dur: 120, light: T });
     }
     if (e.k === 'heal') showHeal(e, now);
+    if (e.k === 'souffle') lienFx(e.i, e.cells);
   }
 }
 
@@ -660,6 +661,44 @@ function showHeal(e, now) {
   });
 }
 
+// synergies entre cartes (à la pose, dernier souffle) : un trait violet part de la carte vers chaque case aidée, sans texte
+const LIEN_COULEUR = '#c58cff';
+function lienFx(i, cases) {
+  const de = tc(i);
+  addFX({ type: 'ring', x: de.x, y: de.y, r: T * 0.9, c: LIEN_COULEUR, dur: 600 });
+  (cases || []).slice(0, 12).forEach(j => {
+    const vers = tc(j);
+    addFX({
+      type: 'healbolt',
+      x1: de.x,
+      y1: de.y - 8,
+      x2: vers.x,
+      y2: vers.y,
+      arc: 14 + Math.hypot(vers.x - de.x, vers.y - de.y) * 0.18,
+      c: LIEN_COULEUR,
+      dur: 760,
+    });
+  });
+}
+// après une pose : l'animation de l'effet « À la pose », et le Chien moqueur fait venir un Chien de la pioche
+function poseLiens() {
+  if (G.piocheChien) {
+    delete G.piocheChien;
+    const k = S.draw.findIndex(t => Z.lienChien(t));
+    if (k >= 0 && S.hand.length < Z.HAND_MAX) {
+      S.hand.push(S.draw.splice(k, 1)[0]);
+      S.newDraw = (S.newDraw || 0) + 1;
+      UNDO = []; // une carte de la pioche a été vue
+    } else {
+      // aucun Chien à prendre : l'effet reste disponible aujourd'hui
+      G.chienN = 0;
+      delete G.poseFx;
+    }
+  }
+  if (G.poseFx) lienFx(G.poseFx.i, G.poseFx.cells);
+  delete G.poseFx;
+}
+
 /* ---------- UI ---------- */
 // jeu de société : la fiche de nuit (événement, jetons de zombies, frénésie, tampon) et la piste des nuits
 function ficheHtml() {
@@ -709,7 +748,7 @@ function trackHtml() {
   }
   return `<span class="track">${cells.join('')}</span>`;
 }
-// jetons mutation et ferraille : au bout de la rangée des jetons d'unités et de factions
+// jetons mutation et ferraille : au bout de la rangée des jetons d'unités
 function tagsHtml() {
   const mut = G.muts && G.muts[0],
     soon = Z.mutNight(G.night);
@@ -723,14 +762,6 @@ const roleTag = t => {
 const roleLine = t => {
   const r = Z.roleOf(t);
   return r ? ` <em class="ce">${ink(r)} ${Z.ROLES[r].n}</em>` : '';
-};
-const famTag = t => {
-  const f = Z.famOf(t);
-  return f && seen('fam1') ? `<span class="ft">${ink(f)}</span>` : '';
-};
-const famLine = t => {
-  const f = Z.famOf(t);
-  return f && seen('fam1') ? ` <em class="ce">${ink(f)} ${Z.FAM[f].n}</em>` : '';
 };
 const rar = t => Z.RAR[t] || 'com';
 const rarTag = t => (rar(t) === 'com' ? '' : `<span class="rt ${rar(t)}">${Z.RARITY[rar(t)].n}</span>`);
@@ -866,20 +897,11 @@ function renderBase() {
     pilesHtml();
     animPiles();
   } catch (e) {}
-  const fc = Z.famCounts(G),
-    fl = Z.famLevels(G);
   const nU = Z.unitCount(G),
     cap = Z.unitCap(G);
   majHtml(
     $('#fams'),
     _t`<span class="fam cap${nU >= cap ? ' full' : ''}" title="Unités sur le terrain (murs et pièges illimités)">${ink('cap')} ${nU}/${cap}</span>` +
-      Object.keys(Z.FAM)
-        .filter(f => fc[f] && seen('fam1'))
-        .map(
-          f =>
-            `<span class="fam l${fl[f]}" title="${Z.FAM[f].n}">${ink(f)} ${fc[f]}${fl[f] ? ' ' + '★'.repeat(fl[f]) : '/' + Z.FAM[f].lv[0]}</span>`,
-        )
-        .join('') +
       tagsHtml(),
   );
   const info = $('#info');
@@ -1418,7 +1440,7 @@ const BONC = {
   radio: '#6cc3ff',
   squad: '#ffb02e',
   dog: '#d9a66b',
-  fam: '#c58cff',
+  syn: '#c58cff',
   lvl: '#9fd86b',
   gold: '#f2c23d',
   trait: '#ff9a7a',
@@ -1430,7 +1452,7 @@ const BONC = {
   plan: '#e0b070',
 };
 // bonus qui dépendent de la place sur la carte (ceux qu'une pose ou un déplacement fait gagner ou perdre)
-const POSK = ['lamp', 'radio', 'squad', 'dog', 'fam', 'sol', 'plan'];
+const POSK = ['lamp', 'radio', 'squad', 'dog', 'syn', 'sol', 'plan'];
 // dégâts d'une unité : base, bonus détaillés, total par attaque (les tirs lents comptent leurs bonus fixes × leur intervalle)
 function dmgInfo(i) {
   const u = G.grid[i];
@@ -1441,7 +1463,7 @@ function dmgInfo(i) {
     bon = P.reduce((a, p) => a + (p.s ? 0 : p.v), 0),
     sv = P.reduce((a, p) => a + (p.s ? p.v : 0), 0),
     sl = D.every > 1 && bon > 0 ? D.every : 1;
-  return { P, base: D.dmg - sv, bonus: bon + sv, total: D.dmg + bon * sl, slow: sl, hits: D.hits || 1 };
+  return { P, base: D.dmg - sv, bonus: bon + sv, total: D.dmg + bon * sl, slow: sl, hits: Z.coupsDe(G, i, u, D) };
 }
 const bpill = (p, v) =>
   `<span class="bp" style="--c:${BONC[p.k] || '#fff'}">${v > 0 ? '+' : '−'}${Math.abs(v)} ${p.n}</span>`;
@@ -1543,7 +1565,13 @@ function unitLine(u) {
     );
   if (St.heal || St.mech) r1.push(chip('heal', '✚ ' + (St.heal || St.mech), St.heal ? _t('Soin') : _t('Réparation')));
   if (St.rng > 1 || St.hrng > 1)
-    r1.push(chip('rng', ii('binoc') + ' ' + (St.hrng > 1 ? St.hrng : St.rng + (u.perch ? 1 : 0)), _t('Portée')));
+    r1.push(
+      chip(
+        'rng',
+        ii('binoc') + ' ' + (St.hrng > 1 ? St.hrng : St.rng + (u.perch ? 1 : 0) + Z.porteeLiee(G, i, u)),
+        _t('Portée'),
+      ),
+    );
   // v411 : l'expérience compte les zombies tués et les PV soignés ou réparés (5 PV = 1 zombie)
   const xp = Z.xpOf(u),
     nx = Z.lvKills(Z.lvOf(xp) + 1),
@@ -1656,15 +1684,10 @@ const HINTS = {
   evo: _t(
     '✦ <b>Évolution !</b> Certaines paires de cartes posées côte à côte deviennent une nouvelle carte unique, et les deux cartes repartent dans ta défausse. Il en existe d’autres à découvrir : retrouve-les dans la Collection, page Évolutions secrètes.',
   ),
-  fam1:
+  lien:
     ii('medal') +
     _t(
-      ' <b>Bonus de faction.</b> 2 survivants de la même faction débloquent son 1ᵉʳ bonus. À 5 survivants : 2ᵉ bonus et équipe complète (+1 dégât, +2 PV). Le pictogramme de faction s’affiche désormais en bas des cartes et en haut de l’écran.',
-    ),
-  fam2:
-    ii('medal') +
-    _t(
-      ' <b>Équipe complète !</b> 5 survivants de la même faction : 2ᵉ bonus, +1 dégât et +2 PV pour toute la faction.',
+      ' <b>Cartes liées.</b> Des cartes en aident d’autres : <b>Renfort</b> agit tant que la carte est sur le plateau, <b>À la pose</b> quand tu la poses, <b>Dernier souffle</b> quand elle tombe la nuit.',
     ),
   squad:
     ink('tank') +
@@ -1765,9 +1788,7 @@ function showHint() {
 function checkHints() {
   try {
     if (!G || !S) return;
-    const fl = Object.values(Z.famLevels(G));
-    if (fl.some(l => l >= 1)) hint('fam1');
-    if (fl.some(l => l >= 2)) hint('fam2');
+    if (Z.unitesLiees(G) >= 2) hint('lien');
     if (G.grid.some((u, i) => u && Z.squad(G, i))) hint('squad');
     if (Z.unitCount(G) >= Z.unitCap(G)) hint('cap');
     if ((G.abri || []).some(Boolean)) hint('post');
@@ -2743,6 +2764,7 @@ function tapCellBase(i) {
   if (t === 'coffee') floatTxt(CEN.x, CEN.y, _t('+2 énergie'), '#f2b33d');
   if (t === 'flare') floatTxt(CEN.x, CEN.y, _t('Fusée !'), '#ff8a5a');
   mergeFx(mg);
+  poseLiens();
   // v450 : le personnage posé dit sa réplique (game-repliques.js)
   if (!D.instant && typeof repliquePose === 'function')
     try {

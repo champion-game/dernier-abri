@@ -20,16 +20,16 @@ Ce que j'attends de toi :
 
 ## Règles générales
 
-- Plateau de 9×9 cases, l'abri au centre (10 PV). Le bord est une forêt infranchissable, sauf 4 routes au milieu de chaque bord : les zombies n'entrent que par ces routes.
-- Chaque jour : 5 énergie, pioche de 5 cartes (main de 8 au maximum). On pose des cartes autour de l'abri, puis la nuit se joue toute seule en temps réel, tour par tour.
+- Plateau de 11×11 cases, l'abri au centre (10 PV). Le bord est une forêt infranchissable, sauf 4 routes au milieu de chaque bord : les zombies n'entrent que par ces routes.
+- Chaque jour : 4 énergie, pioche de 5 cartes (main de 8 au maximum). On pose des cartes autour de l'abri, puis la nuit se joue toute seule en temps réel, tour par tour.
 - Deck fermé de 20 à 30 cartes, construit avant la partie avec les cartes débloquées. Exemplaires max : commune 3, rare 2, épique 1, légendaire 1.
-- Deck de départ : Barricade, Barricade, Barricade, Clôture, Épave, Tireur, Tireur, Tireur, Sniper, Bûcheron, Bûcheron, Chien, Infirmière, Piège à loup, Piège à loup, Mine, Conserves, Outils, Grenade, Grenade.
+- Deck de départ : Planches clouées, Planches clouées, Planches clouées, Grillage électrifié, Vieille guimbarde, Miss One-Colt, Miss One-Colt, Miss One-Colt, La Biathlète, Fend-la-Bûche, Fend-la-Bûche, Chien moqueur, Sœur Bicyclette, Croc-de-loup, Croc-de-loup, Galette d'acier, Garde-manger, Caisse à outils, L'Ananas, L'Ananas.
 - À l'aube : choisir une carte du deck à avoir en main le lendemain, un événement à choix, et un troc contre de la ferraille.
 - On peut déplacer une unité par jour.
 - L'abri perd des PV quand un zombie l'atteint ; à 0 PV la partie est perdue.
 
 ### Constructions
-- Cartes à tracer : Barricade, Clôture, Sacs de sable, Mur de pneus, Barrage de police, Mur modulaire, Barbelés, Palissade. Une carte donne 4 cases pour la journée (3 pour Mur de pneus, Barrage de police, Mur modulaire), pour le prix de la carte. Les cases se posent une par une ou en ligne ; la carte part à la défausse une fois ses cases posées ou le soir.
+- Cartes à tracer : Planches clouées, Grillage électrifié, Mur de sacs, Pneus peints, Barrière de piste, Mur de portières, Ronces de fer, Pieux taillés, Le Fourgon de fer, Flaque d’essence, Bidon d’huile. Une carte donne 4 cases pour la journée (3 pour Pneus peints, Barrière de piste, Mur de portières), pour le prix de la carte. Les cases se posent une par une ou en ligne ; la carte part à la défausse une fois ses cases posées ou le soir.
 - Les autres pièges restent en main la journée et se reposent à leur prix normal.
 - Des murs voisins forment un rempart : chaque mur garde ses PV (le mur frappé encaisse) et gagne +1 PV max par mur voisin relié, jusqu’à +3.
 - Les zombies calculent leur chemin : entrer sur une case libre coûte 1, sur un mur ou une unité coûte ses PV (pour un rempart, les PV de tout le rempart). Ils contournent si le détour coûte moins cher que de casser.
@@ -47,22 +47,11 @@ Le Chef de groupe et le Maire donnent des attaques en plus ; la carte Adrénalin
 ### Progression des unités
 - Niveaux : à 20 zombies tués, puis 25, 30, 35… de plus (sans plafond), une unité choisit +1 dégât ou +3 PV.
 - Fusion : 3 unités identiques avec le même nombre d'étoiles fusionnent en une unité avec une étoile de plus (+120 % des PV de base et +1 dégât par étoile, sans plafond).
-- Évolutions secrètes (deux cartes côte à côte → une unité unique) : Brigade canine = Policier + Chien ; Tireur de nuit = Sniper + Projecteur ; Lance-flammes lourd = Lance-flammes + Bonbonne de gaz ; Fortin = Épave + Bunker ; Tourelle automatique = Tireur + Mécanicien ; Équarrisseur = Bûcheron + Boucher ; Cantine de campagne = Infirmière + Cuisinier ; Bande de gamins = Gamin + Institutrice ; Le Saint = Moine + Prêtre ; Traqueur = Arbalète + Chasseur.
+- Évolutions secrètes (deux cartes côte à côte → une unité unique) : Le Grand Numéro = L'Hercule + Chien moqueur ; Le Géant de feu = Cracheur de feu + Butane ; Voiture-fortin = Vieille guimbarde + Bunker de jardin ; Manège à balles = Miss One-Colt + Mécano stock-car ; L'Illuminé = Le Moine voisin + L'Exorciste ; L’Express de minuit = Le Fourgon de fer + Le Rempart du 7 h 12 ; Miss Two-Colts = Miss One-Colt + La Barmaid ; La Reine des fauves = La Dompteuse + Madame Pompon ; Le Géant du ring = L'Hercule + Videur du chapiteau ; Le Gladiateur punk = Videur du chapiteau + Clown de rodéo ; Le Survolté = Professeur Volts + Professeur Hertz ; Les Chiens farceurs = Chien moqueur + Chien rieur ; Le Bal des épouvantails = Monsieur Paille + Clown de rodéo ; Le Grand Final forain = Baril surprise + Brasero forain ; Le Convoi des secours = Le Mastodonte + Calibre 50 ; Le Roi du pogo = Rangers d’Acier + Clown de rodéo.
 - Traits aléatoires des survivants : Costaud (+2 PV), Fragile (−1 PV), Précis (+1 dégât), Myope (−1 portée), Increvable (survit une fois à un coup fatal), Coriace (récupère 1 PV à chaque aube), Aguerri (+1 dégât après 10 zombies tués).
 
-### Factions
-Paliers : 4, 6 et 8 unités de la faction sur le plateau. Le Chef (carte légendaire) donne +1 palier tant qu'il est en vie (jusqu'au palier 3).
-- Police (Agent anti-émeute, Chien policier, Barrage de police, Tireur d’élite du GIGN, Policier, Tireur, Projecteur, Sirène, Maître-chien, Le Commissaire) : 2 unités → tes policiers perdent 1 PV de moins par coup ; 5 → tes policiers ont +1 portée ; équipe complète : +1 dégât et +2 PV pour toute la faction ; undefined → undefined.
-- Militaires (Mortier, Sentinelle automatique, Mine claymore, Bunker, Sniper, Mitrailleuse, Fusil à pompe, Mine, Dynamite, Assassin, La Sergente) : 2 unités → tes militaires font +1 dégât ; 5 → mines et dynamite : +3 dégâts ; équipe complète : +1 dégât et +2 PV pour toute la faction ; undefined → undefined.
-- Soignants (Ambulancier, Médecin de garde, Infirmier costaud, Pharmacienne, Hôpital de campagne, Prêtre, Brancardier, Infirmière, Cuisinier, Infirmière de campagne, La Doctoresse) : 2 unités → soins +1 PV, tes soignants font +1 dégât ; 5 → à l’aube, toutes tes unités récupèrent 2 PV ; équipe complète : +1 dégât et +2 PV pour toute la faction ; undefined → undefined.
-- Pyromanes (Brasero, Fût piégé, Essence, Lance-flammes, Cocktails, Bonbonne de gaz, Mur de pneus, Le Pyromane) : 2 unités → le feu fait +1 dégât par tour ; 5 → les zombies qui meurent en brûlant explosent (2 dégâts autour) ; équipe complète : +1 dégât et +2 PV pour toute la faction ; undefined → undefined.
-- Trappeurs (Filet, Piège à ours, Chasseur, Piège à loup, Fosse à pieux, Barbelés, Fumigène, Appât, Arbalète, Éclaireur, Le Braconnier) : 2 unités → pièges : +2 dégâts ; 5 → pièges : +4 dégâts au total ; équipe complète : +1 dégât et +2 PV pour toute la faction ; undefined → undefined.
-- Fermiers (Meute de chiens, Fermier à la fourche, Épouvantail, Chien, Bûcheron, Boucher, La Fermière) : 2 unités → corps à corps : +1 dégât ; 5 → corps à corps : +1 PV à chaque zombie tué ; équipe complète : +1 dégât et +2 PV pour toute la faction ; undefined → undefined.
-- Bricoleurs (Cloueur, Tourelle bricolée, Atelier, Mur modulaire, Bobine Tesla, Clôture, Panneau solaire, Mécanicien, Radio, Soudeuse, Électricien, L’Ingénieur) : 2 unités → tes bricoleurs font +1 dégât, clôtures +1 ; 5 → clôtures : étourdissent 1 tour, réparations +1 PV ; équipe complète : +1 dégât et +2 PV pour toute la faction ; undefined → undefined.
-- Communauté (Garde champêtre, Institutrice, Marché, Vigile, Charpentier, Chef de groupe, Moine, Gamin, Le Maire) : 2 unités → tes membres de la Communauté ont +1 portée, l’abri +1 PV à l’aube ; 5 → ta 1ʳᵉ carte de chaque jour coûte 1 énergie de moins ; équipe complète : +1 dégât et +2 PV pour toute la faction ; undefined → undefined.
-
-### Alliances (deux factions avec chacune au moins 2 unités)
-
+### Synergies entre cartes
+Écrites dans la capacité de chaque carte : Renfort (tant qu'elle est sur le plateau), À la pose (depuis la main), Dernier souffle (quand l'unité tombe la nuit). Voisin = les 8 cases autour.
 
 ### Reliques (une toutes les 5 nuits)
 - Lunette de visée : Tes tireurs ont +1 portée.
@@ -71,8 +60,22 @@ Paliers : 4, 6 et 8 unités de la faction sur le plateau. Le Chef (carte légend
 - Grand sac à dos : Tu pioches 1 carte de plus chaque jour.
 - Caisse de clous : Tes défenses ont +3 PV.
 - Adrénaline : Tes unités au corps à corps font +1 dégât.
-- Groupe électrogène : Plus de coupure de courant, clôtures à 2 dégâts.
+- Groupe électrogène : Plus de coupure de courant, Grillages électrifiés à 2 dégâts.
 - Aimant : +3 ferraille à chaque aube.
+- Sifflet de dresseur : Tes chiens ont +2 PV et +1 dégât.
+- Trousse de chirurgien : Tes soins rendent 1 PV de plus.
+- Gilet pare-balles : Tes tanks bloquent 1 coup sur 2 au lieu de 1 sur 3.
+- Coffre de pillard : La boutique propose 6 cartes au lieu de 5.
+- Carnet de troc : Améliorer une carte coûte 10 ferraille de moins.
+- Ceinture de cartouches : Tu peux avoir 3 munitions anti-Colosse au lieu de 2.
+- Pacte du sang : +1 énergie chaque jour, mais l’abri perd 1 PV à chaque aube.
+- Appât vivant : +50 % de ferraille par zombie, mais +15 % de zombies.
+- Sérum expérimental : La convalescence ne dure que 2 nuits.
+- Cloche d’église : À chaque aube, toutes tes unités récupèrent 2 PV.
+- Carnet de recettes : Tes fusions ne demandent que 2 unités identiques.
+- Plan de l’abri : L’abri a +3 PV max.
+- Insigne du sauveteur : +1 unité sur le terrain.
+- Fanion des secours : +1 énergie chaque jour.
 
 ## La horde
 
@@ -86,13 +89,13 @@ Paliers : 4, 6 et 8 unités de la faction sur le plateau. Le Chef (carte légend
   - Blindé : 0, 0, 0, 0, 1, 1, 1, 1, 1, 1 ; ensuite +0,24 par nuit
   - Hurleur : 0, 0, 0, 0, 0, 1, 1, 1, 1, 1 ; ensuite +0,15 par nuit
   - Sapeur : 0, 0, 0, 1, 1, 1, 1, 2, 2, 2 ; ensuite +0,2 par nuit
-- Le Colosse : 58 PV, 1 la nuit 10, 2 la nuit 20, etc. Les nuits du Colosse se jouent en 2 vagues avec une pause pour déplacer ses troupes. Munitions anti-Colosse : 3 en stock maximum.
+- Le Colosse : 58 PV, 1 la nuit 10, 2 la nuit 20, etc. Les nuits du Colosse se jouent en 2 vagues avec une pause pour déplacer ses troupes. Munitions anti-Colosse : 2 en stock maximum.
 - PV des zombies : PV de base jusqu'à la nuit 3, puis +8 % des PV de base par nuit (additif, arrondi au-dessus). Le Colosse : 58 PV à la nuit 10, puis +8 % par nuit.
 - Dégâts des zombies : +1 toutes les 20 nuits.
 - Nuits de pression : toutes les 5 nuits, +25 % de zombies. Brèche : quand un zombie blesse l'abri, tous les autres avancent aussitôt d'une case.
 - Pas de frénésie ni de multiplicateur exponentiel. Munition anti-Colosse : 15 dégâts + 25 % des PV max du Colosse.
 - Mutations : toutes les 5 nuits, la horde gagne une mutation permanente au hasard : Peau épaisse (Les zombies ont +15 % de PV) ; Horde nombreuse (+15 % de zombies chaque nuit) ; Enragés (Les rôdeurs et les coureurs font +1 dégât par coup) ; Carapace (Les rôdeurs encaissent 1 dégât de moins par coup, sauf le feu et les explosions) ; Régénération (Les zombies récupèrent 1 PV tous les 3 tours) ; Putréfaction (En mourant, un zombie éclabousse les unités autour de lui : 1 dégât) ; Pas pressés (Les zombies lents et très lents avancent d’un cran plus vite).
-- Événements de nuit possibles : Nuit calme ; Brouillard (Portée des tireurs −1) ; Pleine lune (+50 % de zombies) ; Pluie (L'essence ne brûle pas) ; Coupure de courant (Projecteurs et clôtures inactifs) ; Horde affamée (Les rôdeurs deviennent des coureurs).
+- Événements de nuit possibles : Nuit calme ; Brouillard (Portée des tireurs −1) ; Pleine lune (+50 % de zombies) ; Pluie (L'essence ne brûle pas) ; Coupure de courant (La Poursuite, Grillage électrifié, Tour à éclairs et Projo de chantier inactifs) ; Horde affamée (Les rôdeurs deviennent des coureurs).
 - Un tour de nuit : chaque unité attaque selon sa cadence, puis chaque zombie avance d'une case selon sa vitesse ou frappe ce qui le bloque.
 
 ### Zombies
@@ -103,193 +106,210 @@ Paliers : 4, 6 et 8 unités de la faction sur le plateau. Le Chef (carte légend
 | Gonflé | 45 | 2 | 1 case / 3 tours | très lent, 2 dégâts par coup |
 | Chien zombie | 6 | 1 | 1 case / 1 tour | rapide et fragile |
 | Rampant | 12 | 1 | 1 case / 2 tours | passe sous les défenses (barricades, épaves…) |
-| Cracheur | 17 | 1 | 1 case / 2 tours | crache sur ce qui est à 2 cases devant lui |
+| Cracheur | 17 | 1 | 1 case / 2 tours | crache sur ce qui est à 2 cases devant lui, puis avance après 3 crachats |
 | Blindé | 29 | 1 | 1 case / 2 tours | encaisse 1 dégât de moins par coup, sauf le feu |
 | Hurleur | 23 | 1 | 1 case / 2 tours | appelle 2 rôdeurs en mourant |
-| Sapeur | 18 | 3 | 1 case / 2 tours | fonce sur les murs et explose : 15 dégâts au rempart, 3 autour, même s’il est tué avant |
-| Le Colosse | 58 | 2 | 1 case / 3 tours | boss toutes les 10 nuits : 10 dégâts par coup sur tes défenses et tes unités (+2 toutes les 10 nuits), fonce tout droit et frappe l’abri sans mourir |
+| Sapeur | 18 | 3 | 1 case / 2 tours | fonce sur les murs et explose : 8 dégâts au rempart, 3 autour, même s’il est tué avant |
+| Le Colosse | 58 | 2 | 1 case / 3 tours | boss de la nuit 10, et renfort des nuits 20 et 30 : 10 dégâts par coup sur tes défenses et tes unités (+2 toutes les 10 nuits), fonce tout droit et frappe l’abri sans mourir |
+| La Mère | 50 | 2 | 1 case / 3 tours | boss de la nuit 20 : fonce tout droit et frappe comme le Colosse, pond un rampant tous les 4 tours (6 au plus) et en libère 2 en mourant |
+| Le Patient Zéro | 42 | 2 | 1 case / 2 tours | boss final de la nuit 30 : plus rapide et plus fragile que le Colosse, frappe aussi fort ; les zombies à 2 cases de lui avancent bien plus vite (sauf les plus rapides) |
 
 ## Les cartes
-Colonnes : coût en énergie, rareté, PV, dégâts par coup, portée (losange, en cases), cadence, rôle, faction, capacité. ✦ = évolution secrète (ne se joue pas, se forme sur le plateau).
+Colonnes : coût en énergie, rareté, PV, dégâts par coup, portée (losange, en cases), cadence, rôle, capacité. ✦ = évolution secrète (ne se joue pas, se forme sur le plateau).
 
 
 ### Défenses
 
-| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Faction | Capacité |
-|---|---|---|---|---|---|---|---|---|---|
-| Barricade | 2 | commune | 7 | — | — | — | — | — | Planches clouées : bloque les zombies, 7 PV |
-| Épave | 2 | rare | 14 | — | — | — | — | — | Carcasse de voiture : bloque, 14 PV |
-| Clôture | 2 | commune | 5 | — | — | — | — | Bricoleurs | Clôture électrique : bloque, 5 PV, 1 dégât à chaque zombie qui la frappe |
-| Sacs de sable | 2 | commune | 6 | — | — | — | — | — | Bloque, 6 PV, ne perd jamais plus de 1 PV par coup |
-| Porte blindée | 3 | épique | 18 | — | — | — | — | — | Bloque, 18 PV, seulement sur une case collée à l’abri |
-| Mur de pneus | 2 | rare | 8 | — | — | — | — | Pyromanes | Bloque, 8 PV, laisse une flaque d’essence en tombant |
-| Barrage de police | 2 | commune | 7 | — | — | — | — | Police | Barrières de police : bloque, 7 PV |
-| Bunker | 3 | rare | 16 | 1 | 1 | chaque tour | — | Militaires | Bloque, 16 PV, et tire sur les zombies au contact |
-| Brasero | 2 | rare | 5 | — | — | — | — | Pyromanes | Bloque. Tous les 2 tours, 1 dégât et feu aux zombies collés à lui |
-| Mur modulaire | 2 | commune | 9 | — | — | — | — | Bricoleurs | Panneaux de tôle : bloque, 9 PV |
-| Palissade | 2 | commune | 6 | — | — | — | — | — | Pieux taillés : bloque, 6 PV, 1 dégât à chaque zombie qui la frappe |
-| Grille métallique | 2 | rare | 10 | — | — | — | — | — | Bloque, 10 PV, récupère 1 PV tous les 4 tours |
-| Gabions | 3 | rare | 12 | — | — | — | — | — | Bloque, 12 PV. Un Sapeur ne lui fait que 5 dégâts |
-| ✦ Fortin | — | — | 32 | 3 | 1 | chaque tour | — | — | Épave et bunker soudés : bloque, 32 PV, et frappe les zombies au contact (3 dégâts) |
+| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Capacité |
+|---|---|---|---|---|---|---|---|---|
+| Planches clouées | 2 | commune | 7 | — | — | — | — | Planches clouées : bloque les zombies, 7 PV |
+| Vieille guimbarde | 2 | rare | 14 | — | — | — | — | Carcasse de voiture : bloque, 14 PV |
+| Grillage électrifié | 2 | commune | 5 | — | — | — | — | Grillage électrifié : bloque, 5 PV, 1 dégât à chaque zombie qui le frappe |
+| Mur de sacs | 2 | commune | 6 | — | — | — | — | Bloque, 6 PV, ne perd jamais plus de 1 PV par coup |
+| Porte de chambre forte | 3 | épique | 18 | — | — | — | — | Bloque, 18 PV, seulement sur une case collée à l’abri |
+| Pneus peints | 2 | rare | 8 | — | — | — | — | Bloque, 8 PV, laisse une flaque d’essence en tombant |
+| Barrière de piste | 2 | commune | 7 | — | — | — | — | Barrières de police : bloque, 7 PV |
+| Bunker de jardin | 3 | rare | 16 | 1 | 1 | chaque tour | — | Bloque, 16 PV, et tire sur les zombies au contact |
+| Brasero forain | 2 | rare | 5 | — | — | — | — | Bloque. Tous les 2 tours, 1 dégât et feu aux zombies collés à lui. Renfort : le Cracheur de feu et la Barmaid collés à lui ont +1 portée |
+| Mur de portières | 2 | commune | 9 | — | — | — | — | Panneaux de tôle : bloque, 9 PV |
+| Pieux taillés | 2 | commune | 6 | — | — | — | — | Pieux taillés : bloque, 6 PV, 1 dégât à chaque zombie qui la frappe |
+| Grille cadenassée | 2 | rare | 10 | — | — | — | — | Bloque, 10 PV, récupère 1 PV tous les 4 tours |
+| Cages à cailloux | 3 | rare | 12 | — | — | — | — | Bloque, 12 PV. Un Sapeur ne lui fait que 5 dégâts |
+| ✦ Voiture-fortin | — | — | 32 | 3 | 1 | chaque tour | — | Vieille guimbarde et Bunker de jardin soudés : bloque, 32 PV, et frappe les zombies au contact (3 dégâts) |
+| Le Fourgon de fer | 2 | rare | 14 | — | — | — | — | Bloque, 14 PV, seulement sur une route |
+| ✦ L’Express de minuit | — | — | 20 | 3 | 1 | chaque tour | — | Fourgon et Rempart du 7 h 12 : bloque, 20 PV, frappe au contact (3 dégâts). Une fois par nuit, dès que 3 zombies sont sur sa ligne ou sa colonne, il charge : 6 dégâts à chacun |
+| Wagonnet à pieux | 2 | commune | 10 | — | — | — | — | Bloque, 10 PV, 1 dégât à chaque zombie qui le frappe |
+| ✦ Le Grand Final forain | — | — | 12 | — | — | — | — | Baril surprise et Brasero : bloque, 12 PV, à chaque tour 2 dégâts et feu aux zombies collés à lui |
 
 ### Tireurs (distance)
 
-| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Faction | Capacité |
-|---|---|---|---|---|---|---|---|---|---|
-| Tireur | 2 | commune | 3 | 2 | 2 | chaque tour | DPS | Police | 2 dégâts par tour, portée 2 |
-| Sniper | 3 | rare | 2 | 5 | 4 | 1 tour sur 2 | DPS | Militaires | 5 dégâts tous les 2 tours, portée 4 |
-| Fusil à pompe | 3 | épique | 4 | 2 | 1 | chaque tour | DPS | Militaires | 2 dégâts aux 4 zombies les plus proches à 1 case |
-| Arbalète | 3 | rare | 3 | 2 ×2 | 2 | chaque tour | DPS | Trappeurs | À chaque tour, 2 dégâts à 2 zombies différents, portée 2 |
-| Lance-flammes | 2 | rare | 5 | 1 | 2 | chaque tour | DPS | Pyromanes | 1 dégât à 2 cases et enflamme le zombie : 1 dégât par tour pendant 3 tours, 5 PV |
-| Mitrailleuse | 3 | épique | 3 | 2 ×3 | 2 | chaque tour | DPS | Militaires | 3 tirs de 2 dégâts par tour, portée 2, s’enraye 1 tour sur 3 |
-| Cocktails | 3 | épique | 2 | 2 | 2 | 1 tour sur 3 | DPS | Pyromanes | Tous les 3 tours, un cocktail sur le groupe le plus serré : 2 dégâts et feu, portée 2 |
-| Gamin | 1 | commune | 1 | 1 ×2 | 2 | chaque tour | DPS | Communauté | Lance-pierre : 2 tirs de 1 dégât par tour, portée 2, mais 1 seul PV |
-| Tireur d’élite du GIGN | 3 | épique | 4 | 2 | 2 | chaque tour | DPS | Police | 2 dégâts par tour, portée 2 |
-| Mortier | 3 | rare | 3 | 3 | 4 | 1 tour sur 3 | DPS | Militaires | Tous les 3 tours, un obus sur le groupe le plus serré : 3 dégâts sur la case et autour |
-| Sentinelle automatique | 2 | rare | 6 | 1 ×2 | 2 | chaque tour | DPS | Militaires | Tourelle : 2 tirs de 1 dégât par tour, portée 2, 6 PV |
-| Chasseur | 2 | commune | 3 | 2 | 2 | chaque tour | DPS | Trappeurs | 2 dégâts par tour, portée 2 |
-| Tourelle bricolée | 2 | commune | 4 | 2 | 2 | chaque tour | DPS | Bricoleurs | 2 dégâts par tour, portée 2, 4 PV |
-| Bobine Tesla | 3 | épique | 4 | 2 ×3 | 2 | 1 tour sur 2 | DPS | Bricoleurs | Tous les 2 tours, un arc frappe 3 zombies (2 dégâts). Inactive pendant une coupure |
-| Vigile | 1 | commune | 4 | 1 | 2 | chaque tour | DPS | Communauté | 1 dégât par tour, portée 2, 4 PV |
-| Médecin de garde | 2 | commune | 4 | 1 | 1 | chaque tour | Soin | Soignants | Pistolet : 1 dégât par tour, portée 1, et récupère 1 PV tous les 2 tours |
-| Cloueur | 2 | commune | 4 | 1 ×2 | 2 | chaque tour | DPS | Bricoleurs | Cloueuse pneumatique : 2 tirs de 1 dégât par tour, portée 2 |
-| Garde champêtre | 2 | commune | 4 | 2 | 2 | chaque tour | DPS | Communauté | Fusil de chasse : 2 dégâts par tour, portée 2 |
-| Le Commissaire | 3 | légendaire | 5 | 2 | 2 | chaque tour | DPS | Police | Chef de la Police : 2 dégâts par tour, portée 2. Compte pour 2 dans la faction Police |
-| La Sergente | 3 | légendaire | 5 | 1 ×3 | 2 | chaque tour | DPS | Militaires | Cheffe des Militaires : 3 tirs par tour, portée 2. Compte pour 2 Militaires |
-| Le Pyromane | 3 | légendaire | 5 | 1 | 2 | chaque tour | DPS | Pyromanes | Chef des Pyromanes : enflamme tous les zombies à 2 cases. Compte pour 2 Pyromanes |
-| Le Braconnier | 3 | légendaire | 4 | 3 | 3 | 1 tour sur 2 | DPS | Trappeurs | Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 3. Compte pour 2 Trappeurs |
-| Lance-roquettes | 3 | épique | 4 | 2 | 2 | 1 tour sur 2 | DPS | — | Tous les 2 tours, une roquette : 2 dégâts, et 5 fois plus (10) contre le Colosse et les Gonflés. Portée 2 |
-| Éclaireur | 3 | rare | 3 | 2 | 4 | chaque tour | DPS | Trappeurs | 2 dégâts par tour, portée 4. Le zombie touché est marqué 2 tours : il prend +1 dégât de chaque coup |
-| ✦ Tireur de nuit | — | — | 4 | 3 | 4 | chaque tour | DPS | — | Un sniper et son projecteur : 3 dégâts à chaque tour, portée 4 |
-| ✦ Lance-flammes lourd | — | — | 7 | 2 | 2 | chaque tour | DPS | — | 2 dégâts à 6 zombies au plus à 2 cases, qui brûlent ensuite 3 tours |
-| ✦ Tourelle automatique | — | — | 7 | 1 ×3 | 2 | chaque tour | DPS | — | Montée par le mécanicien : 3 tirs de 1 dégât par tour, portée 2 |
-| ✦ Bande de gamins | — | — | 5 | 1 ×4 | 2 | chaque tour | DPS | — | Toute la classe au lance-pierre : 4 tirs de 1 dégât par tour, portée 2 |
-| ✦ Traqueur | — | — | 5 | 2 ×2 | 3 | chaque tour | DPS | — | À chaque tour, 2 dégâts à 2 zombies différents, portée 3 |
+| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Capacité |
+|---|---|---|---|---|---|---|---|---|
+| Miss One-Colt | 2 | commune | 3 | 2 | 3 | chaque tour | DPS | 2 dégâts par tour, portée 3. À la pose : si un autre tireur est là, elle gagne +1 portée pour la partie |
+| La Biathlète | 3 | rare | 2 | 6 | 5 | 1 tour sur 2 | DPS | 6 dégâts tous les 2 tours, portée 5 |
+| Calibre 12 | 3 | épique | 4 | 2 | 2 | chaque tour | DPS | 2 dégâts aux 4 zombies les plus proches à 2 cases |
+| Arbalète de camp | 3 | rare | 3 | 2 ×2 | 3 | chaque tour | DPS | À chaque tour, 2 dégâts à 2 zombies différents, portée 3. Renfort : +2 dégâts sur un zombie retenu par un filet ou un steak |
+| Cracheur de feu | 2 | rare | 5 | 1 | 3 | chaque tour | DPS | 1 dégât à 3 cases et enflamme le zombie : 1 dégât par tour pendant 3 tours, 5 PV. Dernier souffle : les brûlures durent 2 tours de plus jusqu’à l’aube |
+| Tondeuse de guerre | 3 | épique | 3 | 2 ×3 | 3 | chaque tour | DPS | 3 tirs de 2 dégâts par tour, portée 3, s’enraye 1 tour sur 3. Dernier souffle : tes tireurs voisins font +1 dégât par tir jusqu’à l’aube |
+| La Barmaid | 3 | épique | 2 | 2 | 3 | 1 tour sur 3 | DPS | Tous les 3 tours, un cocktail sur le groupe le plus serré : 2 dégâts et feu, portée 3. Renfort : un zombie qui meurt en brûlant explose (2 dégâts autour) |
+| Lanceuse de couteaux | 2 | épique | 4 | 3 | 3 | chaque tour | DPS | Couteaux lourds : 3 dégâts par tour, portée 3. Renfort : vise d’abord un zombie étourdi ou empoigné et lui fait +2 dégâts |
+| Mortier potager | 3 | rare | 3 | 3 | 5 | 1 tour sur 3 | DPS | Tous les 3 tours, un obus sur le groupe le plus serré : 3 dégâts sur la case et autour |
+| Tourelle-caméra | 2 | rare | 6 | 1 ×2 | 3 | chaque tour | DPS | Tourelle : 2 tirs de 1 dégât par tour, portée 3, 6 PV. À la pose : si une autre Tourelle est là, +1 tir par tour pour la partie |
+| Écureuil-Vif | 2 | commune | 3 | 2 | 3 | chaque tour | DPS | 2 dégâts par tour, portée 3. Dernier souffle : tous tes pièges émoussés ou bloqués se réarment |
+| Tourelle à jante | 2 | commune | 4 | 2 | 3 | chaque tour | DPS | Tourelle : 2 dégâts par tour, portée 3, 4 PV. Dernier souffle : tes autres Tourelles et toutes tes défenses récupèrent 5 PV |
+| Tour à éclairs | 3 | épique | 4 | 2 ×4 | 3 | 1 tour sur 2 | DPS | Tourelle : tous les 2 tours, un arc frappe 4 zombies (2 dégâts) et passe dans l’eau. Inactive pendant une coupure |
+| Sœur Pistole | 2 | commune | 4 | 2 | 3 | chaque tour | Soin | Pistolet : 2 dégâts par tour, portée 3, et récupère 1 PV tous les 2 tours. Renfort : +1 dégât à côté d’un autre soigneur |
+| La Couvreuse | 2 | commune | 4 | 1 ×2 | 3 | chaque tour | DPS | Cloueuse pneumatique : 2 tirs de 1 dégât par tour, portée 3 |
+| Papy Ball-trap | 2 | commune | 4 | 2 | 3 | chaque tour | DPS | Fusil de chasse : 2 dégâts par tour, portée 3. Renfort : tes tireurs voisins font +1 dégât au 1ᵉʳ coup du tour |
+| La Dompteuse | 3 | légendaire | 5 | 2 | 3 | chaque tour | DPS | 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Un zombie qu’elle étourdit prend double dégâts |
+| Akela | 3 | légendaire | 6 | 3 | 4 | chaque tour | DPS | 3 dégâts par tour, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Les pièges à 2 cases ou moins de lui font double dégâts |
+| Bazooka | 3 | épique | 4 | 4 | 3 | 1 tour sur 2 | DPS | Tous les 2 tours, une roquette sur le groupe le plus serré : 4 dégâts sur la case et autour, 5 fois plus contre le Colosse et les Gonflés. Portée 3 |
+| Calibre 50 | 3 | épique | 6 | 2 ×2 | 3 | chaque tour | DPS | 2 tirs de 2 dégâts par tour, portée 3, sans jamais s’enrayer. Chaque balle touche aussi le zombie juste derrière |
+| L'Œil des secours | 3 | épique | 4 | 6 | 5 | 1 tour sur 2 | DPS | 6 dégâts tous les 2 tours, portée 5. Double dégâts contre les boss et les Sapeurs |
+| ✦ Le Géant de feu | — | — | 7 | 2 | 3 | chaque tour | DPS | 2 dégâts à 6 zombies au plus à 3 cases, qui brûlent ensuite 3 tours. Pyromane : tant qu’il est là, les flaques en feu font +2 dégâts par tour et l’Embrasement fait double dégâts |
+| ✦ Manège à balles | — | — | 7 | 1 ×3 | 3 | chaque tour | DPS | Montée par le Mécano stock-car : 3 tirs de 1 dégât par tour, portée 3 |
+| Monsieur Terminus | 3 | légendaire | 5 | 2 | 3 | chaque tour | DPS | 2 dégâts par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Tous les 5 tours, un train passe sur la route la plus chargée : 4 dégâts à chaque zombie |
+| L’Hirondelle des wagons | 2 | rare | 3 | 1 ×2 | 4 | chaque tour | DPS | 2 tirs de 1 dégât par tour, portée 4, sur le zombie le plus proche de l’abri |
+| La Veuve du Tunnel | 3 | rare | 3 | 3 ×2 | 4 | 1 tour sur 2 | DPS | Tous les 2 tours, son carreau transperce : 3 dégâts à 2 zombies différents, portée 4 |
+| Le Saute-Viaduc | 2 | commune | 3 | 2 | 4 | chaque tour | DPS | 2 dégâts par tour, portée 4 |
+| ✦ Miss Two-Colts | — | — | 6 | 2 ×2 | 4 | chaque tour | DPS | Miss One-Colt et La Barmaid : 2 tirs de 2 dégâts par tour, portée 4 |
+| ✦ Le Survolté | — | — | 8 | 2 ×3 | 3 | chaque tour | DPS | Professeur Volts et Professeur Hertz : un arc frappe 3 zombies à 3 cases (2 dégâts) à chaque tour, même sans courant |
 
 ### Corps à corps
 
-| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Faction | Capacité |
-|---|---|---|---|---|---|---|---|---|---|
-| Bûcheron | 2 | commune | 7 | 5 | 1 | chaque tour | DPS | Fermiers | 5 dégâts par tour au corps à corps, 7 PV |
-| Chien | 2 | commune | 5 | 2 ×2 | 1 | chaque tour | DPS | Fermiers | Mord 2 fois par tour (2 dégâts) au corps à corps, 5 PV |
-| Policier | 2 | commune | 9 | 2 | 1 | chaque tour | Tank | Police | 2 dégâts au contact et repousse le zombie d’une case, 9 PV |
-| Boucher | 2 | rare | 6 | 5 | 1 | chaque tour | DPS | Fermiers | 5 dégâts au contact, récupère 1 PV à chaque zombie tué |
-| Moine | 2 | rare | 11 | 2 | 1 | chaque tour | Tank | Communauté | 2 dégâts à tous les zombies autour de lui, 11 PV |
-| Agent anti-émeute | 2 | rare | 14 | 2 | 1 | chaque tour | Tank | Police | Bouclier : 14 PV, ne perd jamais plus de 2 PV par coup, 2 dégâts et repousse |
-| Chien policier | 1 | commune | 6 | 1 ×2 | 1 | chaque tour | DPS | Police | Mord 2 fois par tour (1 dégât) ; la 1ʳᵉ morsure du tour étourdit le zombie 1 tour |
-| Meute de chiens | 3 | rare | 7 | 2 ×4 | 1 | chaque tour | DPS | Fermiers | 4 morsures de 2 dégâts par tour au corps à corps |
-| Fermier à la fourche | 2 | commune | 10 | 3 | 1 | chaque tour | Tank | Fermiers | 3 dégâts au contact et repousse le zombie d’une case, 10 PV |
-| Ambulancier | 2 | commune | 11 | 1 | 1 | chaque tour | Tank | Soignants | Bloque avec son brancard : 11 PV, 1 dégât au contact et repousse le zombie |
-| Infirmier costaud | 2 | rare | 7 | 2 | 1 | chaque tour | Soin | Soignants | 2 dégâts au contact. À chaque zombie tué, ses voisins récupèrent 1 PV |
-| La Fermière | 3 | légendaire | 14 | 2 ×2 | 1 | chaque tour | Tank | Fermiers | Cheffe des Fermiers : 2 coups de 2 dégâts par tour, 14 PV. Compte pour 2 Fermiers |
-| Maître-chien | 2 | rare | 12 | 2 | 1 | chaque tour | Tank | Police | Tank : 12 PV, 2 dégâts au contact. Les chiens voisins font +1 dégât |
-| Assassin | 3 | épique | 5 | 3 | 1 | chaque tour | DPS | Militaires | 3 dégâts au contact. Toutes les 4 attaques, il tue d’un coup un zombie ordinaire (pas le Colosse) |
-| ✦ Brigade canine | — | — | 8 | 3 ×2 | 1 | chaque tour | DPS | — | Un policier et son chien : 2 morsures de 3 dégâts par tour, qui étourdissent et repoussent |
-| ✦ Équarrisseur | — | — | 9 | 5 | 1 | chaque tour | DPS | — | 5 dégâts à tous les zombies autour, récupère 1 PV par zombie tué |
-| ✦ Le Saint | — | — | 13 | 2 | 1 | chaque tour | Tank | — | 2 dégâts à tous les zombies autour, et ses voisins survivent une fois à un coup fatal |
+| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Capacité |
+|---|---|---|---|---|---|---|---|---|
+| Fend-la-Bûche | 2 | commune | 8 | 4 | 1 | chaque tour | DPS | 4 dégâts par tour au corps à corps, 8 PV |
+| Chien moqueur | 2 | commune | 5 | 2 ×2 | 1 | chaque tour | DPS | Mord 2 fois par tour (2 dégâts) au corps à corps, 5 PV. À la pose : si un Chien est déjà là, prends un Chien dans ta pioche (1 fois par jour) |
+| L'Hercule | 2 | commune | 9 | 1 | 1 | chaque tour | Tank | 1 dégât. Clé de bras : une attaque sur deux, il empoigne le zombie, qui ne peut plus bouger ni frapper pendant 2 tours (pas les boss). 9 PV |
+| Gros Couperet | 2 | rare | 6 | 5 | 1 | chaque tour | DPS | 5 dégâts au contact, récupère 1 PV à chaque zombie tué. Renfort : tes voisins au corps à corps font +1 dégât au 1ᵉʳ coup du tour |
+| Le Moine voisin | 2 | rare | 11 | 1 | 1 | chaque tour | Tank | 1 dégât à tous les zombies autour. Méditation : +1 dégât par tour de combat sans être touché (+3 au plus), tout est perdu s’il est touché. 11 PV |
+| Videur du chapiteau | 2 | rare | 14 | 1 | 1 | chaque tour | Tank | Garde du corps : prend un coup sur deux à la place de ses voisins. 14 PV, perd 2 PV par coup au plus, 1 dégât et repousse. Dernier souffle : bouclier de 4 PV à ses voisins jusqu’à l’aube |
+| Caniche savant | 2 | commune | 6 | 1 ×2 | 1 | chaque tour | DPS | Mord 2 fois par tour (1 dégât) ; la 1ʳᵉ morsure du tour étourdit le zombie 1 tour |
+| La Meute bleue | 2 | rare | 7 | 1 ×4 | 1 | chaque tour | DPS | 4 morsures de 1 dégât par tour au corps à corps. Renfort : +1 morsure par autre Chien sur le plateau (+2 au plus) |
+| Clown de rodéo | 2 | commune | 8 | 2 | 1 | chaque tour | Tank | 2 dégâts et repousse. Provocation : le zombie touché ne vise plus que lui pendant 2 tours et tes tireurs lui font +1 dégât. 8 PV |
+| Sœur Mêlée | 2 | commune | 11 | 1 | 1 | chaque tour | Tank | Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier (jusqu’à ses PV max, perdu à l’aube). 11 PV, 1 dégât et repousse. Dernier souffle : toutes tes unités récupèrent 4 PV |
+| Frère Carillon | 2 | rare | 7 | 3 | 1 | chaque tour | Soin | 3 dégâts au contact. À chaque zombie tué, ses voisins récupèrent 1 PV |
+| La Reine du rodéo | 3 | légendaire | 14 | 1 ×2 | 1 | chaque tour | Tank | 2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque. À 3 marques, il prend double dégâts |
+| Madame Pompon | 2 | rare | 12 | 1 | 1 | chaque tour | Tank | Tank : 12 PV, 1 dégât. Chaque chien voisin fait +1 dégât, lui donne +3 PV max et mord le zombie qui la frappe |
+| Le Samouraï | 3 | épique | 5 | 2 | 1 | chaque tour | DPS | 2 dégâts au contact. Toutes les 4 attaques, il tue d’un coup un zombie ordinaire (pas le Colosse). Dernier souffle : l’unité de corps à corps la plus proche reprend ce pouvoir jusqu’à l’aube |
+| Le Mastodonte | 3 | épique | 30 | 1 | 1 | chaque tour | Tank | Tank : 30 PV, 1 dégât et repousse. Blindage : le zombie qui le frappe prend 1 dégât, +1 par tranche de 10 PV qu’il lui reste |
+| ✦ Le Grand Numéro | — | — | 14 | 3 ×2 | 1 | chaque tour | Tank | L’Hercule et son Caniche savant : Tank, 14 PV, 2 morsures de 3 dégâts qui étourdissent. Numéro de dressage : tous les 3 tours, un zombie à 3 cases ou moins se retourne contre ses voisins pendant 2 tours (pas les boss) |
+| ✦ L'Illuminé | — | — | 13 | 1 | 1 | chaque tour | Tank | 1 dégât à tous les zombies autour ; ses voisins survivent une fois à un coup fatal, et chaque sauvetage libère une onde : +3 PV aux unités et 3 dégâts aux zombies autour de lui |
+| Le Rempart du 7 h 12 | 3 | commune | 12 | 1 | 1 | chaque tour | Tank | 12 PV, 1 dégât. Mur humain : un zombie à côté de lui ne peut plus le contourner, il doit l’abattre avant d’avancer (pas les boss). Dernier souffle : les défenses voisines ne perdent aucun PV pendant 3 tours |
+| Rangers d’Acier | 2 | commune | 6 | 3 | 1 | chaque tour | DPS | 3 dégâts au contact et repousse le zombie d’une case, 6 PV |
+| Skateur à clé | 3 | rare | 12 | 1 | 1 | chaque tour | Tank | Tank : 12 PV, 1 dégât, répare 1 PV par tour à une défense ou un poste voisin. Ce qu’il répare gagne des piquants (1 dégât à qui le frappe) ; la réparation en trop donne des PV max (+5 au plus) |
+| ✦ La Reine des fauves | — | — | 14 | 6 | 1 | chaque tour | Tank | La Dompteuse et Madame Pompon : Tank, le tigre frappe 6 dégâts au contact et étourdit 1 tour, 14 PV |
+| ✦ Le Géant du ring | — | — | 22 | 3 | 1 | chaque tour | Tank | L’Hercule et le Videur : Tank, 22 PV, 3 dégâts. Tombé : il achève tout zombie à côté de lui qui a 5 PV ou moins (pas les boss), et chaque tombé lui rend 3 PV |
+| ✦ Le Gladiateur punk | — | — | 16 | 3 | 1 | chaque tour | Tank | Le Videur et le Clown : Tank, 16 PV, ne perd jamais plus de 3 PV par coup, 3 dégâts et repousse. L’arène : chaque zombie tué près de lui donne +1 dégât à lui et ses voisins jusqu’à l’aube (+5 au plus) |
+| ✦ Le Bal des épouvantails | — | — | 16 | 3 | 1 | chaque tour | Tank | Monsieur Paille et le Clown : les zombies à 3 cases viennent danser vers lui et prennent feu après 2 tours de danse ; 3 dégâts et repousse, 16 PV |
+| ✦ Le Convoi des secours | — | — | 30 | 2 ×3 | 2 | chaque tour | Tank | Le Mastodonte et le Calibre 50 : Tank, 30 PV, 3 tirs de 2 dégâts par tour, portée 2. Brancard blindé : un voisin qui tombe sous 3 PV reçoit 5 PV de bouclier (une fois par nuit) |
+| ✦ Le Roi du pogo | — | — | 14 | 4 | 1 | chaque tour | Tank | Les Rangers et le Clown : Tank, 14 PV, 4 dégâts à tous les zombies autour. Fosse : +1 dégât par zombie au contact (+4 au plus) et +1 PV par zombie touché |
+| Chien rieur | 2 | rare | 9 | 1 ×2 | 1 | chaque tour | DPS | Son rire attire les zombies à 2 cases ou moins ; mord 2 fois par tour (1 dégât), 9 PV. Dernier souffle : tes Chiens font +1 dégât par coup jusqu’à l’aube |
+| ✦ Les Chiens farceurs | — | — | 12 | 3 ×2 | 1 | chaque tour | Tank | Chien moqueur et Chien rieur : Tank, 12 PV, attirent les zombies à 3 cases, 2 morsures de 3 dégâts. Esquive : 1 coup sur 3 les rate et le zombie se blesse (3 dégâts) |
 
 ### Soutien
 
-| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Faction | Capacité |
-|---|---|---|---|---|---|---|---|---|---|
-| Infirmière | 1 | commune | 2 | soin +1 | — | — | Soin | Soignants | Soin à distance : 1 PV tous les 2 tours à l’unité la plus blessée à 2 cases ou moins |
-| Cuisinier | 2 | rare | 2 | — | — | — | — | Soignants | À chaque aube, l’abri récupère 1 PV |
-| Mécanicien | 2 | rare | 3 | — | — | — | — | Bricoleurs | Répare 1 PV à une défense ou un poste voisin à chaque tour |
-| Chef de groupe | 3 | épique | 3 | — | — | — | — | Communauté | Tous les 3 tours, les unités autour attaquent une fois de plus |
-| Pharmacienne | 2 | rare | 3 | soin +1 | — | — | Soin | Soignants | Soin au contact : 1 PV à chaque tour à l’unité voisine la plus blessée (8 cases autour) |
-| Prêtre | 2 | rare | 3 | — | — | — | Soin | Soignants | Une fois chacune, les unités voisines qui devraient tomber restent à 1 PV |
-| Brancardier | 1 | commune | 4 | soin +1 | — | — | Soin | Soignants | Soin à distance : il court chercher les blessés, 1 PV tous les 2 tours à l’unité la plus blessée à 3 cases ou moins, 4 PV |
-| Institutrice | 2 | rare | 3 | — | — | — | — | Communauté | Tant qu’elle tient, tu pioches 1 carte de plus chaque jour |
-| Charpentier | 2 | rare | 4 | — | — | — | — | Communauté | À chaque aube, les défenses et les postes voisins récupèrent 2 PV |
-| La Doctoresse | 3 | légendaire | 5 | 2 | 1 | chaque tour | Soin | Soignants | Cheffe des Soignants : soin à distance de 2 PV à chaque tour (2 cases) et coups de scalpel au contact (2 dégâts). Compte pour 2 Soignants |
-| L’Ingénieur | 3 | légendaire | 6 | 1 ×2 | 1 | chaque tour | — | Bricoleurs | Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Compte pour 2 Bricoleurs |
-| Le Maire | 3 | légendaire | 5 | 2 | 1 | chaque tour | — | Communauté | Chef de la Communauté : les unités autour attaquent plus souvent, et il tire (2 dégâts, portée 1). Compte pour 2 dans la faction Communauté |
-| Soudeuse | 2 | commune | 4 | — | — | — | — | Bricoleurs | Répare 2 PV par tour à une défense ou un poste voisin |
-| Infirmière de campagne | 2 | commune | 3 | soin +1 | — | — | Soin | Soignants | Soin à distance : 1 PV tous les 2 tours à l’unité la plus blessée à 2 cases. À l’aube, les unités en réserve (non blessées) récupèrent 2 PV |
-| Électricien | 2 | rare | 4 | — | — | — | — | Bricoleurs | Tant qu’il est sur la carte : plus de coupure de courant et clôtures à 2 dégâts. Répare 1 PV par tour à une défense ou un poste voisin |
-| ✦ Cantine de campagne | — | — | 6 | soin +2 | — | — | Soin | — | Soin au contact : 2 PV à chaque tour à l’unité voisine la plus blessée, et l’abri récupère 2 PV à chaque aube |
+| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Capacité |
+|---|---|---|---|---|---|---|---|---|
+| Sœur Bicyclette | 1 | commune | 2 | soin +1 | — | — | Soin | Soin à distance : 1 PV tous les 2 tours à l’unité la plus blessée à 2 cases ou moins |
+| Mécano stock-car | 2 | rare | 3 | — | — | — | — | Blindage : répare 1 PV par tour à une défense ou un poste voisin ; une défense pleine gagne des PV max (+4 au plus). Renfort : tes Tourelles voisines font +1 dégât au 1ᵉʳ coup du tour |
+| Le Coach | 3 | épique | 3 | — | — | — | — | Tous les 2 tours, les unités autour attaquent une fois de plus |
+| Sœur Alambic | 2 | rare | 3 | soin +1 | — | — | Soin | Soin de zone : tous les 2 tours, +1 PV à toutes les unités à 2 cases ou moins |
+| L'Exorciste | 2 | rare | 3 | — | — | — | Soin | Une fois chacune, les unités voisines qui devraient tomber restent à 1 PV |
+| Bricoleur du dimanche | 2 | rare | 4 | — | — | — | — | À chaque aube, la maison récupère 2 PV |
+| La Mère Abbesse | 3 | légendaire | 5 | 2 | 1 | chaque tour | Soin | Soigne 2 PV à chaque tour à l’unité la plus blessée à 3 cases ou moins (sans blessé, à la défense la plus abîmée), et coups de scalpel au contact (2 dégâts). Les soins donnés à 3 cases ou moins d’elle sont doublés |
+| Le Roi de la casse | 3 | légendaire | 6 | 1 ×2 | 1 | chaque tour | — | Répare 2 PV aux défenses voisines et tire 2 clous (portée 1) à chaque tour. Une fois par nuit, relève une défense voisine détruite avec la moitié de ses PV. Les réparations à 2 cases ou moins de lui sont doublées |
+| La Présidente | 3 | légendaire | 5 | 2 | 1 | chaque tour | — | Les unités autour attaquent plus souvent, et elle tire (2 dégâts, portée 1). Les unités collées à elle font double dégâts |
+| Soudeuse masquée | 2 | commune | 4 | — | — | — | — | Répare 2 PV par tour à une défense ou un poste voisin. À la pose : les défenses voisines gagnent +4 PV max (1 fois par défense) |
+| L’Infirmière | 2 | commune | 3 | soin +3 | — | — | Soin | Soin d’urgence : 3 PV tous les 2 tours à une unité sous la moitié de ses PV, à 3 cases ou moins. À l’aube, les unités en réserve (non blessées) récupèrent 2 PV. À la pose : si un autre soigneur est là, ton unité la plus blessée est soignée à fond |
+| Professeur Volts | 2 | rare | 4 | — | — | — | — | Tant qu’il est sur la carte : plus de coupure de courant et Grillages électrifiés à 2 dégâts. L’eau qui touche un Grillage électrifié est sous tension : tous les 2 tours, elle électrocute les zombies dedans. Répare 1 PV par tour à une défense ou un poste voisin |
+| Toubib des secours | 2 | épique | 5 | soin +2 | — | — | Soin | Soin à distance : 2 PV tous les 2 tours à l’unité la plus blessée à 3 cases ou moins. Une fois par nuit, une unité qui tombe à 3 cases ou moins se relève avec la moitié de ses PV |
+| Mamie Bielle | 2 | rare | 3 | — | — | — | — | Répare 1 PV par tour à une défense ou un poste voisin, 2 PV aux défenses du rail |
+| Maître Aiguille | 2 | épique | 4 | — | — | — | — | Tous les 3 tours, les zombies à 2 cases ou moins reculent d’une case (pas le Colosse) |
+| La Rubanière | 2 | rare | 3 | soin +1 | — | — | Soin | Soin des tanks : tous les 2 tours, bande un Tank blessé à 3 cases ou moins (+3 PV) ; sans Tank blessé, +1 PV à l’unité la plus blessée |
+| Le Marabout | 3 | épique | 3 | soin +2 | — | — | Soin | Soin de groupe : tous les 3 tours, +2 PV à toutes les unités à 2 cases ou moins. Ces unités perdent aussi 1 PV de moins par coup |
+| Professeur Hertz | 2 | rare | 3 | — | — | — | — | Tous les 3 tours, une onde étourdit 1 tour les zombies à 2 cases ou moins (pas les boss) |
 
 ### Pièges
 
-| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Faction | Capacité |
-|---|---|---|---|---|---|---|---|---|---|
-| Piège à loup | 1 | commune | — | — | — | — | — | Trappeurs | Le premier zombie qui marche dessus subit 5 dégâts |
-| Essence | 1 | commune | — | — | — | — | — | Pyromanes | Flaque enflammée : 2 dégâts par tour aux zombies dessus, s'éteint à l'aube |
-| Mine | 2 | rare | — | — | — | — | — | Militaires | Explose au passage : 6 dégâts sur la case et autour |
-| Barbelés | 1 | commune | — | — | — | — | — | Trappeurs | Ne bloque pas : 1 dégât et ralentit chaque zombie qui passe, reste en place |
-| Fosse à pieux | 2 | rare | — | — | — | — | — | Trappeurs | 3 dégâts à chaque zombie qui tombe dedans, casse après 4 zombies |
-| Bonbonne de gaz | 2 | épique | 1 | — | — | — | — | Pyromanes | Bloque. Explose quand un zombie la frappe : 5 dégâts sur la case et autour |
-| Fumigène | 1 | commune | — | — | — | — | — | Trappeurs | Le premier zombie qui passe libère la fumée : les zombies autour sont perdus 3 tours |
-| Appât | 1 | commune | — | — | — | — | — | Trappeurs | Viande crue : 3 zombies s’arrêtent 3 tours pour manger |
-| Dynamite | 3 | épique | — | — | — | — | — | Militaires | Explose au 8ᵉ tour de la nuit : 8 dégâts sur la case et autour |
-| Mine claymore | 2 | commune | — | — | — | — | — | Militaires | Explose au passage : 4 dégâts sur toutes les cases à 2 cases ou moins |
-| Fût piégé | 1 | commune | — | — | — | — | — | Pyromanes | Explose au passage : 4 dégâts autour et les zombies brûlent 3 tours |
-| Filet | 1 | commune | — | — | — | — | — | Trappeurs | Le zombie qui passe est pris 4 tours, sert 2 fois |
-| Piège à ours | 2 | rare | — | — | — | — | — | Trappeurs | Le premier zombie qui marche dessus subit 10 dégâts |
-| Tronc oscillant | 2 | rare | — | — | — | — | — | — | 5 dégâts et repousse de 2 cases, 3 fois par nuit |
-| Fosse piégée | 2 | rare | — | — | — | — | — | — | Le premier zombie ordinaire qui passe y meurt. Ensuite, le trou ralentit les suivants |
-| Verre brisé | 1 | commune | — | — | — | — | — | — | Les zombies qui passent saignent : 1 dégât par tour pendant 3 tours |
-| Boîtes de conserve | 1 | commune | — | — | — | — | — | — | Le premier zombie qui passe donne l’alerte : tes tireurs font +1 dégât pendant 3 tours |
-| Éboulement | 2 | rare | — | — | — | — | — | — | Des rochers tombent au passage : 6 dégâts sur la case et autour |
+| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Capacité |
+|---|---|---|---|---|---|---|---|---|
+| Croc-de-loup | 1 | commune | — | — | — | — | — | Chaque zombie qui marche dessus subit 9 dégâts, puis le piège s’émousse |
+| Flaque d’essence | 1 | commune | — | — | — | — | — | Ralentit les zombies. Au premier feu (zombie en feu, tir de feu, explosion), toute la flaque s’embrase : 6 dégâts autour, puis 2 par tour jusqu’à la fin de la nuit. À chaque aube après avoir brûlé, elle s’éteint et perd une case |
+| Galette d'acier | 2 | rare | — | — | — | — | — | Explose au passage : 12 dégâts sur la case et autour, puis s’émousse |
+| Ronces de fer | 2 | commune | — | — | — | — | — | Ne bloque pas : 1 dégât et ralentit chaque zombie qui passe, reste en place |
+| Gueule de pieux | 2 | rare | — | — | — | — | — | 14 dégâts à chaque zombie qui tombe dedans, puis le piège s’émousse |
+| Butane | 2 | épique | 1 | — | — | — | — | Bloque. Frappée, elle fuit : nuage de gaz autour pendant 5 tours. Le feu ou une explosion fait sauter tout le nuage : 12 dégâts à chaque zombie dedans |
+| Fumée verte | 1 | commune | — | — | — | — | — | Chaque zombie qui passe libère la fumée : les zombies autour sont désorientés 3 tours, puis le piège s’émousse. Le nuage reste 3 tours : le feu le rend toxique, 2 dégâts par tour aux zombies dedans |
+| Steak pendu | 1 | commune | — | — | — | — | — | Viande crue : chaque zombie qui passe s’arrête 3 tours pour manger, puis le steak s’émousse |
+| Réveil-matin | 2 | épique | — | — | — | — | — | Explose au 8ᵉ tour de la nuit : 15 dégâts sur la case et autour |
+| Éventail d'acier | 2 | commune | — | — | — | — | — | Explose au passage : 9 dégâts sur toutes les cases à 2 cases ou moins, puis s’émousse |
+| Baril surprise | 2 | commune | — | — | — | — | — | Explose au passage : 8 dégâts autour et les zombies brûlent 3 tours, puis s’émousse |
+| Filet de capture | 1 | commune | — | — | — | — | — | Le zombie qui passe est pris 4 tours, puis le filet s’émousse |
+| Croc-d'ours | 2 | rare | — | — | — | — | — | Chaque zombie qui marche dessus subit 25 dégâts, puis le piège s’émousse |
+| Champ de mines | 2 | épique | — | — | — | — | — | Explose au passage : 8 dégâts sur la case et autour, 3 fois. Se réarme tout seul à chaque aube |
+| Bélier pendu | 2 | rare | — | — | — | — | — | 14 dégâts et repousse de 2 cases, puis le piège s’émousse |
+| Trou de loup | 2 | rare | — | — | — | — | — | Le premier zombie ordinaire qui passe y meurt. Ensuite, le trou ralentit les suivants |
+| Tessons | 1 | commune | — | — | — | — | — | Les zombies qui passent saignent : 2 dégâts par tour pendant 3 tours |
+| Bidon d’huile | 1 | commune | — | — | — | — | — | Ralentit les zombies. Un zombie repoussé sur l’huile glisse jusqu’au bout de la flaque, puis d’une case : s’il y a un piège, il se déclenche. Au premier feu, elle s’embrase comme l’essence et brûle plus fort : 3 par tour jusqu’à la fin de la nuit. À chaque aube après avoir brûlé, elle s’éteint et perd une case |
+| Bouche d’incendie | 1 | commune | 10 | — | — | — | — | Bloque, 10 PV. Mouille sa case et autour : les zombies y sont ralentis. Le courant (Grillage électrifié, arcs, Orage) électrocute les zombies dans l’eau : 3 dégâts et étourdis 2 tours. Le feu s’y change en vapeur qui désoriente. Détruite, son eau sèche à l’aube |
+| Éboulement | 2 | rare | — | — | — | — | — | Des rochers tombent au passage : 12 dégâts sur la case et autour, puis s’émousse |
+| Fumée rouge | 2 | rare | — | — | — | — | — | Chaque zombie qui passe libère la fumée : les zombies autour s’attaquent entre eux pendant 5 actions, puis le piège s’émousse |
 
 ### Objets (jour)
 
-| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Faction | Capacité |
-|---|---|---|---|---|---|---|---|---|---|
-| Conserves | 1 | commune | — | — | — | — | — | — | Utilise-la sur l'abri : +3 PV |
-| Outils | 2 | commune | — | — | — | — | — | — | Utilise-les sur l'abri : toutes tes unités récupèrent 3 PV |
-| Trousse de secours | 1 | rare | — | — | — | — | — | — | Utilise-la sur une de tes unités blessées : elle récupère tous ses PV |
-| Café | 0 | épique | — | — | — | — | — | — | Utilise-le sur l’abri : gratuit, +2 énergie aujourd’hui |
-| Carte routière | 1 | rare | — | — | — | — | — | — | Utilise-la sur l’abri : regarde les 3 prochaines cartes de ta pioche et prends-en une |
-| Fusée de détresse | 1 | rare | — | — | — | — | — | — | Utilise-la sur l’abri : la nuit prochaine, la horde n’arrive que d’un seul côté |
-| Matériel lourd | 1 | commune | — | — | — | — | — | — | Équipement : l’unité gagne 4 PV max. Un Tank équipé bloque 1 coup sur 2 |
-| Jumelles | 1 | rare | — | — | — | — | — | — | Équipement d’un tireur : +1 portée, et +1 dégât sur les zombies à plus de 2 cases |
-| Bandages | 1 | commune | — | — | — | — | — | — | Équipement : l’unité récupère 1 PV à chaque zombie qu’elle tue |
-| Sacoche de soins | 2 | rare | — | — | — | — | — | — | Équipement : tous les 2 tours, l’unité soigne 1 PV à un voisin blessé |
-| Lampe torche | 1 | commune | — | — | — | — | — | — | Équipement : ignore le Brouillard, +1 dégât sur les zombies encore intacts |
-| Pilules | 1 | rare | — | — | — | — | — | — | Équipement : une fois par nuit, l’unité qui devrait tomber reste debout avec 4 PV |
-| Sac à dos | 1 | commune | — | — | — | — | — | — | Équipement : à l’aube, +1 ferraille par zombie tué par l’unité pendant la nuit |
-| Ruban adhésif | 1 | rare | — | — | — | — | — | — | Équipement d’une unité fusionnée : +1 dégât par étoile |
-| Clés du dépôt | 3 | épique | — | — | — | — | — | — | Équipement : l’unité ne compte plus dans la limite d’unités |
-| Ravitaillement | 1 | commune | — | — | — | — | — | — | Utilise-le sur l’abri : +6 ferraille |
-| Largage | 2 | rare | — | — | — | — | — | — | Utilise-le sur l’abri : pioche 3 cartes |
-| Jerrican | 1 | commune | — | — | — | — | — | — | Utilise-le sur l’abri : +2 énergie demain |
-| Repos | 0 | commune | — | — | — | — | — | — | Utilise-le sur l’abri : les unités en réserve récupèrent tous leurs PV, et les blessés sont guéris tout de suite |
-| Opérateur radio | 3 | épique | — | — | — | — | — | — | Utilise-le sur l’abri : +1 unité à la limite, pour toute la partie (une seule fois par partie) |
+| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Capacité |
+|---|---|---|---|---|---|---|---|---|
+| Garde-manger | 1 | commune | — | — | — | — | — | Utilise-la sur l'abri : +3 PV |
+| Caisse à outils | 2 | commune | — | — | — | — | — | Utilise-les sur l'abri : toutes tes unités récupèrent 3 PV |
+| Boîte à pharmacie | 1 | rare | — | — | — | — | — | Utilise-la sur une de tes unités blessées : elle récupère tous ses PV |
+| Café brûlant | 0 | épique | — | — | — | — | — | Utilise-le sur l’abri : gratuit, +2 énergie aujourd’hui |
+| Carte et boussole | 1 | rare | — | — | — | — | — | Utilise-la sur l’abri : regarde les 3 prochaines cartes de ta pioche et prends-en une |
+| Fusée rouge | 1 | rare | — | — | — | — | — | Utilise-la sur l’abri : la nuit prochaine, la horde n’arrive que d’un seul côté |
+| Pluie de caisses | 1 | légendaire | — | — | — | — | — | Utilise-le sur l’abri : +2 énergie aujourd’hui, pioche 2 cartes, et ta prochaine carte du jour coûte 0 |
+| Casque et plaques | 1 | commune | — | — | — | — | — | Équipement : l’unité gagne 4 PV max. Un Tank équipé bloque 1 coup sur 2 |
+| Jumelles | 1 | rare | — | — | — | — | — | Équipement d’un tireur : +1 portée, et +1 dégât sur les zombies à plus de 2 cases |
+| Bandages | 1 | commune | — | — | — | — | — | Équipement : l’unité récupère 1 PV à chaque zombie qu’elle tue |
+| Musette de soins | 2 | rare | — | — | — | — | — | Équipement : tous les 2 tours, l’unité soigne 1 PV à un voisin blessé |
+| Lampe torche | 1 | commune | — | — | — | — | — | Équipement : ignore le Brouillard, +1 dégât sur les zombies encore intacts |
+| Cachets | 1 | rare | — | — | — | — | — | Équipement : une fois par nuit, l’unité qui devrait tomber reste debout avec 4 PV |
+| Scotch américain | 1 | rare | — | — | — | — | — | Équipement d’une unité fusionnée : +1 dégât par étoile |
+| Trousseau | 3 | épique | — | — | — | — | — | Équipement : l’unité ne compte plus dans la limite d’unités (une seule fois par partie) |
+| Caisse de matériel | 1 | commune | — | — | — | — | — | Utilise-le sur l’abri : +6 ferraille |
+| Colis du ciel | 2 | rare | — | — | — | — | — | Utilise-le sur l’abri : pioche 3 cartes |
+| Jerrican | 1 | commune | — | — | — | — | — | Utilise-le sur l’abri : +2 énergie demain |
+| Lit de camp | 0 | commune | — | — | — | — | — | Utilise-le sur l’abri : les unités en réserve récupèrent tous leurs PV, et les blessés sont guéris tout de suite |
+| Voix des secours | 3 | épique | — | — | — | — | — | Utilise-le sur l’abri : +1 unité à la limite, pour toute la partie (une seule fois par partie) |
+| Vos billets ! | 0 | rare | — | — | — | — | — | Utilise-la sur l’abri : pioche 2 cartes |
+| La Lame punk | 2 | rare | — | — | — | — | — | Équipement d’un combattant au corps à corps : +2 dégâts |
+| Le Ronin | 3 | épique | — | — | — | — | — | Équipement d’un combattant au corps à corps : toutes les 4 attaques, il tue d’un coup un zombie ordinaire (pas les boss) |
+| Mutation génétique | 3 | épique | — | — | — | — | — | Sur une unité : jusqu’à l’aube, elle ne peut pas tomber et fait le double de dégâts. Elle est détruite à la fin de la nuit |
 
 ### Réactions (nuit)
 
-| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Faction | Capacité |
-|---|---|---|---|---|---|---|---|---|---|
-| Gaz lacrymogène | 1 | commune | — | — | — | — | — | — | Pendant la nuit : les zombies sur la case visée et autour sont perdus 3 tours |
-| Napalm | 2 | rare | — | — | — | — | — | — | Pendant la nuit : la case visée et autour s’embrasent (flaques de feu jusqu’à l’aube) |
-| Frappe aérienne | 3 | épique | — | — | — | — | — | — | Pendant la nuit : 10 dégâts à tous les zombies à 2 cases ou moins de la case visée |
-| Grenade | 1 | commune | — | — | — | — | — | — | Pendant la nuit : 5 dégâts sur la case visée et autour |
-| Tir de l’abri | 1 | commune | — | — | — | — | — | — | Pendant la nuit : 6 dégâts au zombie le plus proche de l’abri |
-| Réparation express | 1 | commune | — | — | — | — | — | — | Pendant la nuit : une de tes unités récupère 5 PV |
-| Molotov | 2 | rare | — | — | — | — | — | — | Pendant la nuit : 2 dégâts sur la case visée et autour, et les zombies y brûlent 4 tours |
-| Klaxon | 2 | rare | — | — | — | — | — | — | Pendant la nuit : tous les zombies reculent d’une case |
-| Adrénaline | 2 | épique | — | — | — | — | — | — | Pendant la nuit : tes unités attaquent deux fois pendant 3 tours |
-| Talkie-walkie | 1 | commune | — | — | — | — | — | — | Pendant la nuit : une unité blessée part en réserve, la plus solide de la réserve prend sa place |
-| Orage | 2 | rare | — | — | — | — | — | — | Pendant la nuit : tous les zombies perdent 2 tours, mais le feu s’éteint |
-| Bombardier | 3 | épique | — | — | — | — | — | — | Pendant la nuit : 8 dégâts à tous les zombies de la ligne visée |
-| Munition anti-Colosse | 1 | rare | — | — | — | — | — | — | Pendant la nuit, quand le Colosse est sur la carte : un tir qui lui inflige 15 dégâts plus le quart de ses PV max, sans armure |
-| Boîte à bruit | 1 | commune | — | — | — | — | — | — | Pendant la nuit : les zombies marchent vers la case visée pendant 4 tours |
+| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Capacité |
+|---|---|---|---|---|---|---|---|---|
+| Allumette | 1 | rare | — | — | — | — | — | Pendant la nuit : les zombies de la case visée et autour brûlent 3 tours, et toute l’essence, toute l’huile, tout le gaz et toute la fumée du plateau s’enflamment |
+| Extincteur | 2 | rare | — | — | — | — | — | Pendant la nuit : les zombies de la case visée et autour sont gelés 2 tours (1 pour un boss) et s’éteignent. Le prochain coup de 4 ou plus sur un zombie gelé le brise : dégâts doublés. Éteint aussi les flaques en feu de la zone |
+| Bombardement | 3 | épique | — | — | — | — | — | Pendant la nuit : 15 dégâts à tous les zombies à 2 cases ou moins de la case visée |
+| L'Ananas | 1 | commune | — | — | — | — | — | Pendant la nuit : 10 dégâts sur la case visée et autour |
+| Tir de couverture | 1 | commune | — | — | — | — | — | Pendant la nuit : 20 dégâts au zombie le plus proche de l’abri |
+| Rafistolage | 1 | commune | — | — | — | — | — | Pendant la nuit : une de tes unités récupère tous ses PV |
+| Molotov | 2 | rare | — | — | — | — | — | Pendant la nuit : 10 dégâts sur la case visée et autour, et les zombies y brûlent 4 tours |
+| Klaxon de détresse | 2 | rare | — | — | — | — | — | Pendant la nuit : tous les zombies reculent de 3 cases (arrêtés par une défense) |
+| Shoot d'adrénaline | 2 | épique | — | — | — | — | — | Pendant la nuit : tes unités attaquent deux fois pendant 3 tours |
+| Terre brûlée | 4 | légendaire | — | — | — | — | — | Pendant la nuit : tous les zombies meurent, les boss tombent à 20 % de leurs PV |
+| Talkie-walkie | 1 | commune | — | — | — | — | — | Pendant la nuit : une unité blessée part en réserve, la plus solide de la réserve prend sa place |
+| Orage | 2 | rare | — | — | — | — | — | Pendant la nuit : tous les zombies perdent 3 tours et le feu s’éteint. La foudre frappe les zombies dans l’eau : 4 dégâts |
+| Raid aérien | 2 | épique | — | — | — | — | — | Pendant la nuit : 16 dégâts à tous les zombies de la ligne visée |
+| Obus anti-Colosse | 1 | rare | — | — | — | — | — | Pendant la nuit, quand un boss est sur la carte (Colosse, Mère, Patient Zéro) : un tir qui lui inflige 15 dégâts plus le quart de ses PV max, sans armure. Usage unique |
+| Radiocassette | 1 | commune | — | — | — | — | — | Pendant la nuit : les zombies marchent vers la case visée pendant 4 tours |
+| Coup de sifflet | 1 | commune | — | — | — | — | — | Pendant la nuit : les zombies à 2 cases ou moins de la case visée sont étourdis 2 tours |
+| Obus anti-Colosse V2 | 2 | rare | — | — | — | — | — | Pendant la nuit, quand un boss est sur la carte : les boss prennent le double de dégâts jusqu’à l’aube |
 
 ## Troc de l'aube (ferraille)
 - Réparer l’abri : +3 PV à l’abri (15 ferraille).
-- Munition anti-Colosse : Une carte Munition arrive dans ta main : pendant la nuit du Colosse, elle lui inflige de gros dégâts (20 ferraille).
+- La boutique : 5 objets qui ne sont pas dans ton deck, et des munitions anti-Colosse. Elle change à chaque visite (5 ferraille).
 - Améliorer une carte : Toutes tes cartes de ce type sont améliorées. Plus cher à chaque fois (25 ferraille, +15 à chaque achat).
 - Jeter une carte : Retire une carte de ton deck (10 ferraille).
-
-## Survivants de départ
-- Le survivant : Aucun bonus. Idéal pour apprendre.
-- La policière : Commence avec la Lunette de visée : tes tireurs ont +1 portée.
-- Le fermier : Commence avec le Manuel du trappeur : tes pièges font +2 dégâts.
-- L’infirmière : Commence avec la Marmite de soupe : +1 PV à l’abri à chaque aube.
-
-## Lieux
-- La maison des bois : Le lieu d’origine. Ni bonus, ni malus.
-- La ferme : Une rivière protège le nord : la horde arrive par les 3 autres côtés. Deux bottes de paille (barricades) au départ.
-- La station-service : Deux bonbonnes de gaz et 10 ferraille au départ, l’Essence ne coûte rien. Mais la horde est 15 % plus nombreuse.
-- Le centre commercial : Murs épais : l’abri a 15 PV au lieu de 10. Mais les zombies ont 15 % de PV en plus.

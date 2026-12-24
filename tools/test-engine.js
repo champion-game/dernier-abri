@@ -79,12 +79,6 @@ for (const k of Object.keys(Z.ZT)) {
     ok(T.n && fin(T.hp) && T.hp > 0 && fin(T.dmg) && fin(T.spd) && T.spd >= 1),
   );
 }
-for (const f of Object.keys(Z.FAM))
-  check(`faction ${f} : cartes existantes, 2 paliers`, () => {
-    Z.FAM[f].cards.forEach(t => ok(Z.U[t], t + ' inconnue'));
-    eq(Z.FAM[f].lv.length, 2);
-    eq(Z.FAM[f].d.length, 2);
-  });
 for (const k of Z.EVO_KEYS)
   check(`évolution ${k} : recette valide`, () => Z.EVO[k].forEach(t => ok(Z.U[t], t + ' inconnue')));
 check('évolution : nouvelle carte, les 2 cartes de la recette repartent en défausse', () => {
@@ -1337,10 +1331,8 @@ check('tirs lents : bonus fixes multipliés par l’intervalle (v136)', () => {
     const e = drop('express', I(M, 1), [I(M, 3), I(M, 4), I(2, 1)], 8);
     ok(e[0] < 6 + 3 * 8, 'charge répétée');
   });
-  check('Cheminots : palier 2, un train passe tous les 5 tours sur la route la plus chargée', () => {
-    const d = drop('chief_rail', I(1, 1), [I(M, 2), I(M, 3), I(8, 8)], 5, st => {
-      ['hirond', 'bielle', 'aiguille'].forEach((k, j) => Z.place(st, k, I(9, 1 + j), rng(1), true));
-    });
+  check('Monsieur Terminus : un train passe tous les 5 tours sur la route la plus chargée', () => {
+    const d = drop('chief_rail', I(1, 1), [I(M, 2), I(M, 3), I(8, 8)], 5);
     ok(d[0] >= 4 && d[1] >= 4, 'pas de train ' + d);
     eq(d[2], 0, 'train hors route');
   });
@@ -1370,15 +1362,6 @@ check('nuit de pression : plus de zombies que la nuit d’avant', () => {
   st.night = 14;
   ok(a > Z.waveList(st).walk);
 });
-check('Communauté palier 2 : 1re carte moins chère une seule fois', () => {
-  const st = fresh();
-  st.energy = 10;
-  ['ranger', 'rangers', 'market', 'carp', 'lead', 'monk'].forEach((t, k) => (st.grid[2 * Z.N + 1 + k] = { t, hp: 3 }));
-  const c1 = Z.costOf(st, 'gun');
-  Z.place(st, 'gun', 6 * Z.N + 4, rng(2));
-  ok(Z.costOf(st, 'gun') === c1 + 1, 'remise appliquée deux fois');
-});
-
 check('limite de 5 unités, murs et pièges illimités', () => {
   const st = fresh();
   ['gun', 'axe', 'med', 'snp', 'dog'].forEach((t, k) => Z.place(st, t, 2 * Z.N + 2 + k, rng(1)));
@@ -1461,34 +1444,368 @@ check('mur déplacé : bonus de liaison recalculé', () => {
   eq(st.grid[6 * Z.N + 6].hp, 7);
   eq(st.grid[12].hp, 7);
 });
-check('factions : paliers à 2 et 5 survivants ; constructions et machines ne comptent pas', () => {
-  const st = fresh();
-  eq(Z.FAM.mil.lv, [2, 5]);
-  st.grid[10] = { t: 'mine', hp: 1 };
-  st.grid[11] = { t: 'sentry', hp: 3 };
-  st.grid[12] = { t: 'snp', hp: 3 };
-  eq(Z.famLevels(st).mil, 0);
-  st.grid[13] = { t: 'mg', hp: 3 };
-  eq(Z.famLevels(st).mil, 1);
-  st.grid[14] = { t: 'sht', hp: 3 };
-  st.grid[15] = { t: 'snp', hp: 3 };
-  eq(Z.famLevels(st).mil, 1);
-  st.grid[16] = { t: 'mg', hp: 3 };
-  eq(Z.famLevels(st).mil, 2);
-});
-check('Chef : compte pour 2 survivants', () => {
-  const st = fresh();
-  st.grid[10] = { t: 'chief_police', hp: 5 };
-  eq(Z.famLevels(st).police, 1);
-});
-check('équipe complète : +2 PV', () => {
-  const st = fresh();
-  ['snp', 'mg', 'sht', 'snp'].forEach((t, k) => (st.grid[10 + k] = { t, hp: 3 }));
-  const u = { t: 'snp', hp: 3 };
-  const a = Z.maxHp(st, u);
-  st.grid[20] = u;
-  eq(Z.maxHp(st, u), a + 2);
-});
+/* ---------- synergies entre cartes (retrait des factions, 24/12/2026) ---------- */
+{
+  const I = (r, c) => r * Z.N + c,
+    M = (Z.N - 1) / 2;
+  // une nuit sans horde : unités posées gratuitement, zombies fixes choisis par le test
+  const nuit = (unites, zombies = []) => {
+    const st = fresh();
+    st.night = 3;
+    unites.forEach(([t, i]) => {
+      put(st, i, t);
+      st.grid[i].name = 'x';
+    });
+    st.event = Z.EVENTS[0];
+    Z.startNight(st, rng(1));
+    st.pending = [];
+    st.z = zombies.map((pos, j) => ({ id: j + 1, k: 'walk', pos, hp: 1000, max: 1000, cd: 99, style: 0 }));
+    return st;
+  };
+  const tour = st => {
+    st.z.forEach(z => (z.cd = 99));
+    return Z.step(st).ev;
+  };
+  const perdu = (st, k = 0) => 1000 - st.z[k].hp;
+  const tomber = (st, i) => {
+    const ev = [];
+    Z.lose(st, i, st.grid[i], ev);
+    return ev;
+  };
+  const degatsEn = (unites, zombies, avant) => {
+    const st = nuit(unites, zombies);
+    if (avant) avant(st);
+    tour(st);
+    return perdu(st);
+  };
+  const A = I(3, 3),
+    B = I(3, 4), // voisine de A
+    LOIN = I(8, 8),
+    ZA = I(2, 3); // au contact de A et de B, hors des routes
+  const seul = t => degatsEn([[t, A]], [ZA]);
+
+  check('synergies : chaque effet nommé sur une carte existe dans le moteur', () => {
+    const poses = Object.values(Z.U)
+        .filter(D => D.pose)
+        .map(D => D.pose),
+      souffles = Object.values(Z.U)
+        .filter(D => D.souffle)
+        .map(D => D.souffle);
+    eq(poses.length, 5);
+    eq(souffles.length, 9);
+    [...poses].forEach(k => ok(Z.POSES[k], 'pose inconnue : ' + k));
+    [...souffles].forEach(k => ok(Z.SOUFFLES[k], 'souffle inconnu : ' + k));
+  });
+  check('renfort : Gros Couperet, Papy Ball-trap et Mécano donnent +1 aux bons voisins', () => {
+    const plus = (aide, t) =>
+      Z.dmgParts(
+        nuit([
+          [t, A],
+          [aide, B],
+        ]),
+        A,
+      )
+        .filter(p => p.k === 'syn')
+        .reduce((a, p) => a + p.v, 0);
+    eq(plus('butch', 'axe'), 1);
+    eq(plus('butch', 'gun'), 0);
+    eq(plus('ranger', 'gun'), 1);
+    eq(plus('mech', 'turret'), 1);
+    eq(plus('mech', 'gun'), 0);
+    // deux renforts identiques ne se cumulent pas, et la distance compte
+    const st = nuit([
+      ['gun', A],
+      ['ranger', B],
+      ['ranger', ZA],
+    ]);
+    eq(Z.dmgParts(st, A).filter(p => p.k === 'syn').length, 1);
+    eq(
+      Z.dmgParts(
+        nuit([
+          ['gun', A],
+          ['ranger', LOIN],
+        ]),
+        A,
+      ).filter(p => p.k === 'syn').length,
+      0,
+    );
+  });
+  check('renfort : Sœur Pistole à côté d’un autre soigneur', () => {
+    eq(
+      Z.dmgParts(
+        nuit([
+          ['doc', A],
+          ['med', B],
+        ]),
+        A,
+      ).filter(p => p.k === 'syn').length,
+      1,
+    );
+    eq(
+      Z.dmgParts(
+        nuit([
+          ['doc', A],
+          ['gun', B],
+        ]),
+        A,
+      ).filter(p => p.k === 'syn').length,
+      0,
+    );
+  });
+  check('renfort : la Meute bleue mord une fois de plus par Chien, 2 au plus', () => {
+    const st = nuit([
+      ['dogs', A],
+      ['dog', LOIN],
+    ]);
+    eq(Z.coupsDe(st, A, st.grid[A], Z.U.dogs), 5);
+    put(st, I(8, 7), 'k9');
+    put(st, I(8, 6), 'dog');
+    eq(Z.coupsDe(st, A, st.grid[A], Z.U.dogs), 6);
+  });
+  check('renfort : Lanceuse de couteaux, zombie étourdi visé d’abord et +2 dégâts', () => {
+    const st = nuit([['swat', A]], [I(4, 3), ZA]);
+    st.z[1].etourdiT = 5;
+    tour(st);
+    eq(perdu(st, 0), 0);
+    eq(perdu(st, 1), 5);
+  });
+  check('renfort : Arbalète de camp, +2 sur un zombie retenu par un piège', () => {
+    eq(
+      degatsEn([['xbow', A]], [ZA], st => (st.z[0].retenuT = 5)),
+      seul('xbow') + 2,
+    );
+    const st = nuit([['net', I(3, 2)]], [I(2, 2)]);
+    Z.enter(st, st.z[0], I(3, 2), st.grid[I(3, 2)], []);
+    ok(st.z[0].retenuT > st.tick, 'le filet ne marque pas le zombie');
+  });
+  check('renfort : le Brasero donne +1 portée au Cracheur de feu et à la Barmaid', () => {
+    const loin = [I(3, 7)]; // à 4 cases
+    eq(degatsEn([['flame', A]], loin), 0);
+    ok(
+      degatsEn(
+        [
+          ['flame', A],
+          ['brasero', I(3, 2)],
+        ],
+        loin,
+      ) > 0,
+      'portée inchangée',
+    );
+  });
+  check('renfort : la Barmaid fait exploser les zombies qui meurent en brûlant', () => {
+    const mort = avec => {
+      const st = nuit(avec ? [['molo', LOIN]] : [], [ZA, I(2, 4)]);
+      st.z[0].hp = 1;
+      st.z[0].burnT = 1;
+      tour(st);
+      return 1000 - st.z.find(z => z.id === 2).hp;
+    };
+    eq(mort(false), 0);
+    eq(mort(true), 2);
+  });
+  check('à la pose : Miss One-Colt et Tourelle-caméra, seulement avec un partenaire et depuis la main', () => {
+    const st = fresh();
+    Z.place(st, 'gun', A, rng(1));
+    ok(!st.grid[A].duel, 'bonus sans autre tireur');
+    Z.place(st, 'gun', LOIN, rng(1));
+    ok(st.grid[LOIN].duel && st.poseFx, 'pas de bonus');
+    eq(Z.porteeLiee(st, LOIN, st.grid[LOIN]), 1);
+    Z.place(st, 'turret', I(8, 2), rng(1));
+    Z.place(st, 'sentry', I(8, 4), rng(1));
+    eq(Z.coupsDe(st, I(8, 4), st.grid[I(8, 4)], Z.U.sentry), 3);
+    const st2 = fresh();
+    Z.place(st2, 'gun', A, rng(1), true);
+    Z.place(st2, 'gun', LOIN, rng(1), true);
+    ok(!st2.grid[LOIN].duel, 'une pose gratuite ne compte pas');
+  });
+  check('à la pose : le bonus reste après une fusion', () => {
+    const st = fresh();
+    [A, LOIN, I(8, 2)].forEach(i => Z.place(st, 'gun', i, rng(1)));
+    const u = st.grid[I(8, 2)];
+    ok(u.gold === 1 && u.duel, 'bonus perdu');
+  });
+  check('à la pose : Chien moqueur, une fois par jour', () => {
+    const st = fresh();
+    Z.place(st, 'k9', A, rng(1));
+    Z.place(st, 'dog', LOIN, rng(1));
+    ok(st.piocheChien, 'pas de Chien demandé');
+    delete st.piocheChien;
+    Z.place(st, 'dog', I(8, 2), rng(1));
+    ok(!st.piocheChien, 'deux fois le même jour');
+  });
+  check('à la pose : Soudeuse, +4 PV max une seule fois par défense', () => {
+    const st = fresh();
+    Z.place(st, 'bar', B, rng(1), true);
+    const w = st.grid[B],
+      avant = [w.hp, Z.maxHp(st, w)];
+    Z.place(st, 'welder', A, rng(1));
+    eq([w.hp, Z.maxHp(st, w)], [avant[0] + 4, avant[1] + 4]);
+    Z.place(st, 'welder', I(2, 4), rng(1));
+    eq(Z.maxHp(st, w), avant[1] + 4);
+  });
+  check('à la pose : l’Infirmière soigne à fond la plus blessée si un autre soigneur est là', () => {
+    const st = fresh();
+    put(st, A, 'cop', { hp: 2 });
+    Z.place(st, 'fieldnurse', LOIN, rng(1));
+    eq(st.grid[A].hp, 2);
+    put(st, I(8, 2), 'med');
+    Z.place(st, 'fieldnurse', I(8, 4), rng(1));
+    eq(st.grid[A].hp, Z.maxHp(st, st.grid[A]));
+  });
+  check('dernier souffle : une seule animation, même quand l’unité part en réserve', () => {
+    const st = nuit([
+      ['riot', A],
+      ['gun', B],
+      ['gun', LOIN],
+    ]);
+    const ev = tomber(st, A);
+    eq(
+      ev.filter(e => e.k === 'souffle').map(e => e.cells),
+      [[B]],
+    );
+    eq(st.bench.length, 1);
+    eq([st.grid[B].sh, st.grid[LOIN].sh || 0], [4, 0]);
+  });
+  check('dernier souffle : Chien rieur et Tondeuse, +1 dégât à chaque coup', () => {
+    eq(
+      degatsEn(
+        [
+          ['dog', A],
+          ['laughdog', LOIN],
+        ],
+        [ZA],
+        st => tomber(st, LOIN),
+      ),
+      seul('dog') + 2,
+    );
+    eq(
+      degatsEn(
+        [
+          ['gun', A],
+          ['mg', B],
+        ],
+        [ZA],
+        st => tomber(st, B),
+      ),
+      seul('gun') + 1,
+    );
+    eq(
+      degatsEn(
+        [
+          ['gun', A],
+          ['mg', LOIN],
+        ],
+        [ZA],
+        st => tomber(st, LOIN),
+      ),
+      seul('gun'),
+    );
+  });
+  check('dernier souffle : le sabre du Samouraï passe au plus proche', () => {
+    const st = nuit(
+      [
+        ['assassin', B],
+        ['axe', A],
+      ],
+      [ZA],
+    );
+    tomber(st, B);
+    for (let k = 0; k < 4; k++) if (st.z.length) tour(st);
+    eq(st.z.length, 0, 'pas d’exécution à la 4e attaque');
+  });
+  check('dernier souffle : Tourelle à jante, 5 PV aux Tourelles et aux défenses', () => {
+    const st = nuit([
+      ['turret', A],
+      ['sentry', LOIN],
+      ['door', I(8, 2)],
+      ['cop', I(8, 4)],
+    ]);
+    [LOIN, I(8, 2), I(8, 4)].forEach(i => (st.grid[i].hp = 1));
+    tomber(st, A);
+    eq(
+      [LOIN, I(8, 2), I(8, 4)].map(i => st.grid[i].hp),
+      [6, 6, 1],
+    );
+  });
+  check('dernier souffle : le Rempart protège les défenses voisines 3 tours', () => {
+    const st = nuit(
+      [
+        ['rempart', A],
+        ['bar', B],
+      ],
+      [I(2, 4)],
+    );
+    tomber(st, A);
+    const w = st.grid[B],
+      pv = w.hp;
+    Z.strike(st, st.z[0], B, w, [], false, true);
+    eq(w.hp, pv);
+    st.tick += 4;
+    Z.strike(st, st.z[0], B, w, [], false, true);
+    ok(w.hp < pv, 'protection sans fin');
+  });
+  check('dernier souffle : Écureuil-Vif réarme tous les pièges', () => {
+    const st = nuit([
+      ['hunter', A],
+      ['trap', LOIN],
+      ['spike', I(8, 2)],
+    ]);
+    st.grid[LOIN].off = 1;
+    st.grid[I(8, 2)].pow = 1;
+    tomber(st, A);
+    ok(!st.grid[LOIN].off && Z.trapPower(st, st.grid[I(8, 2)]) > 1, 'piège pas réarmé');
+  });
+  check('dernier souffle : Sœur Mêlée soigne 4 PV à toutes les unités', () => {
+    const st = nuit([
+      ['amb', A],
+      ['riot', LOIN],
+    ]);
+    st.grid[LOIN].hp = 3;
+    tomber(st, A);
+    eq(st.grid[LOIN].hp, 7);
+  });
+  check('dernier souffle : Cracheur de feu, chaque brûlure dure 2 tours de plus', () => {
+    const duree = avec => {
+      const st = nuit([['flame', LOIN]], [ZA]);
+      if (avec) tomber(st, LOIN);
+      else st.grid[LOIN] = null;
+      st.z[0].burnT = 3;
+      for (let k = 0; k < 10; k++) tour(st);
+      return perdu(st);
+    };
+    eq(duree(false), 3);
+    eq(duree(true), 5);
+  });
+  check('Nid d’aiguillage : +1 dégât aux zombies sur les routes, une fois par attaque', () => {
+    const route = [I(3, M)];
+    const tir = avec =>
+      degatsEn([['xbow', I(3, M - 1)]], route, st => {
+        if (avec) st.abri = [{ t: 'nid', c: 'nid' }];
+      });
+    eq(tir(true), tir(false) + 1);
+    eq(
+      degatsEn([['gun', A]], [ZA], st => (st.abri = [{ t: 'nid', c: 'nid' }])),
+      seul('gun'),
+    );
+  });
+  check('liens : symétriques, jamais entre deux exemplaires, et comptés pour « Équipe complète »', () => {
+    ok(Z.lienAvec('dog', 'k9') && Z.lienAvec('k9', 'dog') && Z.lienAvec('xbow', 'net'), 'lien manquant');
+    ok(!Z.lienAvec('gun', 'gun') && !Z.lienAvec('dog', 'med'), 'lien en trop');
+    eq(
+      Z.unitesLiees(
+        nuit([
+          ['dog', A],
+          ['k9', B],
+          ['med', LOIN],
+        ]),
+      ),
+      2,
+    );
+  });
+  check('chefs : plus de faction dans les textes', () => {
+    Object.values(Z.U).forEach(D => ok(!/faction|Compte pour 2/i.test(D.d || ''), D.n));
+  });
+}
 check('frénésie : +10 % dès la nuit 5 puis +10 % par nuit, sur les PV et les dégâts (v188) ; curée +2 au plus', () => {
   const sF = fresh();
   sF.night = 20;
@@ -2155,7 +2472,7 @@ check('Patient Zéro : les zombies proches avancent plus vite', () => {
 
 /* ---------- v421 : défis de déblocage, légendaires qui multiplient, mode infini sans plafond ---------- */
 check('défis : 32 cartes, toutes épiques ou légendaires, avec un genre connu', () => {
-  const genres = 'nuits tuesFam tuesCat soins faction coup nuit fusion boss reliques ferraille heros'.split(' ');
+  const genres = 'nuits tuesCat tuesGroupe soins groupe coup nuit fusion boss reliques ferraille heros'.split(' ');
   eq(Object.keys(Z.DEFIS).length, 32);
   for (const [t, d] of Object.entries(Z.DEFIS)) {
     ok(Z.U[t] && ['epic', 'leg'].includes(Z.RAR[t]), t + ' n’est ni épique ni légendaire');
@@ -2165,11 +2482,11 @@ check('défis : 32 cartes, toutes épiques ou légendaires, avec un genre connu'
 check('défis : une carte à défi n’est jamais offerte en fin de partie', () => {
   for (let k = 0; k < 40; k++) ok(!Z.giftOffer(Z.STARTER_CARDS, rng(k + 1)).some(Z.aDefi), 'carte à défi offerte');
 });
-check('défis : nuits tenues, zombies tués par faction, coup et boss', () => {
+check('défis : nuits tenues, meilleur survivant, coup et boss', () => {
   const st = fresh();
   st.night = 9;
   st.shelter = 10;
-  st.mtR = { u1: { t: 'cop', kills: 60, dmg: 0, hg: 0 } };
+  st.mtR = { u1: { t: 'cop', kills: 25, dmg: 0, hg: 0 } };
   const r = Z.defisReussis(st, Z.STARTER_CARDS, { coup: 5, boss: 1 });
   ['door', 'swat', 'dyn', 'rocket'].forEach(t => ok(r.includes(t), t + ' non débloquée'));
   ok(!r.includes('coffee') && !r.includes('chief_police'), 'défi débloqué trop tôt');
@@ -2227,7 +2544,6 @@ check('éditions : cartes spéciales cachées des listes, seulement sur les unit
   ok(!Z.KEYS.some(t => t.includes('~')), 'variante tirable');
   eq(Z.cost('butch~dor'), Z.cost('butch'));
   eq(Z.RAR['butch~dor'], Z.RAR['butch']);
-  eq(Z.famOf('butch~dor'), Z.famOf('butch'));
   eq(Z.roleOf('monk~arm'), Z.roleOf('monk'));
 });
 check('éditions : Dorée +1 dégât, Blindée +50 % PV, la carte revient avec son édition', () => {

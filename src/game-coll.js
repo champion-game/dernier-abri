@@ -67,16 +67,15 @@ function lcDkItem(t, i) {
   <div class="lc sv-${s}" data-a="lcadd" data-v="${t}" role="button" tabindex="0" aria-label="${Z.U[t].n}${tag ? ' · ' + tag : ''}"><div class="lc-tilt">${cardFace(t, { base: 1 })}${lcShine(t)}<i class="lc-glare"></i></div>${tag ? `<span class="lc-n sv">${tag}</span>` : ''}${cNew(t)}</div></div>`;
 }
 
-// sous la grande carte : type, faction, rôle et ce qu’il faut pour la débloquer
+// sous la grande carte : type, rôle et ce qu’il faut pour la débloquer
 function lcInfo(t) {
   const U = Z.U[t],
     st = lcState(t),
     pr = lcPrice(t),
-    f = Z.famOf(t),
     ro = Z.roleOf(t),
     eds = META.eds || [],
     sp = !Z.edOf(t) && Z.edCards(t).some(v => eds.includes(v));
-  const meta = [CATN[U.cat], f ? Z.FAM[f].n : '', ro ? Z.ROLES[ro].n : '']
+  const meta = [CATN[U.cat], ro ? Z.ROLES[ro].n : '']
     .filter(Boolean)
     .map(x => `<span>${x}</span>`)
     .join('');
@@ -109,11 +108,11 @@ function lcBase() {
   const b = LC.deck
     ? own.slice()
     : Z.KEYS.filter(t => !CF.own || (CF.own === 'b' ? lcState(t) === 'buy' : (CF.own === 'y') === own.includes(t)));
-  return cfPool(b, CF.fam).filter(t => !CF.rar || (Z.RAR[t] || 'com') === CF.rar);
+  return cfPool(b, CF.spe).filter(t => !CF.rar || (Z.RAR[t] || 'com') === CF.rar);
 }
 // v355 (demande d’Amine) : chaque carte spéciale obtenue se range juste après sa carte normale
 function lcWithSpecials(l) {
-  if (LC.deck || CF.fam === '*' || (!LC.deck && CF.own && CF.own !== 'y')) return l; // v368 : pas de cartes spéciales dans le deck Survie
+  if (LC.deck || CF.spe === '*' || (!LC.deck && CF.own && CF.own !== 'y')) return l; // v368 : pas de cartes spéciales dans le deck Survie
   const eds = META.eds || [];
   return l.flatMap(t => [t, ...Z.edCards(t).filter(v => eds.includes(v) && Z.U[v])]);
 }
@@ -179,7 +178,7 @@ function lcScreen(keep, deck) {
   const own = META.cards,
     eds = META.eds || [],
     pts = META.points;
-  if (CF.fam === '*' && !eds.length) CF.fam = '';
+  if (CF.spe === '*' && !eds.length) CF.spe = '';
   if (deck) CF.own = '';
   CF.sort = 'cat';
   const T = lcTypes();
@@ -197,9 +196,7 @@ function lcScreen(keep, deck) {
       : `<button type="button" class="lc-f evo" data-a="evo">${ii('spark')}<span>${_t('Évolutions')}</span><i>${(META.evo || []).filter(k => Z.EVO[k]).length}/${Z.EVO_KEYS.length}</i></button><button type="button" class="lc-f evo" data-a="carnet">${ii('fire')}<span>${_t('Combos')}</span><i>${carnetTrouves().length}</i></button>`);
   const o = (v, n) => `<option value="${v}">${n}</option>`;
   const sel = `<span class="lc-dd lc-type"><select data-f="role" aria-label="${_t('Type')}">${T.map(([v, , n]) => o(v, v ? n : _t('Type'))).join('')}</select></span>
-  <span class="lc-dd"><select data-f="fam" aria-label="${_t('Faction')}">${o('', _t('Faction'))}${Object.keys(Z.FAM)
-    .map(f => o(f, Z.FAM[f].n))
-    .join('')}${o('-', _t('Sans faction'))}${eds.length ? o('*', _t('Spéciales')) : ''}</select></span>
+  ${eds.length ? `<span class="lc-dd"><select data-f="spe" aria-label="${_t('Spéciales')}">${o('', _t('Éditions'))}${o('*', _t('Spéciales'))}</select></span>` : ''}
   <span class="lc-dd"><select data-f="rar" aria-label="${_t('Rareté')}">${o('', _t('Rareté'))}${['com', 'rare', 'epic', 'leg'].map(r => o(r, GIFT_RN[r])).join('')}</select></span>
   ${deck ? '' : `<span class="lc-dd"><select data-f="own" aria-label="${_t('Débloquées')}">${o('', _t('État'))}${o('y', _t('Débloquées'))}${o('n', _t('À débloquer'))}${o('b', _t('À portée'))}</select></span>`}`;
   const L0 = lcList();

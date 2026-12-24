@@ -77,8 +77,8 @@ function dawnStepBase(ph, picks) {
 function survieWhy(w) {
   if (!w) return '';
   const txt =
-    w.k === 'fam'
-      ? _t`Ta bande : ${Z.FAM[w.v].n}`
+    w.k === 'lien'
+      ? _t`Va avec ${cardName(w.v)}`
       : w.k === 'role'
         ? _t`Il te manque : ${Z.ROLES[w.v].n}`
         : w.k === 'cat'
@@ -86,7 +86,7 @@ function survieWhy(w) {
           : w.k === 'evo'
             ? _t`Évolution avec ${cardName(w.v)}`
             : w.k === 'chief'
-              ? _t('Chef de bande')
+              ? _t('Chef')
               : _t('Trouvaille');
   return `<span class="why">${txt}</span>`;
 }
@@ -683,7 +683,7 @@ const deckHtml = () =>
         `<h3>${CATN[c]}</h3><div class="deck">${Z.KEYS.filter(t => Z.U[t].cat === c)
           .map(
             t =>
-              _t`<div class="dk" style="--cc:${cc(t)}">${art(t)}<span><b>${Z.U[t].n}</b>${rarTag(t)}<em class="ce">${Z.cost(t)} énergie</em> · ${Z.U[t].d}${famLine(t)}</span></div>`,
+              _t`<div class="dk" style="--cc:${cc(t)}">${art(t)}<span><b>${Z.U[t].n}</b>${rarTag(t)}<em class="ce">${Z.cost(t)} énergie</em> · ${Z.U[t].d}</span></div>`,
           )
           .join('')}</div>`,
     )
@@ -748,7 +748,7 @@ function optionsScreenBase(back) {
   <label>${_t('Langue')}<select data-o="lang"><option value="fr" ${OPT.lang === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${OPT.lang === 'en' ? 'selected' : ''}>English</option></select></label>
   <label>${_t('Vitesse de la nuit au départ')}<select data-o="speed">${[1, 2, 4].map(v => `<option value="${v}" ${OPT.speed == v ? 'selected' : ''}>× ${v}</option>`).join('')}</select></label>
   ${typeof META !== 'undefined' && META.wins > 0 ? _t`<label>Dos des cartes<select data-o="back"><option value="" ${OPT.back !== 'gold' ? 'selected' : ''}>Classique</option><option value="gold" ${OPT.back === 'gold' ? 'selected' : ''}>Doré (victoire)</option></select></label><label>Abri<select data-o="shelter"><option value="" ${OPT.shelter !== 'fort' ? 'selected' : ''}>Maison</option><option value="fort" ${OPT.shelter === 'fort' ? 'selected' : ''}>Maison fortifiée (victoire)</option></select></label>` : ''}
-  ${coche('all', _t('Tout afficher dès le départ (factions, niveaux, collection), pour les joueurs habitués'))}
+  ${coche('all', _t('Tout afficher dès le départ (niveaux, collection), pour les joueurs habitués'))}
   </div>
   <div class="opt-sec" data-sec="audio">
   ${volume('sfx', _t('Effets sonores'))}
@@ -786,14 +786,6 @@ function runInfo() {
   show(_t`<h2 class="pw">${Z.CHARS.surv.n}</h2><p><b>${G.kills}</b> zombies éliminés · <b>${G.scrap}</b> ferraille</p>
   <h3>Reliques</h3>${G.relics.length ? `<div class="deck">${G.relics.map(r => `<div class="dk" style="--cc:var(--lantern)">${relicIc(r)}<span><b>${Z.RELICS[r].n}</b>${Z.RELICS[r].d}</span></div>`).join('')}</div>` : _t('<p>Aucune pour l’instant. Tu en trouves une toutes les 5 nuits.</p>')}
   <h3>Mutation instable de la horde</h3>${G.muts.length ? `<div class="deck">${G.muts.map(m => `<div class="dk" style="--cc:var(--blood)">${svg('mut')}<span><b>${Z.MUTS[m].n}</b>${Z.MUTS[m].d}</span></div>`).join('')}</div>` : _t('<p>Aucune pour l’instant. Mutation instable toutes les 5 nuits.</p>')}
-  ${seen('fam1') ? '' : '<!--'}<h3>Factions</h3><div class="deck">${Object.keys(Z.FAM)
-    .map(f => {
-      const F = Z.FAM[f],
-        c = Z.famCounts(G)[f] || 0,
-        l = Z.famLevels(G)[f];
-      return `<div class="dk" style="--cc:${l ? 'var(--lantern)' : 'var(--muted)'}"><span class="fic">${ink(f)}</span><span><b>${F.n} : ${c}</b>${l ? _t('Actif : ') + F.d.slice(0, l).join(' ; ') : _t`Encore ${F.lv[0] - c} pour : ${F.d[0]}`}</span></div>`;
-    })
-    .join('')}</div>${seen('fam1') ? '' : '-->'} 
   <h3>Tes survivants</h3>${
     G.grid.some(u => u && u.name)
       ? `<div class="deck">${G.grid
@@ -971,26 +963,13 @@ function prepScreen() {
   PREP.menace = Math.max(0, Math.min(META.menace || 0, PREP.menace ?? META.menaceSel ?? 0));
   const sv = svDeck(),
     d = sv.tit,
-    err = svDeckError(),
-    fc = {};
-  d.forEach(t => {
-    const f = Z.famOf(t);
-    if (f) fc[f] = (fc[f] || 0) + 1;
-  });
+    err = svDeckError();
   show(_t`<h2 class="pw">Préparer la partie</h2>
   <h3>Ton deck</h3><div class="tabs">${META.decks.map((x, k) => _t`<button type="button" class="tab${k === META.slot ? ' on' : ''}" data-a="prepdeck" data-v="${k}">Deck ${k + 1}<small>${svDeckError(k) ? _t('à compléter') : _t('prêt')}</small></button>`).join('')}</div>
   <p>${
     err
       ? `<span class="bad">${err}</span>`
-      : _t`<b>${d.length}</b> titulaires · <b>${Z.svAube(META.cards, sv.tit, sv.ban).length}</b> à l’aube${
-          seen('fam1')
-            ? ' · ' +
-              (Object.entries(fc)
-                .sort((a, b) => b[1] - a[1])
-                .map(([f, n]) => `${ink(f)} ${n}`)
-                .join(' ') || _t('aucune faction'))
-            : ''
-        }`
+      : _t`<b>${d.length}</b> titulaires · <b>${Z.svAube(META.cards, sv.tit, sv.ban).length}</b> à l’aube`
   }</p>
   <button type="button" class="skip" data-a="edit">Modifier le deck ${META.slot + 1}</button>
 ${aubeConseilHtml(sv, err) + prepRulesHtml()}
@@ -1000,8 +979,8 @@ ${aubeConseilHtml(sv, err) + prepRulesHtml()}
   <div class="bgrid"><button type="button" class="skip" data-a="coll">Collection · ${META.points} pts</button><button type="button" class="skip" data-a="title">Retour</button></div>`);
 }
 /* recherche et tri des cartes (collection et éditeur de deck) */
-/* collection et éditeur de deck en classeur (v213, inspiré de Hearthstone) : onglets de faction, pastilles d’énergie, pages, Atelier, tiroir du deck */
-const CF = { q: '', sort: 'cat', fam: '', own: '', role: '', rar: '', page: 0, atel: 0, drawer: 0, more: 0 };
+/* collection et éditeur de deck en classeur (v213, inspiré de Hearthstone) : pastilles d’énergie, pages, Atelier, tiroir du deck */
+const CF = { q: '', sort: 'cat', spe: '', own: '', role: '', rar: '', page: 0, atel: 0, drawer: 0, more: 0 };
 const RORD = { com: 0, rare: 1, epic: 2, leg: 3 };
 const norm = x => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 let CB = null,
@@ -1017,16 +996,8 @@ function cfOpen() {
   }
 }
 const cfRe = () => (panel.querySelector('[data-a=dkreset]') ? deckEditor : collectionScreen)(true);
-function cfPool(base, k) {
-  const eds = META.eds || [];
-  return k === ''
-    ? base
-    : k === '-'
-      ? base.filter(t => !Z.famOf(t))
-      : k === '*'
-        ? eds.slice()
-        : base.filter(t => Z.famOf(t) === k);
-}
+// toutes les cartes, ou seulement les cartes spéciales obtenues ('*')
+const cfPool = (base, k) => (k === '*' ? (META.eds || []).slice() : base);
 function cfList(pool) {
   let ts = pool.filter(
     t => !CF.role || (CF.role.startsWith('c:') ? Z.U[t].cat === CF.role.slice(2) : Z.roleOf(t) === CF.role),
@@ -1038,23 +1009,19 @@ function cfList(pool) {
         cost: t => Z.cost(t),
         rar: t => -RORD[Z.RAR[t] || 'com'],
         name: () => 0,
-        fam: t => (Z.famOf(t) ? Object.keys(Z.FAM).indexOf(Z.famOf(t)) : 99),
       }[CF.sort] || (() => 0);
   return ts.slice().sort((a, b) => by(a) - by(b) || Z.cost(a) - Z.cost(b) || Z.U[a].n.localeCompare(Z.U[b].n, 'fr'));
 }
-// intercalaires : une faction par onglet, avec la progression (collection) ou le nombre de cartes (deck)
+// intercalaires : toutes les cartes et les spéciales, avec la progression (collection) ou le nombre de cartes (deck)
 function cfTabs(base, isOwn, deck) {
-  if (CF.fam === '*' && !(META.eds || []).length) CF.fam = '';
-  const T = [['', ii('card'), _t('Toutes')]].concat(
-    Object.keys(Z.FAM).map(f => [f, ink(f), Z.FAM[f].n]),
-    [['-', ii('pack'), _t('Neutres')]],
-  );
+  if (CF.spe === '*' && !(META.eds || []).length) CF.spe = '';
+  const T = [['', ii('card'), _t('Toutes')]];
   if ((META.eds || []).length) T.push(['*', ii('star'), _t('Spéciales')]);
   const h = T.map(([k, ic, n]) => {
     const p = cfPool(base, k),
       o = p.filter(isOwn).length,
       nw = p.some(t => CNEW.includes(t));
-    return `<button type="button" role="tab" class="ctab${CF.fam === k ? ' on' : ''}" data-a="cfam" data-v="${k}" aria-selected="${CF.fam === k}" title="${n}" aria-label="${n}">${ic}<i>${deck || k === '*' ? o : o + '/' + p.length}</i>${nw ? '<em class="cnewdot"></em>' : ''}</button>`;
+    return `<button type="button" role="tab" class="ctab${CF.spe === k ? ' on' : ''}" data-a="cfam" data-v="${k}" aria-selected="${CF.spe === k}" title="${n}" aria-label="${n}">${ic}<i>${deck || k === '*' ? o : o + '/' + p.length}</i>${nw ? '<em class="cnewdot"></em>' : ''}</button>`;
   }).join('');
   const ev = deck
     ? ''
@@ -1064,7 +1031,7 @@ function cfTabs(base, isOwn, deck) {
 function cfBar(own) {
   const o = (v, n) => `<option value="${v}">${n}</option>`;
   const sel = CF.more
-    ? `<div class="cfsel"><select data-f="sort" aria-label="${_t('Trier')}">${o('cat', _t('Par type'))}${o('cost', _t('Par coût'))}${o('rar', _t('Par rareté'))}${o('name', _t('Par nom'))}${o('fam', _t('Par faction'))}</select>
+    ? `<div class="cfsel"><select data-f="sort" aria-label="${_t('Trier')}">${o('cat', _t('Par type'))}${o('cost', _t('Par coût'))}${o('rar', _t('Par rareté'))}${o('name', _t('Par nom'))}</select>
  ${own ? `<select data-f="own" aria-label="${_t('Débloquées')}">${o('', _t('Toutes'))}${o('y', _t('Débloquées'))}${o('n', _t('À débloquer'))}${o('b', _t('À portée'))}</select>` : ''}</div>`
     : '';
   const on = CF.sort !== 'cat' || CF.own;
@@ -1146,7 +1113,7 @@ function deckEditor(keep) {
   if (!keep) cfOpen();
   CB = {
     deck: 1,
-    all: cfList(cfPool(META.cards.slice(), CF.fam)),
+    all: cfList(cfPool(META.cards.slice(), CF.spe)),
     item: t => {
       const n = cnt[t] || 0,
         mx = Z.edOf(t) ? 1 : Z.copyMax(t),
@@ -1193,7 +1160,7 @@ function collectionScreen(keep) {
     t => !CF.own || (CF.own === 'b' ? state(t) === 'buy' : (CF.own === 'y') === own.includes(t)),
   );
   CB = {
-    all: cfList(cfPool(base, CF.fam)),
+    all: cfList(cfPool(base, CF.spe)),
     item: t => {
       const st = state(t),
         pr = price(t),
@@ -1413,7 +1380,7 @@ const ACT = {
     deckEditor(1);
   },
   cfam: v => {
-    CF.fam = v || '';
+    CF.spe = v || '';
     CF.page = 0;
     try {
       SFX.play('ui');

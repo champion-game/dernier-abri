@@ -290,32 +290,18 @@ I18N.en = {
   'Garde champêtre': 'Ranger',
   'Fusil de chasse : 2 dégâts par tour, portée 2': 'Hunting rifle: 2 damage per turn, range 2',
   'Le Commissaire': 'The Commissioner',
-  'Chef de la Police : 2 dégâts par tour, portée 2. Compte pour 2 dans la faction Police':
-    'Police chief: 2 damage per turn, range 2. Counts as 2 in the Police faction',
   'La Sergente': 'The Sergeant',
   '1 ×3 · P2': '1 ×3 · R2',
-  'Cheffe des Militaires : 3 tirs par tour, portée 2. Compte pour 2 Militaires':
-    'Military chief: 3 shots per turn, range 2. Counts as 2 Military',
   'La Doctoresse': 'The Doctor',
   'Soin 2 · P2': 'Heal 2 · R2',
-  'Cheffe des Soignants : soin à distance de 2 PV à chaque tour (2 cases) et coups de scalpel au contact (2 dégâts). Compte pour 2 Soignants':
-    'Caregivers chief: ranged healing of 2 HP each turn (2 tiles) and scalpel strikes on contact (2 damage). Counts as 2 Caregivers',
   'Le Pyromane': 'The Pyromaniac',
-  'Chef des Pyromanes : enflamme tous les zombies à 2 cases. Compte pour 2 Pyromanes':
-    'Pyros chief: sets every zombie within 2 tiles on fire. Counts as 2 Pyros',
   'Le Braconnier': 'The Poacher',
   '3 · P3': '3 · R3',
-  'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 3. Compte pour 2 Trappeurs':
-    'Trappers chief: 3 damage every 2 turns, range 3. Counts as 2 Trappers',
   'La Fermière': 'The Farmer',
   'L’Ingénieur': 'The Engineer',
   'Répare 2 · 1 ×2': 'Repairs 2 · 1 ×2',
-  'Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Compte pour 2 Bricoleurs':
-    'Tinkerers chief: repairs 2 HP on adjacent defenses and posts each turn and fires 2 nails per turn (range 1). Counts as 2 Tinkerers',
   'Le Maire': 'The Mayor',
   'Rythme · 2': 'Tempo · 2',
-  'Chef de la Communauté : les unités autour attaquent plus souvent, et il tire (2 dégâts, portée 1). Compte pour 2 dans la faction Communauté. Les unités collées à lui font double dégâts':
-    'Community chief: units around him attack more often, and he shoots (2 damage, range 1). Counts as 2 in the Community faction. Units next to him deal double damage',
   Grenade: 'Grenade',
   'Pendant la nuit : 5 dégâts sur la case visée et autour':
     'During the night: 5 damage on the target tile and around it',
@@ -650,37 +636,21 @@ I18N.en = {
   '+1 énergie chaque jour': '+1 energy each day',
   Police: 'Police',
   'tes policiers perdent 1 PV de moins par coup': 'your cops lose 1 less HP per hit',
-  'tes policiers ont +1 portée ; équipe complète : +1 dégât et +2 PV pour toute la faction':
-    'your cops get +1 range; full team: +1 damage and +2 HP for the whole faction',
   Militaires: 'Military',
   'tes militaires font +1 dégât': 'your soldiers deal +1 damage',
-  'Galette d’acier, Éventail d’acier et Réveil-matin : +3 dégâts ; équipe complète : +1 dégât et +2 PV pour toute la faction':
-    'Steel Pancake, Steel Fan and Alarm Clock: +3 damage; full team: +1 damage and +2 HP for the whole faction',
   Soignants: 'Caregivers',
   'soins +1 PV, tes soignants font +1 dégât': 'heals +1 HP, your caregivers deal +1 damage',
-  'à l’aube, toutes tes unités récupèrent 2 PV ; équipe complète : +1 dégât et +2 PV pour toute la faction':
-    'at dawn, all your units recover 2 HP; full team: +1 damage and +2 HP for the whole faction',
   Pyromanes: 'Pyros',
   'le feu fait +1 dégât par tour': 'fire deals +1 damage per turn',
-  'les zombies qui meurent en brûlant explosent (2 dégâts autour) ; équipe complète : +1 dégât et +2 PV pour toute la faction':
-    'zombies that die burning explode (2 damage around); full team: +1 damage and +2 HP for the whole faction',
   Trappeurs: 'Trappers',
   'pièges : +2 dégâts': 'traps: +2 damage',
-  'pièges : +4 dégâts au total ; équipe complète : +1 dégât et +2 PV pour toute la faction':
-    'traps: +4 damage in total; full team: +1 damage and +2 HP for the whole faction',
   Fermiers: 'Farmers',
   'corps à corps : +1 dégât': 'melee: +1 damage',
-  'corps à corps : +1 PV à chaque zombie tué ; équipe complète : +1 dégât et +2 PV pour toute la faction':
-    'melee: +1 HP for each zombie killed; full team: +1 damage and +2 HP for the whole faction',
   Bricoleurs: 'Tinkerers',
   'tes bricoleurs font +1 dégât, Grillages électrifiés +1': 'your tinkerers deal +1 damage, Electrified Fences +1',
-  'Grillages électrifiés : étourdissent 1 tour, réparations +1 PV ; équipe complète : +1 dégât et +2 PV pour toute la faction':
-    'Electrified Fences: stun for 1 turn, repairs +1 HP; full team: +1 damage and +2 HP for the whole faction',
   Communauté: 'Community',
   'tes membres de la Communauté ont +1 portée, l’abri +1 PV à l’aube':
     'your Community members get +1 range, the shelter +1 HP at dawn',
-  'ta 1ʳᵉ carte de chaque jour coûte 1 énergie de moins ; équipe complète : +1 dégât et +2 PV pour toute la faction':
-    'your 1st card each day costs 1 less energy; full team: +1 damage and +2 HP for the whole faction',
   Nuit: 'Night',
   'Horde normale.': 'Normal horde.',
   'Nuit tranquille': 'Quiet night',
@@ -1008,7 +978,6 @@ I18N.en = {
   Piège: 'Trap',
   Objet: 'Item',
   Réaction: 'Reaction',
-  '. Faction : +1 palier': '. Faction: +1 tier',
   '<span class="cf-stars" title="Fusionnée">{0}</span>': '<span class="cf-stars" title="Merged">{0}</span>',
   '. <b>Portée {0}</b>': '. <b>Range {0}</b>',
   rôdeur: 'walker',
@@ -1085,9 +1054,7 @@ I18N.en = {
   Naturaliste: 'Naturalist',
   'Découvrir les 10 évolutions secrètes.': 'Discover all 10 secret evolutions.',
   'Le chef est là': 'The chief is here',
-  'Poser un chef de faction.': 'Place a faction chief.',
   'Équipe complète': 'Full team',
-  'Avoir 5 survivants de la même faction.': 'Have 5 survivors from the same faction.',
   Collectionneur: 'Collector',
   'Avoir 5 reliques dans une partie.': 'Have 5 relics in one run.',
   Ferrailleur: 'Scrapper',
@@ -1249,10 +1216,6 @@ I18N.en = {
     ' <b>Merge!</b> 3 identical units become a new card with one more star: more HP, +1 damage, 2 slots freed, and the 3 cards go back to your discard pile.',
   '✦ <b>Évolution !</b> Certaines paires de cartes posées côte à côte deviennent une nouvelle carte unique, et les deux cartes repartent dans ta défausse. Il en existe d’autres à découvrir : retrouve-les dans la Collection, page Évolutions secrètes.':
     '✦ <b>Evolution!</b> Some pairs of cards placed side by side become a new, unique card, and both cards go back to your discard pile. There are more to discover: find them in the Collection, Secret evolutions page.',
-  ' <b>Bonus de faction.</b> 2 survivants de la même faction débloquent son 1ᵉʳ bonus. À 5 survivants : 2ᵉ bonus et équipe complète (+1 dégât, +2 PV). Le pictogramme de faction s’affiche désormais en bas des cartes et en haut de l’écran.':
-    ' <b>Faction bonus.</b> 2 survivors from the same faction unlock its 1st bonus. At 5 survivors: 2nd bonus and full team (+1 damage, +2 HP). The faction icon now shows at the bottom of cards and at the top of the screen.',
-  ' <b>Équipe complète !</b> 5 survivants de la même faction : 2ᵉ bonus, +1 dégât et +2 PV pour toute la faction.':
-    ' <b>Full team!</b> 5 survivors from the same faction: 2nd bonus, +1 damage and +2 HP for the whole faction.',
   ' <b>Escouade !</b> Un Tank, un Soin et un DPS voisins gagnent chacun +1 dégât (ou +1 soin).':
     ' <b>Squad!</b> An adjacent Tank, Heal and DPS each gain +1 damage (or +1 healing).',
   ' <b>Limite d’unités atteinte.</b> Fusionne des unités identiques, ou rappelle-en une dans la réserve (touche-la, puis « Rappeler »). Murs, pièges et postes ne comptent pas.':
@@ -1417,8 +1380,6 @@ I18N.en = {
     '<div class="dk" style="--cc:{0}">{1}<span><b>{2}</b>{3} ({4}) · {5} · {6}/{7} HP</span></div>',
   '<p>Aucun survivant posé.</p>': '<p>No survivors placed.</p>',
   ' (amélioré : {0})': ' (upgraded: {0})',
-  '<h2 class="pw">{0}</h2><p><b>{1}</b> zombies éliminés · <b>{2}</b> ferraille</p>\n  <h3>Reliques</h3>{3}\n  <h3>Mutation instable de la horde</h3>{4}\n  {5}<h3>Factions</h3><div class="deck">{6}</div>{7} \n  <h3>Tes survivants</h3>{8}\n  <button type="button" class="skip" data-a="options">{9} Options</button>\n  <h3>Mémorial</h3>{10}\n  <h3>Ton deck ({11} cartes)</h3><div class="deck">{12}</div>\n  <button type="button" class="go" data-a="close">Fermer</button>':
-    '<h2 class="pw">{0}</h2><p><b>{1}</b> zombies killed · <b>{2}</b> scrap</p>\n  <h3>Relics</h3>{3}\n  <h3>Unstable horde mutation</h3>{4}\n  {5}<h3>Factions</h3><div class="deck">{6}</div>{7} \n  <h3>Your survivors</h3>{8}\n  <button type="button" class="skip" data-a="options">{9} Options</button>\n  <h3>Memorial</h3>{10}\n  <h3>Your deck ({11} cards)</h3><div class="deck">{12}</div>\n  <button type="button" class="go" data-a="close">Close</button>',
   '<button type="button" class="char" disabled><b>{0} {1}</b><span>Se débloque à {2} nuits survécues au total.</span></button>':
     '<button type="button" class="char" disabled><b>{0} {1}</b><span>Unlocks at {2} total nights survived.</span></button>',
   '<h2 class="pw">Choisis ton survivant</h2><p>Chacun commence avec son propre deck de 8 cartes. Total de nuits survécues : <b>{0}</b>.</p>\n  <div class="chars">{1}</div>\n  <button type="button" class="skip" data-a="title">Retour</button>':
@@ -1437,7 +1398,6 @@ I18N.en = {
   '<b>Mutation 0</b> : la horde d’origine.{0}': '<b>Mutation 0</b>: the original horde.{0}',
   '<button type="button" class="tab{0}" data-a="prepdeck" data-v="{1}">Deck {2}<small>{3} cartes</small></button>':
     '<button type="button" class="tab{0}" data-a="prepdeck" data-v="{1}">Deck {2}<small>{3} cards</small></button>',
-  'aucune faction': 'no faction',
   '<b>{0}</b> cartes{1}': '<b>{0}</b> cards{1}',
   'Tu commences sans relique en plus.': 'You start with no extra relic.',
   '<div class="tabs wrap"><button type="button" class="tab{0}" data-a="preprel" data-v="">Aucune</button>{1}</div><p>{2}</p>':
@@ -1448,8 +1408,6 @@ I18N.en = {
     '<h2 class="pw">Prepare the run</h2>\n  <h3>Your deck</h3><div class="tabs">{0}</div>\n  <p>{1}</p>\n  <button type="button" class="skip" data-a="edit">Edit deck {2}</button>\n{3}\n  <h3>Horde mutation</h3>{4}<p>{5}</p>\n  <h3>Starting relic</h3>{6}\n  {7}<button type="button" class="go" data-a="start" {8}>Start</button>\n  <div class="bgrid"><button type="button" class="skip" data-a="coll">Collection · {9} pts</button><button type="button" class="skip" data-a="title">Back</button></div>',
   '<select data-f="own" aria-label="Débloquées"><option value="">Toutes</option><option value="y">Débloquées</option><option value="n">À débloquer</option><option value="b">À portée</option></select>':
     '<select data-f="own" aria-label="Unlocked"><option value="">All</option><option value="y">Unlocked</option><option value="n">Locked</option><option value="b">Affordable</option></select>',
-  '<div class="cfbar"><input type="search" data-f="q" placeholder="Chercher une carte…" value="{0}" aria-label="Chercher une carte">\n <select data-f="sort" aria-label="Trier"><option value="cat">Par type</option><option value="cost">Par coût</option><option value="rar">Par rareté</option><option value="name">Par nom</option><option value="fam">Par faction</option></select>\n <select data-f="role" aria-label="Rôle ou type"><option value="">Tous les rôles</option><optgroup label="Rôle"><option value="tank">Tank</option><option value="heal">Soin</option><option value="dps">DPS</option></optgroup><optgroup label="Type">{1}</optgroup></select>\n <select data-f="fam" aria-label="Faction"><option value="">Toutes les factions</option>{2}<option value="-">Sans faction</option></select>\n {3}</div>':
-    '<div class="cfbar"><input type="search" data-f="q" placeholder="Search for a card…" value="{0}" aria-label="Search for a card">\n <select data-f="sort" aria-label="Sort"><option value="cat">By type</option><option value="cost">By cost</option><option value="rar">By rarity</option><option value="name">By name</option><option value="fam">By faction</option></select>\n <select data-f="role" aria-label="Role or type"><option value="">All roles</option><optgroup label="Role"><option value="tank">Tank</option><option value="heal">Heal</option><option value="dps">DPS</option></optgroup><optgroup label="Type">{1}</optgroup></select>\n <select data-f="fam" aria-label="Faction"><option value="">All factions</option>{2}<option value="-">No faction</option></select>\n {3}</div>',
   '<p>Aucune carte.</p>': '<p>No cards.</p>',
   'Prêt.': 'Ready.',
   '<h2 class="pw">Deck {0}</h2><p><b>{1}</b> / {2} cartes (minimum {3}). {4} Commune ×3, rare ×2, épique ×1 au maximum.{5}</p>\n  {6}{7}\n  <button type="button" class="go" data-a="new">Terminé</button><button type="button" class="skip" data-a="dkreset">Remettre le deck de départ</button><button type="button" class="skip" data-a="coll">Collection</button>':
@@ -1510,9 +1468,6 @@ I18N.en = {
   'Rôles et escouade': 'Roles and squad',
   '<p>{0} <b>Tank</b> : beaucoup de PV ; les zombies à {1} cases ou moins le visent ; il bloque 1 coup sur 3 et frappe peu (1 dégât).</p><p>{2} <b>Soin</b> : soigne tes unités, à distance (portée en vert) ou sur les 8 cases autour. Les murs et postes sont réparés par les réparateurs.</p><p>{3} <b>DPS</b> : gros dégâts. Le corps à corps rend chaque coup reçu au contact. <b>Tir de soutien</b> : +1 dégât (une fois par tour) sur un zombie au contact d’un Tank. Les tirs lents (La Biathlète…) reçoivent leurs bonus multipliés par leur intervalle.</p><p><b>Escouade</b> : un Tank, un Soin et un DPS voisins gagnent chacun +1.</p>':
     '<p>{0} <b>Tank</b>: lots of HP; zombies within {1} tiles target it; it blocks 1 hit out of 3 and hits weakly (1 damage).</p><p>{2} <b>Heal</b>: heals your units, at range (range in green) or on the 8 tiles around. Walls and posts are repaired by repairers.</p><p>{3} <b>DPS</b>: big damage. Melee units strike back at every hit taken on contact. <b>Support fire</b>: +1 damage (once per turn) on a zombie in contact with a Tank. Slow shooters (The Biathlete…) get their bonuses multiplied by their interval.</p><p><b>Squad</b>: an adjacent Tank, Heal and DPS each gain +1.</p>',
-  'Les factions': 'Factions',
-  '<p>Chaque faction a 2 bonus : à 2 survivants, puis à 5 (équipe complète). Seuls les survivants comptent (humains et chiens). Son Chef légendaire compte pour 2.</p><div class="deck">{0}</div>':
-    '<p>Each faction has 2 bonuses: at 2 survivors, then at 5 (full team). Only survivors count (humans and dogs). Its legendary Chief counts as 2.</p><div class="deck">{0}</div>',
   'Fusion, évolutions, niveaux': 'Merging, evolutions, levels',
   '<p><b>Fusion</b> : 3 unités identiques (même nombre d’étoiles) deviennent une <b>nouvelle carte ★</b> : plus de PV, +1 dégât, 2 places libérées, et les 3 cartes repartent dans ta défausse.</p><p><b>Évolution</b> ✦ : certaines paires posées côte à côte deviennent une nouvelle carte unique (page Évolutions secrètes de la Collection).</p><p>Une carte ★ ou ✦ ne retourne jamais dans le deck : blessée, elle part en réserve ; détruite, elle disparaît.</p><p><b>Niveaux</b> : à 20 zombies tués, puis 25 de plus, 30…, l’unité gagne +1 dégât ou +3 PV.</p>':
     "<p><b>Merge</b>: 3 identical units (same number of stars) become a <b>new ★ card</b>: more HP, +1 damage, 2 slots freed, and the 3 cards go back to your discard pile.</p><p><b>Evolution</b> ✦: some pairs placed side by side become a new, unique card (Secret evolutions page in the Collection).</p><p>A ★ or ✦ card never returns to the deck: wounded, it goes to the reserve; destroyed, it's gone.</p><p><b>Levels</b>: at 20 zombies killed, then 25 more, 30…, the unit gains +1 damage or +3 HP.</p>",
@@ -1844,7 +1799,6 @@ I18N.en = {
   'Par coût': 'By cost',
   'Par rareté': 'By rarity',
   'Par nom': 'By name',
-  'Par faction': 'By faction',
   'Rôle ou type': 'Role or type',
   'Tous les rôles': 'All roles',
   Rôle: 'Role',
@@ -1887,9 +1841,6 @@ I18N.en = {
   Accueil: 'Home',
   Débloquée: 'Unlocked',
   'Aucune carte.': 'No cards.',
-  Faction: 'Faction',
-  'Toutes les factions': 'All factions',
-  'Sans faction': 'No faction',
   Rareté: 'Rarity',
   État: 'Status',
   Fermer: 'Close',
@@ -2053,8 +2004,6 @@ I18N.en = {
     'Repairs 1 HP per turn on an adjacent defense or post, 2 HP on rail defenses',
   'Monsieur Terminus': 'Mister Terminus',
   '1 · P2 · Sifflet': '1 · R2 · Whistle',
-  'Chef des Cheminots : 1 dégât par tour, portée 2. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots':
-    'Railway Workers leader: 1 damage per turn, range 2. Every 4 turns, his whistle stuns zombies on the roads for 1 turn. Counts as 2 Railway Workers',
   'L’Hirondelle des wagons': 'The Wagon Swallow',
   '1 ×2 · P3': '1 ×2 · R3',
   '2 tirs de 1 dégât par tour, portée 3, sur le zombie le plus proche de l’abri':
@@ -2098,8 +2047,6 @@ I18N.en = {
     'Iron Wagon and Big Coal: blocks, 20 HP, hits in melee (3 damage). Once per night, as soon as 3 zombies are on its row or column, it charges: 6 damage to each',
   Cheminots: 'Railway Workers',
   'tes Cheminots sur une route font +1 dégât': 'your Railway Workers on a road deal +1 damage',
-  'tous les 5 tours, un train passe sur la route la plus chargée : 4 dégâts à chaque zombie ; équipe complète : +1 dégât et +2 PV pour toute la faction':
-    'every 5 turns, a train runs down the busiest road: 4 damage to each zombie; full team: +1 damage and +2 HP for the whole faction',
   'Les voilà…': 'Here they come…',
   'Tout le monde à son poste !': 'Everyone to your posts!',
   'Je les entends.': 'I can hear them.',
@@ -2194,8 +2141,6 @@ I18N.en = {
   'Toutes les 5 nuits, tu choisis une relique parmi trois.': 'Every 5 nights, you choose one relic out of three.',
   'Le Colosse attaque toutes les 10 nuits : prépare-toi.': 'The Colossus attacks every 10 nights: be ready.',
   'Touche une unité qui tire pour voir sa zone de tir.': 'Tap a shooting unit to see its firing zone.',
-  'Plus tu poses d’unités d’une même faction, plus la faction devient forte.':
-    'The more units of one faction you place, the stronger that faction gets.',
   'Au troc, la ferraille sert à réparer, acheter et améliorer.':
     'At the dawn barter, scrap lets you repair, buy and upgrade.',
   'Le Café brûlant ne coûte rien et donne 2 énergies de plus.':
@@ -2349,8 +2294,6 @@ I18N.en = {
   'Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier (jusqu’à ses PV max, perdu à l’aube). 11 PV, 1 dégât et repousse':
     'Receives double healing, even at full health: extra healing becomes a shield (up to her max HP, lost at dawn). 11 HP, 1 damage and knockback',
   '1 ×2 · Fer rouge': '1 ×2 · Branding',
-  'Cheffe des Fermiers (compte pour 2), 2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque. À 3 marques, il prend double dégâts':
-    'Farmers leader (counts as 2), 2 hits per turn, 14 HP. Branding: each hit brands the zombie, your units deal it +1 damage per brand. At 3 brands, it takes double damage',
   'Tank : 12 PV, 1 dégât. Chaque chien voisin fait +1 dégât, lui donne +3 PV max et mord le zombie qui la frappe':
     'Tank: 12 HP, 1 damage. Each adjacent dog deals +1 damage, gives her +3 max HP and bites the zombie that hits her',
   '30 PV · Blindage': '30 HP · Armour',
@@ -2406,10 +2349,6 @@ I18N.en = {
   'Cloueuse pneumatique : 2 tirs de 1 dégât par tour, portée 3':
     'Pneumatic nail gun: 2 shots of 1 damage per turn, range 3',
   'Fusil de chasse : 2 dégâts par tour, portée 3': 'Hunting rifle: 2 damage per turn, range 3',
-  'Chef de la Police : 2 dégâts par tour, portée 3. Compte pour 2 dans la faction Police':
-    'Police chief: 2 damage per turn, range 3. Counts as 2 in the Police faction',
-  'Chef des Trappeurs : 3 dégâts tous les 2 tours, portée 4. Compte pour 2 Trappeurs':
-    'Trappers chief: 3 damage every 2 turns, range 4. Counts as 2 Trappers',
   '3 tirs de 2 dégâts par tour, portée 3, sans jamais s’enrayer': '3 shots of 2 damage per turn, range 3, never jams',
   '6 · P5': '6 · R5',
   '6 dégâts tous les 2 tours, portée 5': '6 damage every 2 turns, range 5',
@@ -2420,8 +2359,6 @@ I18N.en = {
   'Montée par le Mécano stock-car : 3 tirs de 1 dégât par tour, portée 3':
     'Built by the Stock-Car Mechanic: 3 shots of 1 damage per turn, range 3',
   '1 · P3 · Sifflet': '1 · R3 · Whistle',
-  'Chef des Cheminots : 1 dégât par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots':
-    'Railway Workers leader: 1 damage per turn, range 3. Every 4 turns, his whistle stuns zombies on the roads for 1 turn. Counts as 2 Railway Workers',
   '1 ×2 · P4': '1 ×2 · R4',
   '2 tirs de 1 dégât par tour, portée 4, sur le zombie le plus proche de l’abri':
     '2 shots of 1 damage per turn, range 4, at the zombie closest to the shelter',
@@ -2440,8 +2377,6 @@ I18N.en = {
   'Pistolet : 1 dégât par tour, portée 3, et récupère 1 PV tous les 2 tours':
     'Pistol: 1 damage per turn, range 3, and recovers 1 HP every 2 turns',
   '2 · P3 · Sifflet': '2 · R3 · Whistle',
-  'Chef des Cheminots : 2 dégâts par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots. Les Cheminots font double dégâts aux zombies sur les routes':
-    'Railway Workers leader: 2 damage per turn, range 3. Every 4 turns, his whistle stuns zombies on the roads for 1 turn. Counts as 2 Railway Workers. Railway Workers deal double damage to zombies on the roads',
   'Tous les 2 tours, une roquette : 2 dégâts, et 5 fois plus (10) contre le Colosse et les Gonflés. Portée 3':
     'Every 2 turns, a rocket: 2 damage, and 5 times more (10) against the Colossus and Bloaters. Range 3',
   '7 zone': '7 area',
@@ -2471,11 +2406,9 @@ I18N.en = {
   '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classique</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survie</button></div>':
     '<h3>Mode</h3><div class="tabs"><button type="button" class="tab{0}" data-a="prepmode" data-v="">Classic</button><button type="button" class="tab{1}" data-a="prepmode" data-v="1">Survival</button></div>',
   '<br><b>Ton kit de départ ({0} cartes) :</b> {1}.': '<br><b>Your starting kit ({0} cards):</b> {1}.',
-  'Ta bande : {0}': 'Your gang: {0}',
   'Il te manque : {0}': 'You lack: {0}',
   'À compléter : {0}': 'To round out: {0}',
   'Évolution avec {0}': 'Evolves with {0}',
-  'Chef de bande': 'Gang leader',
   Trouvaille: 'Lucky find',
   'Retirer une carte': 'Remove a card',
   '<p>{0} Choisis-en une : elle est <b>mélangée dans ta pioche</b>.</p><div class="picks">{1}</div>':
@@ -2519,24 +2452,9 @@ I18N.en = {
   'Tuer 150 zombies avec des tireurs en une partie.': 'Kill 150 zombies with shooters in one run.',
   'Tuer 40 zombies avec des pièges en une partie.': 'Kill 40 zombies with traps in one run.',
   'Tuer 80 zombies au corps à corps en une partie.': 'Kill 80 zombies in melee in one run.',
-  'Tuer 60 zombies avec les Militaires en une partie.': 'Kill 60 zombies with the Military in one run.',
-  'Tuer 40 zombies avec les Pyromanes en une partie.': 'Kill 40 zombies with the Pyros in one run.',
-  'Tuer 60 zombies avec la Police en une partie.': 'Kill 60 zombies with the Police in one run.',
-  'Tuer 50 zombies avec les Bricoleurs en une partie.': 'Kill 50 zombies with the Tinkerers in one run.',
-  'Tuer 60 zombies avec les Cheminots en une partie.': 'Kill 60 zombies with the Railway Workers in one run.',
   'Soigner ou réparer 60 PV en une partie.': 'Heal or repair 60 HP in one run.',
-  'Avoir 3 survivants de la Police en même temps.': 'Have 3 Police survivors at once.',
-  'Avoir 3 survivants de la Communauté en même temps.': 'Have 3 Community survivors at once.',
-  'Avoir 3 Bricoleurs en même temps.': 'Have 3 Tinkerers at once.',
-  'Avoir 3 Cheminots en même temps.': 'Have 3 Railway Workers at once.',
-  'Avoir 3 Soignants en même temps.': 'Have 3 Caregivers at once.',
-  'Tuer 120 zombies avec la Police en une partie.': 'Kill 120 zombies with the Police in one run.',
-  'Tuer 120 zombies avec les Fermiers en une partie.': 'Kill 120 zombies with the Farmers in one run.',
-  'Tuer 120 zombies avec les Bricoleurs en une partie.': 'Kill 120 zombies with the Tinkerers in one run.',
-  'Tuer 120 zombies avec les Cheminots en une partie.': 'Kill 120 zombies with the Railway Workers in one run.',
   'Tuer 120 zombies avec des pièges en une partie.': 'Kill 120 zombies with traps in one run.',
   'Soigner ou réparer 200 PV en une partie.': 'Heal or repair 200 HP in one run.',
-  'Avoir 4 survivants de la Communauté en même temps.': 'Have 4 Community survivors at once.',
   'Carte débloquée': 'Card unlocked',
   Défi: 'Challenge',
   'Plus ta sélection de l’aube est grande, plus tes combos sont rares : bannis les cartes qui ne te servent pas dans « Modifier le deck ».':
@@ -2787,11 +2705,7 @@ I18N.en = {
   'Aucune amélioration : joue une carte Poste.': 'No upgrade yet: play a Post card.',
   // v406 : effets spéciaux des légendaires
   '2 · Étourdit': '2 · Stuns',
-  'Chef de la Police : 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Compte pour 2 dans la faction Police. Un zombie qu’elle étourdit prend double dégâts':
-    'Police Chief: 2 damage per turn, range 3, and each shot stuns the zombie for 1 turn (not bosses). Counts as 2 in the Police faction. A zombie she stuns takes double damage',
   '3 · Réarme': '3 · Rearms',
-  'Chef des Trappeurs : 3 dégâts par tour, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs. Les pièges à 2 cases ou moins de lui font double dégâts':
-    'Trappers Chief: 3 damage per turn, range 4. Once per night, rearms every jammed or dulled trap within 2 tiles. Counts as 2 Trappers. Traps within 2 tiles of him deal double damage',
   'Utilise-le sur l’abri : +2 énergie aujourd’hui, pioche 2 cartes, et ta prochaine carte du jour coûte 0':
     'Use it on the shelter: +2 energy today, draw 2 cards, and your next card today costs 0',
   '2 ×2 · Perce': '2 ×2 · Pierces',
@@ -2852,10 +2766,6 @@ I18N.en = {
     'Area heal: every 2 turns, +1 HP to all units within 2 tiles',
   'Maison +2': 'House +2',
   'À chaque aube, la maison récupère 2 PV': 'Every dawn, the house recovers 2 HP',
-  'Cheffe des Soignants : 2 PV à chaque tour à l’unité la plus blessée à 3 cases ou moins (sans blessé, à la défense la plus abîmée), et coups de scalpel au contact (2 dégâts). Compte pour 2 Soignants. Les soins donnés à 3 cases ou moins d’elle sont doublés':
-    'Healers Chief: 2 HP every turn to the most wounded unit within 3 tiles (with no one wounded, to the most damaged defense), and scalpel strikes in melee (2 damage). Counts as 2 Healers. Healing done within 3 tiles of her is doubled',
-  'Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Une fois par nuit, une défense voisine détruite se relève avec la moitié de ses PV. Compte pour 2 Bricoleurs. Les défenses et postes à 2 cases ou moins de lui reçoivent des réparations doublées':
-    'Tinkerers Chief: repairs 2 HP to adjacent defenses and posts every turn and fires 2 nails per turn (range 1). Once per night, an adjacent destroyed defense gets back up with half its HP. Counts as 2 Tinkerers. Defenses and posts within 2 tiles of him get double repairs',
   'Urgence 3 · P3': 'Emergency 3 · R3',
   'Soin d’urgence : 3 PV tous les 2 tours à une unité sous la moitié de ses PV, à 3 cases ou moins. À l’aube, les unités en réserve (non blessées) récupèrent 2 PV':
     'Emergency heal: 3 HP every 2 turns to a unit below half its HP, within 3 tiles. At dawn, reserve units (not wounded) recover 2 HP',
@@ -2886,8 +2796,6 @@ I18N.en = {
   'Effets sonores': 'Sound effects',
   'Musique et ambiance': 'Music and ambience',
   'Secousses de l’écran': 'Screen shake',
-  'Tout afficher dès le départ (factions, niveaux, collection), pour les joueurs habitués':
-    'Show everything from the start (factions, levels, collection), for experienced players',
   'Mode économie (petits téléphones : moins d’effets, plateau moins détaillé)':
     'Power saving mode (small phones: fewer effects, less detailed board)',
   'Texte plus grand': 'Larger text',
@@ -3069,4 +2977,101 @@ I18N.en = {
   Déplacer: 'Move',
   Rappeler: 'Recall',
   Fiche: 'Details',
+  '2 dégâts par tour, portée 3. À la pose : si un autre tireur est là, elle gagne +1 portée pour la partie':
+    '2 damage per turn, range 3. On placement: if another shooter is on the board, she gains +1 range for the whole run',
+  'À chaque tour, 2 dégâts à 2 zombies différents, portée 3. Renfort : +2 dégâts sur un zombie retenu par un filet ou un steak':
+    'Each turn, 2 damage to 2 different zombies, range 3. Support: +2 damage to a zombie held by a net or a steak',
+  '1 dégât à 3 cases et enflamme le zombie : 1 dégât par tour pendant 3 tours, 5 PV. Dernier souffle : les brûlures durent 2 tours de plus jusqu’à l’aube':
+    '1 damage within 3 tiles and sets the zombie on fire: 1 damage per turn for 3 turns, 5 HP. Last breath: burns last 2 more turns until dawn',
+  '3 tirs de 2 dégâts par tour, portée 3, s’enraye 1 tour sur 3. Dernier souffle : tes tireurs voisins font +1 dégât par tir jusqu’à l’aube':
+    '3 shots of 2 damage per turn, range 3, jams 1 turn out of 3. Last breath: adjacent shooters deal +1 damage per shot until dawn',
+  'Tous les 3 tours, un cocktail sur le groupe le plus serré : 2 dégâts et feu, portée 3. Renfort : un zombie qui meurt en brûlant explose (2 dégâts autour)':
+    'Every 3 turns, a molotov on the tightest group: 2 damage and fire, range 3. Support: a zombie that dies burning explodes (2 damage around it)',
+  'Mord 2 fois par tour (2 dégâts) au corps à corps, 5 PV. À la pose : si un Chien est déjà là, prends un Chien dans ta pioche (1 fois par jour)':
+    'Bites twice per turn (2 damage) in melee, 5 HP. On placement: if a Dog is already on the board, take a Dog from your draw pile (once a day)',
+  '5 dégâts au contact, récupère 1 PV à chaque zombie tué. Renfort : tes voisins au corps à corps font +1 dégât au 1ᵉʳ coup du tour':
+    '5 damage on contact, recovers 1 HP for each zombie killed. Support: adjacent melee units deal +1 damage on their 1st hit each turn',
+  'Blindage : répare 1 PV par tour à une défense ou un poste voisin ; une défense pleine gagne des PV max (+4 au plus). Renfort : tes Tourelles voisines font +1 dégât au 1ᵉʳ coup du tour':
+    'Armor: repairs 1 HP per turn to an adjacent defense or post; a full defense gains max HP (+4 at most). Support: adjacent Turrets deal +1 damage on their 1st hit each turn',
+  'Garde du corps : prend un coup sur deux à la place de ses voisins. 14 PV, perd 2 PV par coup au plus, 1 dégât et repousse. Dernier souffle : bouclier de 4 PV à ses voisins jusqu’à l’aube':
+    'Bodyguard: takes every other hit aimed at his neighbours. 14 HP, never loses more than 2 HP per hit, 1 damage and knockback. Last breath: adjacent units get a 4 HP shield until dawn',
+  'Couteaux lourds : 3 dégâts par tour, portée 3. Renfort : vise d’abord un zombie étourdi ou empoigné et lui fait +2 dégâts':
+    'Heavy knives: 3 damage per turn, range 3. Support: targets a stunned or grappled zombie first and deals it +2 damage',
+  'Tourelle : 2 tirs de 1 dégât par tour, portée 3, 6 PV. À la pose : si une autre Tourelle est là, +1 tir par tour pour la partie':
+    'Turret: 2 shots of 1 damage per turn, range 3, 6 HP. On placement: if another Turret is on the board, +1 shot per turn for the whole run',
+  'Bloque. Tous les 2 tours, 1 dégât et feu aux zombies collés à lui. Renfort : le Cracheur de feu et la Barmaid collés à lui ont +1 portée':
+    'Blocks. Every 2 turns, 1 damage and fire to zombies touching it. Support: the Fire Breather and the Barmaid next to it get +1 range',
+  '2 dégâts par tour, portée 3. Dernier souffle : tous tes pièges émoussés ou bloqués se réarment':
+    '2 damage per turn, range 3. Last breath: all your dulled or jammed traps rearm',
+  '4 morsures de 1 dégât par tour au corps à corps. Renfort : +1 morsure par autre Chien sur le plateau (+2 au plus)':
+    '4 bites of 1 damage per turn in melee. Support: +1 bite per other Dog on the board (+2 at most)',
+  'Tourelle : 2 dégâts par tour, portée 3, 4 PV. Dernier souffle : tes autres Tourelles et toutes tes défenses récupèrent 5 PV':
+    'Turret: 2 damage per turn, range 3, 4 HP. Last breath: your other Turrets and all your defenses recover 5 HP',
+  'Tourelle : tous les 2 tours, un arc frappe 4 zombies (2 dégâts) et passe dans l’eau. Inactive pendant une coupure':
+    'Turret: every 2 turns, an arc hits 4 zombies (2 damage) and runs through water. Inactive during a blackout',
+  'Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier (jusqu’à ses PV max, perdu à l’aube). 11 PV, 1 dégât et repousse. Dernier souffle : toutes tes unités récupèrent 4 PV':
+    'Receives double healing, even at full health: extra healing becomes a shield (up to her max HP, lost at dawn). 11 HP, 1 damage and knockback. Last breath: all your units recover 4 HP',
+  'Pistolet : 2 dégâts par tour, portée 3, et récupère 1 PV tous les 2 tours. Renfort : +1 dégât à côté d’un autre soigneur':
+    'Pistol: 2 damage per turn, range 3, and recovers 1 HP every 2 turns. Support: +1 damage next to another healer',
+  'Fusil de chasse : 2 dégâts par tour, portée 3. Renfort : tes tireurs voisins font +1 dégât au 1ᵉʳ coup du tour':
+    'Hunting rifle: 2 damage per turn, range 3. Support: adjacent shooters deal +1 damage on their 1st hit each turn',
+  '2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Un zombie qu’elle étourdit prend double dégâts':
+    '2 damage per turn, range 3, and each shot stuns the zombie for 1 turn (not bosses). A zombie she stuns takes double damage',
+  'Soigne 2 PV à chaque tour à l’unité la plus blessée à 3 cases ou moins (sans blessé, à la défense la plus abîmée), et coups de scalpel au contact (2 dégâts). Les soins donnés à 3 cases ou moins d’elle sont doublés':
+    'Heals 2 HP every turn on the most wounded unit within 3 tiles (with no one wounded, on the most damaged defense), and scalpel strikes in melee (2 damage). Healing done within 3 tiles of her is doubled',
+  '3 dégâts par tour, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Les pièges à 2 cases ou moins de lui font double dégâts':
+    '3 damage per turn, range 4. Once per night, rearms every jammed or dulled trap within 2 tiles. Traps within 2 tiles of him deal double damage',
+  '2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque. À 3 marques, il prend double dégâts':
+    '2 hits per turn, 14 HP. Branding: each hit brands the zombie, your units deal it +1 damage per brand. At 3 brands, it takes double damage',
+  'Répare 2 PV aux défenses voisines et tire 2 clous (portée 1) à chaque tour. Une fois par nuit, relève une défense voisine détruite avec la moitié de ses PV. Les réparations à 2 cases ou moins de lui sont doublées':
+    'Repairs 2 HP on adjacent defenses and fires 2 nails (range 1) every turn. Once per night, brings back an adjacent destroyed defense with half its HP. Repairs within 2 tiles of him are doubled',
+  'Les unités autour attaquent plus souvent, et elle tire (2 dégâts, portée 1). Les unités collées à elle font double dégâts':
+    'Units around her attack more often, and she shoots (2 damage, range 1). Units next to her deal double damage',
+  'Répare 2 PV par tour à une défense ou un poste voisin. À la pose : les défenses voisines gagnent +4 PV max (1 fois par défense)':
+    'Repairs 2 HP per turn on an adjacent defense or post. On placement: adjacent defenses gain +4 max HP (once per defense)',
+  '2 dégâts au contact. Toutes les 4 attaques, il tue d’un coup un zombie ordinaire (pas le Colosse). Dernier souffle : l’unité de corps à corps la plus proche reprend ce pouvoir jusqu’à l’aube':
+    '2 damage on contact. Every 4 attacks, he kills an ordinary zombie in one blow (not the Colossus). Last breath: the nearest melee unit takes over this power until dawn',
+  'Soin d’urgence : 3 PV tous les 2 tours à une unité sous la moitié de ses PV, à 3 cases ou moins. À l’aube, les unités en réserve (non blessées) récupèrent 2 PV. À la pose : si un autre soigneur est là, ton unité la plus blessée est soignée à fond':
+    'Emergency heal: 3 HP every 2 turns to a unit below half its HP, within 3 tiles. At dawn, reserve units (not wounded) recover 2 HP. On placement: if another healer is on the board, your most wounded unit is fully healed',
+  '12 PV, 1 dégât. Mur humain : un zombie à côté de lui ne peut plus le contourner, il doit l’abattre avant d’avancer (pas les boss). Dernier souffle : les défenses voisines ne perdent aucun PV pendant 3 tours':
+    '12 HP, 1 damage. Human wall: a zombie next to him can no longer go around him, it must take him down before moving on (not bosses). Last breath: adjacent defenses lose no HP for 3 turns',
+  '2 dégâts par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Tous les 5 tours, un train passe sur la route la plus chargée : 4 dégâts à chaque zombie':
+    '2 damage per turn, range 3. Every 4 turns, his whistle stuns zombies on the roads for 1 turn. Every 5 turns, a train runs down the busiest road: 4 damage to each zombie',
+  '+1 sur les routes': '+1 on the roads',
+  'Toutes tes unités font +1 dégât aux zombies sur les routes': 'All your units deal +1 damage to zombies on the roads',
+  'Son rire attire les zombies à 2 cases ou moins ; mord 2 fois par tour (1 dégât), 9 PV. Dernier souffle : tes Chiens font +1 dégât par coup jusqu’à l’aube':
+    'Its laugh lures zombies within 2 tiles; bites twice per turn (1 damage), 9 HP. Last breath: your Dogs deal +1 damage per hit until dawn',
+  'Tuer 3 zombies d’un seul coup.': 'Kill 3 zombies with a single hit.',
+  'Tuer 40 zombies par le feu en une partie.': 'Kill 40 zombies with fire in one run.',
+  'Un survivant tue 20 zombies dans la même partie.': 'One survivor kills 20 zombies in a single run.',
+  'Tuer 50 zombies avec des Tourelles en une partie.': 'Kill 50 zombies with Turrets in one run.',
+  'Tuer 80 zombies avec des tireurs en une partie.': 'Kill 80 zombies with shooters in one run.',
+  'Avoir 3 unités de corps à corps en même temps.': 'Have 3 melee units at the same time.',
+  'Avoir 2 Tourelles en même temps.': 'Have 2 Turrets at the same time.',
+  'Tenir 14 nuits.': 'Survive 14 nights.',
+  'Soigner ou réparer 100 PV en une partie.': 'Heal or repair 100 HP in one run.',
+  'Tuer 80 zombies avec des Chiens en une partie.': 'Kill 80 zombies with Dogs in one run.',
+  'Tuer 160 zombies au corps à corps en une partie.': 'Kill 160 zombies in melee in one run.',
+  'Soigner ou réparer 150 PV en une partie.': 'Heal or repair 150 HP in one run.',
+  'Tenir 25 nuits.': 'Survive 25 nights.',
+  'Avoir 6 unités en même temps.': 'Have 6 units at the same time.',
+  Éditions: 'Editions',
+  'Certaines cartes en aident d’autres : lis leurs effets avant de choisir.':
+    'Some cards help others: read their effects before you choose.',
+  'Les cartes qui s’entraident': 'Cards that help each other',
+  '<p>Certaines cartes en aident d’autres. L’effet est écrit sur la carte.</p><p><b>Renfort</b> : il agit tant que la carte est sur le plateau. <b>Voisin</b> veut dire une des 8 cases autour.</p><p><b>À la pose</b> : il agit quand tu poses la carte depuis ta main. La déplacer ou la rappeler ne le redonne pas.</p><p><b>Dernier souffle</b> : il agit quand l’unité tombe pendant la nuit, même si elle part se reposer en réserve.</p><p>Les <b>Tourelles</b> sont la Tourelle à jante, la Tourelle-caméra et la Tour à éclairs. Deux cartes identiques ne cumulent pas leur renfort.</p>':
+    '<p>Some cards help others. The effect is written on the card.</p><p><b>Support</b>: works as long as the card is on the board. <b>Adjacent</b> means one of the 8 tiles around it.</p><p><b>On placement</b>: works when you place the card from your hand. Moving or recalling it does not give it again.</p><p><b>Last breath</b>: works when the unit falls during the night, even if it goes to rest in reserve.</p><p>The <b>Turrets</b> are the Rim Turret, the Camera Turret and the Lightning Tower. Two identical cards do not stack their support.</p>',
+  'Va avec {0}': 'Goes with {0}',
+  Chef: 'Chief',
+  '<div class="dk" style="--cc:{0}">{1}<span><b>{2}</b>{3}<em class="ce">{4} énergie</em> · {5}</span></div>':
+    '<div class="dk" style="--cc:{0}">{1}<span><b>{2}</b>{3}<em class="ce">{4} energy</em> · {5}</span></div>',
+  'Tout afficher dès le départ (niveaux, collection), pour les joueurs habitués':
+    'Show everything from the start (levels, collection), for experienced players',
+  '<h2 class="pw">{0}</h2><p><b>{1}</b> zombies éliminés · <b>{2}</b> ferraille</p>\n  <h3>Reliques</h3>{3}\n  <h3>Mutation instable de la horde</h3>{4}\n  <h3>Tes survivants</h3>{5}\n  <button type="button" class="skip" data-a="options">{6} Options</button>\n  <h3>Mémorial</h3>{7}\n  <h3>Ton deck ({8} cartes)</h3><div class="deck">{9}</div>\n  <button type="button" class="go" data-a="close">Fermer</button>':
+    '<i class="bigstamp ko">Fallen</i><h2 class="ko">The shelter has fallen</h2><p>The horde broke in during night <b>{0}</b>.</p><div class="big">{1}</div><p><b>{2}</b> zombies killed. Record: <b>{3}</b>{4}.</p>{5}{6}{7}<h3>Memorial</h3>{5}<button type="button" class="go" data-a="new">Play again</button>{6}<button type="button" class="skip" data-a="coll">Collection</button><button type="button" class="skip" data-a="title">Home</button>',
+  '<b>{0}</b> titulaires · <b>{1}</b> à l’aube': '<b>{0}</b> starters · <b>{1}</b> at dawn',
+  ' <b>Cartes liées.</b> Des cartes en aident d’autres : <b>Renfort</b> agit tant que la carte est sur le plateau, <b>À la pose</b> quand tu la poses, <b>Dernier souffle</b> quand elle tombe la nuit.':
+    ' <b>Linked cards.</b> Some cards help others: <b>Support</b> works as long as the card is on the board, <b>On placement</b> when you place it, <b>Last breath</b> when it falls at night.',
+  'Poser un chef.': 'Place a chief.',
+  'Avoir 5 unités liées entre elles par un effet.': 'Have 5 units linked together by an effect.',
 };

@@ -422,17 +422,9 @@ function cardStats(D) {
   if (D.block && D.hp) o.hp = D.hp;
   return o;
 }
-// pictogrammes à l'encre (factions, rôles, stats) : monochromes, pour se fondre dans le parchemin
+// pictogrammes à l'encre (rôles, stats) : monochromes, pour se fondre dans le parchemin
 const INKI = {
-  rail: '<path d="M8 3 5 21M16 3l3 18M7.3 7h9.4M6.6 12h10.8M5.9 17h12.2"/>',
-  police: ICON.cop,
-  mil: ICON.relic,
-  care: ICON.med,
-  pyro: ICON.fire,
   trap: ICON.trap,
-  farm: ICON.dog,
-  tech: ICON.rush,
-  comm: '<path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6"/>',
   tank: ICON.riot,
   heal: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   dps: '<path d="M4 4l10 10M14 14l2-2M14 14l-2 2M20 4L10 14M10 14l-2-2M10 14l2 2M5 17l2 2M19 17l-2 2"/>',
@@ -521,7 +513,7 @@ const glyph = (k, x, y, sz, col, lw) => {
   ctx.stroke(p);
   ctx.restore();
 };
-/* révélation progressive (v129) : factions, niveaux et menus restent cachés tant que le joueur ne les a pas rencontrés.
+/* révélation progressive (v129) : niveaux et menus restent cachés tant que le joueur ne les a pas rencontrés.
    Les règles s'appliquent quand même ; seul l'affichage attend. Option « Tout afficher » pour les habitués. */
 function seen(k) {
   try {
@@ -542,19 +534,8 @@ const SHIELD_SVG =
   '<svg class="shd" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1.5 22 5v8.5c0 6.3-4.3 10.6-10 13-5.7-2.4-10-6.7-10-13V5z" fill="#4f6b84" stroke="#16222d" stroke-width="1.2"/><path d="M2.6 13.5h18.8c-.4 5.8-4.4 9.8-9.4 12-5-2.2-9-6.2-9.4-12z" fill="rgba(10,20,30,.35)"/><path d="M12 4 4.5 6.7v6.8c0 4.8 3.1 8.2 7.5 10.2" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/></svg>';
 const ink = k => `<svg class="ink" viewBox="0 0 24 24" aria-hidden="true">${INKI[k]}</svg>`;
 // v264 : identité visuelle de chaque carte (choix d'Amine) : couleur du rôle (couleurs de l'artiste), forme de la pierre de coût,
-// emblème de la bande (= faction) en filigrane sur le parchemin, petite vie selon le rôle (grandes cartes seulement),
+// pictogramme du rôle en filigrane sur le parchemin, petite vie selon le rôle (grandes cartes seulement),
 // reflet arc-en-ciel des Holographiques et braises des Légendaires.
-const BANDE_EMB = {
-  police: '<path d="M3 20h18M5 20V11l7-7 7 7v9M12 4v16M8.5 20v-6h7v6"/>',
-  care: '<path d="M12 3v2M8 9a4 4 0 0 1 8 0v6l2 3H6l2-3zM10.5 20a1.5 1.5 0 0 0 3 0"/>',
-  pyro: '<circle cx="12" cy="10" r="6.5"/><path d="M12 3.5v13M5.5 10h13M7.4 5.4l9.2 9.2M16.6 5.4l-9.2 9.2M8 21l4-4.5 4 4.5"/>',
-  trap: '<path d="M2 20 12 4l10 16zM12 4v16M8 20l4-6 4 6"/>',
-  farm: '<path d="M7 4c-3 2-4 6-3 10 1 3 3 5 5 6M17 4c3 2 4 6 3 10-1 3-3 5-5 6M6 8h2M5.5 12h2M16 8h2M16.5 12h2"/>',
-  tech: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
-  comm: '<path d="M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6"/>',
-  mil: '<path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6zM8 12l3 3 5-6"/>',
-  rail: '<path d="M8 3 5 21M16 3l3 18M7.3 7h9.4M6.6 12h10.8M5.9 17h12.2"/>',
-};
 function cardLook(t, mini) {
   const U0 = Z.U[Z.baseOf(t)] || {},
     cat = U0.cat,
@@ -583,16 +564,9 @@ function cardLook(t, mini) {
         : cat === 'item' || cat === 'react'
           ? 'dia'
           : 'rond';
-  // v267 (option B d'Amine) : faction et rôle en un seul filigrane dans le parchemin : l'emblème de la bande,
-  // avec le pictogramme du rôle en petit dans son coin (le rôle seul pour une carte sans bande)
-  const f = Z.famOf(t),
-    emb = f && BANDE_EMB[f] ? BANDE_EMB[f] : '',
-    roleIc = ro && INKI[ro] ? INKI[ro] : '',
-    svgWm = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,
-    wm =
-      emb || roleIc
-        ? `<span class="cf-wm"${f ? ` title="${Z.FAM[f].n}"` : ''}>${svgWm(emb || roleIc)}${emb && roleIc ? `<i class="cf-wm-role">${svgWm(roleIc)}</i>` : ''}</span>`
-        : '';
+  // le pictogramme du rôle en filigrane dans le parchemin
+  const wm =
+    ro && INKI[ro] ? `<span class="cf-wm"><svg viewBox="0 0 24 24" aria-hidden="true">${INKI[ro]}</svg></span>` : '';
   const pts = n =>
     Array.from(
       { length: n },
@@ -772,12 +746,11 @@ function cardFace(t, o = {}) {
       ? `<span class="cf-hp shield${bonus.hp || ''}" title="PV">${SHIELD_SVG}<b>${st.hp}</b></span>`
       : `<span class="cf-hp${bonus.hp || ''}" title="PV"><b>${st.hp}</b></span>`;
   const neuf = !o.base && isNewCard(t);
-  // texte de la carte : pour un chef, la faction est déjà indiquée par le pictogramme, on raccourcit
-  const txt = U0.chief
-    ? U0.d
-        .replace(/^Che(?:f|ffe) d[^:]*: /, '')
-        .replace(/\. (?:Les?|La) [^.]* gagne(?:nt)? un palier$/, _t('. Faction : +1 palier'))
-    : U0.d;
+  // le mot-clé de l'effet qui lie la carte à d'autres ressort en gras
+  const txt = (U0.d || '').replace(
+    /(^|\. )(Renfort|À la pose|Dernier souffle|Support|On placement|Last breath)(?= ?:)/,
+    '$1<b class="cf-kw">$2</b>',
+  );
   const combo = comboText(t);
   return `<span class="cf r-${r}${look.cls}${combo ? ' combo' : ''}${neuf ? ' neuf' : ''}${o.mini ? ' mini' : ''}${D.up ? ' up' : ''}${o.gold ? ' gold' : ''}${E ? ' ed ed-' + E : ''}">${o.gold ? _t`<span class="cf-stars" title="Fusionnée">${'★'.repeat(o.gold)}</span>` : ''}
   <span class="cf-art"${u ? ` style="background-image:url('${u}')"` : ''}>${u ? '' : svg(B)}</span><span class="cf-vig"></span>${look.html}${u && popUrl(B) ? `<span class="cf-pop" style="background-image:url('${popUrl(B, o.big)}')"></span>` : ''}${E ? `<span class="cf-ed"></span><span class="cf-edb">${Z.EDS[E].n}</span>` : ''}
@@ -1035,8 +1008,8 @@ const ACH = [
   ['fuse2', 'star', _t('Élite'), _t('Obtenir une unité ★★.')],
   ['evo', 'star', _t('Évolution'), _t('Découvrir une évolution secrète.')],
   ['evoall', 'star', _t('Naturaliste'), _t('Découvrir les 10 évolutions secrètes.')],
-  ['chief', 'medal', _t('Le chef est là'), _t('Poser un chef de faction.')],
-  ['fam5', 'medal', _t('Équipe complète'), _t('Avoir 5 survivants de la même faction.')],
+  ['chief', 'medal', _t('Le chef est là'), _t('Poser un chef.')],
+  ['fam5', 'medal', _t('Équipe complète'), _t('Avoir 5 unités liées entre elles par un effet.')],
   ['relic5', 'gift', _t('Collectionneur'), _t('Avoir 5 reliques dans une partie.')],
   ['rich', 'post', _t('Ferrailleur'), _t('Avoir 50 ferraille en même temps.')],
   ['coll', 'card', _t('Tout le paquet'), _t('Débloquer toutes les cartes de la collection.')],
@@ -1221,8 +1194,7 @@ function achCheck() {
     if (G.grid.concat(G.bench || []).some(u => u && (u.kills || 0) >= 100)) ach('hero');
     if (G.grid.some(u => u && (u.gold || 0) >= 2)) ach('fuse2');
     if (G.grid.some(u => u && u.t.startsWith('chief_'))) ach('chief');
-    const fc = Z.famCounts(G);
-    if (Object.values(fc).some(v => v >= 5)) ach('fam5');
+    if (Z.unitesLiees(G) >= 5) ach('fam5');
     if ((G.relics || []).length >= 5) ach('relic5');
     if ((G.scrap || 0) >= 50) ach('rich');
     if ((META.evo || []).filter(k => Z.EVO[k]).length >= 1) ach('evo');

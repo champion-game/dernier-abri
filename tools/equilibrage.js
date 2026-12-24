@@ -66,19 +66,8 @@ Le Chef de groupe et le Maire donnent des attaques en plus ; la carte Adrénalin
   .map(t => t.n + ' (' + t.d + ')')
   .join(', ')}.
 
-### Factions
-Paliers : 4, 6 et 8 unités de la faction sur le plateau. Le Chef (carte légendaire) donne +1 palier tant qu'il est en vie (jusqu'au palier 3).
-${Object.values(Z.FAM)
-  .map(
-    f =>
-      `- ${f.n} (${f.cards.map(t => Z.U[t].n).join(', ')}) : ${f.lv[0]} unités → ${f.d[0]} ; ${f.lv[1]} → ${f.d[1]} ; ${f.lv[2]} → ${f.d[2]}.`,
-  )
-  .join('\n')}
-
-### Alliances (deux factions avec chacune au moins ${Z.ALLY_MIN} unités)
-${Object.values(Z.ALLY)
-  .map(a => `- ${a.n} (${a.f.map(f => Z.FAM[f].n).join(' + ')}) : ${a.d}.`)
-  .join('\n')}
+### Synergies entre cartes
+Écrites dans la capacité de chaque carte : Renfort (tant qu'elle est sur le plateau), À la pose (depuis la main), Dernier souffle (quand l'unité tombe la nuit). Voisin = les 8 cases autour.
 
 ### Reliques (une toutes les 5 nuits)
 ${Object.values(Z.RELICS)
@@ -113,19 +102,18 @@ ${Object.keys(Z.ZT)
   .join('\n')}
 
 ## Les cartes
-Colonnes : coût en énergie, rareté, PV, dégâts par coup, portée (losange, en cases), cadence, rôle, faction, capacité. ✦ = évolution secrète (ne se joue pas, se forme sur le plateau).
+Colonnes : coût en énergie, rareté, PV, dégâts par coup, portée (losange, en cases), cadence, rôle, capacité. ✦ = évolution secrète (ne se joue pas, se forme sur le plateau).
 `);
 const RN = { com: 'commune', rare: 'rare', epic: 'épique', leg: 'légendaire' };
 for (const c of Object.keys(CAT)) {
   p(
-    `\n### ${CAT[c]}\n\n| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Faction | Capacité |\n|---|---|---|---|---|---|---|---|---|---|`,
+    `\n### ${CAT[c]}\n\n| Carte | Coût | Rareté | PV | Dégâts | Portée | Cadence | Rôle | Capacité |\n|---|---|---|---|---|---|---|---|---|`,
   );
   for (const t of Object.keys(Z.U).filter(t => Z.U[t].cat === c)) {
     const D = Z.U[t],
-      ro = Z.roleOf(t),
-      f = Z.famOf(t);
+      ro = Z.roleOf(t);
     p(
-      `| ${D.evo ? '✦ ' : ''}${D.n} | ${D.evo ? '—' : Z.cost(t)} | ${D.evo ? '—' : RN[Z.RAR[t]] || '—'} | ${D.block && D.hp ? D.hp : '—'} | ${D.dmg ?? (D.heal ? 'soin +' + D.heal : '—')}${D.hits > 1 ? ' ×' + D.hits : ''} | ${D.rng ?? '—'} | ${D.every ? (D.every === 1 ? 'chaque tour' : '1 tour sur ' + D.every) : '—'} | ${ro ? Z.ROLES[ro].n : '—'} | ${f ? Z.FAM[f].n : '—'} | ${D.d.replace(/\|/g, '/')} |`,
+      `| ${D.evo ? '✦ ' : ''}${D.n} | ${D.evo ? '—' : Z.cost(t)} | ${D.evo ? '—' : RN[Z.RAR[t]] || '—'} | ${D.block && D.hp ? D.hp : '—'} | ${D.dmg ?? (D.heal ? 'soin +' + D.heal : '—')}${D.hits > 1 ? ' ×' + D.hits : ''} | ${D.rng ?? '—'} | ${D.every ? (D.every === 1 ? 'chaque tour' : '1 tour sur ' + D.every) : '—'} | ${ro ? Z.ROLES[ro].n : '—'} | ${D.d.replace(/\|/g, '/')} |`,
     );
   }
 }

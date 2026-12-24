@@ -65,8 +65,9 @@
       rng: 3,
       dmg: 2,
       every: 1,
+      pose: 'duel',
       v: _t('2 · P3'),
-      d: _t('2 dégâts par tour, portée 3'),
+      d: _t('2 dégâts par tour, portée 3. À la pose : si un autre tireur est là, elle gagne +1 portée pour la partie'),
     },
     snp: {
       n: _t('La Biathlète'),
@@ -102,8 +103,11 @@
       every: 1,
       hits: 2,
       distinct: 1,
+      ciblePiege: 2, // renfort : dégâts en plus sur un zombie retenu par un piège
       v: _t('2 ×2 · P3'),
-      d: _t('À chaque tour, 2 dégâts à 2 zombies différents, portée 3'),
+      d: _t(
+        'À chaque tour, 2 dégâts à 2 zombies différents, portée 3. Renfort : +2 dégâts sur un zombie retenu par un filet ou un steak',
+      ),
     },
     flame: {
       n: _t('Cracheur de feu'),
@@ -114,8 +118,11 @@
       dmg: 1,
       every: 1,
       ignite: 3,
+      souffle: 'braises',
       v: _t('Feu · P3'),
-      d: _t('1 dégât à 3 cases et enflamme le zombie : 1 dégât par tour pendant 3 tours, 5 PV'),
+      d: _t(
+        '1 dégât à 3 cases et enflamme le zombie : 1 dégât par tour pendant 3 tours, 5 PV. Dernier souffle : les brûlures durent 2 tours de plus jusqu’à l’aube',
+      ),
     },
     mg: {
       n: _t('Tondeuse de guerre'),
@@ -127,8 +134,11 @@
       every: 1,
       hits: 3,
       jam: 3,
+      souffle: 'munitions',
       v: _t('2 ×3 · P3'),
-      d: _t('3 tirs de 2 dégâts par tour, portée 3, s’enraye 1 tour sur 3'),
+      d: _t(
+        '3 tirs de 2 dégâts par tour, portée 3, s’enraye 1 tour sur 3. Dernier souffle : tes tireurs voisins font +1 dégât par tir jusqu’à l’aube',
+      ),
     },
     molo: {
       n: _t('La Barmaid'),
@@ -139,8 +149,11 @@
       dmg: 2,
       every: 3,
       molo: 1,
+      alcool: 2, // renfort : explosion des zombies qui meurent en brûlant
       v: _t('Zone · P3'),
-      d: _t('Tous les 3 tours, un cocktail sur le groupe le plus serré : 2 dégâts et feu, portée 3'),
+      d: _t(
+        'Tous les 3 tours, un cocktail sur le groupe le plus serré : 2 dégâts et feu, portée 3. Renfort : un zombie qui meurt en brûlant explose (2 dégâts autour)',
+      ),
     },
     // corps à corps
     axe: {
@@ -163,8 +176,11 @@
       dmg: 2,
       every: 1,
       hits: 2,
+      pose: 'chien',
       v: '2 ×2',
-      d: _t('Mord 2 fois par tour (2 dégâts) au corps à corps, 5 PV'),
+      d: _t(
+        'Mord 2 fois par tour (2 dégâts) au corps à corps, 5 PV. À la pose : si un Chien est déjà là, prends un Chien dans ta pioche (1 fois par jour)',
+      ),
     },
     cop: {
       n: _t("L'Hercule"),
@@ -189,8 +205,11 @@
       dmg: 5,
       every: 1,
       feed: 1,
+      renfort: 'melee',
       v: _t('5 · Soin'),
-      d: _t('5 dégâts au contact, récupère 1 PV à chaque zombie tué'),
+      d: _t(
+        '5 dégâts au contact, récupère 1 PV à chaque zombie tué. Renfort : tes voisins au corps à corps font +1 dégât au 1ᵉʳ coup du tour',
+      ),
     },
     monk: {
       n: _t('Le Moine voisin'),
@@ -234,9 +253,10 @@
       block: 1,
       mech: 1,
       armorRep: 4, // v411 : blindage, la réparation en trop donne des PV max (4 au plus)
+      renfort: 'tourelle',
       v: _t('Blindage'),
       d: _t(
-        'Blindage : répare 1 PV par tour à une défense ou un poste voisin ; une défense pleine gagne des PV max (+4 au plus)',
+        'Blindage : répare 1 PV par tour à une défense ou un poste voisin ; une défense pleine gagne des PV max (+4 au plus). Renfort : tes Tourelles voisines font +1 dégât au 1ᵉʳ coup du tour',
       ),
     },
     siren: {
@@ -395,7 +415,7 @@
       v: _t('Fouille'),
       d: _t('Utilise-la sur l’abri : regarde les 3 prochaines cartes de ta pioche et prends-en une'),
     },
-    // --- extension : nouvelles cartes de faction ---
+    // --- extension : nouvelles cartes ---
     riot: {
       n: _t('Videur du chapiteau'),
       cat: 'melee',
@@ -407,9 +427,10 @@
       push: 1,
       cap: 2,
       guard: 1,
+      souffle: 'bouclier',
       v: _t('1 · Garde du corps'),
       d: _t(
-        'Garde du corps : prend à leur place un coup sur deux porté à ses voisins. 14 PV, ne perd jamais plus de 2 PV par coup, 1 dégât et repousse',
+        'Garde du corps : prend un coup sur deux à la place de ses voisins. 14 PV, perd 2 PV par coup au plus, 1 dégât et repousse. Dernier souffle : bouclier de 4 PV à ses voisins jusqu’à l’aube',
       ),
     },
     k9: {
@@ -441,8 +462,11 @@
       rng: 3,
       dmg: 3,
       every: 1,
+      cibleFixe: 2, // renfort : dégâts en plus sur un zombie étourdi ou empoigné
       v: _t('3 · P3'),
-      d: _t('Couteaux lourds : 3 dégâts par tour, portée 3'),
+      d: _t(
+        'Couteaux lourds : 3 dégâts par tour, portée 3. Renfort : vise d’abord un zombie étourdi ou empoigné et lui fait +2 dégâts',
+      ),
     },
     mortar: {
       n: _t('Mortier potager'),
@@ -465,8 +489,11 @@
       dmg: 1,
       every: 1,
       hits: 2,
+      pose: 'reseau',
       v: _t('1 ×2 · P3'),
-      d: _t('Tourelle : 2 tirs de 1 dégât par tour, portée 3, 6 PV'),
+      d: _t(
+        'Tourelle : 2 tirs de 1 dégât par tour, portée 3, 6 PV. À la pose : si une autre Tourelle est là, +1 tir par tour pour la partie',
+      ),
     },
     clay: {
       n: _t("Éventail d'acier"),
@@ -523,8 +550,11 @@
       hp: 5,
       block: 1,
       aura: 1,
+      braise: 1, // renfort : portée du Cracheur de feu et de la Barmaid voisins
       v: _t('Brûle autour'),
-      d: _t('Bloque. Tous les 2 tours, 1 dégât et feu aux zombies collés à lui'),
+      d: _t(
+        'Bloque. Tous les 2 tours, 1 dégât et feu aux zombies collés à lui. Renfort : le Cracheur de feu et la Barmaid collés à lui ont +1 portée',
+      ),
     },
     firetrap: {
       n: _t('Baril surprise'),
@@ -561,8 +591,9 @@
       rng: 3,
       dmg: 2,
       every: 1,
+      souffle: 'ressorts',
       v: _t('2 · P3'),
-      d: _t('2 dégâts par tour, portée 3'),
+      d: _t('2 dégâts par tour, portée 3. Dernier souffle : tous tes pièges émoussés ou bloqués se réarment'),
     },
     dogs: {
       n: _t('La Meute bleue'),
@@ -573,8 +604,11 @@
       dmg: 1,
       every: 1,
       hits: 4,
+      meute: 2, // renfort : +1 morsure par autre Chien posé
       v: '1 ×4',
-      d: _t('4 morsures de 1 dégât par tour au corps à corps'),
+      d: _t(
+        '4 morsures de 1 dégât par tour au corps à corps. Renfort : +1 morsure par autre Chien sur le plateau (+2 au plus)',
+      ),
     },
     pitch: {
       n: _t('Clown de rodéo'),
@@ -610,8 +644,11 @@
       rng: 3,
       dmg: 2,
       every: 1,
+      souffle: 'pieces',
       v: _t('2 · P3'),
-      d: _t('2 dégâts par tour, portée 3, 4 PV'),
+      d: _t(
+        'Tourelle : 2 dégâts par tour, portée 3, 4 PV. Dernier souffle : tes autres Tourelles et toutes tes défenses récupèrent 5 PV',
+      ),
     },
     workshop: {
       n: _t("L'Établi"),
@@ -644,7 +681,9 @@
       needPow: 1,
       elec: 1,
       v: _t('2 ×4 · P3'),
-      d: _t('Tous les 2 tours, un arc frappe 4 zombies (2 dégâts) et passe dans l’eau. Inactive pendant une coupure'),
+      d: _t(
+        'Tourelle : tous les 2 tours, un arc frappe 4 zombies (2 dégâts) et passe dans l’eau. Inactive pendant une coupure',
+      ),
     },
     market: {
       n: _t('Vide-grenier'),
@@ -691,7 +730,7 @@
       v: _t('15 zone'),
       d: _t('Pendant la nuit : 15 dégâts à tous les zombies à 2 cases ou moins de la case visée'),
     },
-    // combattants des factions de soutien
+    // combattants de soutien
     amb: {
       n: _t('Sœur Mêlée'),
       cat: 'melee',
@@ -702,9 +741,10 @@
       every: 1,
       push: 1,
       overheal: 1,
+      souffle: 'benediction',
       v: _t('1 · Soins ×2'),
       d: _t(
-        'Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier (jusqu’à ses PV max, perdu à l’aube). 11 PV, 1 dégât et repousse',
+        'Reçoit des soins doublés, même en pleine forme : le soin en trop devient un bouclier (jusqu’à ses PV max, perdu à l’aube). 11 PV, 1 dégât et repousse. Dernier souffle : toutes tes unités récupèrent 4 PV',
       ),
     },
     doc: {
@@ -716,8 +756,11 @@
       dmg: 2,
       every: 1,
       selfHeal: 1,
+      binome: 1, // renfort : +1 dégât à côté d'un autre soigneur
       v: _t('2 · P3 · Soin'),
-      d: _t('Pistolet : 2 dégâts par tour, portée 3, et récupère 1 PV tous les 2 tours'),
+      d: _t(
+        'Pistolet : 2 dégâts par tour, portée 3, et récupère 1 PV tous les 2 tours. Renfort : +1 dégât à côté d’un autre soigneur',
+      ),
     },
     orderly: {
       n: _t('Frère Carillon'),
@@ -751,10 +794,13 @@
       rng: 3,
       dmg: 2,
       every: 1,
+      renfort: 'shoot',
       v: _t('2 · P3'),
-      d: _t('Fusil de chasse : 2 dégâts par tour, portée 3'),
+      d: _t(
+        'Fusil de chasse : 2 dégâts par tour, portée 3. Renfort : tes tireurs voisins font +1 dégât au 1ᵉʳ coup du tour',
+      ),
     },
-    // chefs de faction (légendaires) : chacun compte pour 2 survivants de sa faction
+    // chefs (légendaires) : chacun a un pouvoir unique
     chief_police: {
       n: _t('La Dompteuse'),
       cat: 'shoot',
@@ -763,11 +809,11 @@
       rng: 3,
       dmg: 2,
       every: 1,
-      chief: 'police',
+      chief: 1,
       stunShot: 1, // v406 : effet de légendaire, chaque tir étourdit 1 tour (pas les boss)
       v: _t('2 · Étourdit'),
       d: _t(
-        'Chef de la Police : 2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Compte pour 2 dans la faction Police. Un zombie qu’elle étourdit prend double dégâts',
+        '2 dégâts par tour, portée 3, et chaque tir étourdit le zombie 1 tour (pas les boss). Un zombie qu’elle étourdit prend double dégâts',
       ),
     },
     chief_care: {
@@ -782,10 +828,10 @@
       hfast: 1,
       hrng: 3,
       healWalls: 1, // v411 : soin polyvalent, soigne aussi les défenses
-      chief: 'care',
+      chief: 1,
       v: _t('Soin 2 · P2'),
       d: _t(
-        'Cheffe des Soignants : 2 PV à chaque tour à l’unité la plus blessée à 3 cases ou moins (sans blessé, à la défense la plus abîmée), et coups de scalpel au contact (2 dégâts). Compte pour 2 Soignants. Les soins donnés à 3 cases ou moins d’elle sont doublés',
+        'Soigne 2 PV à chaque tour à l’unité la plus blessée à 3 cases ou moins (sans blessé, à la défense la plus abîmée), et coups de scalpel au contact (2 dégâts). Les soins donnés à 3 cases ou moins d’elle sont doublés',
       ),
     },
     chief_trap: {
@@ -796,11 +842,11 @@
       rng: 4,
       dmg: 3,
       every: 1, // v437 : 3 dégâts par tour et 6 PV, pour tenir au front près de ses pièges
-      chief: 'trap',
+      chief: 1,
       rearmNear: 2, // v406 : effet de légendaire, réarme les pièges proches une fois par nuit
       v: _t('3 · Réarme'),
       d: _t(
-        'Chef des Trappeurs : 3 dégâts par tour, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Compte pour 2 Trappeurs. Les pièges à 2 cases ou moins de lui font double dégâts',
+        '3 dégâts par tour, portée 4. Une fois par nuit, réarme chaque piège bloqué ou émoussé à 2 cases ou moins. Les pièges à 2 cases ou moins de lui font double dégâts',
       ),
     },
     chief_farm: {
@@ -812,11 +858,11 @@
       dmg: 1,
       every: 1,
       hits: 2,
-      chief: 'farm',
+      chief: 1,
       brand: 1,
       v: _t('1 ×2 · Fer rouge'),
       d: _t(
-        'Cheffe des Fermiers (compte pour 2), 2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque. À 3 marques, il prend double dégâts',
+        '2 coups par tour, 14 PV. Fer rouge : chaque coup marque le zombie, tes unités lui font +1 dégât par marque. À 3 marques, il prend double dégâts',
       ),
     },
     chief_tech: {
@@ -831,10 +877,10 @@
       hits: 2,
       mech: 2,
       rebuild: 1, // v411 : reconstruction, une défense voisine par nuit
-      chief: 'tech',
+      chief: 1,
       v: _t('Répare 2 · 1 ×2'),
       d: _t(
-        'Chef des Bricoleurs : répare 2 PV aux défenses et postes voisins à chaque tour et tire 2 clous par tour (portée 1). Une fois par nuit, une défense voisine détruite se relève avec la moitié de ses PV. Compte pour 2 Bricoleurs. Les défenses et postes à 2 cases ou moins de lui reçoivent des réparations doublées',
+        'Répare 2 PV aux défenses voisines et tire 2 clous (portée 1) à chaque tour. Une fois par nuit, relève une défense voisine détruite avec la moitié de ses PV. Les réparations à 2 cases ou moins de lui sont doublées',
       ),
     },
     chief_comm: {
@@ -846,10 +892,10 @@
       dmg: 2,
       every: 1,
       lead: 1,
-      chief: 'comm',
+      chief: 1,
       v: _t('Rythme · 2'),
       d: _t(
-        'Chef de la Communauté : les unités autour attaquent plus souvent, et il tire (2 dégâts, portée 1). Compte pour 2 dans la faction Communauté. Les unités collées à lui font double dégâts',
+        'Les unités autour attaquent plus souvent, et elle tire (2 dégâts, portée 1). Les unités collées à elle font double dégâts',
       ),
     },
     // réactions : jouables seulement pendant la nuit, avec l'énergie gardée du jour
@@ -941,8 +987,11 @@
       hp: 4,
       block: 1,
       mech: 2,
+      pose: 'soudure',
       v: _t('Répare 2'),
-      d: _t('Répare 2 PV par tour à une défense ou un poste voisin'),
+      d: _t(
+        'Répare 2 PV par tour à une défense ou un poste voisin. À la pose : les défenses voisines gagnent +4 PV max (1 fois par défense)',
+      ),
     },
     assassin: {
       n: _t('Le Samouraï'),
@@ -953,8 +1002,11 @@
       dmg: 2,
       every: 1,
       exec: 4,
+      souffle: 'sabre',
       v: _t('2 · Exécute'),
-      d: _t('2 dégâts au contact. Toutes les 4 attaques, il tue d’un coup un zombie ordinaire (pas le Colosse)'),
+      d: _t(
+        '2 dégâts au contact. Toutes les 4 attaques, il tue d’un coup un zombie ordinaire (pas le Colosse). Dernier souffle : l’unité de corps à corps la plus proche reprend ce pouvoir jusqu’à l’aube',
+      ),
     },
     fieldnurse: {
       n: _t('L’Infirmière'),
@@ -965,9 +1017,10 @@
       hrng: 3,
       urgent: 1, // v411 : soin d'urgence, seulement les unités sous la moitié de leurs PV
       benchHeal: 2,
+      pose: 'urgence',
       v: _t('Urgence 3 · P3'),
       d: _t(
-        'Soin d’urgence : 3 PV tous les 2 tours à une unité sous la moitié de ses PV, à 3 cases ou moins. À l’aube, les unités en réserve (non blessées) récupèrent 2 PV',
+        'Soin d’urgence : 3 PV tous les 2 tours à une unité sous la moitié de ses PV, à 3 cases ou moins. À l’aube, les unités en réserve (non blessées) récupèrent 2 PV. À la pose : si un autre soigneur est là, ton unité la plus blessée est soignée à fond',
       ),
     },
     genmech: {
@@ -1444,7 +1497,7 @@
         '1 dégât à tous les zombies autour ; ses voisins survivent une fois à un coup fatal, et chaque sauvetage libère une onde : +3 PV aux unités et 3 dégâts aux zombies autour de lui',
       ),
     },
-    // v234 : les Cheminots (9ᵉ faction, illustrations bonus de l'artiste). Plus forts sur les routes (la croix de terre au milieu du plateau).
+    // v234 : les Cheminots (illustrations bonus de l'artiste). Plus forts sur les routes (la croix de terre au milieu du plateau).
     rempart: {
       n: _t('Le Rempart du 7 h 12'),
       cat: 'melee',
@@ -1454,9 +1507,10 @@
       dmg: 1,
       every: 1,
       humanWall: 1, // v445 : Mur humain, les zombies au contact doivent l'abattre avant d'avancer
+      souffle: 'mur',
       v: _t('1 · Mur humain'),
       d: _t(
-        '12 PV, 1 dégât. Mur humain : un zombie à côté de lui ne peut plus le contourner, il doit l’abattre avant d’avancer (pas les boss)',
+        '12 PV, 1 dégât. Mur humain : un zombie à côté de lui ne peut plus le contourner, il doit l’abattre avant d’avancer (pas les boss). Dernier souffle : les défenses voisines ne perdent aucun PV pendant 3 tours',
       ),
     },
     bielle: {
@@ -1479,10 +1533,11 @@
       dmg: 2,
       every: 1,
       whistle: 4,
-      chief: 'rail',
+      chief: 1,
+      train: 5, // tous les 5 tours, un train passe sur la route la plus chargée
       v: _t('2 · P3 · Sifflet'),
       d: _t(
-        'Chef des Cheminots : 2 dégâts par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Compte pour 2 Cheminots. Les Cheminots font double dégâts aux zombies sur les routes',
+        '2 dégâts par tour, portée 3. Tous les 4 tours, son sifflet étourdit 1 tour les zombies sur les routes. Tous les 5 tours, un train passe sur la route la plus chargée : 4 dégâts à chaque zombie',
       ),
     },
     hirond: {
@@ -1533,8 +1588,8 @@
       cat: 'post',
       hp: 8,
       block: 1,
-      v: _t('+1 Cheminots'),
-      d: _t('Tous les Cheminots font +1 dégât'),
+      v: _t('+1 sur les routes'),
+      d: _t('Toutes tes unités font +1 dégât aux zombies sur les routes'),
     },
     draisine: {
       n: _t('L’Œil de la draisine'),
@@ -1848,8 +1903,11 @@
       every: 1,
       hits: 2,
       lure: 2,
+      souffle: 'chiens',
       v: _t('1 ×2 · Attire'),
-      d: _t('Son rire attire les zombies à 2 cases ou moins ; mord 2 fois par tour (1 dégât), 9 PV'),
+      d: _t(
+        'Son rire attire les zombies à 2 cases ou moins ; mord 2 fois par tour (1 dégât), 9 PV. Dernier souffle : tes Chiens font +1 dégât par coup jusqu’à l’aube',
+      ),
     },
     mutagen: {
       n: _t('Mutation génétique'),
@@ -1997,159 +2055,6 @@
     sand: 'pierre',
     gabion: 'pierre',
     bunker: 'pierre',
-  };
-  // familles : plus il y a d'unités d'une famille sur la carte, plus la famille est forte (2 paliers)
-  // factions : plus il y a d'unités d'une faction sur la carte, plus elle est forte (2 paliers).
-  // Le Chef d'une faction (carte légendaire) compte pour 2 survivants.
-  const FAM = {
-    police: {
-      n: _t('Police'),
-      ic: '👮',
-      cards: ['riot', 'k9', 'barrier', 'swat', 'cop', 'gun', 'siren', 'handler', 'chief_police'],
-      lv: [2, 5],
-      d: [
-        _t('tes policiers perdent 1 PV de moins par coup'),
-        _t('tes policiers ont +1 portée ; équipe complète : +1 dégât et +2 PV pour toute la faction'),
-      ],
-    },
-    mil: {
-      n: _t('Militaires'),
-      ic: '🎖️',
-      cards: ['mortar', 'sentry', 'clay', 'bunker', 'snp', 'mg', 'sht', 'mine', 'dyn', 'assassin'],
-      lv: [2, 5],
-      d: [
-        _t('tes militaires font +1 dégât'),
-        _t(
-          'Galette d’acier, Éventail d’acier et Réveil-matin : +3 dégâts ; équipe complète : +1 dégât et +2 PV pour toute la faction',
-        ),
-      ],
-    },
-    care: {
-      n: _t('Soignants'),
-      ic: '⛑️',
-      cards: [
-        'amb',
-        'doc',
-        'orderly',
-        'pharma',
-        'hospital',
-        'priest',
-        'med',
-        'fieldnurse',
-        'ruban',
-        'marabout',
-        'chief_care',
-      ],
-      lv: [2, 5],
-      d: [
-        _t('soins +1 PV, tes soignants font +1 dégât'),
-        _t('à l’aube, toutes tes unités récupèrent 2 PV ; équipe complète : +1 dégât et +2 PV pour toute la faction'),
-      ],
-    },
-    pyro: {
-      n: _t('Pyromanes'),
-      ic: '🔥',
-      cards: ['brasero', 'firetrap', 'fire', 'flame', 'molo', 'gas', 'tire'],
-      lv: [2, 5],
-      d: [
-        _t('le feu fait +1 dégât par tour'),
-        _t(
-          'les zombies qui meurent en brûlant explosent (2 dégâts autour) ; équipe complète : +1 dégât et +2 PV pour toute la faction',
-        ),
-      ],
-    },
-    trap: {
-      n: _t('Trappeurs'),
-      ic: '🪤',
-      cards: ['net', 'bear', 'hunter', 'trap', 'spike', 'wire', 'smoke', 'redsmoke', 'bait', 'xbow', 'chief_trap'],
-      lv: [2, 5],
-      d: [
-        _t('pièges : +2 dégâts'),
-        _t('pièges : +4 dégâts au total ; équipe complète : +1 dégât et +2 PV pour toute la faction'),
-      ],
-    },
-    farm: {
-      n: _t('Fermiers'),
-      ic: '🐕',
-      cards: ['dogs', 'pitch', 'scare', 'dog', 'laughdog', 'axe', 'butch', 'chief_farm'],
-      lv: [2, 5],
-      d: [
-        _t('corps à corps : +1 dégât'),
-        _t('corps à corps : +1 PV à chaque zombie tué ; équipe complète : +1 dégât et +2 PV pour toute la faction'),
-      ],
-    },
-    tech: {
-      n: _t('Bricoleurs'),
-      ic: '⚡',
-      cards: [
-        'nailer',
-        'turret',
-        'workshop',
-        'modwall',
-        'tesla',
-        'fen',
-        'solar',
-        'mech',
-        'radio',
-        'welder',
-        'genmech',
-        'hertz',
-        'skater',
-        'chief_tech',
-      ],
-      lv: [2, 5],
-      d: [
-        _t('tes bricoleurs font +1 dégât, Grillages électrifiés +1'),
-        _t(
-          'Grillages électrifiés : étourdissent 1 tour, réparations +1 PV ; équipe complète : +1 dégât et +2 PV pour toute la faction',
-        ),
-      ],
-    },
-    comm: {
-      n: _t('Communauté'),
-      ic: '🏠',
-      cards: ['ranger', 'market', 'carp', 'lead', 'monk', 'rangers', 'chief_comm'],
-      lv: [2, 5],
-      d: [
-        _t('tes membres de la Communauté ont +1 portée, l’abri +1 PV à l’aube'),
-        _t(
-          'ta 1ʳᵉ carte de chaque jour coûte 1 énergie de moins ; équipe complète : +1 dégât et +2 PV pour toute la faction',
-        ),
-      ],
-    },
-    rail: {
-      n: _t('Cheminots'),
-      ic: '',
-      cards: [
-        'rempart',
-        'bielle',
-        'hirond',
-        'veuve',
-        'aiguille',
-        'fourgon',
-        'nid',
-        'draisine',
-        'wagon',
-        'sauteur',
-        'chief_rail',
-      ],
-      lv: [2, 5],
-      d: [
-        _t('tes Cheminots sur une route font +1 dégât'),
-        _t(
-          'tous les 5 tours, un train passe sur la route la plus chargée : 4 dégâts à chaque zombie ; équipe complète : +1 dégât et +2 PV pour toute la faction',
-        ),
-      ],
-    },
-  };
-  const CHIEF = {
-    police: 'chief_police',
-    care: 'chief_care',
-    trap: 'chief_trap',
-    farm: 'chief_farm',
-    tech: 'chief_tech',
-    comm: 'chief_comm',
-    rail: 'chief_rail',
   };
   /* v376 : un seul arbre de talents, 3 branches (Attaque, Défense, Métier selon le rôle), chacune une chaîne de cases.
     Chaque niveau donne 1 point ; chaque talent a 1 ou 2 rangs ; `req` : talent à monter au maximum avant (flèche) ;
@@ -2304,6 +2209,6 @@
       ],
     },
   };
-  return { U, EVO, TRAITS, COST, WALL_MAT, FAM, CHIEF, TAL_TREE };
+  return { U, EVO, TRAITS, COST, WALL_MAT, TAL_TREE };
 };
 if (typeof module !== 'undefined') module.exports = globalThis.ZDATA.cartes;

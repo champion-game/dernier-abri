@@ -21,7 +21,7 @@ function uStats(st, i) {
   if (D.dmg) {
     d = D.dmg;
     try {
-      d += Z.dmgParts(st, i, Z.famLevels(st)).reduce((a, p) => a + (p.s ? 0 : p.v), 0);
+      d += Z.dmgParts(st, i).reduce((a, p) => a + (p.s ? 0 : p.v), 0);
     } catch (e) {
       d += Z.unitDmg(u);
     }

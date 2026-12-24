@@ -49,8 +49,8 @@
   };
   /* v421 : défis de déblocage (décision d’Amine, 13/12/2026). Les épiques et les légendaires ne s’achètent plus :
     chacune se gagne en réussissant son défi, qui annonce son style. [genre, paramètre, seuil, texte]
-    Genres : nuits (nuits tenues), tuesFam (zombies tués par une faction en une partie), tuesCat (par une catégorie),
-    soins (PV soignés ou réparés en une partie), faction (survivants d’une faction en même temps),
+    Genres : nuits (nuits tenues), tuesCat (zombies tués par une catégorie en une partie), tuesGroupe (par le feu, les Chiens ou les Tourelles),
+    soins (PV soignés ou réparés en une partie), groupe (unités d’un même groupe en même temps),
     coup (zombies tués d’un seul coup), nuit (zombies tués en une seule nuit), fusion, boss (tuer un boss),
     reliques, ferraille (en même temps), heros (zombies tués par un même survivant en une partie). */
   const DEFIS = {
@@ -68,24 +68,24 @@
     mg: ['tuesCat', 'shoot', 150, _t('Tuer 150 zombies avec des tireurs en une partie.')],
     gas: ['tuesCat', 'trap', 40, _t('Tuer 40 zombies avec des pièges en une partie.')],
     assassin: ['tuesCat', 'melee', 80, _t('Tuer 80 zombies au corps à corps en une partie.')],
-    sht: ['tuesFam', 'mil', 60, _t('Tuer 60 zombies avec les Militaires en une partie.')],
-    molo: ['tuesFam', 'pyro', 40, _t('Tuer 40 zombies avec les Pyromanes en une partie.')],
-    swat: ['tuesFam', 'police', 60, _t('Tuer 60 zombies avec la Police en une partie.')],
-    tesla: ['tuesFam', 'tech', 50, _t('Tuer 50 zombies avec les Bricoleurs en une partie.')],
-    nid: ['tuesFam', 'rail', 60, _t('Tuer 60 zombies avec les Cheminots en une partie.')],
+    sht: ['coup', '', 3, _t('Tuer 3 zombies d’un seul coup.')],
+    molo: ['tuesGroupe', 'feu', 40, _t('Tuer 40 zombies par le feu en une partie.')],
+    swat: ['heros', '', 20, _t('Un survivant tue 20 zombies dans la même partie.')],
+    tesla: ['tuesGroupe', 'tourelle', 50, _t('Tuer 50 zombies avec des Tourelles en une partie.')],
+    nid: ['tuesCat', 'shoot', 80, _t('Tuer 80 zombies avec des tireurs en une partie.')],
     hospital: ['soins', '', 60, _t('Soigner ou réparer 60 PV en une partie.')],
-    siren: ['faction', 'police', 3, _t('Avoir 3 survivants de la Police en même temps.')],
-    lead: ['faction', 'comm', 3, _t('Avoir 3 survivants de la Communauté en même temps.')],
-    solar: ['faction', 'tech', 3, _t('Avoir 3 Bricoleurs en même temps.')],
-    aiguille: ['faction', 'rail', 3, _t('Avoir 3 Cheminots en même temps.')],
-    marabout: ['faction', 'care', 3, _t('Avoir 3 Soignants en même temps.')],
-    chief_police: ['tuesFam', 'police', 120, _t('Tuer 120 zombies avec la Police en une partie.')],
-    chief_farm: ['tuesFam', 'farm', 120, _t('Tuer 120 zombies avec les Fermiers en une partie.')],
-    chief_tech: ['tuesFam', 'tech', 120, _t('Tuer 120 zombies avec les Bricoleurs en une partie.')],
-    chief_rail: ['tuesFam', 'rail', 120, _t('Tuer 120 zombies avec les Cheminots en une partie.')],
+    siren: ['nuits', '', 10, _t('Tenir 10 nuits.')],
+    lead: ['groupe', 'melee', 3, _t('Avoir 3 unités de corps à corps en même temps.')],
+    solar: ['groupe', 'tourelle', 2, _t('Avoir 2 Tourelles en même temps.')],
+    aiguille: ['nuits', '', 14, _t('Tenir 14 nuits.')],
+    marabout: ['soins', '', 100, _t('Soigner ou réparer 100 PV en une partie.')],
+    chief_police: ['tuesGroupe', 'chien', 80, _t('Tuer 80 zombies avec des Chiens en une partie.')],
+    chief_farm: ['tuesCat', 'melee', 160, _t('Tuer 160 zombies au corps à corps en une partie.')],
+    chief_tech: ['soins', '', 150, _t('Soigner ou réparer 150 PV en une partie.')],
+    chief_rail: ['nuits', '', 25, _t('Tenir 25 nuits.')],
     chief_trap: ['tuesCat', 'trap', 120, _t('Tuer 120 zombies avec des pièges en une partie.')],
     chief_care: ['soins', '', 200, _t('Soigner ou réparer 200 PV en une partie.')],
-    chief_comm: ['faction', 'comm', 4, _t('Avoir 4 survivants de la Communauté en même temps.')],
+    chief_comm: ['groupe', 'unite', 6, _t('Avoir 6 unités en même temps.')],
   };
   return { RELICS, CHARS, SHOP, DEFIS };
 };

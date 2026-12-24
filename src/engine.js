@@ -10,7 +10,7 @@ const Z = (() => {
     globalThis.ZDATA && globalThis.ZDATA.cartes
       ? globalThis.ZDATA
       : (require('./data-cartes.js'), require('./data-horde.js'), require('./data-partie.js'), globalThis.ZDATA);
-  const { U, EVO, TRAITS, COST, WALL_MAT, FAM, CHIEF, TAL_TREE } = ZDATA.cartes(_t);
+  const { U, EVO, TRAITS, COST, WALL_MAT, TAL_TREE } = ZDATA.cartes(_t);
   const { ZT, EVENTS, MUTS, MENACES } = ZDATA.horde(_t);
   const { RELICS, CHARS, SHOP, DEFIS } = ZDATA.partie(_t);
   // carte de 9×9 cases : l'anneau extérieur est la forêt d'où vient la horde, l'abri est au centre
@@ -144,9 +144,9 @@ const Z = (() => {
         ((TRAITS[u.trait] || {}).hpB || 0) +
         (u.lvD || 0) * 3 +
         (u.leg ? 2 : 0) +
-        (st && st.grid && famW(u.t) && famLevel(st, famOf(u.t)) >= 2 ? 2 : 0) +
         (hasEq(u, 'gear') ? 4 : 0) +
         (u.mhB || 0) +
+        (u.soudB || 0) + // soudure de la Soudeuse masquée
         (st && st.grid && isWallU(u) ? masterBuilderBonus(st, u) : 0) +
         (st && st.grid && U[u.t] && U[u.t].dogGuard ? dogsAround(st, u) * U[u.t].dogGuard : 0),
     );
@@ -409,48 +409,214 @@ const Z = (() => {
   const ammoMax = st => AMMO_MAX + (hasR(st, 'cartouches') ? 1 : 0);
   // une relique toutes les 5 nuits
   const relicNight = n => n % 5 === 0;
-  const famOf = t => {
-    t = baseOf(t);
-    return Object.keys(FAM).find(f => FAM[f].cards.includes(t));
+  /* ---------- synergies entre cartes (remplacent les factions, décision d'Amine, 24/12/2026) ----------
+    Chaque effet est écrit sur sa carte (data-cartes.js) :
+    - renfort : actif tant que la carte est sur le plateau (renfort, meute, cibleFixe, ciblePiege, binome, braise, alcool) ;
+    - à la pose (`pose`) : quand la carte est posée depuis la main, une seule fois ;
+    - dernier souffle (`souffle`) : quand l'unité tombe pendant la nuit, même si elle va en réserve. */
+  const TOURELLES = ['turret', 'sentry', 'tesla'];
+  const BOUCLIER_VIDEUR = 4,
+    PIECES_PV = 5,
+    SOUDURE_PV = 4,
+    BENEDICTION_PV = 4,
+    MUR_TOURS = 3,
+    SABRE_TOUS = 4,
+    BRAISES_TOURS = 2,
+    TRAIN_DEGATS = 4;
+  const estChien = t => DOGS.includes(baseOf(t)),
+    estTourelle = t => TOURELLES.includes(baseOf(t)),
+    estSoigneur = t => roleOf(t) === 'heal',
+    estFeu = t => {
+      const D = U[baseOf(t)] || {};
+      return !!(D.burn || D.ignite || D.molo || D.firetrap || D.aura);
+    };
+  // un groupe d'unités nommé dans les données (renfort des cartes, défis)
+  const duGroupe = (t, groupe) => {
+    const D = U[baseOf(t)];
+    if (!D) return false;
+    if (groupe === 'chien') return estChien(t);
+    if (groupe === 'tourelle') return estTourelle(t);
+    if (groupe === 'feu') return estFeu(t);
+    if (groupe === 'unite') return isUnit(baseOf(t));
+    return D.cat === groupe && isUnit(baseOf(t));
   };
-  // seuls les survivants (humains et chiens) comptent pour les paliers de faction : ni les constructions, ni les machines.
-  // Le Chef d'une faction compte pour 2.
-  const famW = t => (named(t) ? (U[t].chief ? 2 : 1) : 0);
-  function famCounts(st) {
-    const c = {};
-    for (const u of st.grid)
-      if (u && famW(u.t)) {
-        const f = famOf(u.t);
-        if (f) c[f] = (c[f] || 0) + famW(u.t);
-      }
-    return c;
+  // étourdit un zombie n tours : la Lanceuse de couteaux vise d'abord les zombies étourdis ou empoignés
+  const etourdir = (st, z, n) => {
+    z.cd += n;
+    z.etourdiT = Math.max(z.etourdiT || 0, st.tick + n);
+  };
+  // les autres cases occupées par une pièce qui répond à la condition
+  const casesDe = (st, i, ok) =>
+    st.grid.map((v, j) => (j !== i && v && v.hp > 0 && ok(v, j) ? j : -1)).filter(j => j >= 0);
+  // les défenses (murs, y compris sous un tireur perché) des cases données
+  const defensesDe = (st, cases) => cases.filter(j => wallAt(st, j));
+  // le Rempart du 7 h 12 est tombé : ses défenses voisines ne perdent aucun PV pendant quelques tours
+  const murTient = (st, w) => !!w && isWallU(w) && w.murN === st.night && w.murT >= (st.tick || 0);
+  /* effets « À la pose » ; renvoie les cases touchées (pour l'animation), ou null si la condition n'est pas remplie */
+  const POSES = {
+    chien(st, i) {
+      const amis = casesDe(st, i, v => estChien(v.t));
+      if (!amis.length || st.chienN === st.night) return null;
+      st.chienN = st.night;
+      st.piocheChien = 1; // l'interface, qui tient la pioche, donne la carte
+      return amis;
+    },
+    duel(st, i, u) {
+      const amis = casesDe(st, i, v => duGroupe(v.t, 'shoot'));
+      if (!amis.length) return null;
+      u.duel = 1;
+      return amis;
+    },
+    reseau(st, i, u) {
+      const amis = casesDe(st, i, v => estTourelle(v.t));
+      if (!amis.length) return null;
+      u.reseau = 1;
+      return amis;
+    },
+    soudure(st, i) {
+      const cases = defensesDe(st, around(i)).filter(j => !wallAt(st, j).soudB);
+      cases.forEach(j => {
+        const w = wallAt(st, j);
+        w.soudB = SOUDURE_PV;
+        w.hp += SOUDURE_PV;
+      });
+      return cases.length ? cases : null;
+    },
+    urgence(st, i, u) {
+      if (!casesDe(st, i, v => estSoigneur(v.t)).length) return null;
+      const reste = j => st.grid[j].hp / maxHp(st, st.grid[j]);
+      const j = casesDe(st, i, v => isUnit(v.t) && v.hp < maxHp(st, v)).sort((a, b) => reste(a) - reste(b))[0];
+      if (j == null) return null;
+      const v = st.grid[j],
+        rendu = maxHp(st, v) - v.hp;
+      v.hp += rendu;
+      mtr(st, u, 'hg', rendu);
+      return [j];
+    },
+  };
+  function poser(st, i) {
+    const u = st.grid[i],
+      effet = u && POSES[U[u.t].pose];
+    const cases = effet && effet(st, i, u);
+    // lu puis effacé par l'interface : un trait part de la carte vers chaque case touchée
+    if (cases) st.poseFx = { i, cells: cases };
   }
-  function famLevel(st, f) {
-    if (!f || !st || !st.grid) return 0;
-    let n = 0;
-    for (const u of st.grid) if (u && famOf(u.t) === f) n += famW(u.t);
-    const L = FAM[f].lv;
-    return n >= L[1] ? 2 : n >= L[0] ? 1 : 0;
+  /* effets « Dernier souffle » ; renvoie les cases touchées (pour l'animation) */
+  const SOUFFLES = {
+    chiens(st, i) {
+      st.rireN = st.night;
+      return casesDe(st, i, v => estChien(v.t));
+    },
+    sabre(st, i) {
+      const j = casesDe(st, i, v => duGroupe(v.t, 'melee') && !!U[v.t].dmg).sort((a, b) => cheb(a, i) - cheb(b, i))[0];
+      if (j == null) return [];
+      st.grid[j].sabreN = st.night;
+      return [j];
+    },
+    bouclier(st, i) {
+      const cases = around(i).filter(j => st.grid[j] && st.grid[j].hp > 0 && isUnit(st.grid[j].t));
+      cases.forEach(j => (st.grid[j].sh = (st.grid[j].sh || 0) + BOUCLIER_VIDEUR));
+      return cases;
+    },
+    munitions(st, i) {
+      const cases = around(i).filter(j => st.grid[j] && st.grid[j].hp > 0 && duGroupe(st.grid[j].t, 'shoot'));
+      cases.forEach(j => (st.grid[j].munN = st.night));
+      return cases;
+    },
+    pieces(st, i, u) {
+      const cases = casesDe(st, i, (v, j) => estTourelle(v.t) || !!wallAt(st, j));
+      cases.forEach(j => {
+        if (estTourelle(st.grid[j].t)) cure(st, st.grid[j], PIECES_PV, u);
+        if (wallAt(st, j)) cure(st, wallAt(st, j), PIECES_PV, u);
+      });
+      return cases;
+    },
+    mur(st, i) {
+      const cases = defensesDe(st, around(i));
+      cases.forEach(j => {
+        const w = wallAt(st, j);
+        w.murN = st.night;
+        w.murT = (st.tick || 0) + MUR_TOURS;
+      });
+      return cases;
+    },
+    ressorts(st) {
+      const cases = [];
+      st.grid.forEach((v, j) => {
+        if (!isDurableTrap(v) || !(v.off || v.pow != null)) return;
+        rearmTrap(v);
+        cases.push(j);
+      });
+      return cases;
+    },
+    benediction(st, i, u) {
+      const cases = casesDe(st, i, v => isUnit(v.t) && wantsHeal(st, v));
+      cases.forEach(j => cure(st, st.grid[j], BENEDICTION_PV, u));
+      return cases;
+    },
+    braises(st) {
+      st.braisesN = st.night;
+      return [];
+    },
+  };
+  function dernierSouffle(st, i, u, ev) {
+    const effet = SOUFFLES[U[u.t].souffle];
+    if (effet) ev.push({ i, k: 'souffle', t: u.t, cells: effet(st, i, u) });
   }
-  function famLevels(st) {
-    const c = famCounts(st),
-      l = {};
-    for (const f in FAM) {
-      const n = c[f] || 0;
-      l[f] = n >= FAM[f].lv[1] ? 2 : n >= FAM[f].lv[0] ? 1 : 0;
-    }
-    return l;
+  // nombre de coups par attaque : la Meute bleue mord une fois de plus par autre Chien, la Tourelle-caméra en réseau tire
+  // une fois de plus
+  const coupsDe = (st, i, u, D) =>
+    (D.hits || 1) + (D.meute ? Math.min(D.meute, casesDe(st, i, v => estChien(v.t)).length) : 0) + (u.reseau ? 1 : 0);
+  // portée gagnée grâce à d'autres cartes : Miss One-Colt en duel, Cracheur de feu et Barmaid collés au Brasero
+  const porteeLiee = (st, i, u) =>
+    (u.duel && (U[u.t].rng || 0) > 1 ? 1 : 0) +
+    ((u.t === 'flame' || u.t === 'molo') && i >= 0 && around(i).some(j => st.grid[j] && U[st.grid[j].t].braise)
+      ? 1
+      : 0);
+  // dégâts en plus à chaque coup (et non une fois par attaque) : dernier souffle du Chien rieur et de la Tondeuse
+  const bonusParCoup = (st, u) =>
+    (st.rireN === st.night && estChien(u.t) ? 1 : 0) + (u.munN === st.night && U[u.t].cat === 'shoot' ? 1 : 0);
+  // Nid d'aiguillage : +1 dégât par attaque aux zombies sur les routes
+  const bonusRoute = (st, z) => (onRoad(z.pos) && abriOn(st, 'nid') ? 1 : 0);
+  /* liens entre cartes : quelles cartes cette carte aide-t-elle, ou de quelles cartes a-t-elle besoin ?
+    Sert à l'aube (« Va avec… ») et au succès « Équipe complète ». */
+  const etourdit = t => {
+    const D = U[t];
+    return !!(D.stun || D.stunShot || D.grip || D.whistle || D.stunHit || D.pulse);
+  };
+  function aide(a, b) {
+    const D = U[a];
+    if (D.renfort) return duGroupe(b, D.renfort);
+    if (D.meute || D.dogBoost || D.pose === 'chien' || D.souffle === 'chiens') return estChien(b);
+    if (D.souffle === 'sabre') return duGroupe(b, 'melee');
+    if (D.pose === 'duel' || D.souffle === 'munitions') return duGroupe(b, 'shoot');
+    if (D.cibleFixe) return etourdit(b);
+    if (D.pose === 'reseau' || D.souffle === 'pieces') return estTourelle(b);
+    if (D.pose === 'soudure' || D.souffle === 'mur' || D.rebuild) return U[b].cat === 'wall';
+    if (D.ciblePiege) return !!(U[b].net || U[b].bait);
+    if (D.souffle === 'ressorts' || D.rearmNear) return !!trapKind(b);
+    if (D.binome || D.pose === 'urgence' || D.healWalls) return estSoigneur(b);
+    if (D.braise) return b === 'flame' || b === 'molo';
+    if (D.alcool || D.souffle === 'braises') return estFeu(b);
+    return false;
   }
-  const facOf = t => famOf(t);
-  // alliances : deux factions avec chacune au moins 2 unités sur la carte débloquent un bonus commun
-  const ALLY = {};
-  const ALLY_MIN = 2;
-  // alliances supprimées (v82) : elles poussaient à mélanger les factions
-  function allies() {
-    return [];
+  // deux exemplaires de la même carte ne comptent pas comme un lien : c'est une fusion
+  function lienAvec(a, b) {
+    a = baseOf(a);
+    b = baseOf(b);
+    return a !== b && !!U[a] && !!U[b] && (aide(a, b) || aide(b, a));
   }
-  // v363 : _al peut revenir d'une sauvegarde sous forme d'objet vide (un Set ne survit pas au JSON) : on vérifie que c'est bien un Set
-  const ally = (st, k) => st._al instanceof Set && st._al.has(k);
+  // les cartes de la liste liées à t, les plus rares d'abord (le lien le plus parlant)
+  const RANG = { leg: 0, epic: 1, rare: 2, com: 3 };
+  const liensDe = (t, liste) =>
+    [...new Set(liste.map(baseOf))]
+      .filter(v => lienAvec(t, v))
+      .sort((a, b) => (RANG[RAR[a]] ?? 4) - (RANG[RAR[b]] ?? 4));
+  // unités du plateau liées à au moins une autre unité du plateau
+  function unitesLiees(st) {
+    const us = st.grid.filter(u => u && isUnit(u.t));
+    return us.filter(u => us.some(v => v !== u && lienAvec(u.t, v.t))).length;
+  }
   // murs reliés : des murs voisins forment un rempart ; le mur le plus solide du groupe encaisse les coups
   function wallGroup(st, n) {
     const isW = j => {
@@ -612,7 +778,6 @@ const Z = (() => {
   // dégâts du courant (Grillage électrifié et murs de métal reliés) ; la pluie le renforce
   const shockDmg = st =>
     (st.relics.includes('groupe') || has(st, 'solar') || has(st, 'genmech') ? 2 : 1) +
-    ((st._fl || {}).tech ? 1 : 0) +
     (st.event.id === 'pluie' ? 1 : 0);
   // v276 : un mur en bois prend feu (3 tours, 1 dégât par tour), une seule fois par nuit ; jamais sous la pluie
   const WALL_FIRE = 3;
@@ -646,6 +811,7 @@ const Z = (() => {
         continue;
       }
       w.fireT--;
+      if (murTient(st, w)) continue;
       w.hp -= 1;
       ev.push({ i: j, txt: '−1', k: 'wallburn' });
       if (w.hp <= 0) breakWall(st, j, w, ev);
@@ -1564,6 +1730,7 @@ const Z = (() => {
       .forEach(j => {
         const u = st.grid[j];
         if (u && U[u.t].block && (isWallU(u) || !abriteParUnMur(st, pos, j))) {
+          if (murTient(st, u)) return;
           ouch(st, u, SAP_AROUND, u.hp);
           u.hp -= SAP_AROUND;
           ev.push({ i: j, txt: '−' + SAP_AROUND, k: 'bite' });
@@ -1744,14 +1911,18 @@ const Z = (() => {
     switch (genre) {
       case 'nuits':
         return st.shelter > 0 ? st.night : st.night - 1;
-      case 'tuesFam':
-        return somme(x => famOf(x) === p, 'kills');
+      case 'tuesGroupe':
+        // les brûlures ont leur propre ligne (x_burn), sans carte
+        return (
+          somme(x => duGroupe(x, p), 'kills') +
+          (p === 'feu' ? lignes.reduce((n, r) => n + (r.t === 'x_burn' ? r.kills || 0 : 0), 0) : 0)
+        );
       case 'tuesCat':
         return somme(x => U[x].cat === p, 'kills');
       case 'soins':
         return somme(() => true, 'hg');
-      case 'faction':
-        return famCounts(st)[p] || 0;
+      case 'groupe':
+        return grille.filter(u => duGroupe(u.t, p)).length;
       case 'heros':
         return Math.max(0, ...lignes.filter(r => U[r.t] && isUnit(r.t)).map(r => r.kills || 0));
       case 'fusion':
@@ -1872,7 +2043,6 @@ const Z = (() => {
     });
     st.charges = {};
     st.energy = ENERGY + (st.nextE || 0) + (hasR(st, 'pacte') ? 1 : 0) + (hasR(st, 'fanion') ? 1 : 0);
-    st.disc = 0;
     st.freeCard = 0;
     st.nextE = 0;
     st.moved = 0;
@@ -1891,11 +2061,8 @@ const Z = (() => {
     }
   }
   const has = (st, t) => st.grid.some(u => u && u.t === t) || abriOn(st, t);
-  // Communauté au palier 2 : la 1ʳᵉ carte jouée chaque jour coûte 1 énergie de moins (minimum 0)
-  const commDisc = st => !!(st && st.grid && !st.disc && famLevels(st).comm >= 2);
-  const baseCostOf = (st, t) => Math.max(0, cost(t) - (commDisc(st) ? 1 : 0));
   // v406 : Pluie de caisses, la prochaine carte jouée du jour est gratuite (pas une pose répétée de la même carte)
-  const costOf = (st, t) => (st && st.freeCard ? 0 : baseCostOf(st, t));
+  const costOf = (st, t) => (st && st.freeCard ? 0 : cost(t));
   const canPay = (st, t) => costOf(st, t) <= (st.energy ?? ENERGY);
   const drawCount = st =>
     5 + (has(st, 'radio') ? 1 : 0) + (has(st, 'teacher') ? 1 : 0) + (st.relics.includes('sac') ? 1 : 0);
@@ -2112,7 +2279,7 @@ const Z = (() => {
   }
   // les cartes que l'aube peut proposer : toute la collection sauf les bannies (les titulaires aussi, en 2ᵉ exemplaire)
   const svPool = (owned, ban) => svOwned(owned).filter(t => !ban.includes(t));
-  // les 3 cartes de l'aube, chacune avec sa raison (why) : une de tes bandes, une pour ce qui te manque,
+  // les 3 cartes de l'aube, chacune avec sa raison (why) : une qui va avec ton deck, une pour ce qui te manque,
   // et une 3ᵉ qui dépend du moment : trouvaille au début, évolution possible après la nuit 10, chef après un boss.
   // Après la nuit 10, les cartes proposées sont plus fortes (rares et épiques d'abord).
   function survieOffer(st, deck, rnd = Math.random) {
@@ -2128,7 +2295,7 @@ const Z = (() => {
       epicOk = epics < survieEpicCap(night);
     const free = t => U[t] && !U[t].evo && U[t].vic == null && demoOk(t) && RAR[t] && (n[t] || 0) < copyMax(t);
     const pool = (st.pool || KEYS).filter(t => free(t) && (epicOk || RAR[t] !== 'epic'));
-    const facs = new Set(Object.keys(n).map(famOf).filter(Boolean));
+    const lie = t => liensDe(t, Object.keys(n));
     // assez d'unités (posées, en main ou en réserve) pour remplir le plateau, plus une de rechange :
     // plus d'unité proposée, sauf un chef après un boss ou une carte qui fait évoluer (deux unités n'en font plus qu'une)
     const units = (deck || []).filter(t => isUnit(baseOf(t))).length,
@@ -2170,10 +2337,10 @@ const Z = (() => {
       const u = unitsAll.filter(keep).filter(t => !out.includes(t));
       return u.length ? u : unitsAll;
     };
-    // 1. une carte d'une de tes bandes
+    // 1. une carte dont l'effet va avec une carte du deck
     take(
-      slotList(0, t => facs.has(famOf(t))),
-      t => (facs.has(famOf(t)) ? { k: 'fam', v: famOf(t) } : { k: 'any' }),
+      slotList(0, t => lie(t).length > 0),
+      t => (lie(t).length ? { k: 'lien', v: lie(t)[0] } : { k: 'any' }),
     );
     // 2. ce qui te manque : le rôle le moins présent, ou la catégorie hors unités la moins présente si le plateau est plein
     const roles = { tank: 0, heal: 0, dps: 0 };
@@ -2197,7 +2364,7 @@ const Z = (() => {
         () => ({ k: 'role', v: role }),
       );
     // 3. chef après un boss, évolution possible après la nuit 10, sinon une trouvaille
-    const chiefs = pool.filter(isChief).sort((a, b) => facs.has(famOf(b)) - facs.has(famOf(a)));
+    const chiefs = pool.filter(isChief);
     const evo = [];
     for (const k in EVO) {
       const [a, b] = EVO[k];
@@ -2206,7 +2373,7 @@ const Z = (() => {
     }
     const evoNew = evo.filter(([t]) => !out.includes(t) && !recent.has(t));
     if (boss && chiefs.length && night > 0) {
-      const best = fresh(chiefs.filter(t => facs.has(famOf(t))));
+      const best = fresh(chiefs.filter(t => lie(t).length));
       out.push(pick(best.length ? best : fresh(chiefs)));
       why.push({ k: 'chief' });
     } else if (late && evoNew.length) {
@@ -2438,8 +2605,7 @@ const Z = (() => {
   // autres cartes de construction (pièges) : après la 1ʳᵉ pose, la carte reste en main pour la journée et se repose à son prix normal.
   // Les constructions ne rendent pas de carte en tombant : la carte part à la défausse à la fin du jour.
   const isBuild = t => !!U[t] && !U[t].evo && (U[t].cat === 'wall' || U[t].cat === 'trap' || U[t].cat === 'post');
-  const buildCost = (st, t, reuse) =>
-    reuse ? (isTrace(t) ? 0 : U[t].cat === 'wall' ? 1 : baseCostOf(st, t)) : costOf(st, t);
+  const buildCost = (st, t, reuse) => (reuse ? (isTrace(t) ? 0 : U[t].cat === 'wall' ? 1 : cost(t)) : costOf(st, t));
   const lineCost = (st, t, n, reuse) => buildCost(st, t, reuse);
   function lineCells(st, t, a, b, reuse) {
     if (!LINE.includes(t) || !canPlace(st, t, a)) return [a];
@@ -2467,7 +2633,6 @@ const Z = (() => {
     });
     st.energy -= c;
     useCharges(st, t, cells.length, reuse);
-    if (!reuse) st.disc = 1;
     if (!reuse) st.freeCard = 0;
     return null;
   }
@@ -2506,7 +2671,6 @@ const Z = (() => {
       st.energy = (st.energy ?? ENERGY) - buildCost(st, t, opt && opt.reuse);
       useCharges(st, t, 1, opt && opt.reuse);
       if (!(opt && opt.reuse)) {
-        st.disc = 1;
         st.freeCard = 0;
       }
     }
@@ -2578,7 +2742,9 @@ const Z = (() => {
         v.hp += linkB(st, k) - b;
       });
     }
-    return free ? null : merge(st, i);
+    if (free) return null;
+    poser(st, i); // effets « À la pose » : seulement depuis la main
+    return merge(st, i);
   }
   /* ---------- fusion et évolutions ----------
     Fusion : 3 unités du même type et du même nombre d'étoiles fusionnent en une unité avec une étoile de plus
@@ -2618,6 +2784,9 @@ const Z = (() => {
     u.lvA = u.tal.ap || 0;
     u.lvD = u.tal.end || 0;
     u.leg = all.map(v => v.leg).find(Boolean);
+    // les bonus gagnés à la pose restent sur l'unité fusionnée
+    if (all.some(v => v.duel)) u.duel = 1;
+    if (all.some(v => v.reseau)) u.reseau = 1;
     const e = u.ed || all.map(v => v.ed).find(Boolean);
     if (e) u.ed = e;
   }
@@ -2807,12 +2976,14 @@ const Z = (() => {
       u.koUntil = st.night + (men(st, 7) ? 4 : 3) - (hasR(st, 'serum') ? 1 : 0);
       (st.bench = st.bench || []).push(u);
       ev.push({ i: j, k: 'ko', t: u.t, name: u.name });
+      dernierSouffle(st, j, u, ev);
       return true;
     }
     dlog(0);
     u.nts = 0;
     vacate(st, j);
     ev.push({ i: j, k: 'lost', t: u.t, name: u.name });
+    dernierSouffle(st, j, u, ev);
     if (isWallU(u))
       around(j).forEach(k => {
         const v = st.grid[k];
@@ -3056,7 +3227,7 @@ const Z = (() => {
   // un zombie encore dans la forêt (anneau extérieur) ne peut pas être touché : il faut qu'il entre sur la carte
   /* v421 : les légendaires qui multiplient (décision d'Amine, 13/12/2026 : « laisser le joueur casser le jeu »).
     Chaque chef en jeu double quelque chose ; les doublements se cumulent entre eux et avec la Mutation génétique. */
-  const CHEFS_X2 = ['chief_police', 'chief_trap', 'chief_farm', 'chief_comm', 'chief_rail', 'chief_care', 'chief_tech'];
+  const CHEFS_X2 = ['chief_police', 'chief_trap', 'chief_farm', 'chief_comm', 'chief_care', 'chief_tech'];
   const AKELA_PORTEE = 2,
     REINE_MARQUES = 3,
     ABBESSE_PORTEE = 3,
@@ -3092,8 +3263,6 @@ const Z = (() => {
     // La Présidente : les unités collées à elle font double dégâts
     if (c.chief_comm != null && a && isUnit(a.t) && pos >= 0 && pos !== c.chief_comm && cheb(pos, c.chief_comm) <= 1)
       m *= 2;
-    // Monsieur Terminus : les Cheminots font double dégâts aux zombies sur les routes
-    if (c.chief_rail != null && a && famOf(a.t) === 'rail' && onRoad(z.pos)) m *= 2;
     return m;
   }
   // multiplicateur de soin : la Mère Abbesse double les soins donnés près d'elle, le Roi de la casse les réparations près de lui
@@ -3208,9 +3377,7 @@ const Z = (() => {
   function blastTrap(st, j, ev, dp) {
     const u = st.grid[j],
       D = stat(st, u.t),
-      fl = st._fl || {},
-      tb = trapBonus(st) + (plansNow(st).chicane.has(j) ? CHICANE_DMG : 0),
-      mil = fl.mil >= 2 ? 3 : 0,
+      tb = plansNow(st).chicane.has(j) ? CHICANE_DMG : 0,
       su = st._su;
     // puissance lue avant que le piège s'émousse (le Réveil-matin et le Butane gardent leurs dégâts fixes)
     const pw = trapKind(u.t) === 'decay' ? trapPower(st, u) : 0;
@@ -3226,13 +3393,13 @@ const Z = (() => {
       st.z
         .filter(o => o.hp > 0 && cheb(o.pos, j) <= r)
         .forEach(o => {
-          hit(st, o, pw + tb + (D.clay ? mil : 0), ev, j, 1);
+          hit(st, o, pw + tb, ev, j, 1);
           if (D.firetrap) o.burnT = Math.max(o.burnT || 0, 3);
         });
       ev.push({ i: j, k: 'boom', dp });
       for (const k of around(j)) if (isBlastTrap(st, st.grid[k])) blastTrap(st, k, ev, dp + 1);
       blastSurfaces(st, j, r, ev);
-    } else explode(st, j, D.mine ? pw + tb + mil : D.gas ? D.gas : D.dyn ? D.dyn + tb + mil : pw + tb, ev, dp);
+    } else explode(st, j, D.gas ? D.gas : D.dyn ? D.dyn + tb : pw + tb, ev, dp);
     st._su = su;
   }
   // v347 : un zombie qui brûle fort (au moins 2 tours de feu restants) enflamme les zombies de sa case et des cases
@@ -3414,7 +3581,7 @@ const Z = (() => {
     if (!zs.length) return;
     zs.forEach(z => {
       z.burnT = 0;
-      if (!ZT[z.k].boss) z.cd += 2;
+      if (!ZT[z.k].boss) etourdir(st, z, 2);
     });
     ev.push({ i, k: 'vapeur' });
     comboTxt(st, ev, i, _t('Vapeur !'), '#cfe6f2', 'eau', 'vapeur', zs.length);
@@ -3434,7 +3601,7 @@ const Z = (() => {
     ev.push({ i, k: 'zapwave', cells: zone });
     zs.forEach(z => {
       hit(st, z, ZAP_DMG, ev, -1, 1);
-      if (!ZT[z.k].boss) z.cd += 2;
+      if (!ZT[z.k].boss) etourdir(st, z, 2);
       ev.push({ i: z.pos, k: 'zap', zid: z.id, dp: cheb(z.pos, i) });
     });
     st._su = su;
@@ -3719,17 +3886,15 @@ const Z = (() => {
   // v189 : détail des bonus de dégâts d'une unité posée en i. La nuit, le calcul des dégâts utilise cette même liste :
   // ce que le joueur voit est exactement ce qui est appliqué. s:1 = déjà compris dans stat().dmg (amélioration, reliques).
   // Chaque bonus : k (famille, pour la couleur), v (valeur), n (nom affiché), from (cases qui le donnent, pour tracer un lien).
-  function dmgParts(st, i, fl, pow) {
+  function dmgParts(st, i, pow) {
     const u = st.grid[i],
       P = [];
     if (!u || !U[u.t]) return P;
     const b = U[u.t],
       D = stat(st, u.t);
     if (!D.dmg) return P;
-    if (!fl) fl = famLevels(st);
     if (pow == null) pow = power(st);
-    const F = famOf(u.t),
-      R = st.relics || [],
+    const R = st.relics || [],
       T = TRAITS[u.trait] || {};
     const add = (k, v, n, from, s) => {
         if (v) P.push({ k, v, n, from: from || [], s: s ? 1 : 0 });
@@ -3752,14 +3917,19 @@ const Z = (() => {
     if (D.cat === 'shoot' && abriOn(st, 'v_radio')) add('radio', 1, U.v_radio.n);
     if (D.cat === 'shoot' && plansNow(st).nid.has(i)) add('plan', 1, PLANS.nid.n); // v459 : Nid de tireur
     add('sol', sol(st, i, u), _t('Bonus'));
-    if (fl.mil && F === 'mil') add('fam', 1, FAM.mil.n);
-    if (fl.rail && F === 'rail' && onRoad(i)) add('fam', 1, FAM.rail.n);
-    if (F === 'rail' && abriOn(st, 'nid')) add('fam', 1, U.nid.n);
     if (D.cat === 'melee' && abriOn(st, 'draisine')) add('lamp', 1, U.draisine.n);
-    if (D.cat === 'melee' && fl.farm) add('fam', 1, FAM.farm.n);
-    if (fl.tech && F === 'tech') add('fam', 1, FAM.tech.n);
-    if (fl.care && F === 'care') add('fam', 1, FAM.care.n);
-    if (D.cat === 'melee' && ally(st, 'hunt')) add('fam', 1, _t('Alliance'));
+    // renfort d'une carte voisine (Gros Couperet, Papy Ball-trap, Mécano) : deux cartes identiques ne se cumulent pas
+    for (const t of new Set(cells(v => U[v.t].renfort && duGroupe(u.t, U[v.t].renfort)).map(j => st.grid[j].t)))
+      add(
+        'syn',
+        1,
+        U[t].n,
+        cells(v => v.t === t),
+      );
+    if (D.binome) {
+      const S = cells(v => estSoigneur(v.t));
+      if (S.length) add('syn', 1, U[st.grid[S[0]].t].n, S);
+    }
     if (squad(st, i))
       add(
         'squad',
@@ -3767,7 +3937,6 @@ const Z = (() => {
         _t('Escouade'),
         cells(v => !!roleOf(v.t) && roleOf(v.t) !== roleOf(u.t)),
       );
-    if (F && fl[F] >= 2) add('fam', 1, _t`Équipe complète (${FAM[F].n})`);
     if (DOGS.includes(u.t)) {
       const H = cells(v => U[v.t].dogBoost);
       if (H.length) add('dog', 1, U[st.grid[H[0]].t].n, H);
@@ -3853,7 +4022,6 @@ const Z = (() => {
         edKill(st, u);
         if (hasEq(u, 'bandage')) cure(st, u, 1, u);
         if (talR(u, 'sang')) cure(st, u, 1, u);
-        if (D.cat === 'melee' && ally(st, 'fieldcare')) cure(st, u, 1, u);
         if (D.healKill)
           around(i).forEach(j => {
             const v = st.grid[j];
@@ -3864,7 +4032,7 @@ const Z = (() => {
           });
       }
     };
-    const pierce = D.cat === 'shoot' && ally(st, 'arsenal');
+    const parCoup = bonusParCoup(st, u);
     if (D.aoe) {
       let ts = inR();
       if (D.aoeMax)
@@ -3873,7 +4041,7 @@ const Z = (() => {
         // v445 : Fosse (Roi du pogo), plus la foule est dense, plus il frappe fort, et il se soigne sur chaque zombie touché
         if (D.fosse) dmg += Math.min(D.fosse, ts.filter(z => cheb(z.pos, i) <= 1).length);
         ts.forEach(z => {
-          got(hit(st, z, dmg, ev, i, pierce));
+          got(hit(st, z, dmg + parCoup + bonusRoute(st, z), ev, i));
           // v418 : le Géant de feu enflamme vraiment ses cibles (annoncé sur la carte, jamais appliqué)
           if (D.ignite) {
             if (z.hp > 0) z.burnT = Math.max(z.burnT || 0, D.ignite);
@@ -3902,7 +4070,8 @@ const Z = (() => {
       st.z
         .filter(o => o.hp > 0 && cheb(o.pos, at) <= 1)
         .forEach(o => {
-          got(hit(st, o, D.heavy && (ZT[o.k].boss || o.k === 'fat') ? dmg * D.heavy : dmg, ev, i, 1));
+          const coup = D.heavy && (ZT[o.k].boss || o.k === 'fat') ? dmg * D.heavy : dmg;
+          got(hit(st, o, coup + parCoup + bonusRoute(st, o), ev, i, 1));
           if (D.molo) o.burnT = Math.max(o.burnT || 0, 2);
         });
       // v418 : le cocktail allume l'essence et le gaz là où il tombe ; la roquette les fait sauter
@@ -3911,7 +4080,7 @@ const Z = (() => {
       return;
     }
     // le bonus (dmg − dégâts de base) compte une fois par attaque : il est réparti entre les tirs ou morsures
-    const H = D.hits || 1,
+    const H = coupsDe(st, i, u, D),
       bonus = Math.max(0, dmg - D.dmg),
       dh = h => D.dmg + Math.floor(bonus / H) + (h < bonus % H ? 1 : 0);
     const done = new Set();
@@ -3922,24 +4091,44 @@ const Z = (() => {
       if (!ts.length) break;
       const chien = CHIENS.has(baseOf(u.t));
       // v430 : Curée, un chien va d'abord sur un zombie qui saigne
-      ts.sort((a, b) => (chien ? bloody(st, b) - bloody(st, a) : 0) || cheb(a.pos, C) - cheb(b.pos, C) || a.hp - b.hp);
+      // la Lanceuse de couteaux va d'abord sur un zombie étourdi ou empoigné
+      const fixe = z => (z.etourdiT >= st.tick ? 1 : 0);
+      ts.sort(
+        (a, b) =>
+          (chien ? bloody(st, b) - bloody(st, a) : 0) ||
+          (D.cibleFixe ? fixe(b) - fixe(a) : 0) ||
+          cheb(a.pos, C) - cheb(b.pos, C) ||
+          a.hp - b.hp,
+      );
       const z = ts[0];
       done.add(z.id);
       const curee = chien && bloody(st, z) ? CUREE_DMG : 0;
       if (curee) comboUneFois(st, 'curee', ev, z.pos, _t('Curée !'), '#d8343a', 'sang', 'curee');
-      const xb = (hasEq(u, 'binoc') && manh(z.pos, i) > 2 ? 1 : 0) + (hasEq(u, 'torch') && z.hp >= z.max ? 1 : 0);
-      const exK = D.exec ? D.exec - (hasEq(u, 'ronin') ? 1 : 0) : hasEq(u, 'ronin') ? 4 : 0; // v283 : Le Ronin
+      const xb =
+        (hasEq(u, 'binoc') && manh(z.pos, i) > 2 ? 1 : 0) +
+        (hasEq(u, 'torch') && z.hp >= z.max ? 1 : 0) +
+        (D.cibleFixe && fixe(z) ? D.cibleFixe : 0) +
+        (D.ciblePiege && z.retenuT >= st.tick ? D.ciblePiege : 0) +
+        (h === 0 ? bonusRoute(st, z) : 0) +
+        parCoup;
+      const exK = D.exec
+        ? D.exec - (hasEq(u, 'ronin') ? 1 : 0)
+        : hasEq(u, 'ronin')
+          ? 4
+          : u.sabreN === st.night
+            ? SABRE_TOUS
+            : 0; // v283 : Le Ronin ; ou le sabre du Samouraï tombé
       const ex = exK && !ZT[z.k].boss && (u.exN = (u.exN || 0) + 1) % exK === 0;
       const shot = (D.heavy && (ZT[z.k].boss || z.k === 'fat') ? dh(h) * D.heavy : dh(h)) * huntMult(D, z) + xb + curee;
-      const killed = ex ? hit(st, z, z.hp + 9, ev, i, 1) : hit(st, z, shot, ev, i, pierce);
+      const killed = ex ? hit(st, z, z.hp + 9, ev, i, 1) : hit(st, z, shot, ev, i);
       ev.push({ i, k: 'fire' });
       got(killed);
       if (D.pierceBehind) {
         const zb = zombieBehind(st, i, z.pos);
-        if (zb) got(hit(st, zb, shot, ev, i, pierce));
+        if (zb) got(hit(st, zb, shot, ev, i));
       }
       if (D.stunShot && z.hp > 0 && !ZT[z.k].boss) {
-        z.cd += D.stunShot;
+        etourdir(st, z, D.stunShot);
         z.dazeT = st.tick + D.stunShot; // v421 : étourdi par la Dompteuse, il prend double dégâts
       }
       if (D.mark && z.hp > 0) z.markT = Math.max(z.markT || 0, D.mark + 1);
@@ -3949,36 +4138,30 @@ const Z = (() => {
       }
       if (D.brand && z.hp > 0)
         z.brand = Math.min(ZT[z.k].boss && !sansPlafond(st) ? BRAND_BOSS : 99, (z.brand || 0) + 1);
-      if ((D.ignite || (u.t === 'tesla' && ally(st, 'short'))) && z.hp > 0)
-        z.burnT = Math.max(z.burnT || 0, D.ignite || 3);
+      if (D.ignite && z.hp > 0) z.burnT = Math.max(z.burnT || 0, D.ignite);
       // v418 : un tir de feu allume la surface sous sa cible, un arc électrique passe dans l'eau
       if (D.ignite) igniteCell(st, z.pos, ev);
       if (D.elec) electrocute(st, z.pos, ev);
       // v445 : Clé de bras (Hercule), une attaque sur deux, le zombie empoigné perd D.grip tours (pas les boss)
       if (D.grip && z.hp > 0 && !ZT[z.k].boss && (u.gripN = (u.gripN || 0) + 1) % 2 === 1) {
-        z.cd += D.grip;
+        etourdir(st, z, D.grip);
         ev.push({ i: z.pos, k: 'skill', txt: _t('Clé de bras'), c: '#ffb35c' });
       }
       if (D.stun && z.hp > 0 && (u.t !== 'k9' || u.stunT !== st.tick)) {
-        z.cd += D.stun;
+        etourdir(st, z, D.stun);
         u.stunT = st.tick;
       }
-      if ((D.push || (D.cat === 'melee' && ally(st, 'patrol'))) && z.hp > 0 && !ZT[z.k].boss)
-        pushZombie(st, z, i, D, ev);
-      if ((D.feed || (D.cat === 'melee' && (st._fl || {}).farm >= 2)) && killed) cure(st, u, 1, u);
+      if (D.push && z.hp > 0 && !ZT[z.k].boss) pushZombie(st, z, i, D, ev);
+      if (D.feed && killed) cure(st, u, 1, u);
     }
     if (D.pin) pinZombies(st, i, u, D, ev, got);
   }
-  // soin d'un soigneur posé : bonus communs à tous les soins (faction, relique, dorée, escouade, talent)
-  const healBonus = (st, i, u, fl) =>
-    (fl.care ? 1 : 0) +
-    (hasR(st, 'chirurgien') ? 1 : 0) +
-    (u.gold || 0) +
-    (squad(st, i) ? 1 : 0) +
-    (talR(u, 'mains') ? 1 : 0);
+  // soin d'un soigneur posé : bonus communs à tous les soins (relique, dorée, escouade, talent)
+  const healBonus = (st, i, u) =>
+    (hasR(st, 'chirurgien') ? 1 : 0) + (u.gold || 0) + (squad(st, i) ? 1 : 0) + (talR(u, 'mains') ? 1 : 0);
   // v411 : rôles des soigneurs : zone ou groupe (toutes les unités proches), urgence, tanks, polyvalent (unités et défenses)
-  function healTurn(st, i, u, D, fl, ev) {
-    const bonus = healBonus(st, i, u, fl);
+  function healTurn(st, i, u, D, ev) {
+    const bonus = healBonus(st, i, u);
     if (D.zoneHeal) {
       const every = Math.max(1, (D.zoneEvery || 2) - (talR(u, 'secours') ? 1 : 0));
       if (st.tick % every) return;
@@ -4081,7 +4264,7 @@ const Z = (() => {
       for (const j of cells) {
         const v = j === n ? u : st.grid[j];
         if (!v || left <= 0) continue;
-        const d = Math.min(left, v.hp);
+        const d = murTient(st, v) ? 0 : Math.min(left, v.hp);
         v.hp -= d;
         ouch(st, v, d, d);
         left -= d;
@@ -4108,7 +4291,6 @@ const Z = (() => {
         return;
       }
     }
-    if (!T.boss && (st._fl || {}).police && famOf(u.t) === 'police') d = Math.max(1, d - 1);
     if (
       !T.boss &&
       isUnit(u.t) &&
@@ -4129,6 +4311,7 @@ const Z = (() => {
       );
     // plafond par coup (Agent anti-émeute, Sacs de sable) : appliqué en dernier, après tous les bonus (v133)
     if (D.cap && !T.boss) d = Math.min(d, D.cap);
+    if (murTient(st, u)) d = 0; // dernier souffle du Rempart du 7 h 12
     const tn = n,
       tu = u;
     if (d > 0) tu.hitT = st.tick; // v352 : Méditation du Moine
@@ -4159,16 +4342,13 @@ const Z = (() => {
       }
     }
     if (!ranged && u.t === 'fen' && pow) {
-      const el = (st._fl || {}).tech || 0;
       hit(st, z, shockDmg(st), ev, n);
       electrocute(st, z.pos, ev);
-      if (el >= 2) z.cd += 1;
-      if (ally(st, 'short')) z.burnT = Math.max(z.burnT || 0, 3);
     }
     if (!ranged && D.thorns && u.t !== 'fen') hit(st, z, D.thorns, ev, n);
     if (!ranged && D.stunHit && u.stunN !== st.night && !T.boss) {
       u.stunN = st.night;
-      z.cd += D.stunHit;
+      etourdir(st, z, D.stunHit);
       ev.push({ i: n, k: 'smoke' });
     }
     // riposte : une unité de corps à corps frappée au contact rend le coup aussitôt
@@ -4176,22 +4356,7 @@ const Z = (() => {
     const tourDeRiposte = st.night + ':' + (st.tick || 0);
     if (!ranged && D.cat === 'melee' && D.dmg && u.hp > 0 && z.hp > 0 && u.ripT !== tourDeRiposte) {
       u.ripT = tourDeRiposte;
-      const fl = st._fl || {};
-      if (
-        hit(
-          st,
-          z,
-          D.dmg +
-            unitDmg(u) +
-            (talR(u, 'rip') ? 2 : 0) +
-            sol(st, n, u) +
-            (fl.farm ? 1 : 0) +
-            (fl.care && famOf(u.t) === 'care' ? 1 : 0) +
-            (ally(st, 'hunt') ? 1 : 0),
-          ev,
-          n,
-        )
-      ) {
+      if (hit(st, z, D.dmg + unitDmg(u) + (talR(u, 'rip') ? 2 : 0) + sol(st, n, u), ev, n)) {
         u.kills = (u.kills || 0) + 1;
         u.nk = (u.nk || 0) + 1;
         edKill(st, u);
@@ -4260,8 +4425,6 @@ const Z = (() => {
   const isTechU = u => !!u && u.hp > 0 && !!(U[u.t] || {}).tech;
   const techCount = st => st.grid.filter(isTechU).length;
   const techBonus = st => (sansPlafond(st) ? techCount(st) : Math.min(TECH_MAX, techCount(st)));
-  // bonus de dégâts des pièges : faction Trappeurs
-  const trapBonus = st => [0, 2, 4][(st._fl || {}).trap || 0];
   // puissance d'un piège qui s'émousse : de départ (améliorations comprises), puis actuelle
   const trapBase = (st, u) => stat(st, u.t)[powerField(u.t)];
   const trapPower = (st, u) => (isDurableTrap(u) && u.pow != null ? u.pow : trapBase(st, u));
@@ -4374,8 +4537,7 @@ const Z = (() => {
   function enter(st, z, n, u, ev) {
     if (!u || U[u.t].block) return;
     const D = stat(st, u.t),
-      tb = trapBonus(st) + (plansNow(st).chicane.has(n) ? CHICANE_DMG : 0), // v459 : Chicane
-      mil = (st._fl || {}).mil >= 2 ? 3 : 0;
+      tb = plansNow(st).chicane.has(n) ? CHICANE_DMG : 0; // v459 : Chicane
     // un piège bloqué ne fait plus rien (le Trou de loup ouvert ralentit encore)
     if (u.off && !D.pit) return;
     // v430 : Ligne à haute tension, la ferraille reliée au Grillage électrifié électrocute qui marche dessus
@@ -4391,14 +4553,13 @@ const Z = (() => {
     if (dryFuel) z.cd += 1;
     // puissance du piège à ce passage (dégâts ou durée), lue avant qu'il s'émousse
     const pw = trapKind(u.t) === 'decay' ? trapPower(st, u) : 0;
-    if (D.cat === 'trap' && ally(st, 'incend')) z.burnT = Math.max(z.burnT || 0, 3);
     if (D.trap) {
       hit(st, z, pw + tb, ev, n);
       dullTrap(st, n, u, z.id);
     }
     if (D.mine) {
       dullTrap(st, n, u, z.id);
-      explode(st, n, pw + tb + mil, ev);
+      explode(st, n, pw + tb, ev);
     }
     if (D.spike) {
       hit(st, z, pw + tb, ev, n);
@@ -4410,7 +4571,7 @@ const Z = (() => {
     }
     if (D.clay) {
       dullTrap(st, n, u, z.id);
-      st.z.filter(o => o.hp > 0 && cheb(o.pos, n) <= 2).forEach(o => hit(st, o, pw + tb + mil, ev, n, 1));
+      st.z.filter(o => o.hp > 0 && cheb(o.pos, n) <= 2).forEach(o => hit(st, o, pw + tb, ev, n, 1));
       ev.push({ i: n, k: 'boom' });
       blastSurfaces(st, n, 2, ev);
     }
@@ -4427,6 +4588,7 @@ const Z = (() => {
     }
     if (D.net) {
       z.cd += pw;
+      z.retenuT = st.tick + pw;
       ev.push({ i: n, k: 'eat', zid: z.id });
       dullTrap(st, n, u, z.id);
     }
@@ -4443,6 +4605,7 @@ const Z = (() => {
     }
     if (D.bait) {
       z.cd += pw;
+      z.retenuT = st.tick + pw;
       saigne(st, n); // v430 : la viande crue laisse du sang : les chiens font curée
       ev.push({ i: n, k: 'eat', zid: z.id });
       dullTrap(st, n, u, z.id);
@@ -4487,9 +4650,7 @@ const Z = (() => {
     st._src = -1;
     st.wtick = (st.wtick || 0) + 1;
     const e = st.event.id,
-      pow = power(st),
-      fl = (st._fl = famLevels(st));
-    st._al = new Set(allies(st));
+      pow = power(st);
     if (st.rushT > 0) st.rushT--;
     st.pending = st.pending.filter(p => {
       if ((p.wave || 1) === (st.wave || 1) && p.at <= st.wtick) {
@@ -4514,11 +4675,17 @@ const Z = (() => {
     st._su = { t: 'x_burn' };
     for (const z of alive())
       if (z.burnT > 0) {
+        // dernier souffle du Cracheur de feu : chaque brûlure dure 2 tours de plus (une fois par brûlure)
+        if (st.braisesN === st.night && !z.braises) {
+          z.braises = 1;
+          z.burnT += BRAISES_TOURS;
+        }
         z.burnT--;
-        hit(st, z, 1 + (fl.pyro ? 1 : 0), ev, -1, 1);
-      }
+        z.bruleT = st.tick; // brûlé ce tour-ci, même si la flamme vient de s'éteindre
+        hit(st, z, 1, ev, -1, 1);
+      } else z.braises = 0;
     spreadFire(st, ev);
-    abriTick(st, ev, fl);
+    abriTick(st, ev);
     st._su = { t: 'x_bleed' };
     for (const z of alive())
       if (z.bleedT > 0) {
@@ -4565,15 +4732,12 @@ const Z = (() => {
           (st.rushT > 0 ? 1 : 0) +
           (D.cat === 'shoot' && cheb(i, C) <= 1 && radioSalvo(st) ? 1 : 0) +
           (talR(u, 'rafale') && st.tick % (talR(u, 'furie') ? 2 : 3) === 0 ? 1 : 0);
-        const F = famOf(u.t),
-          rng = Math.max(
+        const rng = Math.max(
             1,
             D.rng -
               (e === 'brume' && D.cat === 'shoot' ? 1 : 0) +
-              (D.cat === 'shoot' && ally(st, 'martial') ? 1 : 0) +
               ((TRAITS[u.trait] || {}).rngB || 0) +
-              (fl.police >= 2 && F === 'police' ? 1 : 0) +
-              (fl.comm && F === 'comm' && D.rng > 1 ? 1 : 0) +
+              porteeLiee(st, i, u) +
               (D.rng > 1 && hasEq(u, 'binoc') ? 1 : 0) +
               (D.cat === 'shoot' && D.rng > 1 && abriOn(st, 'tower') ? 1 : 0) +
               (D.railRng && onRoad(i) ? 1 : 0) +
@@ -4582,7 +4746,7 @@ const Z = (() => {
               (D.rng > 1 ? talR(u, 'lynx') : 0) +
               (e === 'brume' && D.cat === 'shoot' && hasEq(u, 'torch') ? 1 : 0),
           ),
-          dmg = D.dmg + dmgParts(st, i, fl, pow).reduce((a, p) => a + (p.s ? 0 : p.v), 0);
+          dmg = D.dmg + dmgParts(st, i, pow).reduce((a, p) => a + (p.s ? 0 : p.v), 0);
         // v136 : les tirs lents (Sniper…) reçoivent leurs bonus fixes multipliés par leur intervalle, pour ne pas perdre la moitié des bonus
         const bon = dmg - D.dmg,
           dmgF = D.every > 1 && bon > 0 ? D.dmg + bon * D.every : dmg;
@@ -4591,7 +4755,7 @@ const Z = (() => {
       if (D.rearmNear) rearmNearTraps(st, i, D.rearmNear, ev);
       // v373 : Inébranlable (tank), 1 PV tous les 2 tours
       if (talR(u, 'inebr') && st.tick % 2 === 0 && u.hp > 0 && u.hp < maxHp(st, u)) cure(st, u, 1, u);
-      if (D.heal) healTurn(st, i, u, D, fl, ev);
+      if (D.heal) healTurn(st, i, u, D, ev);
       if (D.mech && !D.mechAll) {
         // v411 : Mécano (blindage) : une défense pleine reste une cible tant que son bonus de PV max n'est pas atteint
         const wants = w => w.hp < maxHp(st, w) || (D.armorRep && (w.mhB || 0) < D.armorRep);
@@ -4605,7 +4769,6 @@ const Z = (() => {
           const w = repTarget(st, j),
             amt =
               (D.mech > 1 ? D.mech : 1) +
-              (fl.tech >= 2 ? 1 : 0) +
               (u.gold || 0) +
               (sol(st, i, u) ? 1 : 0) +
               (talR(u, 'cle') ? 1 : 0) +
@@ -4649,7 +4812,7 @@ const Z = (() => {
         around(i).forEach(j => {
           const v = st.grid[j];
           if (v && isUnit(v.t) && wantsHeal(st, v)) {
-            cure(st, v, 1 + (fl.care ? 1 : 0) + (hasR(st, 'chirurgien') ? 1 : 0), u);
+            cure(st, v, 1 + (hasR(st, 'chirurgien') ? 1 : 0), u);
             ev.push({ i: j, k: 'heal', src: i });
           }
         });
@@ -4658,7 +4821,7 @@ const Z = (() => {
           const v = repTarget(st, j);
           if (v && v.hp < maxHp(st, v) && repOK(st, j)) {
             repDone(st, j);
-            cure(st, v, 1 + (fl.tech >= 2 ? 1 : 0) + woodRep(v), u);
+            cure(st, v, 1 + woodRep(v), u);
             ev.push({ i: j, k: 'heal', src: i, rep: 1 });
           }
         });
@@ -4667,14 +4830,14 @@ const Z = (() => {
       if (D.pulse && st.tick % D.pulse === 0) {
         alive()
           .filter(z => cheb(z.pos, i) <= 2 && !ZT[z.k].boss)
-          .forEach(z => (z.cd += 1));
+          .forEach(z => etourdir(st, z, 1));
         ev.push({ i, k: 'smoke' });
       }
       if (D.aura && (D.auraFast || st.tick % 2 === 0))
         alive()
           .filter(z => cheb(z.pos, i) <= 1)
           .forEach(z => {
-            hit(st, z, (D.auraDmg || 1) + (fl.pyro ? 1 : 0), ev, i, 1);
+            hit(st, z, D.auraDmg || 1, ev, i, 1);
             z.burnT = Math.max(z.burnT || 0, 2);
           });
       // v276 : une flaque en feu enflamme les murs en bois voisins
@@ -4685,11 +4848,11 @@ const Z = (() => {
           .filter(z => z.pos === i)
           .forEach(z => {
             z.inFire = 1;
-            hit(st, z, D.burn + (fl.pyro ? 1 : 0) + (isFuel(u) ? pyromane(st) : 0), ev, i, 1);
+            hit(st, z, D.burn + (isFuel(u) ? pyromane(st) : 0), ev, i, 1);
           });
       if (D.whistle && st.tick % D.whistle === 0) {
         const zs = alive().filter(z => onRoad(z.pos) && !ZT[z.k].boss);
-        zs.forEach(z => (z.cd += 1));
+        zs.forEach(z => etourdir(st, z, 1));
         if (zs.length) ev.push({ i, k: 'horn' });
       }
       if (D.repel && st.tick % D.repel === 0) {
@@ -4713,17 +4876,22 @@ const Z = (() => {
       if (D.dyn && st.tick === 8 && !u.off) {
         spendTrap(st, i, u);
         st._su = u;
-        explode(st, i, D.dyn + trapBonus(st) + (fl.mil >= 2 ? 3 : 0), ev);
+        explode(st, i, D.dyn, ev);
         st._su = null;
       }
     }
     st._src = -1;
-    if (fl.rail >= 2 && st.tick % 5 === 0) {
-      const rw = alive().filter(z => !isEdge(z.pos) && rc(z.pos)[0] === MID && z.pos !== C),
-        cl = alive().filter(z => !isEdge(z.pos) && rc(z.pos)[1] === MID && z.pos !== C),
+    // Monsieur Terminus : un train passe régulièrement sur la route la plus chargée
+    const terminus = st.grid.find(u => u && u.hp > 0 && U[u.t].train);
+    if (terminus && st.tick % U[terminus.t].train === 0) {
+      const ligne = k => alive().filter(z => !isEdge(z.pos) && rc(z.pos)[k] === MID && z.pos !== C),
+        rw = ligne(0),
+        cl = ligne(1),
         zs = rw.length >= cl.length ? rw : cl;
       if (zs.length) {
-        zs.forEach(z => hit(st, z, 4, ev, -1, 1));
+        st._su = terminus;
+        zs.forEach(z => hit(st, z, TRAIN_DEGATS, ev, -1, 1));
+        st._su = null;
         ev.push({ i: C, k: 'horn' });
       }
     }
@@ -4830,9 +4998,13 @@ const Z = (() => {
             if (v && U[v.t].arena && v.hp > 0 && cheb(j, z.pos) <= 1)
               v.arena = Math.min(U[v.t].arena, (v.arena || 0) + 1); // v353 : +5 au plus
           });
-          if (fl.pyro >= 2 && (z.burnT > 0 || z.inFire)) {
+          // la Barmaid : un zombie qui meurt en brûlant explose
+          const alcool = Math.max(0, ...st.grid.map(v => (v && v.hp > 0 && U[v.t].alcool) || 0));
+          if (alcool && (z.burnT > 0 || z.inFire || z.bruleT === st.tick)) {
             st._su = { t: 'x_burn' };
-            st.z.filter(o => o.hp > 0 && o !== z && cheb(o.pos, z.pos) <= 1).forEach(o => hit(st, o, 2, ev, -1, 1));
+            st.z
+              .filter(o => o.hp > 0 && o !== z && cheb(o.pos, z.pos) <= 1)
+              .forEach(o => hit(st, o, alcool, ev, -1, 1));
             st._su = null;
             ev.push({ i: z.pos, k: 'boom' });
           }
@@ -4841,7 +5013,7 @@ const Z = (() => {
             around(z.pos).forEach(j => {
               const u = st.grid[j],
                 pd = mc(st, 'putride');
-              if (u && U[u.t].block) {
+              if (u && U[u.t].block && !murTient(st, u)) {
                 ouch(st, u, pd, u.hp);
                 u.hp -= pd;
                 ev.push({ i: j, txt: '−' + pd, k: 'bite', zid: z.id });
@@ -4952,23 +5124,9 @@ const Z = (() => {
         }
       }
     });
-    const fl = famLevels(st),
-      T = TIERS[st.tier] || TIERS.base;
-    const mutual = allies(st).includes('mutual');
-    if (mutual)
-      st.grid.forEach(u => {
-        if (u && U[u.t].block) u.hp = Math.min(maxHp(st, u), u.hp + 1);
-      });
-    const h =
-        st.grid.reduce((a, u) => a + ((u && U[u.t].cook) || 0), 0) +
-        (st.relics.includes('soupe') ? 1 : 0) +
-        (fl.comm ? 1 : 0) +
-        (mutual ? 1 : 0),
+    const T = TIERS[st.tier] || TIERS.base;
+    const h = st.grid.reduce((a, u) => a + ((u && U[u.t].cook) || 0), 0) + (st.relics.includes('soupe') ? 1 : 0),
       before = st.shelter;
-    if (fl.care >= 2)
-      st.grid.forEach(u => {
-        if (u && isUnit(u.t)) u.hp = Math.min(maxHp(st, u), u.hp + 2);
-      });
     st.shelter = Math.min(maxS(st), st.shelter + h);
     if (hasR(st, 'pacte')) st.shelter = Math.max(1, st.shelter - 1);
     if (hasR(st, 'cloche'))
@@ -5042,7 +5200,7 @@ const Z = (() => {
     st.spot = null;
   }
   // soins et réparations de l'abri, à chaque tour : l'unité la plus blessée, la défense la plus abîmée
-  function abriTick(st, ev, fl) {
+  function abriTick(st, ev) {
     if (abriOn(st, 'hospital')) {
       const j = mostHurt(
         st,
@@ -5050,7 +5208,7 @@ const Z = (() => {
         j => st.grid[j],
       );
       if (j >= 0) {
-        cure(st, st.grid[j], 1 + (fl.care ? 1 : 0) + (hasR(st, 'chirurgien') ? 1 : 0), { t: 'hospital' });
+        cure(st, st.grid[j], 1 + (hasR(st, 'chirurgien') ? 1 : 0), { t: 'hospital' });
         ev.push({ i: j, k: 'heal', src: C });
       }
     }
@@ -5063,7 +5221,7 @@ const Z = (() => {
       if (j >= 0) {
         repDone(st, j);
         const w = repTarget(st, j);
-        cure(st, w, 1 + (fl.tech >= 2 ? 1 : 0) + woodRep(w), { t: 'workshop' });
+        cure(st, w, 1 + woodRep(w), { t: 'workshop' });
         ev.push({ i: j, k: 'heal', src: C, rep: 1 });
       }
     }
@@ -5143,7 +5301,6 @@ const Z = (() => {
     const ev = [];
     st._su = { t };
     st.energy -= costOf(st, t);
-    st.disc = 1;
     st.freeCard = 0;
     const al = () => st.z.filter(z => z.hp > 0 && !isEdge(z.pos));
     if (t === 'grenade') explode(st, i, 10, ev);
@@ -5197,7 +5354,7 @@ const Z = (() => {
     if (t === 'tear') {
       al()
         .filter(z => cheb(z.pos, i) <= 1)
-        .forEach(z => (z.cd += 3));
+        .forEach(z => etourdir(st, z, 3));
       ev.push({ i, k: 'smoke' });
     }
     if (t === 'talkie') {
@@ -5230,7 +5387,7 @@ const Z = (() => {
     }
     if (t === 'storm') {
       al().forEach(z => {
-        z.cd += 3;
+        etourdir(st, z, 3);
         z.burnT = 0;
       });
       // v418 : l'orage éteint les flammes (les flaques d'essence restent) et la foudre tombe dans l'eau
@@ -5272,7 +5429,7 @@ const Z = (() => {
     }
     if (t === 'retard') {
       al().forEach(z => {
-        if (!ZT[z.k].boss) z.cd += 2;
+        if (!ZT[z.k].boss) etourdir(st, z, 2);
       });
       st.pending.forEach(p => {
         if (!ZT[p.k].boss) p.at += 2;
@@ -5282,7 +5439,7 @@ const Z = (() => {
     if (t === 'coupsif') {
       al()
         .filter(z => cheb(z.pos, i) <= 2 && !ZT[z.k].boss)
-        .forEach(z => (z.cd += 2));
+        .forEach(z => etourdir(st, z, 2));
       ev.push({ i, k: 'smoke' });
     }
     // v428 : Extincteur, gèle et éteint la zone visée
@@ -5291,7 +5448,7 @@ const Z = (() => {
         .filter(z => cheb(z.pos, i) <= 1)
         .forEach(z => {
           z.gelT = ZT[z.k].boss ? 1 : 2;
-          z.cd += z.gelT;
+          etourdir(st, z, z.gelT);
           z.burnT = 0;
         });
       [i, ...around(i)].forEach(j => {
@@ -5539,11 +5696,17 @@ const Z = (() => {
     runNight,
     drawCount,
     eqKept,
-    FAM,
-    CHIEF,
-    famOf,
-    famCounts,
-    famLevels,
+    TOURELLES,
+    enter,
+    POSES,
+    SOUFFLES,
+    lienChien: estChien,
+    lienAvec,
+    liensDe,
+    unitesLiees,
+    coupsDe,
+    porteeLiee,
+    murTient,
     TIERS,
     nightOffers,
     nightChoice,
@@ -5568,8 +5731,6 @@ const Z = (() => {
     named,
     maxHp,
     sol,
-    ALLY,
-    ALLY_MIN,
     isFuel,
     lose,
     fuelLit,
@@ -5589,7 +5750,6 @@ const Z = (() => {
     COMBO_KEYS,
     comboRecord,
     comboMedal,
-    allies,
     wallGroup,
     LEGACY_KILLS,
     legacies,
@@ -5668,7 +5828,6 @@ const Z = (() => {
     recall,
     canPlaceBench,
     placeBench,
-    famLevel,
   };
 })();
 if (typeof module !== 'undefined') module.exports = Z;

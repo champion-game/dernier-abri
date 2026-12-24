@@ -155,18 +155,11 @@ const RULES = [
       ),
   ],
   [
-    'fam',
+    'liens',
     'medal',
-    _t('Les factions'),
+    _t('Les cartes qui s’entraident'),
     () =>
-      _t`<p>Chaque faction a 2 bonus : à 2 survivants, puis à 5 (équipe complète). Seuls les survivants comptent (humains et chiens). Son Chef légendaire compte pour 2.</p><div class="deck">${Object.keys(
-        Z.FAM,
-      )
-        .map(k => {
-          const f = Z.FAM[k];
-          return `<div class="dk"><span class="fic">${ink(k)}</span><span><b>${f.n}</b>${f.lv[0]} : ${f.d[0]}. ${f.lv[1]} : ${f.d[1]}.</span></div>`;
-        })
-        .join('')}</div>`,
+      _t`<p>Certaines cartes en aident d’autres. L’effet est écrit sur la carte.</p><p><b>Renfort</b> : il agit tant que la carte est sur le plateau. <b>Voisin</b> veut dire une des 8 cases autour.</p><p><b>À la pose</b> : il agit quand tu poses la carte depuis ta main. La déplacer ou la rappeler ne le redonne pas.</p><p><b>Dernier souffle</b> : il agit quand l’unité tombe pendant la nuit, même si elle part se reposer en réserve.</p><p>Les <b>Tourelles</b> sont la Tourelle à jante, la Tourelle-caméra et la Tour à éclairs. Deux cartes identiques ne cumulent pas leur renfort.</p>`,
   ],
   [
     'fusion',

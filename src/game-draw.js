@@ -2631,7 +2631,7 @@ const LOOK = {
   cook: { body: '#f2f2f2', w: 'ladle', head: 'hat', one: 1 },
   mech: { body: '#2f5d8a', w: 'wrench', head: 'cap', hc: '#24476a', one: 1, extra: 'grease' },
   lead: { body: '#4b6b3a', w: 'pistol', head: 'cap', hc: '#2c3a22', extra: 'belt', one: 1 },
-  // chefs : tenue de leur faction, avec un insigne doré
+  // chefs : avec un insigne doré
   riot: { body: '#2a3346', w: 'baton', head: 'helmet', hc: '#1e2633', extra: 'shield', one: 1 },
   swat: { body: '#1c2128', w: 'sniper', head: 'helmet', hc: '#14181d', extra: 'vest' },
   pharma: { body: '#d9efe6', w: 'bag', hc: '#3a2a1a', extra: 'cross', one: 1 },
@@ -2651,7 +2651,7 @@ const LOOK = {
   chief_tech: { body: '#2a4f78', w: 'wrench', head: 'helmet', hc: '#e0b23a', one: 1, extra: 'grease', chief: 1 },
   chief_comm: { body: '#5a4a6a', w: 'pistol', hc: '#d8d8d8', one: 1, chief: 1 },
   rocket: { body: '#4a5236', w: 'rocket', head: 'helmet', hc: '#3a4230', pack: '#5a4128' },
-  // combattants des factions de soutien
+  // combattants de soutien
   amb: { body: '#e8e4d8', w: 'none', head: 'cap', hc: '#c0392b', extra: 'cross' },
   doc: { body: '#f2f2f2', w: 'pistol', hc: '#3a2a1a', extra: 'cross', one: 1 },
   orderly: { body: '#7ab0a0', w: 'baton', head: 'bald', extra: 'cross', one: 1 },
@@ -8111,11 +8111,10 @@ function placeGain(t) {
   const tt = Z.baseOf(t),
     ed = Z.edOf(t);
   const tot = () => {
-    const fl = Z.famLevels(G);
     let s = 0;
     G.grid.forEach((u, j) => {
       if (u && Z.U[u.t] && Z.stat(G, u.t).dmg)
-        Z.dmgParts(G, j, fl).forEach(p => {
+        Z.dmgParts(G, j).forEach(p => {
           if (POSK.includes(p.k)) s += p.v;
         });
     });
