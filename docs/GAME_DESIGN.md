@@ -177,7 +177,7 @@ Chaque tank a un rôle de combo différent (en plus de l’attirance commune des
 - **Le Convoi des secours** — Brancard blindé : un voisin qui tombe sous 3 PV reçoit 5 PV de bouclier, une fois par nuit (l’Évacuation a été jugée trop forte).
 - **Les Chiens farceurs** — Esquive : leur blocage (1 coup sur 3) devient une esquive, et le zombie se blesse (3 dégâts).
 
-## Les synergies entre cartes (24/12/2026, remplacent les factions)
+## Les synergies entre cartes (v468, 24/12/2026, remplacent les factions)
 
 Décision d’Amine : plus de factions (trop nombreuses, noms qui n’allaient pas aux dessins). Les bonus sont écrits directement sur les cartes. Trois mots-clés :
 - **Renfort** : actif tant que la carte est sur le plateau (« voisin » = les 8 cases autour). Deux cartes identiques ne se cumulent pas ;
