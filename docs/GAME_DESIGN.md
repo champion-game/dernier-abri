@@ -1347,3 +1347,9 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
 - Chaque action a toujours la même place : en haut l’action du moment (Talents, en doré avec le nombre de points ; ou Réarmer pour un piège bloqué, 1 énergie), à droite Déplacer, en bas Fiche (la carte en grand), à gauche ce qui retire l’élément (Rappeler pour une unité, Désamorcer en rouge pour un piège). Au bord de l’écran, un bouton prend la première place libre.
 - Pendant la pause de la nuit : Déplacer et Fiche seulement. Toucher une case bleue déplace toujours l’élément directement ; « Déplacer » replie la roue pour dégager les cases. Retoucher l’élément ferme la roue.
 - v464 (demande d’Amine) : boutons rapprochés de l’élément (ils touchent sa case) et reste du plateau légèrement flouté et assombri pour les faire ressortir (sans flou en Mode économie).
+
+## Plateau fait dans Blender (v469, 24/12/2026, validé par Amine)
+
+- Le sol du plateau (téléphone `plateau-mur.webp`, PC `plateau-herbe.webp`) est rendu dans Blender au lieu d’être dessiné, avec exactement le même calage des cases : pelouse verte inspirée du dessin d’Amine (dalles à joint noir, liseré clair, clou d’angle, traces de terre, touffes jaunes, fleurs blanches), routes brunes à tirets crème, palissade aux couleurs des panneaux (planches charbon veinées, brides d’acier rivetées, blocs d’acier aux coins, contour noir). PC : buissons et cadre d’acier autour. Outils et commandes : `tools/blender/README.md`.
+- Téléphone : la palissade reçoit la même nuit que l’intérieur (obscurité percée par les lumières, brume du bord) au lieu d’un voile uni ; les zombies de l’anneau restent cachés derrière.
+- Suite proposée (à valider) : étape 2, variantes rendues à l’avance (palissade abîmée selon les PV de l’abri, nuit rouge) ; étape 3, plateau en 3D en direct (essai).
