@@ -3311,9 +3311,14 @@ const Z = (() => {
       const m = st._su || (src >= 0 ? st.grid[src] : null);
       if (m && hasEq(m, 'mutagen')) d *= 2; // v284 : Mutation génétique
     }
+    // v473 : un coup entièrement arrêté par l'armure (Blindé, Carapace) s'affiche « Blindé ! » au lieu de « 0 »
+    let arrete = false;
     if (!fire) {
       const a = (ZT[z.k].armor || 0) + (z.k === 'walk' ? Math.min(3, mc(st, 'carapace')) : 0);
-      if (a) d = Math.max(0, d - a);
+      if (a) {
+        arrete = d > 0 && d <= a;
+        d = Math.max(0, d - a);
+      }
     }
     // v428 : un zombie gelé (Extincteur) se brise au premier gros coup
     if (z.gelT > 0 && d >= GEL_BRIS) {
@@ -3326,7 +3331,7 @@ const Z = (() => {
     z.hp -= d;
     if (was > 0 && z.hp <= 0) saigne(st, z.pos); // v430 : un zombie tué laisse du sang
     if (d > (st.coupFort || 0)) st.coupFort = d; // v421 : plus gros coup de la partie (fiche de fin)
-    ev.push({ i: z.pos, txt: d ? '−' + d : '0', k: 'hit', zid: z.id, src });
+    ev.push({ i: z.pos, txt: d ? '−' + d : arrete ? _t('Blindé !') : '0', k: 'hit', zid: z.id, src });
     const su = st._su || (src >= 0 ? st.grid[src] : null);
     if (su && was > 0) {
       mtr(st, su, 'dmg', Math.min(d, was));

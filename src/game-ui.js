@@ -214,7 +214,16 @@ function playEventsBase(ev, types, now) {
           tp.x,
           tp.y,
           e.txt,
-          enorme ? '#ff8a1e' : dm >= 10 ? '#ff3b2a' : dm >= 4 ? '#ffd25a' : '#ffffff',
+          // v473 : « Blindé ! » (coup arrêté par l'armure) en gris acier
+          !dm && e.txt !== '0'
+            ? '#a9c0d4'
+            : enorme
+              ? '#ff8a1e'
+              : dm >= 10
+                ? '#ff3b2a'
+                : dm >= 4
+                  ? '#ffd25a'
+                  : '#ffffff',
           enorme ? 42 : dm >= 10 ? 26 : dm >= 4 ? 17 : 13,
           1, // v452 : les chiffres de dégâts restent toujours (Amine)
         );

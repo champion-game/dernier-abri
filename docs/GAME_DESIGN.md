@@ -457,7 +457,7 @@ Les zombies sont peu nombreux mais coriaces : ils doivent arriver jusqu'aux déf
 | Chien zombie | 4 | avance chaque tour | 1 | rapide et fragile |
 | Rampant | 8 | avance tous les 2 tours | 1 | passe sous les défenses (barricades, épaves…) |
 | Cracheur | 11 | avance tous les 2 tours | 1 | crache sur ce qui est à 2 cases devant lui ; après 3 crachats sur une défense, il avance au contact (v138) |
-| Blindé | 19 | avance tous les 2 tours | 1 | encaisse 1 dégât de moins par coup, sauf le feu |
+| Blindé | 19 | avance tous les 2 tours | 1 | encaisse 1 dégât de moins par coup, sauf le feu (un coup réduit à 0 affiche « Blindé ! », v473 ; pas de minimum, choix d’Amine) |
 | Hurleur | 15 | avance tous les 2 tours | 1 | appelle 2 rôdeurs en mourant |
 | Le Colosse | 112 | avance tous les 3 tours | 2 | boss de la nuit 10 : détruit une défense d’un coup et frappe l’abri sans mourir |
 

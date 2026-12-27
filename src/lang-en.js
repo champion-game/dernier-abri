@@ -2326,6 +2326,7 @@ I18N.en = {
   'Contre-choc': 'Backlash',
   'Je te couvre !': 'I got you!',
   'Esquive !': 'Dodge!',
+  'Blindé !': 'Armored!',
   Bouclier: 'Shield',
   // v358 : portée +1 des tireurs
   '5 · P5': '5 · R5',
