@@ -7422,6 +7422,62 @@ function suivreEtatPage(ecranOuvert) {
   document.documentElement.classList.toggle('nuit-active', !!S.busy);
   document.documentElement.classList.toggle('ecran-ouvert', ecranOuvert);
 }
+// Version pixel art : chaque image du plateau est ramenée à une palette fixe de 44 couleurs (ENDESGA 32, palette libre
+// de droits, plus 12 tons du plateau). Des aplats francs au lieu des dégradés : c'est ce qui fait « pixel art » plutôt
+// que « image floue ». Table de 32 768 entrées (5 bits par couleur) calculée une fois, puis une lecture par pixel.
+const PALETTE_RETRO = (
+  '181425,262b44,3a4466,5a6988,8b9bb4,c0cbdc,ffffff,3e2731,733e39,b86f50,c28569,e4a672,ead4aa,e8b796,a22633,e43b44,' +
+  'be4a2f,d77643,f77622,feae34,fee761,63c74d,3e8948,265c42,193c3e,124e89,0099db,2ce8f5,ff0044,68386c,b55088,f6757a,' +
+  '487600,8d932f,91bb00,c69f00,725410,1b5400,950101,476839,a99e40,69641e,bcb455,7f8a3a'
+)
+  .split(',')
+  .map(h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]);
+let TABLE_RETRO = null;
+function tableRetro() {
+  const t = new Uint32Array(32768);
+  for (let i = 0; i < 32768; i++) {
+    const r = ((i >> 10) & 31) * 8.226,
+      g = ((i >> 5) & 31) * 8.226,
+      b = (i & 31) * 8.226;
+    let best = 0,
+      dmin = 1e9;
+    for (let k = 0; k < PALETTE_RETRO.length; k++) {
+      const c = PALETTE_RETRO[k],
+        rm = (r + c[0]) / 2,
+        dr = r - c[0],
+        dg = g - c[1],
+        db = b - c[2],
+        // distance « redmean » : plus proche de l'œil qu'une simple distance RVB
+        d = (2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db;
+      if (d < dmin) {
+        dmin = d;
+        best = k;
+      }
+    }
+    const c = PALETTE_RETRO[best];
+    t[i] = 0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0]; // ordre des octets d'un pixel en mémoire (petit-boutiste)
+  }
+  return t;
+}
+function paletteRetro() {
+  try {
+    if (!TABLE_RETRO) TABLE_RETRO = tableRetro();
+    const w = cv.width,
+      h = cv.height;
+    if (!w || !h) return;
+    const im = ctx.getImageData(0, 0, w, h),
+      px = new Uint32Array(im.data.buffer);
+    for (let i = 0; i < px.length; i++) {
+      const v = px[i];
+      if (v >>> 24 < 128) {
+        px[i] = 0; // bord du plateau : plein ou vide, jamais à moitié transparent
+        continue;
+      }
+      px[i] = TABLE_RETRO[((v & 0xf8) << 7) | ((v >> 6) & 0x3e0) | ((v >> 19) & 31)];
+    }
+    ctx.putImageData(im, 0, 0);
+  } catch (e) {}
+}
 function frame(now) {
   requestAnimationFrame(frame);
   // v403 : un écran ouvert par-dessus le plateau (aube, choix de carte, menus) le cache presque entièrement : on ne le
@@ -7435,6 +7491,7 @@ function frame(now) {
   try {
     const debutImage = performance.now();
     frameInner(now);
+    if (PIXEL_ART) paletteRetro();
     if (window.MESURE_PLATEAU) window.MESURE_PLATEAU(performance.now() - debutImage); // compteur ?perf=1 (game-3d.js)
   } catch (e) {
     ctx.restore && ctx.setTransform(1, 0, 0, 1, 0, 0);

@@ -11,19 +11,19 @@ from PIL import Image, ImageEnhance
 
 # dossier : (largeur visée en « gros pixels » ou None pour diviser la taille par `pas`, nombre de couleurs, pas)
 REGLES = {
-    'assets/art/cards': (128, 32, None),
-    'assets/art_min/cards': (128, 32, None),
-    'assets/cards_cartoon': (128, 32, None),
-    'assets/cards_min': (128, 32, None),
+    'assets/art/cards': (64, 20, None),
+    'assets/art_min/cards': (64, 20, None),
+    'assets/cards_cartoon': (64, 20, None),
+    'assets/cards_min': (64, 20, None),
     # les sprites du plateau ne sont pas transformés ici : le plateau entier est déjà dessiné en basse résolution
-    'assets/art/relics': (48, 16, None),
-    'assets/art/talents': (48, 16, None),
-    'assets/art/ui': (None, 24, 4),
-    'assets/art/ui/pack': (None, 16, 3),
-    'assets/art/ui/pack2': (None, 16, 3),
-    'assets/art/ui/pack2/css': (None, 16, 3),
-    'assets/ui': (None, 20, 4),
-    'assets/boot': (None, 24, 4),
+    'assets/art/relics': (32, 12, None),
+    'assets/art/talents': (32, 12, None),
+    'assets/art/ui': (None, 20, 7),
+    'assets/art/ui/pack': (None, 12, 5),
+    'assets/art/ui/pack2': (None, 12, 5),
+    'assets/art/ui/pack2/css': (None, 12, 5),
+    'assets/ui': (None, 16, 7),
+    'assets/boot': (None, 20, 6),
 }
 
 
@@ -44,7 +44,7 @@ def pixeliser(chemin, largeur, couleurs, pas):
     rgb = Image.alpha_composite(fond, petit).convert('RGB')
     rgb = ImageEnhance.Color(rgb).enhance(1.18)
     rgb = ImageEnhance.Contrast(rgb).enhance(1.08)
-    if largeur and largeur >= 96:  # illustrations de cartes seulement : sur les petites images, l'accentuation fait du bruit
+    if largeur and largeur >= 64:  # illustrations de cartes seulement : sur les petites images, l'accentuation fait du bruit
         rgb = ImageEnhance.Sharpness(rgb).enhance(1.6)
     pal = rgb.quantize(colors=couleurs, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE).convert('RGB')
     sortie = pal.convert('RGBA')
