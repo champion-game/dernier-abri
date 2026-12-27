@@ -416,13 +416,20 @@ addEventListener('resize', () => setTimeout(axLay, 50));
 // v296 : plateau à palissade (téléphone) : le canvas est découpé sur les 9 × 9 cases et les bouts des routes
 // (les zombies y entrent), sinon sa lumière blanchit la palissade et les coins
 // bouts des quatre routes, dans les ouvertures de la palissade (transparentes sur l'image), en px du canvas (k = px par unité)
+// v472 : la route s'arrête là où elle s'arrête sur l'image (bord extérieur de la palissade) ; au-delà, l'ouverture
+// reste transparente et laisse voir le décor (avant : un rectangle de terre dépassait de la palissade, vu sur PC par Amine)
+const ROUTE_MUR = { haut: 79, bas: 1171, gauche: 61, droite: 1194 }; // px de plateau-mur.webp (1254 × 1254)
 function axMurRoads(g, k, color) {
   const mid = Math.floor(Z.N / 2) * T * k,
-    x0 = AXI.ox * k,
-    y0 = AXI.oy * k;
+    sx = (AXI.iw * k) / AXI.w,
+    sy = (AXI.ih * k) / AXI.h,
+    x0 = AXI.ox * k + ROUTE_MUR.gauche * sx,
+    x1 = AXI.ox * k + ROUTE_MUR.droite * sx,
+    y0 = AXI.oy * k + ROUTE_MUR.haut * sy,
+    y1 = AXI.oy * k + ROUTE_MUR.bas * sy;
   g.fillStyle = color;
-  g.fillRect(mid, y0, T * k, AXI.ih * k);
-  g.fillRect(x0, mid, AXI.iw * k, T * k);
+  g.fillRect(mid, y0, T * k, y1 - y0);
+  g.fillRect(x0, mid, x1 - x0, T * k);
 }
 function axMurMask() {
   const k = cv.width / L,
