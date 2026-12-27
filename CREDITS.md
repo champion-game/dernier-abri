@@ -26,6 +26,7 @@
 
 - **Special Elite** (Astigmatic) et **Atkinson Hyperlegible** (Braille Institute) : licence SIL Open Font License 1.1, fichiers dans `assets/fonts/`.
 - **Oswald** (The Oswald Project Authors) : licence SIL Open Font License 1.1, `assets/fonts/oswald-600*.woff2`, titres et boutons du style artiste.
+- **Pixelify Sans** (The Pixelify Sans Project Authors, Stefie Justprince) : licence SIL Open Font License 1.1, `assets/fonts/pixelify-*.woff2`, version pixel art (branche d'essai).
 - **Creepster** (Sideshow) : licence SIL Open Font License 1.1, `assets/fonts/creepster.woff2`, bouton « Affronter la nuit ».
 
 # Bibliothèques

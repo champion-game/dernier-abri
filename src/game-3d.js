@@ -212,6 +212,12 @@
         large = cv.clientWidth || Math.min(innerWidth, innerHeight);
       ech = (dpr * large) / (L + 2 * PADU);
     } catch (e) {}
+    // pixel art : la case 3D est rendue à la taille exacte de ses gros pixels sur le plateau, puis posée sans lissage
+    if (PIXEL_ART)
+      return Math.max(
+        16,
+        Math.round((pxPlateau * pixelDpr(cv.clientWidth || 390) * ech) / Math.min(2, devicePixelRatio || 1) / 2) * 2,
+      );
     const voulu = pxPlateau * ech * (TELEPHONE ? 1.2 : 1.05);
     return Math.round(Math.max(base, Math.min(max, voulu)) / 4) * 4;
   }
@@ -702,7 +708,7 @@
       copie = creerCopie2D();
     const rendu = new THREE.WebGLRenderer({
       canvas: toile,
-      antialias: !TELEPHONE,
+      antialias: !TELEPHONE && !PIXEL_ART,
       alpha: true,
       preserveDrawingBuffer: false,
     });
@@ -1098,7 +1104,7 @@
       copie = creerCopie2D();
     const rendu = new THREE.WebGLRenderer({
       canvas: toile,
-      antialias: !TELEPHONE,
+      antialias: !TELEPHONE && !PIXEL_ART,
       alpha: true,
       preserveDrawingBuffer: false,
     });
@@ -1775,7 +1781,7 @@
     const toile = document.createElement('canvas');
     const rendu = new THREE.WebGLRenderer({
       canvas: toile,
-      antialias: !TELEPHONE,
+      antialias: !TELEPHONE && !PIXEL_ART,
       alpha: true,
       preserveDrawingBuffer: true,
     });

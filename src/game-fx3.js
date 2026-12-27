@@ -495,7 +495,7 @@ function fx3Layer() {
         if (!c.taille || now - c.taille.t > 500) c.taille = { t: now, W: c.clientWidth, H: c.clientHeight };
         const W = c.taille.W,
           H = c.taille.H,
-          dpr = 1,
+          dpr = PIXEL_ART ? pixelDpr(cv.clientWidth || W) : 1, // pixel art : gouttes en gros pixels, comme le plateau
           w = Math.round(W * dpr),
           h = Math.round(H * dpr);
         if (c.width !== w || c.height !== h) {

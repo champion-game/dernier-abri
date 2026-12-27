@@ -754,7 +754,7 @@ function axFarDraw(cv) {
   const W = cv.clientWidth,
     H = cv.clientHeight;
   if (!W || !H) return;
-  const dpr = Math.min(2, OPT.eco ? 1 : devicePixelRatio || 1),
+  const dpr = PIXEL_ART ? pixelDpr(cv.clientWidth || W) : Math.min(2, OPT.eco ? 1 : devicePixelRatio || 1),
     w = Math.round(W * dpr),
     h = Math.round(H * dpr);
   if (cv.width !== w || cv.height !== h) {

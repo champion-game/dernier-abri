@@ -765,10 +765,36 @@ const art = t => {
   return u ? `<span class="art" style="background-image:url('${u}')"></span>` : svg(t);
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
+// Version pixel art (essai sur branche, pas sur main) : plateau en basse résolution agrandi sans lissage, images
+// transformées par tools/pixel-art.py, police pixel. ?pixel=0 dans l'adresse pour revoir le jeu normal (sauf les images).
+const PIXEL_ART = !/[?&]pixel=0/.test(location.search);
+// rapport pixels de la toile / points CSS : le plateau garde environ 200 « gros pixels » de large, et chaque gros pixel
+// couvre un nombre entier de pixels de l'écran (3 sur un téléphone, 3 ou 4 sur ordinateur) : tous ont la même taille
+function pixelDpr(largeurCss) {
+  const ecran = Math.min(3, devicePixelRatio || 1);
+  return ecran / Math.max(2, Math.round((largeurCss * ecran) / 220));
+}
+if (PIXEL_ART) {
+  document.documentElement.classList.add('pixel');
+  // aucun lissage quand une image est agrandie ou réduite sur une toile : des pixels francs partout
+  try {
+    const proto = CanvasRenderingContext2D.prototype,
+      lissage = Object.getOwnPropertyDescriptor(proto, 'imageSmoothingEnabled');
+    Object.defineProperty(proto, 'imageSmoothingEnabled', {
+      get() {
+        return lissage.get.call(this);
+      },
+      set() {
+        lissage.set.call(this, false);
+      },
+      configurable: true,
+    });
+  } catch (e) {}
+}
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
 const VERSION = 'v470 · 24/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
-const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
+const FONT_CHIFFRE = PIXEL_ART ? '"Pixelify Sans", "Oswald", sans-serif' : '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
    (.github/workflows/itch.yml). « ?demo » dans l'adresse l'active aussi, pour essayer. Règles : Z.setDemo (engine.js). */
 var DEMO_BUILD = false;

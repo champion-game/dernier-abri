@@ -34,7 +34,7 @@ function fit() {
     setTimeout(drawWoods, 0);
   }
   // v400 : 2 pixels par point partout (l'essai à 1,5 sur téléphone, v399, se voyait : image pixelisée)
-  DPR = Math.min(OPT.eco ? 1 : 2, devicePixelRatio || 1);
+  DPR = PIXEL_ART ? pixelDpr(w) : Math.min(OPT.eco ? 1 : 2, devicePixelRatio || 1);
   const px = Math.round(w * DPR);
   if (cv.width !== px) {
     cv.width = cv.height = px;
@@ -1232,7 +1232,7 @@ function drawWoods(force) {
   const W = w.clientWidth,
     H = w.clientHeight;
   if (!W || !H || getComputedStyle(w).display === 'none') return;
-  const d = Math.min(2, devicePixelRatio || 1);
+  const d = PIXEL_ART ? pixelDpr(cv.clientWidth || W) : Math.min(2, devicePixelRatio || 1);
   if (force !== true && w.width === Math.round(W * d) && w.height === Math.round(H * d) && w.dataset.b === BIOME)
     return;
   w.width = Math.round(W * d);
