@@ -1352,3 +1352,5 @@ Inspiré des jeux à succès (Balatro, Vampire Survivors : on débloque par des 
 
 - Le plateau rendu dans Blender (v469) est retiré : Amine préfère ses plateaux dessinés.
 - Le téléphone reprend le même plateau que le PC (`plateau-herbe.webp`, palissade et buissons autour, zombies visibles qui arrivent) au lieu du plateau à palissade sans forêt (`plateau-mur.webp`, v296-v298) ; celui-ci reste dans les fichiers, réactivable par `PLATEAU_MUR` dans `src/game-artx.js`.
+
+- **v471 (27/12, correction d'Amine : c'était l'inverse)** : c'est le plateau à palissade du téléphone (`plateau-mur.webp`) qui sert partout, ordinateur compris ; `plateau-herbe.webp` ne sert plus. Sur ordinateur, on ne voit donc plus les zombies arriver dans les buissons (`#axFar` masqué avec la palissade).

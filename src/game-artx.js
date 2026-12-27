@@ -13,11 +13,8 @@ const AXI = AXIm(1254, 1254, 84.7, 88.8, 248, 204);
 const axPalWant = () => (ART_NEW.ui || []).includes('plateau-herbe.webp');
 // v296 : sur téléphone (portrait, et paysage depuis la v298), plateau à palissade sans forêt (plateau-mur.webp, 1254 × 1254 px, cases de 120,2 × 116,1 px
 // à partir de (88, 104)) : la palissade couvre l'anneau d'où arrivent les zombies, le plateau prend toute la largeur (html.axmur)
-// v470 (choix d'Amine) : le téléphone reprend le même plateau que le PC (plateau-herbe.webp, buissons autour) ;
-// le plateau à palissade reste disponible ici en passant PLATEAU_MUR à true
-const PLATEAU_MUR = false;
-const axMurWant = () =>
-  PLATEAU_MUR && axPalWant() && (ART_NEW.ui || []).includes('plateau-mur.webp') && !DE.classList.contains('felton');
+// v471 (choix d'Amine) : le plateau à palissade du téléphone sert partout, ordinateur compris
+const axMurWant = () => axPalWant() && (ART_NEW.ui || []).includes('plateau-mur.webp');
 function axPalSet() {
   const on = axPalWant(),
     mur = on && axMurWant();
