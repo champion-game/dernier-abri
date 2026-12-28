@@ -9,6 +9,7 @@ function ficheData() {
     rs = Object.values(m),
     by = {};
   let dmg = 0;
+  // v474 : seules les vraies cartes peuvent être MVP (le défi du jour compte aussi des éléments sans carte : la fiche plantait)
   rs.forEach(r => {
     dmg += r.dmg || 0;
     const b = by[r.t] || (by[r.t] = { t: r.t, dmg: 0, kills: 0 });
@@ -17,16 +18,16 @@ function ficheData() {
   });
   const card =
     Object.values(by)
-      .filter(b => b.dmg > 0)
+      .filter(b => b.dmg > 0 && Z.U[b.t])
       .sort((a, b) => b.dmg - a.dmg)[0] || null;
   // survivant MVP : un survivant nommé (éliminations, soins comptent double) ; sinon la défense qui a le plus encaissé
   const sv = rs
-    .filter(r => r.name)
+    .filter(r => r.name && Z.U[r.t])
     .map(r => ({ ...r, sc: (r.kills || 0) * 2 + (r.hg || 0) }))
     .sort((a, b) => b.sc - a.sc)[0];
   const wall =
     !sv || !sv.sc
-      ? rs.filter(r => r.tak > 0 && (!card || r.t !== card.t)).sort((a, b) => b.tak - a.tak)[0] || null
+      ? rs.filter(r => r.tak > 0 && Z.U[r.t] && (!card || r.t !== card.t)).sort((a, b) => b.tak - a.tak)[0] || null
       : null;
   const deck = deckList(),
     types = [...new Set(deck)];
@@ -59,21 +60,34 @@ function ficheData() {
   };
 }
 const fStamp = d =>
-  d.kind === 'win'
-    ? [_t('SECOURU'), _t`NUIT ${d.night}`]
-    : d.kind === 'demo'
-      ? [_t('DÉMO'), _t('TERMINÉE')]
-      : [_t('TOMBÉ'), _t`NUIT ${d.night}`];
+  d.daily
+    ? [d.kind === 'win' ? _t('TENU') : _t('TOMBÉ'), _t('DÉFI DU JOUR')]
+    : d.kind === 'win'
+      ? [_t('SECOURU'), _t`NUIT ${d.night}`]
+      : d.kind === 'demo'
+        ? [_t('DÉMO'), _t('TERMINÉE')]
+        : [_t('TOMBÉ'), _t`NUIT ${d.night}`];
 // v439 : plus de ligne « survivant · lieu » (un seul survivant et un seul lieu) ; reste la ligne des conditions
 const fWho = d =>
   [
     d.m ? _t`Mutation ${d.m}` : '',
-    d.daily ? _t('Défi du jour') : '',
-    d.kind === 'win' ? _t('Parti avec les secours') : d.kind === 'lose' && d.ev ? d.ev : '',
+    d.daily && !d.score ? _t('Défi du jour') : '',
+    d.kind === 'win' && !d.daily ? _t('Parti avec les secours') : d.kind === 'lose' && d.ev ? d.ev : '',
   ]
     .filter(Boolean)
     .join(' · ');
 const fNum = n => n.toLocaleString(LANG === 'fr' ? 'fr-FR' : 'en-GB');
+// v474 : première case des chiffres et ligne du record : le score pour le défi du jour, les nuits sinon
+const fPremier = d =>
+  d.daily && d.score != null ? [fNum(d.score), _t('score')] : [d.nights, d.nights > 1 ? _t('nuits') : _t('nuit')];
+const fRecord = d =>
+  d.daily && d.score != null
+    ? d.rec
+      ? _t('Nouveau meilleur score du jour !')
+      : _t`Meilleur score du jour : ${fNum(d.dbest)}`
+    : d.rec
+      ? _t('Nouveau record !')
+      : _t`Record : ${plural(d.best, _t('nuit'), _t('nuits'))}`;
 // contour déchiré du papier (même tirage à chaque fois) : coin haut droit corné, bas gauche arraché, bas droit brûlé
 function ficheEdge() {
   let a = 7;
@@ -164,10 +178,10 @@ function rapportHtml(d) {
  <div class="fh"><div><h3>${_t('RAPPORT DE SURVIE')}</h3><small>${_t`Dossier n° ${d.no}`} · ${d.date}</small></div><img src="${uiUrl('barricard.webp')}" alt=""></div>
  <div class="fst ${d.kind}">${st[0]}<small>${st[1]}</small></div>
  ${who ? `<p class="fwho">${who}</p>` : ''}
- <div class="fnum"><div><b>${d.nights}</b><small>${d.nights > 1 ? _t('nuits') : _t('nuit')}</small></div><div><b>${fNum(d.kills)}</b><small>${_t('zombies')}</small></div><div><b>${fNum(d.dmg)}</b><small>${_t('dégâts')}</small></div><div><b>${fNum(d.coup)}</b><small>${_t('plus gros coup')}</small></div></div>
+ <div class="fnum"><div><b>${fPremier(d)[0]}</b><small>${fPremier(d)[1]}</small></div><div><b>${fNum(d.kills)}</b><small>${_t('zombies')}</small></div><div><b>${fNum(d.dmg)}</b><small>${_t('dégâts')}</small></div><div><b>${fNum(d.coup)}</b><small>${_t('plus gros coup')}</small></div></div>
  ${p1 || p2 ? `<div class="fmvp${p1 && p2 ? '' : ' one'}">${p1}${p2}</div>` : ''}
  <div class="fdk"><h4>${_t`Le deck (${d.deckN} cartes)`}</h4><div class="row">${d.deck.map(t => `<i style="background-image:url('${A(t)}')"></i>`).join('')}</div></div>
- <div class="fft"><span>${d.rec ? _t('<b>Nouveau record !</b>') : _t`Record : <b>${plural(d.best, _t('nuit'), _t('nuits'))}</b>`}</span><span><b>Barricard</b></span></div></div></div>
+ <div class="fft"><span><b>${fRecord(d)}</b></span><span><b>Barricard</b></span></div></div></div>
  <button type="button" class="go fshare" data-a="fshare">${_t('Partager la fiche')}</button>`;
 }
 // insère la fiche en haut de l'écran de fin, et cache ce qu'elle répète déjà (tampon, titre, nombre de nuits, zombies)
@@ -200,6 +214,39 @@ function ficheInsert() {
   else panel.insertAdjacentHTML('afterbegin', rapportHtml(d));
 }
 let FDATA = null;
+// v474 : la fin du défi du jour reçoit aussi le rapport de survie (score à la place des nuits) ;
+// le score, son calcul et le partage avec les amis restent dessous
+function ficheDefiInsert(won, score, avant) {
+  const d = ficheData();
+  d.kind = won ? 'win' : 'lose';
+  d.daily = true;
+  d.score = score;
+  d.dbest = avant;
+  d.nights = won ? 1 : 0;
+  d.rec = avant === null || score > avant;
+  FDATA = d;
+  [...panel.children].filter(e => e.matches('.bigstamp,h2,.big')).forEach(e => e.classList.add('fhide'));
+  panel.classList.add('hasfiche');
+  panel.insertAdjacentHTML('afterbegin', rapportHtml(d));
+}
+if (typeof dailyOver === 'function') {
+  const dailyOverSansFiche = dailyOver;
+  window.dailyOver = function (...a) {
+    let won = false,
+      score = 0,
+      avant = null;
+    try {
+      won = G.shelter > 0;
+      score = Z.dailyScore(G, won);
+      avant = dailyBest(G.daily);
+    } catch (e) {}
+    const r = dailyOverSansFiche.apply(this, a);
+    try {
+      ficheDefiInsert(won, score, avant);
+    } catch (e) {}
+    return r;
+  };
+}
 avant('keepEnd', function () {
   try {
     ficheInsert();
@@ -463,7 +510,7 @@ async function ficheCanvas(d) {
     g.lineTo(R0, y + h);
     g.stroke();
     [
-      [d.nights, d.nights > 1 ? _t('nuits') : _t('nuit')],
+      fPremier(d),
       [fNum(d.kills), _t('zombies')],
       [fNum(d.dmg), _t('dégâts')],
       [fNum(d.coup), _t('plus gros coup')],
@@ -601,11 +648,7 @@ async function ficheCanvas(d) {
   }
   g.font = "26px 'Atkinson Hyperlegible'";
   g.fillStyle = '#6a4a28';
-  g.fillText(
-    d.rec ? _t('Nouveau record !') : _t`Record : ${plural(d.best, _t('nuit'), _t('nuits'))}`,
-    L0 + 60,
-    py + ph - 30,
-  );
+  g.fillText(fRecord(d), L0 + 60, py + ph - 30);
   g.textAlign = 'right';
   g.font = "700 26px 'Atkinson Hyperlegible'";
   g.fillStyle = ink;

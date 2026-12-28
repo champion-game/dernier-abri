@@ -17798,7 +17798,6 @@ html.artx .panel .opt-onglets button.on {
 }
 html.artx .panel .opts.opts2 {
   display: block !important;
-  min-height: 400px; /* la fenêtre ne saute pas en changeant d'onglet */
 }
 html.artx .opts2 .opt-sec {
   display: none;
@@ -18181,4 +18180,50 @@ html.eco #roue .roue-voile {
   #roue.ouvre .roue-voile {
     animation: none;
   }
+}
+/* ===== v474 : bouton de la nuit pendant la vague : vitesse en gros, consigne en petit ===== */
+html.artx #go.speed .go-vit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1;
+}
+html.artx #go.speed .go-vit b {
+  font: 600 min(calc(var(--gof, 20px) * 1.6), 34px) / 1 var(--ax-head);
+  letter-spacing: 0.04em;
+}
+html.artx #go.speed .go-vit small {
+  font: 600 max(10.5px, min(calc(var(--gof, 20px) * 0.55), 13px)) / 1.15 var(--ax-head);
+  letter-spacing: 0.03em;
+  text-transform: none;
+  opacity: 0.85;
+}
+/* v474 : téléphone, la case Deck cède un peu de place à Réserve et Défausse (« Défausse » débordait) */
+html.artx.ax3:not(.felton) #axDk {
+  flex: 0.9;
+}
+/* v474 : PC, cadre d'aide du jour : les cartouches d'énergie à gauche, le texte à droite (il passait à la ligne n'importe où) */
+html.artx.ax3.felton #ax3 #info.wn {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+html.artx.ax3.felton #ax3 #info.wn .ctg {
+  margin-right: 0;
+}
+html.artx.ax3.felton #ax3 #info.wn .ctg-rang {
+  flex-wrap: nowrap;
+}
+/* v474 : phrase du ciel sur une étiquette de papier : lisible même devant les miradors sombres */
+html.artx.ax3 #axSky .fiche-top b,
+html.artx.ax3 #axSky .fiche-top .poem {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(250, 242, 222, 0.85);
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+  text-shadow: none !important;
 }

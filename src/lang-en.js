@@ -1183,7 +1183,6 @@ I18N.en = {
   ' <button type="button" class="recall undo" data-a="undo" title="Annuler la dernière action du jour">{0} Annuler</button>':
     ' <button type="button" class="recall undo" data-a="undo" title="Undo the day\'s last action">{0} Undo</button>',
   'Lancer la vague {0} sur {1}': 'Launch wave {0} of {1}',
-  'Vitesse ×{0} (toucher pour changer)': 'Speed ×{0} (tap to change)',
   'Affronter la nuit': 'Face the night',
   '{0} en réserve': '{0} in reserve',
   '<p>{0} <b>Nuit rouge</b> : 15 % de zombies en plus, puis une mutation instable et une relique à l’aube.</p>':
@@ -3075,4 +3074,10 @@ I18N.en = {
     ' <b>Linked cards.</b> Some cards help others: <b>Support</b> works as long as the card is on the board, <b>On placement</b> when you place it, <b>Last breath</b> when it falls at night.',
   'Poser un chef.': 'Place a chief.',
   'Avoir 5 unités liées entre elles par un effet.': 'Have 5 units linked together by an effect.',
+  Vitesse: 'Speed',
+  // v474 : rapport de survie du défi du jour
+  TENU: 'HELD',
+  'DÉFI DU JOUR': 'DAILY CHALLENGE',
+  score: 'score',
+  'Meilleur score du jour : {0}': 'Best score today: {0}',
 };

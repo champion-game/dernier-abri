@@ -766,7 +766,7 @@ const art = t => {
 };
 const cc = t => `var(--k-${Z.U[t].cat})`;
 // à changer à chaque mise en ligne : permet de vérifier sur le téléphone qu'on a la dernière version
-const VERSION = 'v473 · 27/12';
+const VERSION = 'v474 · 28/12';
 // Police des chiffres et étiquettes dessinés sur la carte (même que les boutons : Oswald)
 const FONT_CHIFFRE = '"Oswald", "Arial Narrow", sans-serif';
 /* démo publique (v153) : DEMO_BUILD passe à true seulement dans la copie envoyée sur la page itch.io de la démo
@@ -1183,7 +1183,8 @@ function achCheck() {
   try {
     if (!G) return;
     const n = G.won ? G.night : G.night - (S.busy ? 0 : 0);
-    const nights = G.shelter > 0 ? G.night : G.night - 1;
+    // v474 : le défi du jour commence à la nuit 20 : il ne débloque pas les succès de nuits tenues
+    const nights = G.oneNight ? 0 : G.shelter > 0 ? G.night : G.night - 1;
     if (nights >= 5) ach('n5');
     if (nights >= 10) ach('n10');
     if (nights >= 20) ach('n20');

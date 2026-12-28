@@ -1038,11 +1038,9 @@ function renderBase() {
   $('#info').hidden = !!(gs && ov.hidden);
   const go = $('#go');
   go.disabled = !!S.dawnWait;
-  go.textContent = S.pause
-    ? _t`Lancer la vague ${S.pause + 1} sur ${G.waves}`
-    : S.busy
-      ? _t`Vitesse ×${SPEED} (toucher pour changer)`
-      : _t('Affronter la nuit');
+  // v474 : pendant la nuit, la vitesse en gros (×4) et la consigne en petit dessous, au lieu d'une phrase minuscule
+  if (S.busy && !S.pause) go.innerHTML = `<span class="go-vit"><b>×${SPEED}</b><small>${_t('Vitesse')}</small></span>`;
+  else go.textContent = S.pause ? _t`Lancer la vague ${S.pause + 1} sur ${G.waves}` : _t('Affronter la nuit');
   go.classList.toggle('speed', S.busy && !S.pause);
   try {
     if (typeof renderFx === 'function') renderFx();

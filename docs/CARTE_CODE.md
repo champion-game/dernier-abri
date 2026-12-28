@@ -6,20 +6,20 @@ Guide écrit à la main : `docs/CODE.md`. Les numéros de ligne permettent `sed 
 ## Ordre de chargement (index.html)
 
 1. `src/i18n.js` (57 lignes)
-2. `src/lang-en.js` (3079 lignes)
+2. `src/lang-en.js` (3084 lignes)
 3. `src/data-cartes.js` (2215 lignes)
 4. `src/data-horde.js` (133 lignes)
 5. `src/data-partie.js` (93 lignes)
 6. `src/engine.js` (5839 lignes)
 7. `src/audio.js` (1046 lignes)
 8. `src/art-liste.js` (3 lignes)
-9. `src/game.js` (2000 lignes)
+9. `src/game.js` (2001 lignes)
 10. `src/game-draw.js` (8146 lignes)
-11. `src/game-ui.js` (3180 lignes)
+11. `src/game-ui.js` (3178 lignes)
 12. `src/game-screens.js` (1935 lignes)
 13. `src/game-menu.js` (905 lignes)
 14. `src/game-anim.js` (1317 lignes)
-15. `src/game-fiche.js` (686 lignes)
+15. `src/game-fiche.js` (729 lignes)
 16. `src/game-fx2.js` (355 lignes)
 17. `src/game-artx.js` (942 lignes)
 18. `src/game-coll.js` (1266 lignes)
@@ -71,20 +71,20 @@ Depuis la v394, un fichier chargé plus tard ajoute un effet à une fonction de 
 | `playEvents` | game-ui.js:10 | après game-anim.js:1009, après game-fx2.js:324, après game-fx3.js:76, après game-fx5.js:104, après game-fx5.js:768 |
 | `applyArt` | game.js:371 | après game-artx.js:82, après game-artx.js:354, après game-artx.js:561, après game-artx.js:932 |
 | `show` | game-screens.js:834 | après game-anim.js:1295, après game-roue.js:206, avant game-menufx.js:269, après game-menufx.js:279 |
-| `feltLayout` | game-ui.js:3012 | avant game-artx.js:549, après game-artx.js:552, après game-artx.js:671 |
+| `feltLayout` | game-ui.js:3010 | avant game-artx.js:549, après game-artx.js:552, après game-artx.js:671 |
 | `showAch` | game.js:1036 | avant game-anim.js:1245, après game-anim.js:1248, après game-menufx.js:241 |
 | `hide` | game-screens.js:893 | après game-roue.js:207, avant game-menufx.js:27 |
-| `resumeWave` | game-ui.js:2825 | avant game-anim.js:999, après game-anim.js:1002 |
-| `tapCell` | game-ui.js:2658 | avant game-ui.js:3167, après game-ui.js:3174 |
+| `resumeWave` | game-ui.js:2823 | avant game-anim.js:999, après game-anim.js:1002 |
+| `tapCell` | game-ui.js:2656 | avant game-ui.js:3165, après game-ui.js:3172 |
 | `title` | game-menu.js:487 | avant game-artx.js:326, après game-artx.js:334 |
 | `axGlow` | game-artx.js:259 | après game-accueil.js:251 |
 | `dawnStep` | game-screens.js:30 | après game-anim.js:332 |
 | `giftScreen` | game-screens.js:508 | après game-anim.js:765 |
-| `keepEnd` | game-menu.js:626 | avant game-fiche.js:203 |
-| `mergeFx` | game-ui.js:1822 | après game-anim.js:846 |
+| `keepEnd` | game-menu.js:626 | avant game-fiche.js:250 |
+| `mergeFx` | game-ui.js:1820 | après game-anim.js:846 |
 | `nightBanner` | game-menu.js:260 | après game-fx2.js:283 |
 | `optionsScreen` | game-screens.js:714 | après game-artx.js:921 |
-| `pilesHtml` | game.js:1834 | après game-artx.js:593 |
+| `pilesHtml` | game.js:1835 | après game-artx.js:593 |
 | `shelHit` | game-ui.js:784 | après game-fx2.js:346 |
 | `zoomCf` | game-menu.js:283 | après game-anim.js:345 |
 
@@ -94,7 +94,7 @@ Un bouton `data-a="nom"` appelle `ACT.nom` (objet `ACT` de `game-screens.js`, li
 
 testmode:1213 · teststart:1220 · tcards:1238 · tadd:1254 · options:1260 · optab:1262 · optclose:1271 · presume:1278 · pquit:1283 · prestart:1287 · prestart2:1291 · pmenu:1300 · closeov:1301 · bpick:1305 · artstyle:1313 · new:1320 · prepdeck:1331 · preprel:1343 · prepmen:1347 · start:1353 · edit:1373 · dkp:1374 · cfam:1382 · crole:1393 · cpg:1404 · cfmore:1408 · atel:1412 · dkdraw:1419 · dkm:1423 · dkreset:1432 · svc:1441 · svaube:1472 · coll:1480 · mdet:1488 · achs:1489 · gift:1490 · gyes:1491 · gno:1492 · gdone:1493 · mback:1494 · evo:1498 · unlock:1499 · load:1512 · title:1517 · close:1518 · rules:1519 · stats:1523 · rgo:1524 · retuto:1528 · deck:1540 · dawn:1548 · talsel:1550 · talmoins:1564 · talannul:1573 · tal:1581 · talclose:1593 · talnuitval:1599 · talnuitsans:1609 · relic:1615 · evc:1620 · todraft:1638 · draft:1639 · shop:1656 · trocclose:1657 · day:1718 · nightpick:1719 · nightgo:1725 · daily:1729 · wish:1732 · dpick:1742 · peek:1747
 
-Ajoutées ou remplacées ailleurs : unlock (game-anim.js:523) · dkp (game-anim.js:549) · dkm (game-anim.js:583) · prepdeck (game-anim.js:615) · start (game-anim.js:729) · gift (game-anim.js:798) · relic (game-anim.js:1152) · prepmen (game-anim.js:1228) · fshare (game-fiche.js:680) · credits (game-artx.js:914) · carnet (game-carnet.js:160) · carnetplans (game-carnet.js:290)
+Ajoutées ou remplacées ailleurs : unlock (game-anim.js:523) · dkp (game-anim.js:549) · dkm (game-anim.js:583) · prepdeck (game-anim.js:615) · start (game-anim.js:729) · gift (game-anim.js:798) · relic (game-anim.js:1152) · prepmen (game-anim.js:1228) · fshare (game-fiche.js:723) · credits (game-artx.js:914) · carnet (game-carnet.js:160) · carnetplans (game-carnet.js:290)
 
 ## Fichier par fichier
 
@@ -166,8 +166,8 @@ _t:19 _tPage:41
 
 - **1** (début) : avant:9 apres:12 lancerAjouts:16 avecAjouts:24 signalerErreur:141 loadSprites:264 sprK:281 drawSpr:287 hdArt:353 applyArt:368 applyArtBase:371 cardStats:414 ajouterDefsCartouches:488 cartoucheSvg:492 seen:518 novice:525 cardLook:539 bonusCoins:590 isNewCard:611 markCardSeen:618 surfaceDe:688 elemDe:693 casesCombo:705 cardFace:724 saveOpt:830 applyOpt:838 applyCur:858 toggleFs:877 unpause:899 R:907
 - **938** state
-- **940** progression entre les parties (localStorage) : trimCopies:942 loadMeta:950 endTest:974 saveMeta:979 ach:1020 showAch:1033 showAchBase:1036 deckCanAdd:1069 svDeck:1078 edSwap:1104 edGain:1117 edCommit:1126 edDrop:1156 achCheck:1182 defiCheck:1207 achNight:1220 achScreen:1229 tuto:1248 guideNuitFlaque:1285 tutoGardeAnanas:1310 guideStep:1315 guideOk:1483 tutoTip:1508 tutoHand:1520 tutoPicks:1543 tutoEnd:1548 newGame:1563 fillHand:1615 drawCards:1630 syncBoard:1662 rebuildPos:1694 cellRect:1705 fly:1710 animPiles:1772 pilesHtml:1831 pilesHtmlBase:1834
-- **1904** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1907 loadSave:1932 clearSave:1962 resume:1968
+- **940** progression entre les parties (localStorage) : trimCopies:942 loadMeta:950 endTest:974 saveMeta:979 ach:1020 showAch:1033 showAchBase:1036 deckCanAdd:1069 svDeck:1078 edSwap:1104 edGain:1117 edCommit:1126 edDrop:1156 achCheck:1182 defiCheck:1208 achNight:1221 achScreen:1230 tuto:1249 guideNuitFlaque:1286 tutoGardeAnanas:1311 guideStep:1316 guideOk:1484 tutoTip:1509 tutoHand:1521 tutoPicks:1544 tutoEnd:1549 newGame:1564 fillHand:1616 drawCards:1631 syncBoard:1663 rebuildPos:1695 cellRect:1706 fly:1711 animPiles:1773 pilesHtml:1832 pilesHtmlBase:1835
+- **1905** sauvegarde (localStorage, marche aussi dans Electron/Tauri) : save:1908 loadSave:1933 clearSave:1963 resume:1969
 
 ### src/game-draw.js
 
@@ -187,8 +187,8 @@ _t:19 _tPage:41
 > Dernier Abri : interface du jour et de la nuit (fiche, main, plateau, déroulé de la nuit).
 
 - **3** combat events → visuals : playEvents:7 playEventsBase:10 weaponSoundByKind:627 sndPan:634 showHeal:642 lienFx:675 poseLiens:693
-- **711** UI : ficheHtml:713 trackHtml:744 tagsHtml:761 shelHit:781 shelHitBase:784 placerActionsTelephone:805 trocSync:824 majHtml:837 render:843 renderBase:846 boutonsNiveau:1088 clicBoutonsAction:1097 fireAmmo:1139 updatePreview:1163 curAt:1367 useBuild:1388 spentTrace:1396 countPlay:1404 placeLineUI:1415 dmgInfo:1466 dmgSnap:1480 bonusMsg:1488 ficheUnite:1532 unitLine:1540 trapStateLine:1644 boutonsPiege:1655 actionPiege:1664 hint:1760 showHint:1769 checkHints:1797 mergeFx:1819 mergeFxBase:1822 chainFx:1862 comboFx:1888 comboGeste:1920 caseClignote:1959
-- **1979** v427 : animations des combos d'éléments : halo:1988 eclairEcran:2007 zigzag:2019 embraseFx:2051 ondeFx:2064 zapFx:2113 nuee:2148 deflagFx:2157 vapeurFx:2196 foudreFx:2225 bouleFx:2237 toxiqueFx:2263 glisseFx:2273 gelFx:2294 brisFx:2302 lureFx:2310 lureReady:2318 lureBtn:2322 toggleLure:2336 playLure:2343 coupReady:2356 coupBtns:2359 playCoup:2387 abriPostSel:2428 abvEl:2432 abvSlotHtml:2444 abriOvSync:2451 abvKeep:2499 abvClose:2515 abvClick:2525 abriPutSlot:2536 playReact:2561 snapUndo:2600 doUndo:2615 squadFx:2642 tapCell:2655 tapCellBase:2658 peekScreen:2797 wavePause:2810 resumeWave:2822 resumeWaveBase:2825 countBosses:2840 slowOnBoss:2843 night:2848 noterErreurNuit:2931 afficherPertesDuTour:2940 finDeNuit:2960 feltLayout:3009 feltLayoutBase:3012 ftPioche:3055 ftHorde:3079 ftJournal:3095 feltTabs:3123
+- **711** UI : ficheHtml:713 trackHtml:744 tagsHtml:761 shelHit:781 shelHitBase:784 placerActionsTelephone:805 trocSync:824 majHtml:837 render:843 renderBase:846 boutonsNiveau:1086 clicBoutonsAction:1095 fireAmmo:1137 updatePreview:1161 curAt:1365 useBuild:1386 spentTrace:1394 countPlay:1402 placeLineUI:1413 dmgInfo:1464 dmgSnap:1478 bonusMsg:1486 ficheUnite:1530 unitLine:1538 trapStateLine:1642 boutonsPiege:1653 actionPiege:1662 hint:1758 showHint:1767 checkHints:1795 mergeFx:1817 mergeFxBase:1820 chainFx:1860 comboFx:1886 comboGeste:1918 caseClignote:1957
+- **1977** v427 : animations des combos d'éléments : halo:1986 eclairEcran:2005 zigzag:2017 embraseFx:2049 ondeFx:2062 zapFx:2111 nuee:2146 deflagFx:2155 vapeurFx:2194 foudreFx:2223 bouleFx:2235 toxiqueFx:2261 glisseFx:2271 gelFx:2292 brisFx:2300 lureFx:2308 lureReady:2316 lureBtn:2320 toggleLure:2334 playLure:2341 coupReady:2354 coupBtns:2357 playCoup:2385 abriPostSel:2426 abvEl:2430 abvSlotHtml:2442 abriOvSync:2449 abvKeep:2497 abvClose:2513 abvClick:2523 abriPutSlot:2534 playReact:2559 snapUndo:2598 doUndo:2613 squadFx:2640 tapCell:2653 tapCellBase:2656 peekScreen:2795 wavePause:2808 resumeWave:2820 resumeWaveBase:2823 countBosses:2838 slowOnBoss:2841 night:2846 noterErreurNuit:2929 afficherPertesDuTour:2938 finDeNuit:2958 feltLayout:3007 feltLayoutBase:3010 ftPioche:3053 ftHorde:3077 ftJournal:3093 feltTabs:3121
 
 ### src/game-screens.js
 
@@ -226,8 +226,8 @@ _t:19 _tPage:41
 
 > v173 : fiche de fin de partie (« rapport de survie ») en haut des écrans de fin, et son im
 
-- **1** (début) : ficheData:7 ficheEdge:78 rapportHtml:131 ficheInsert:174
-- **218** image à partager (1080 × 1350) : fRound:227 fCover:236 fFit:247 ficheCanvas:256 ficheShare:637
+- **1** (début) : ficheData:7 ficheEdge:92 rapportHtml:145 ficheInsert:188 ficheDefiInsert:219
+- **265** image à partager (1080 × 1350) : fRound:274 fCover:283 fFit:294 ficheCanvas:303 ficheShare:680
 
 ### src/game-fx2.js
 
@@ -324,7 +324,7 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 
 ## src/style.css
 
-18185 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1395 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
+18230 lignes. Les règles s’empilent par version : **à sélecteur égal, la dernière l’emporte**. Le style artiste est sous `html.artx` (1404 lignes). Chercher un sélecteur avec `grep -n` plutôt que par section.
 
 - 1 polices intégrées au jeu (licence SIL OFL), pour jouer sans internet
 - 2 v252 : Creepster, police d'horreur réservée au bouton « Affronter la nuit »
@@ -686,17 +686,21 @@ accMatrice:92 accSceneHtml:101 accPlacer:141 accAmbiance:167 accScene:219 accLog
 - 17731 v403 : fluidité sur PC. La nuit (sauf cartes jouables) ou sous un écran ouvert, les reflet
 - 17741 v412 : pastille « N talents » sur « Affronter la nuit » quand un point de talent attend d'
 - 17774 ===== Options en onglets (v416) : une liste de réglages façon jeu, plus de menus déroulant
-- 17817 une ligne par réglage : le nom à gauche, la commande à droite
-- 17840 volumes : nom et valeur au-dessus, curseur sur toute la largeur
-- 17884 flèches dessinées en CSS (pas de caractère spécial)
-- 17910 ===== v416 : écran du jour sur téléphone, tailles minimales de texte et zones à toucher ==
-- 17911 « Nuit rouge dans N » était à 8 px : information importante, on la rend lisible
-- 17926 les petits boutons du haut (pause, son…) gardent leur taille mais se touchent sur 44 px de
-- 17936 ferraille du bouton Troc : petite pastille dans le coin (elle tombait sous le bouton, comm
-- 17955 v451 : carnet des combos (game-carnet.js) : lignes des Succès, pastille teintée selon la m
-- 17964 ===== v457 : ordinateur, main à droite (demande d'Amine) : le plateau prend toute la haute
-- 17974 le porte-cartes garde ses proportions de bois, calculées sur la largeur de la colonne (--a
-- 18000 v465 : cartes en grille de 3, entièrement visibles (choix d'Amine après l'essai des cartes
-- 18043 v461 : roue d'actions autour de l'élément touché sur le plateau (game-roue.js, maquette A 
-- 18060 Mode économie : pas de flou (coûteux), seulement l'assombrissement
-- 18160 ouverture : les boutons sortent du centre l'un après l'autre
+- 17816 une ligne par réglage : le nom à gauche, la commande à droite
+- 17839 volumes : nom et valeur au-dessus, curseur sur toute la largeur
+- 17883 flèches dessinées en CSS (pas de caractère spécial)
+- 17909 ===== v416 : écran du jour sur téléphone, tailles minimales de texte et zones à toucher ==
+- 17910 « Nuit rouge dans N » était à 8 px : information importante, on la rend lisible
+- 17925 les petits boutons du haut (pause, son…) gardent leur taille mais se touchent sur 44 px de
+- 17935 ferraille du bouton Troc : petite pastille dans le coin (elle tombait sous le bouton, comm
+- 17954 v451 : carnet des combos (game-carnet.js) : lignes des Succès, pastille teintée selon la m
+- 17963 ===== v457 : ordinateur, main à droite (demande d'Amine) : le plateau prend toute la haute
+- 17973 le porte-cartes garde ses proportions de bois, calculées sur la largeur de la colonne (--a
+- 17999 v465 : cartes en grille de 3, entièrement visibles (choix d'Amine après l'essai des cartes
+- 18042 v461 : roue d'actions autour de l'élément touché sur le plateau (game-roue.js, maquette A 
+- 18059 Mode économie : pas de flou (coûteux), seulement l'assombrissement
+- 18159 ouverture : les boutons sortent du centre l'un après l'autre
+- 18184 ===== v474 : bouton de la nuit pendant la vague : vitesse en gros, consigne en petit =====
+- 18202 v474 : téléphone, la case Deck cède un peu de place à Réserve et Défausse (« Défausse » dé
+- 18206 v474 : PC, cadre d'aide du jour : les cartouches d'énergie à gauche, le texte à droite (il
+- 18218 v474 : phrase du ciel sur une étiquette de papier : lisible même devant les miradors sombr
