@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barricard : versions de test</title>
+<meta name="claude:search" content="Menu privé des versions de test de Barricard, un jeu de cartes de survie contre des zombies. On choisit une version dans la liste et le jeu complet s’ouvre dans la page. Fond sombre de forêt, logo du jeu, liste de versions numérotées.">
+<style>
+@font-face{font-family:'Special Elite';src:url(assets/fonts/special-elite.woff2) format('woff2')}
+@font-face{font-family:'Oswald';font-weight:600;src:url(assets/fonts/oswald-600.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';src:url(assets/fonts/atkinson-400.woff2) format('woff2')}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#0b0a09 url(assets/boot/fond-portrait.webp) center top/cover fixed;color:#efe6d2;font:16px/1.5 'Atkinson Hyperlegible',sans-serif}
+main{min-height:100vh;padding:28px 16px 40px;background:linear-gradient(rgba(8,9,7,.55),rgba(8,9,7,.88) 45%,#0b0a09)}
+header{max-width:560px;margin:0 auto 22px;text-align:center}
+header img{width:min(300px,78vw);height:auto;filter:drop-shadow(0 6px 14px #000)}
+h1{margin:8px 0 4px;font:400 30px/1.1 'Special Elite',serif}
+header p{margin:0;color:#b9ad95}
+ul{list-style:none;margin:0 auto;padding:0;max-width:560px;display:grid;gap:10px}
+a{display:grid;gap:2px;padding:14px 16px;border:1px solid #4a3f30;border-radius:8px;background:rgba(20,17,13,.86);color:inherit;text-decoration:none;min-height:44px}
+a:hover,a:focus-visible{border-color:#e0483a;outline:none;background:rgba(40,22,16,.9)}
+a.haut{border-color:#c8141a;box-shadow:0 0 18px rgba(200,20,26,.35)}
+b{font:600 22px/1.2 'Oswald',sans-serif;color:#fff}
+a.haut b:after{content:' · la plus récente';font-size:15px;color:#e0483a}
+span{color:#d8ccb4}
+small{color:#8f846f;font-size:13px}
+footer{max-width:560px;margin:20px auto 0;color:#8f846f;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<header>
+<img src="assets/boot/logo.webp" alt="Barricard">
+<h1>Versions de test</h1>
+<p>Choisis une version : le jeu s’ouvre ici. Recharge la page pour revenir à ce menu.</p>
+</header>
+<ul>
+<!--VERSIONS-->
+</ul>
+<footer>Les sauvegardes sont communes à toutes les versions de cette page.</footer>
+</main>
+</body>
+</html>
